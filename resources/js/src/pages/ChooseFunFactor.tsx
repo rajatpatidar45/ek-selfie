@@ -34,8 +34,6 @@ const ChooseFunFactor = () => {
             dispatch(getTeams()).catch((err) => {
                 console.log(err);
             })
-        }else{
-            navigate(PageRoutes.Registration)
         }
     }, [appSettings?.app_team_enabled])
 
