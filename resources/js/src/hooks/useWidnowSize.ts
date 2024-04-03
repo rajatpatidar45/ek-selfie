@@ -32,7 +32,6 @@ export function useWindowSize() {
             const height =  window.innerHeight
 
             const ratio = window.devicePixelRatio
-            console.log(width, height, ratio);
             const originalWidth =  window.innerWidth * ratio
             const originalHeight =  window.innerHeight * ratio
             const frameWidth =  width - 2*borderWidthInFrame
