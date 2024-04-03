@@ -82,12 +82,12 @@
                                 <div class="card-body">
                                     <div class="row">
                                         <div class="col-4 text-center">
-                                            <x-select-image-component name="main_logo" url="{{$settings['main_logo'] ? $settings['main_logo'] : ''}}">
+                                            <x-select-image-component name="main_logo" url="{{ $settings['main_logo'] ?? ''}}">
                                                 Main logo
                                             </x-select-image-component>
                                         </div>
                                         <div class="col-4 text-center">
-                                            <x-select-image-component name="second_logo" url="{{$settings['second_logo'] ? $settings['second_logo'] : ''}}">
+                                            <x-select-image-component name="second_logo" url="{{ $settings['second_logo'] ?? ''}}">
                                                 Second logo
                                             </x-select-image-component>
                                         </div>
@@ -101,12 +101,12 @@
                                 <div class="card-body">
                                     <div class="row">
                                         <div class="col-6 text-center">
-                                            <x-nine-by-sixteen-image name="app_background_image" url="{{$settings['app_background_image'] ? $settings['app_background_image'] : ''}}">
+                                            <x-nine-by-sixteen-image name="app_background_image" url="{{ $settings['app_background_image'] ?? ''}}">
                                                 App background
                                             </x-nine-by-sixteen-image>
                                         </div>
                                         <div class="col-6 text-center">
-                                            <x-nine-by-sixteen-image name="app_welcome_background_image" url="{{$settings['app_welcome_background_image'] ? $settings['app_welcome_background_image'] : ''}}">
+                                            <x-nine-by-sixteen-image name="app_welcome_background_image" url="{{ $settings['app_welcome_background_image'] ?? ''}}">
                                                 App welcome background
                                             </x-nine-by-sixteen-image>
                                         </div>
