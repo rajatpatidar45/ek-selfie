@@ -12,7 +12,106 @@ export interface FieldState {
 }
 const initialState: FieldState = {
   loading: null,
-  fields: [],
+  fields: [
+    {
+        "id": 3,
+        "name": {
+            "en": "Language",
+            "fr": "Langue",
+            "nl": "Taal",
+            "de": "Sprache"
+        },
+        "slug": "language",
+        "field_type": "text",
+        "group": "Person Information",
+        "required": true,
+        "field_options": []
+    },
+    {
+        "id": 1,
+        "name": {
+            "en": "First Name",
+            "fr": "Pr\u00e9nom",
+            "nl": "Voornaam",
+            "de": "Vorname"
+        },
+        "slug": "first_name",
+        "field_type": "text",
+        "group": "Person Information",
+        "required": true,
+        "field_options": []
+    },
+    {
+        "id": 22,
+        "name": {
+            "en": "Interest",
+            "fr": "Interest in Fr",
+            "nl": "Interest in nl",
+            "de": "Interest in de"
+        },
+        "slug": "interest_1",
+        "field_type": "dropdown",
+        "group": "Administration",
+        "required": false,
+        "field_options": [
+            {
+                "id": 4,
+                "value": {
+                    "en": "Football",
+                    "fr": "Football",
+                    "nl": "Football",
+                    "de": "Football"
+                }
+            },
+            {
+                "id": 5,
+                "value": {
+                    "en": "Vollyball",
+                    "fr": "Vollyball",
+                    "nl": "Vollyball",
+                    "de": "Vollyball"
+                }
+            },
+            {
+                "id": 6,
+                "value": {
+                    "en": "Cricket",
+                    "fr": "Cricket",
+                    "nl": "Cricket",
+                    "de": "Cricket"
+                }
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "name": {
+            "en": "Last Name",
+            "fr": "Nom de famille",
+            "nl": "Achternaam",
+            "de": "Familienname"
+        },
+        "slug": "last_name",
+        "field_type": "text",
+        "group": "Person Information",
+        "required": false,
+        "field_options": []
+    },
+    {
+        "id": 17,
+        "name": {
+            "en": "CM perm",
+            "fr": "CM permanente",
+            "nl": "CM toegestaan",
+            "de": "CM zul"
+        },
+        "slug": "optin",
+        "field_type": "checkbox",
+        "group": "Optin",
+        "required": true,
+        "field_options": []
+    }
+],
   error: null,
 }
 
