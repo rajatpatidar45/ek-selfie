@@ -48,8 +48,8 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.20.0/jquery.validate.min.js"></script>
 
         <link rel="stylesheet" href="{{ asset('front/assets/css/bootstrap.min.css') }}" />
-        <link rel="stylesheet" href="{{ asset('front/assets/css/front.css') }}" />
-        <link rel="stylesheet" href="{{ asset('front/assets/css/style.css') }}" />
+        <link rel="stylesheet" href="{{ asset('front/assets/css/front.css?v='.date('YmdHi')) }}" />
+        <link rel="stylesheet" href="{{ asset('front/assets/css/style.css?v='.date('YmdHi')) }}" />
         @vite(['resources/js/app.js'])
         
     </head>
