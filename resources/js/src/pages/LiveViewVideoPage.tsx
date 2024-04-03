@@ -149,7 +149,6 @@ const LiveViewVideoPage = () => {
 				videoConstraints={{
 					width: frameWidth,
 					height: frameHeight,
-					facingMode: facingMode ?? FacingMode.ENVIRONMENT
 				}}
 				onUserMediaError={(err) => {
 					console.error("[onUserMediaError]", err)
