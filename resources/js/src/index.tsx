@@ -10,10 +10,11 @@ import nlTranslation from '../../../lang/nl.json';
 import enTranslation from '../../../lang/en.json';
 import frTranslation from '../../../lang/fr.json';
 import { store } from './redux/store';
+import { Locals } from './helpers/Storage';
 
 i18n.init({
 	interpolation: { escapeValue: false },
-	lng: localStorage.getItem('selected_locale') ?? 'en',
+	lng: localStorage.getItem(Locals.SELECTED_LOCALE) ?? 'en',
 	resources: {
 		nl: {
 			translation: nlTranslation,
