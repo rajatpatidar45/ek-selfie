@@ -586,6 +586,10 @@ body {
     box-shadow: 1px 1px 13px 1px #6b6969;
 }
 
+.live-view-page>.bottom-actions{
+    display: none;
+}
+
 @media (orientation: landscape) {
 
     .live-view-page{
@@ -603,6 +607,7 @@ body {
         display: flex;
         flex-direction: column;
         justify-content: space-evenly;
+        display: block;
     }
     /* #landscape-screen {
         display: flex;
