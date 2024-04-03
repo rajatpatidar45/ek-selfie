@@ -629,8 +629,7 @@ body {
 }
 
 .proximus-section {
-    /* background-image: var(--welcome-background-image) !important; */
-    background-image: url(/storage/image/4b0LdqqFs7snj4ohjDLtMDFRLx1mA7ZWOQZQhQYM.jpg), linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75));
+    background-image: var(--welcome-background-image) !important;
 }
 
 .WelcomeScreen .welcome-button-div {
