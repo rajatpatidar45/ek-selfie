@@ -1,0 +1,80 @@
+import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { type ArtistModel } from '../HOC/withArtists'
+
+import { FunFactors, PageRoutes } from '../models/RootEnum'
+import { useTranslation } from 'react-i18next'
+import { FieldState } from '../redux/slices/FieldSlice'
+import Fields from '../components/field/Fields'
+import { Locals } from '../helpers/Storage'
+import { withFields } from '../HOC/withFields'
+import { Loader } from '../components/common/Loader'
+
+const Registration = ({
+    fieldState,
+    app_registration_required
+}: {fieldState: FieldState} & ArtistModel ) => {
+    const navigate = useNavigate()
+    const [isLoading, setLoading] = useState(false)
+    const { t } = useTranslation();
+
+    useEffect(() => {
+		setLoading(fieldState?.loading ?? false)
+	}, [fieldState])
+
+    const Loading = <Loader text={t('registration.loading')} />
+
+    const handleSubmitForm = (replace = false) => {
+        const funfactor = localStorage.getItem(Locals.FUN_FACTOR);
+
+        if(funfactor === FunFactors.FILTER){
+            navigate(PageRoutes.FILTERS, { replace });
+        }else{
+            navigate(PageRoutes.CameraType, { replace });
+        }
+    }
+
+    useEffect(() => {
+        const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
+        if(registration_data){
+            handleSubmitForm(true)
+        }
+    }, [])
+
+    useEffect(() => {
+
+        const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
+        const registration_data_expire_at = localStorage.getItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
+        if (registration_data) {
+            const registration_data_parsed = JSON.parse(registration_data);
+            if (registration_data_parsed && registration_data_expire_at && (new Date().getTime() < Number(registration_data_expire_at))) {
+                handleSubmitForm(true)
+            }
+        }       
+    }, [app_registration_required, navigate])
+
+    return (
+        <section className="proximus-form-section">
+            <div className="container">
+                <div className="form-main-div">
+                    <div className="heading-div">
+                        <h3 className="heading head-color">{t('registration.title')}</h3>
+                        <div className="form-content-div my-3">
+                            <p className="content">
+                                {t('registration.description')}
+                            </p>
+                        </div>
+                    </div>
+                    <div className="form-section">
+                        {isLoading ? Loading :
+                            <Fields fields={fieldState.fields ?? []}
+                                handleSubmitForm={handleSubmitForm}
+                            />
+                        }
+                    </div>
+                </div>
+            </div>
+        </section>
+    )
+}
+export default withFields(Registration)

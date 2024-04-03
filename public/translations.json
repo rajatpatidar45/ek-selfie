@@ -1,0 +1,36 @@
+{
+  "nl": {
+    "launch": {
+      "title": "proximus"
+    },
+    "choose_artist": {
+      "selection_title": "MET WIE CA JIJ OP DE FOTO?"
+    },
+    "registration": {
+      "regis_title": "VUL UW GEGEVENS IN",
+      "fields_name_label": "Naam",
+      "fields_name_placeholder": "Begin met typen...",
+      "fields_email_label": "E-mail",
+      "fields_email_placeholder": "Begin met typen...",
+      "fields_phone_label": "Telefoon",
+      "fields_phone_placeholder": "Begin met typen...",
+      "errors_already_used_email": "please use different email",
+      "errors_already_used_name": "name already used",
+      "errors_already_used_phone": "phone no already used",
+      "errors_invalid_email": "please use valid email",
+      "errors_invalid_name": "Please use valid name",
+      "errors_invalid_phone": "please use valid phone no",
+      "constraints.name": "name should be in range $_min_ to $_max_ ",
+      "submit_button": "Volgende"
+    },
+    "preview": {
+      "title": "TEVREDEN MET UW FOTO?",
+      "accept": "Ja, opslaan",
+      "cancle": "Nee, opnieuw"
+    },
+    "thankyou": {
+      "title": "FOTO OPGESLAGEN,DEEL HEM ONLINE!",
+      "back_button": "Nog een foto maken"
+    }
+  }
+}

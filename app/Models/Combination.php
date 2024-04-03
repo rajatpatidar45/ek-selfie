@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Combination extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['combination_name', 'asset_type', 'asset_path', 'capture_second', 'hand_type', 'team_id'];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var array<int, string>
+     */
+    protected $hidden = [
+        'created_at',
+        'updated_at',
+    ];
+
+    public function players()
+    {
+        return $this->belongsToMany(Artist::class, 'model_meta', 'model_id', 'value')->where(['key' => 'players', 'model_type' => get_class($this)]);
+    }
+
+    public function team()
+    {
+        return $this->belongsTo(Team::class);
+    }
+}

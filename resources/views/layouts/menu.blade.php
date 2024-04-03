@@ -1,0 +1,71 @@
+<!-- need to remove -->
+<li class="nav-item">
+    <a href="{{ route('users.index') }}"
+        class="nav-link {{ in_array(Route::currentRouteName(), ['users.index']) ? 'active' : '' }}">
+        <i class="nav-icon  fas fa-user-friends"></i>
+        <p>Users</p>
+    </a>
+</li>
+<li class="nav-item">
+    <a href="{{ route('artists.index') }}"
+        class="nav-link {{ strpos(Route::currentRouteName(), 'artist') !== false ? 'active' : '' }}">
+        <i class="nav-icon fas fa-user-friends"></i>
+        <p>Persons</p>
+    </a>
+</li>
+<li class="nav-item">
+    <a href="{{ route('filters.index') }}"
+        class="nav-link {{ in_array(Route::currentRouteName(), ['filters.index', 'filters.create', 'filters.view']) ? 'active' : '' }}">
+        <i class="nav-icon fas fa-mask"></i>
+        <p>Filters</p>
+    </a>
+</li>
+<li class="nav-item">
+    <a href="{{ route('admins.index') }}"
+        class="nav-link {{ in_array(Route::currentRouteName(), ['admins.index']) ? 'active' : '' }}">
+        <i class="nav-icon fas fa-user-cog"></i>
+        <p>Admins</p>
+    </a>
+</li>
+<li class="nav-item">
+    <a href="{{ route('app_settings') }}"
+        class="nav-link {{ in_array(Route::currentRouteName(), ['app_settings']) ? 'active' : '' }}">
+        <i class="nav-icon fas fa-gear"></i>
+        <p>App Settings</p>
+    </a>
+</li>
+
+@php
+    $is_team_enabled = \App\Utils\Helpers::GetSetting('app_team_enabled');
+@endphp
+
+@if ($is_team_enabled == 1)
+    <li class="nav-item">
+        <a href="{{ route('teams.index') }}"
+            class="nav-link {{ strpos(Route::currentRouteName(), 'team') !== false ? 'active' : '' }}">
+            <i class="nav-icon fas fa-users"></i>
+            <p>Teams</p>
+        </a>
+    </li>
+@endif
+
+<li class="nav-item">
+    <a href="{{ route('combinations.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'combination') !== false ? 'active' : '' }}">
+        <i class="nav-icon fas fa-film"></i>
+        <p>Combinations</p>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="{{ route('gallery') }}"
+        class="nav-link {{ in_array(Route::currentRouteName(), ['gallery']) ? 'active' : '' }}">
+        <i class="nav-icon fas fa-image"></i>
+        <p>Gallery</p>
+    </a>
+</li>
+<li class="nav-item">
+    <a href="{{ route('zip') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['zip']) ? 'active' : '' }}">
+        <i class="nav-icon fas fa-archive"></i>
+        <p>Images Zip</p>
+    </a>
+</li>

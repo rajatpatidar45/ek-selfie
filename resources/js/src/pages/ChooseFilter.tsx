@@ -1,0 +1,104 @@
+import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next';
+
+import BackArrow from '../components/common/BackArrow'
+import CheckPlayer from '../components/common/CheckPlayer'
+import { type ArtistModel } from '../HOC/withArtists'
+import { withFilters } from '../HOC/withFilters'
+import { Loader } from '../components/common/Loader'
+import { useAppSettings } from '../hooks/useAppSettings'
+import { PageRoutes } from '../models/RootEnum'
+import { Artist } from '../models/Artist'
+import { FilterState } from '../redux/slices/FilterSlice';
+import { Filter } from '../interface/FilterServiceInterface';
+import { Utils } from '../utils/Utils';
+
+const ChooseFilter = ({
+	filterState,
+	saveSelectedArtist,
+}: { filterState?: FilterState } & ArtistModel) => {
+	// const { translation } = useTranslation()
+	const navigate = useNavigate()
+	const { appSettings } = useAppSettings()
+	const { t, i18n } = useTranslation();
+
+	const [isLoading, setLoading] = useState(false)
+	const [selectedFilter, setSelectedFilter] = useState<Filter>()
+
+	useEffect(() => {
+		setLoading(filterState?.loading ?? false)
+	}, [filterState])
+
+	const Loading = <Loader text={t('choose_filter.loading')} />
+	// const hasOneFilter = !isLoading && filterState?.filters?.length === 1;
+
+	// useEffect(() => {
+	// 	// If there is only one artist, automatically redirect to live view
+	// 	if (hasOneFilter) {
+	// 		const singleFilter = filterState?.filters[0];
+	// 		// saveSelectedArtist && saveSelectedArtist(singleFilter);
+	// 		if (appSettings?.app_registration_required === '1') {
+	// 			navigate(PageRoutes.Registration.replace(':locale', i18n.resolvedLanguage))
+	// 		} else {
+	// 			navigate(PageRoutes.Liveview.replace(':locale', i18n.resolvedLanguage));
+	// 		}
+	// 	}
+	// }, [hasOneFilter, filterState, appSettings, navigate, saveSelectedArtist]);
+
+	const handleGoToNext = () => {
+		localStorage.setItem('selectedFilter', JSON.stringify(selectedFilter));
+		navigate(PageRoutes.FILTERS_CAMERA);
+	}
+
+	return (
+		<section className="proximus-form-section">
+			<div className="arrow">
+				<BackArrow onClick={() => alert()} />
+			</div>
+			<div className="container">
+				<div className="question-section">
+					<h3 className="question">Selecteer je filter</h3>
+				</div>
+				{isLoading ? Loading :
+					<div className="players-section height-auto">
+						{ filterState?.filters?.map((a, i) => (
+							<div key={`filter_${a.id}`}
+								className={`players-div text-center ${selectedFilter?.id == a?.id ? 'selected' : ''}`}
+								onClick={() => {
+									if(selectedFilter?.id == a?.id){
+										setSelectedFilter(null)
+									}else{
+										setSelectedFilter(a)
+									}
+								}}
+							>
+								<img
+									src={Utils.getImagePath(selectedFilter?.id == a?.id ? (a.background_thumbnail ?? a.thumbnail) : a.thumbnail)}
+									alt=""
+									className={`player-img`}
+								/>
+
+								<CheckPlayer />
+								<div className="head-div">
+									<p className="player-head">Kevin De Bruyne</p>
+								</div>
+							</div>
+						))}
+					</div>
+				}
+				{selectedFilter?.id &&
+					<div className="player-btn filter-btn d-flex position-fixed bottom-0 my-5">
+						<button type="button"
+							onClick={handleGoToNext}
+							className="main-btn"
+							style={{ width: '180px', margin: '0 auto'}}
+						>{t('choose_filter.take_photo')}</button>
+					</div>
+				}
+			</div>
+		</section>
+	)
+}
+
+export default withFilters(ChooseFilter)

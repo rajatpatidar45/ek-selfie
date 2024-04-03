@@ -1,0 +1,11 @@
+import { injectable } from 'inversify'
+import { ArtistApi } from '../Apis/PROXClient'
+import type { ArtistService } from './ArtistService'
+import type { Artist } from '../models/Artist'
+
+@injectable()
+export class ArtistServiceImpl implements ArtistService {
+  getArtists(): Promise<Array<Artist>> {
+    return ArtistApi.getArtist().then((data) => Promise.resolve(data.data!))
+  }
+}

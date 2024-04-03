@@ -1,0 +1,54 @@
+[
+    {
+        "id": 1,
+        "name": {
+            "en" : "First name",
+            "nl" : "Voornaam"
+        },
+        "slug": "first_name",
+        "field_type": "string",
+        "group" : "Personal information",
+        "field_options" : []
+    },
+    {
+        "id": 2,
+        "name": {
+            "en" : "Last name",
+            "nl" : "Achternaam"
+        },
+        "slug": "last_name",
+        "field_type": "string",
+        "group" : "Personal information",
+        "field_options" : []
+    },
+    {
+        "id": 3,
+        "name": {
+            "en" : "Gender",
+            "nl" : "Geslacht"
+        },
+        "slug": "gender",
+        "field_type": "radio",
+        "group" : "Personal information",
+        "field_options" : []
+    },
+    {
+        "id": 4,
+        "name": {
+            "en" : "I agree to your privacy policy",
+            "nl" : "Ik ga akkoord met uw privacybeleid"
+        },
+        "slug": "opt_in",
+        "field_type": "checkbox",
+        "group" : "Personal information",
+        "field_options" : [
+            {
+                "id" : 1,
+                "value" : {
+                    "en" :"I agree to your privacy policy",
+                    "nl" : "Ik ga akkoord met uw privacybeleid"
+                }
+            }
+        ]
+    }
+]

@@ -1,0 +1,23 @@
+[
+    {
+        "id": 1,
+        "name": "Sun glass 1",
+        "thumbnail": "/storage/filters/thumbnail/S0BlHJ8EO1BmBHMenay0GstCte9z8TzFmuSqrEAP.png",
+        "background_thumbnail": "/storage/filters/thumbnail/S0BlHJ8EO1BmBHMenay0GstCte9z8TzFmuSqrEAP.png",
+        "deepar_file" : "/storage/filters/deepar_file/S0BlHJ8EO1BmBHMenay0GstCte9z8TzFmuSqrEAP.png"
+    },
+    {
+        "id": 2,
+        "name": "Sun glass 2",
+        "thumbnail": "/storage/filters/thumbnail/S0BlHJ8EO1BmBHMenay0GstCte9z8TzFmuSqrEAP.png",
+        "background_thumbnail": "/storage/filters/thumbnail/S0BlHJ8EO1BmBHMenay0GstCte9z8TzFmuSqrEAP.png",
+        "deepar_file" : "/storage/filters/deepar_file/S0BlHJ8EO1BmBHMenay0GstCte9z8TzFmuSqrEAP.png"
+    },
+    {
+        "id": 3,
+        "name": "Sun glass 3",
+        "thumbnail": "/storage/filters/thumbnail/S0BlHJ8EO1BmBHMenay0GstCte9z8TzFmuSqrEAP.png",
+        "background_thumbnail": "/storage/filters/thumbnail/S0BlHJ8EO1BmBHMenay0GstCte9z8TzFmuSqrEAP.png",
+        "deepar_file" : "/storage/filters/deepar_file/S0BlHJ8EO1BmBHMenay0GstCte9z8TzFmuSqrEAP.png"
+    }
+]

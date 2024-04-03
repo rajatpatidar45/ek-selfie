@@ -1,0 +1,82 @@
+{
+  "loading": {
+    "camera_permission": "Toestemming camera controleren",
+    "loading_settings": "Instellingen laden",
+    "loading_translation": "Vertalingen laden",
+    "no_camera_on_device": "Apparaat heeft geen camera",
+    "camera_state": "Camerastatus controleren",
+    "reload_page_for_camera_access": "Herlaad alstublieft de pagina. Geef de camera toegang en schakel de camera in voor Safari/Chrome via Instellingen",
+    "refresh": "Vernieuwen"
+  },
+  "language": {
+      "title": "Selecteer uw taal.",
+      "lang_nl": "Nederlands",
+      "lang_fr": "Français",
+      "lang_en": "English"
+  },
+  "funfactor": {
+    "title": "Kies je funfactor",
+    "with_photo" : "Op de foto met",
+    "with_filter" : "Supporter Filter"
+  },
+  "team": {
+    "title": "Kies je team"
+  },
+  "launch": {
+    "title": "proximus",
+    "desktop_not_support_msg": "Mobile only"
+  },
+  "choose_artist": {
+    "loading" : "Spelers laden...",
+    "portrait_title": "Met wie ga je op de foto? Selecteer 1 tot 4 spelers",
+    "selfie_title": "Met wie ga je op de foto?",
+    "artist_loading": "Artiest ophalen",
+    "confirm" : "Bevestigen",
+    "take_photo": "Foto nemen"
+  },
+  "choose_filter": {
+    "title": "Selecteer je filter",
+    "take_photo": "Foto nemen",
+    "loading" : "Filters laden..."
+  },
+  "registration": {
+    "loading" : "Bezig met laden...",
+    "title": "Vul je gegevens in om verder te gaan",
+    "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab atque cupiditate",
+    "fields_name_label": "Naam",
+    "fields_name_placeholder": "Naam",
+    "fields_first_name_placeholder": "Voornaam",
+    "fields_email_label": "E-mail",
+    "fields_email_placeholder": "E-mail",
+    "fields_phone_label": "Telefoon",
+    "fields_phone_placeholder": "Begin met typen...",
+    "fields_check_box_label": "Ik wens me in te schrijven voor de nieuwsbrief van de MIVB om op de hoogte te zijn van het netnieuws en verdere wedstrijden.",
+    "errors_already_used_email": "please use different email",
+    "errors_already_used_name": "name already used",
+    "errors_already_used_phone": "phone no already used",
+    "errors_invalid_email": "e-mailveld is verplicht",
+    "errors_invalid_name": "naamveld is verplicht",
+    "errors_invalid_first_name": "Voer een geldige voornaam in",
+    "errors_invalid_phone": "please enter valid phone number",
+    "errors_required_opt_in": "dit veld is verplicht",
+    "constraints.name": "name should be in range $_min_ to $_max_ ",
+    "submit_button": "Volgende"
+  },
+  "camera_type": {
+    "title" : "Kies je camera"
+  },
+  "preview": {
+    "title": "Tevreden met je foto?",
+    "accept": "Ja, opslaan",
+    "cancel": "Nee, opnieuw",
+      "uploading": "Uploaden",
+      "downloading": "downloaden"
+  },
+  "thankyou": {
+    "title": "Foto opgeslagen. Deel je foto online!",
+    "back_button": "Nog een foto maken",
+    "share":"Deel",
+    "share_it_online": "Deel hem online"
+  }
+}
+

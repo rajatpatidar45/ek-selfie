@@ -1,0 +1,32 @@
+[
+    {
+        "id": 1,
+        "name": "Stromae",
+        "thumbnail": "/images/assets/artists/Stromae.png"
+    },
+	{
+		"id": 2,
+		"name": "Camille",
+		"thumbnail": "/images/assets/artists/Camille.png"
+	},
+	{
+		"id": 3,
+		"name": "Angèle",
+		"thumbnail": "/images/assets/artists/Angèle.png"
+	},
+	{
+		"id": 4,
+		"name": "Mete",
+		"thumbnail": "/images/assets/artists/Stromae.png"
+	},
+	{
+		"id": 5,
+		"name": "Mete",
+		"thumbnail": "/images/assets/artists/Stromae.png"
+	},
+	{
+		"id": 6,
+		"name": "Mete",
+		"thumbnail": "/images/assets/artists/Stromae.png"
+	}
+]

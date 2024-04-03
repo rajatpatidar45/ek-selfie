@@ -1,0 +1,253 @@
+[
+	{
+		"id": 5,
+		"name": "Alex Agnew",
+		"thumbnail": "/images/assets/artists/alex-agnew/Alex-1.png",
+		"fullimage": "/images/assets/artists/alex-agnew/Alex-1.png",
+		"assets": [
+			{
+				"id": 5,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-1.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-1.png",
+				"facingmode":"environment"
+			},
+			{
+				"id": 6,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-2.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-2.png"
+			},
+			{
+				"id": 7,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-3.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-3.png",
+				"facingmode":"environment"
+			},
+			{
+				"id": 8,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-4.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-4.png",
+				"facingmode":"environment"
+			},
+			{
+				"id": 9,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-5.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-5.png",
+				"facingmode":"environment"
+			},
+			{
+				"id": 10,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-5b.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-5b.png"
+			},
+			{
+				"id": 11,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-6.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-6.png"
+			},
+			{
+				"id": 12,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-7.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-7.png"
+			},
+			{
+				"id": 13,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-7b.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-7b.png"
+			},
+			{
+				"id": 14,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-8.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-8.png"
+			},
+			{
+				"id": 15,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-8b.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-8b.png"
+			},
+			{
+				"id": 16,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-9.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-9.png"
+			},
+			{
+				"id": 17,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-10.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-10.png"
+			},
+			{
+				"id": 18,
+				"thumbnail": "/images/assets/artists/alex-agnew/Alex-11.png",
+				"fullimage": "/images/assets/artists/alex-agnew/Alex-11.png"
+			}
+		]
+	},
+	{
+		"id": 6,
+		"name": "Metejoor",
+		"thumbnail": "/images/assets/artists/metejoor/Metejoor-1.png",
+		"fullimage": "/images/assets/artists/metejoor/Metejoor-1.png",
+		"assets": [
+			{
+				"id": 1,
+				"thumbnail": "/images/assets/artists/metejoor/Metejoor-1.png",
+				"fullimage": "/images/assets/artists/metejoor/Metejoor-1.png"
+			},
+			{
+				"id": 1,
+				"thumbnail": "/images/assets/artists/metejoor/Metejoor-2.png",
+				"fullimage": "/images/assets/artists/metejoor/Metejoor-2.png"
+			},
+			{
+				"id": 1,
+				"thumbnail": "/images/assets/artists/metejoor/Metejoor-3.png",
+				"fullimage": "/images/assets/artists/metejoor/Metejoor-3.png"
+			},
+			{
+				"id": 1,
+				"thumbnail": "/images/assets/artists/metejoor/Metejoor-4.png",
+				"fullimage": "/images/assets/artists/metejoor/Metejoor-4.png"
+			},
+			{
+				"id": 1,
+				"thumbnail": "/images/assets/artists/metejoor/Metejoor-5.png",
+				"fullimage": "/images/assets/artists/metejoor/Metejoor-5.png"
+			},
+			{
+				"id": 1,
+				"thumbnail": "/images/assets/artists/metejoor/Metejoor-6.png",
+				"fullimage": "/images/assets/artists/metejoor/Metejoor-6.png"
+			},
+			{
+				"id": 1,
+				"thumbnail": "/images/assets/artists/metejoor/Metejoor-7.png",
+				"fullimage": "/images/assets/artists/metejoor/Metejoor-7.png"
+			},
+			{
+				"id": 1,
+				"thumbnail": "/images/assets/artists/metejoor/Metejoor-8.png",
+				"fullimage": "/images/assets/artists/metejoor/Metejoor-8.png"
+			}
+		]
+	},
+    {
+        "id": 10,
+        "name": "Natalia",
+        "thumbnail": "/images/assets/artists/Natalia-thumb.jpeg",
+        "fullimage": "/images/assets/artists/Natalia-thumb.jpeg",
+        "assets": [
+            {
+                "id": 1,
+                "thumbnail": "/images/assets/artists/natalia/Natalia-1.png",
+                "fullimage": "/images/assets/artists/natalia/Natalia-1.png"
+            },
+            {
+                "id": 2,
+                "thumbnail": "/images/assets/artists/natalia/Natalia-2.png",
+                "fullimage": "/images/assets/artists/natalia/Natalia-2.png"
+            },
+            {
+                "id": 3,
+                "thumbnail": "/images/assets/artists/natalia/Natalia-3.png",
+                "fullimage": "/images/assets/artists/natalia/Natalia-3.png"
+            },
+            {
+                "id": 4,
+                "thumbnail": "/images/assets/artists/natalia/Natalia-4.png",
+                "fullimage": "/images/assets/artists/natalia/Natalia-4.png"
+            },
+            {
+                "id": 5,
+                "thumbnail": "/images/assets/artists/natalia/Natalia-5.png",
+                "fullimage": "/images/assets/artists/natalia/Natalia-5.png"
+            },
+            {
+                "id": 6,
+                "thumbnail": "/images/assets/artists/natalia/Natalia-6.png",
+                "fullimage": "/images/assets/artists/natalia/Natalia-6.png"
+            },
+            {
+                "id": 7,
+                "thumbnail": "/images/assets/artists/natalia/Natalia-7.png",
+                "fullimage": "/images/assets/artists/natalia/Natalia-7.png"
+            }
+        ]
+    },
+    {
+        "id": 1,
+        "name": "Stromae",
+        "thumbnail": "/images/assets/artists/Stromae.png",
+        "fullimage": "/images/assets/artists/Stromae.png",
+        "assets": [
+            {
+                "id": 1,
+                "thumbnail": "/images/assets/artists/Stromae.png",
+                "fullimage": "/images/assets/artists/Stromae.png"
+            }
+        ]
+    },
+	{
+		"id": 2,
+		"name": "Camille",
+		"thumbnail": "/images/assets/artists/Camille.png",
+		"fullimage": "/images/assets/artists/Camille.png",
+		"assets": [
+			{
+				"id": 2,
+				"thumbnail": "/images/assets/artists/Camille.png",
+				"fullimage": "/images/assets/artists/Camille.png"
+			}
+		]
+	},
+	{
+		"id": 3,
+		"name": "Angèle",
+		"thumbnail": "/images/assets/artists/Angèle.png",
+		"fullimage": "/images/assets/artists/Angèle.png",
+		"assets": [
+			{
+				"id": 3,
+				"thumbnail": "/images/assets/artists/Angèle.png",
+				"fullimage": "/images/assets/artists/Angèle.png"
+			}
+		]
+	},
+	{
+		"id": 4,
+		"name": "Mete",
+		"thumbnail": "/images/assets/artists/Stromae.png",
+		"fullimage": "/images/assets/artists/Stromae.png",
+		"assets": [
+			{
+				"id": 4,
+				"thumbnail": "/images/assets/artists/Metejoor.png",
+				"fullimage": "/images/assets/artists/Metejoor.png"
+			}
+		]
+	},
+	{
+		"id": 7,
+		"name": "Mete",
+		"thumbnail": "/images/assets/artists/Stromae.png",
+		"fullimage": "/images/assets/artists/Stromae.png",
+		"assets": [
+			{
+				"id": 4,
+				"thumbnail": "/images/assets/artists/Metejoor.png",
+				"fullimage": "/images/assets/artists/Metejoor.png"
+			}
+		]
+	},
+	{
+		"id": 8,
+		"name": "Mete",
+		"thumbnail": "/images/assets/artists/Stromae.png",
+		"fullimage": "/images/assets/artists/Stromae.png",
+		"assets": [
+			{
+				"id": 4,
+				"thumbnail": "/images/assets/artists/Metejoor.png",
+				"fullimage": "/images/assets/artists/Metejoor.png"
+			}
+		]
+	}
+]

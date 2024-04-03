@@ -1,0 +1,179 @@
+/* eslint-disable */
+import _ from 'lodash'
+import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { CameraState, useCamera } from '../hooks/useCamera'
+import { Utils } from '../utils/Utils'
+import { SplashPage } from './SplashPage'
+import { useAppSettings } from '../hooks/useAppSettings'
+import { type ArtistModel } from '../HOC/withArtists'
+import { type FrameSize, useWindowSize } from '../hooks/useWidnowSize'
+import { type ArtistState } from '../redux/slices/ArtistSlice'
+import { useTranslation } from 'react-i18next';
+import * as deepar from 'deepar'
+import { withFilters } from '../HOC/withFilters'
+import { Filter } from '../interface/FilterServiceInterface'
+import LogoHeader from '../components/common/LogoHeader'
+import CapturePictureActions from '../components/CapturePictureActions'
+import DeepARCompo from '../components/DeepARCompo'
+import { useDispatch } from 'react-redux'
+import { getSendImageDataMethod } from '../redux/action/Action'
+import { toast } from 'react-toastify'
+import { Locals } from '../helpers/Storage'
+
+const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
+
+  const { cameraState } = useCamera()
+  const navigate = useNavigate()
+  const dispatch:any = useDispatch()
+
+  const { height, width, originalHeight, originalWidth, frameWidth,frameHeight } = useWindowSize()
+  const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight })
+  
+  const [capturedUrl, setCapturedUrl] = useState<string>('')
+  const [uploadResponse, setUploadResponse] = useState<any>(null)
+
+  const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
+    CameraState.INACTIVE,
+  )
+  
+  const { t, i18n } = useTranslation();
+  const [error, setError] = useState<Error | undefined>(undefined)
+
+  const localStorageSelectedFilter = localStorage.getItem('selectedFilter');
+  const [selectedFilter, setSelectedFilter] = useState<Filter>(localStorageSelectedFilter ? JSON.parse(localStorageSelectedFilter) : null)
+
+  const appSettingsState = useAppSettings()
+
+  useEffect(() => {
+    setCameraPermission(cameraState)
+  }, [cameraState])
+
+  useEffect(() => {
+    setFrame({ width, height, originalWidth, originalHeight, frameHeight, frameWidth})
+  }, [height, width, originalWidth, originalHeight])
+
+  const capture = React.useCallback(async (start, end) => {
+      start && start()
+
+    const imageSrc = await window.deepARVar.takeScreenshot()
+
+    const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
+    setCapturedUrl(capturedUrl);
+  }, [navigate, frame])
+
+  const divHeight: React.CSSProperties = {
+    height: window.innerHeight,
+  }
+  
+  const NoPermissionView = (
+    <div className='no-camera-preview justify-content-center' style={divHeight}>
+      <p className='text-center pl-2 pr-2'>
+        {t('loading.reload_page_for_camera_access')}
+        <span style={{ color: 'red' }}>
+          {error ? " " + error.message : null}
+        </span>
+      </p>
+      <button style={{ zIndex: 100 }}
+        onClick={() => { window.location.reload() }}
+        className='btn btn_submit'
+      >
+        {t('loading.refresh')}
+      </button>
+    </div>
+  )
+  useEffect(() => {
+    if (error) {
+      setCameraPermission(CameraState.EXCEPTION)
+    }
+  }, [error])
+
+  //```````````````````````````````````````````````````//
+ //-------------Face mask Effect start----------------//
+//___________________________________________________//
+
+  const FaceEffect= () => {
+
+    const initFunction = async function() {
+    if(!window.deepARVar){
+      window.deepARVar = await deepar.initialize({
+        licenseKey: '6d4ae486d8f4841813846fe3a0062528d922a92e984abad44e38254d4c10dcba53d2caf1c43bf719',
+        previewElement: document.querySelector('#deepar-div'),
+        effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
+        // effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
+        // effect: '/1711713327', //unComment that line When both projects run on same IP
+      });
+    }
+    }
+
+    useEffect(() => {
+        initFunction()
+
+        return () => {
+          if (window.deepARVar) {
+            window.deepARVar.shutdown();
+          }
+        }
+    },[])
+    
+    return null;
+  }
+
+  let component = NoPermissionView
+  if (cameraPermission === CameraState.ACTIVE) {
+    // component = <DeepARComponent ref={DeepARComponentRef} sendImage={(res) => {
+    //     capture(res, () => {
+    //         setSelectedImageLoaded(false)
+    //     }, () => {
+    //         setSelectedImageLoaded(true)
+    //     })
+    //   }} />
+
+    component = <div></div>
+    
+  } else if (cameraPermission === CameraState.CHECKING) {
+    component = <SplashPage isAnimating={true} label={t('loading.camera_state')} color={'white'} logo={appSettingsState.appSettings?.main_logo} />
+  } else {
+    component = NoPermissionView
+  }
+  return (
+    <section className="proximus-photo-section live-view-page">
+			<LogoHeader showBackIcon />
+			<div className="photo-video-section">
+				<div className="ph-vd-div position-relative">
+          <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: '100%', objectFit: 'cover', height: frameHeight }}>
+          </div>
+					{ FaceEffect() }
+
+					{capturedUrl.length > 0 &&
+						<div className="captured-img-wrapper">
+							<img src={capturedUrl} className="captured-img"/>
+						</div>
+					}
+				</div>
+			</div>
+      {capturedUrl.length === 0 ?
+        <div className="photo-tool-section flex-column">
+          <span className="sutter-div">
+            <button className="btn p-0" type='button' onClick={() => {
+              capture(() => {}, () => {})
+            }}>
+              <img
+                className="sutter-img"
+                src="/front/assets/img/shutter-button.svg"
+                alt=""
+              />
+            </button>
+          </span>
+          <span className="sutter-content">NEED DE FOTO</span>
+        </div>
+        :
+			  <CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={() => {
+          setCapturedUrl("")
+          setUploadResponse(null)
+        }} />
+      }
+		</section>
+  )
+}
+export default withFilters(FilterCameraPage)

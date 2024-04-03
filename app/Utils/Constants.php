@@ -1,0 +1,53 @@
+<?php
+
+
+namespace App\Utils;
+
+
+class Constants
+{
+    const APP_SETTINGS_CSS = "app_css";
+    const APP_SETTINGS_TRANSLATION_URL = "translation_url";
+    const APP_SETTINGS_MAIN_LOGO = "main_logo";
+    const APP_SETTINGS_SECOND_LOGO = "second_logo";
+    const APP_SETTINGS_APP_BACKGROUND_COLOR = "app_background_color";
+    const APP_SETTINGS_APP_BACKGROUND_IMAGE = "app_background_image";
+    const APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE = "app_welcome_background_image";
+    const APP_SETTINGS_PRIMARY_COLOR = "app_primary_color";
+    const APP_SETTINGS_SECONDARY_COLOR = "app_secondary_color";
+    const APP_SETTINGS_REGISTRATION_REQUIRED = "app_registration_required";
+    const APP_SETTINGS_BACKGROUND_GREDIENT_COLOR = 'background_gradient_color';
+    const APP_SETTINGS_BUTTON_TEXT_COLOR = 'button_text_color';
+    const APP_SETTINGS_BUTTON_BACKGROUND_COLOR = 'button_background_color';
+
+    /**Artist */
+    const ARTIST_IMAGES = "artist_images";
+    const ARTIST_THUMBNAIL = "artist_thumbnail";
+    const ARTIST_FULL_IMAGE = "artist_thumbnail";
+    const ARTIST_NAME = "artist_name";
+    const ARTIST_ACTIVE = "artist_is_active";
+    const ARTIST_FACINGMODE = "facingmode";
+
+    /**Admin */
+    const USER_NAME = "name";
+    const USER_FIRST_NAME = "first_name";
+    const USER_OPT_IN = "opt_in";
+    const USER_EMAIL = "email";
+    const USER_PASSWORD = "password";
+    const USER_REPEAT_PASSWORD = "password_confirmation";
+    const START_DATE = "start_date";
+    const END_DATE = "end_date";
+    const SEARCH_USER_ID = "user_name";
+
+    const ROLE_USER = "user";
+    const ROLE_ADMIN = "admin";
+    const ROLES = [Constants::ROLE_USER, Constants::ROLE_ADMIN];
+    const LANGUAGES = [
+          'en'=>'English',
+          'fr'=>'French',
+          'nl'=>'Netherlands'
+    ]; 
+    const LANGUAGES_SELECT = "locale";
+
+   
+}

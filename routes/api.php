@@ -1,0 +1,47 @@
+<?php
+
+
+use App\Http\Controllers\Api\AppSettingsController;
+use App\Http\Controllers\Api\ArtistApiController;
+use App\Http\Controllers\Api\ImageUploadController;
+use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\CombinationController;
+use App\Http\Controllers\FilterController;
+use App\Http\Controllers\TeamController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| is assigned the "api" middleware group. Enjoy building your API!
+|
+*/
+
+Route::post('upload', [ImageUploadController::class, "upload"]);
+Route::get('app_settings', [AppSettingsController::class, "index"]);
+
+Route::get('artists', [ArtistApiController::class, "index"]);
+Route::get('artists/get-combination', [CombinationController::class, "getCombination"]);
+
+Route::get('artists/{artist}', [ArtistApiController::class, "show"]);
+
+
+Route::get('combinations', [CombinationController::class, "getApiCombinations"]);
+
+Route::get('teams', [TeamController::class, "getApiTeams"]);
+Route::get('filters', [FilterController::class, "getApiFilters"]);
+
+Route::middleware('auth:sanctum')->group( function () {
+    Route::get('artists/search', [ArtistApiController::class, "search"]);
+    Route::post('artists', [ArtistApiController::class, "store"]);
+    Route::delete('artists/{artist}', [ArtistApiController::class, "destroy"]);
+    Route::patch('artists/{artist}', [ArtistApiController::class, "update"]);
+});
+
+Route::post('register', [UserController::class, "register"]);
+Route::post('login', [UserController::class, "login"]);

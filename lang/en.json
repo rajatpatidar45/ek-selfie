@@ -1,0 +1,81 @@
+{
+  "loading": {
+    "camera_permission": "Checking Camera permission",
+    "loading_settings": "Loading Settings",
+    "loading_translation": "Loading Translations",
+    "no_camera_on_device": "Device Do Not Have Camera",
+    "camera_state": "Checking Camera State",
+    "reload_page_for_camera_access": "Please Reload The Page. Allow The Camera Access And Enable Camera For Safari/Chrome From Settings",
+    "refresh": "Refresh"
+  },
+  "language": {
+    "title": "Choose your language",
+    "lang_nl": "Nederlands",
+    "lang_fr": "Français",
+    "lang_en": "English"
+  },
+  "funfactor": {
+    "title": "Choose your fun factor",
+    "with_photo" : "In the photo with...",
+    "with_filter" : "Supporter Filter"
+  },
+  "team": {
+    "title": "Choose your team"
+  },
+  "launch": {
+    "title": "proximus",
+    "desktop_not_support_msg": "Mobile only"
+  },
+  "choose_artist": {
+    "loading" : "Loading players...",
+    "portrait_title": "Who do you want to take a photo with? Select 1 to 4 players",
+    "selfie_title": "Who do you want to take a photo with?",
+    "artist_loading": "Fetching artist",
+    "confirm" : "Confirm",
+    "take_photo": "Take photo"
+  },
+  "choose_filter": {
+    "title": "Select your filter",
+    "take_photo": "Take photo",
+    "loading" : "Loading filters..."
+  },
+  "registration": {
+    "loading" : "Loading...",
+    "title": "Fill in your details to continue",
+    "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab atque cupiditate",
+    "fields_name_label": "Name",
+    "fields_name_placeholder": "Name",
+    "fields_first_name_placeholder": "First name",
+    "fields_email_label": "Email",
+    "fields_email_placeholder": "E-mail",
+    "fields_phone_label": "Phone",
+    "fields_phone_placeholder": "Start typing...",
+    "fields_check_box_label": "I would like to subscribe to the STIB newsletter to be informed of network information and upcoming competitions",
+    "errors_already_used_email": "Please use a different email",
+    "errors_already_used_name": "Name already used",
+    "errors_already_used_phone": "Phone number already used",
+    "errors_invalid_email": "Please enter a valid email",
+    "errors_invalid_name": "Please enter a valid name",
+    "errors_invalid_first_name": "Please enter a valid first name",
+    "errors_invalid_phone": "Please enter a valid phone number",
+    "errors_required_opt_in": "This field is required",
+    "constraints.name": "Name should be in the range of $_min_ to $_max_ characters",
+    "submit_button": "Next"
+  },
+  "camera_type": {
+    "title" : "Choose your camera"
+  },
+  "preview": {
+    "title": "Are you satisfied with your photo?",
+    "accept": "Yes, save it",
+    "cancel": "No, retake",
+      "uploading": "Uploading",
+      "downloading": "Downloading"
+  },
+  "thankyou": {
+    "title": "Photo saved, share it online!",
+    "back_button": "Take another one",
+    "share":"share",
+    "share_it_online": "Share it online"
+  }
+}

@@ -1,0 +1,289 @@
+@extends('layouts.app')
+@push('page_css')
+    <style>
+        #gradient-preview {
+            width: 253px;
+            height: 460px;
+            background: linear-gradient(to right, red, blue);
+            margin-bottom: 10px;
+            max-width: 354px;
+        }
+
+        .color-input {
+            margin-bottom: 5px;
+        }
+
+        #opacity-range {
+            width: 200px;
+        }
+
+        .width-100 {
+            width: 100px;
+        }
+
+        #color-inputs-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        #gradient-container {
+            margin-top: 60px;
+        }
+
+        .remove-color {
+            position: absolute;
+            right: -12px;
+            top: -12px;
+            background: white !important;
+            border-radius: 50%;
+            height: 24px;
+            width: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid;
+            z-index: 1;
+        }
+
+        .transprarent-lg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    </style>
+@endpush
+@section('content')
+    @php
+        $linear_object = isset($settings['background_gradient_color']) ? $settings['background_gradient_color'] : ' ';
+        $result = str_replace(['(', ')', 'linear-gradient'], '', $linear_object);
+        $values = explode(',', $result);
+        if (count($values) > 0) {
+            $position = $values[0];
+            array_shift($values);
+            $colorsArray = str_replace(' ', '', $values);
+        }
+        $position_array = ['Left to Right' => 'to right', 'Top to Bottom' => 'to bottom', 'Right to Left' => 'to left', 'Bottom to Top' => 'to top'];
+        
+    @endphp
+    
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">App settings</div>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ route('app_settings.update') }}" enctype="multipart/form-data">
+                    @csrf
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card card-primary">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-4 text-center">
+                                            <x-select-image-component name="main_logo" url="{{$settings['main_logo'] ? $settings['main_logo'] : ''}}">
+                                                Main logo
+                                            </x-select-image-component>
+                                        </div>
+                                        <div class="col-4 text-center">
+                                            <x-select-image-component name="second_logo" url="{{$settings['second_logo'] ? $settings['second_logo'] : ''}}">
+                                                Second logo
+                                            </x-select-image-component>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
+                            <!-- /.card -->
+                            
+                            <div class="card card-secondary">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6 text-center">
+                                            <x-nine-by-sixteen-image name="app_background_image" url="{{$settings['app_background_image'] ? $settings['app_background_image'] : ''}}">
+                                                App background
+                                            </x-nine-by-sixteen-image>
+                                        </div>
+                                        <div class="col-6 text-center">
+                                            <x-nine-by-sixteen-image name="app_welcome_background_image" url="{{$settings['app_welcome_background_image'] ? $settings['app_welcome_background_image'] : ''}}">
+                                                App welcome background
+                                            </x-nine-by-sixteen-image>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
+                            <!-- /.card -->
+                        </div>
+                        <div class="col-6">
+                            <div class="card card-primary">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <div id="gradient-preview">
+                                                <img src="/images/artist-transparent.png" class="transprarent-lg">
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div id="gradient-container">
+                                                <div id="color-inputs-container" class="">
+                                                    @if ($colorsArray)
+                                                        @foreach ($colorsArray as $key => $color)
+                                                            @if ($key < 1)
+                                                                <div class="not-remove">
+                                                                    <input type="color" class="color-input" value="{{ $color }}" />
+                                                                </div>
+                                                            @else
+                                                                <div class="position-relative">
+                                                                    <span class="remove-color">
+                                                                        <i class="fa fa-close" style="font-size:18px;"></i>
+                                                                    </span>
+                                                                    <input type="color" class="color-input" value="{{ $color }}" />
+                                                                </div>
+                                                            @endif
+                                                        @endforeach
+                                                    @else
+                                                        <div class="">
+                                                            <input type="color" class="color-input" value="#ff0000">
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                                <div class="color-button justify-content-center align-items-center">
+                                                    <button id="add-color-input" type="button" class="theme-color btn mt-3 mb-2">
+                                                        Add Color
+                                                    </button>
+                                                </div>
+                                                <div id="gradient-position-container" class="d-flex mt-3 mb-3">
+                                                    <label for="gradient-position">Gradient Position:</label>
+                                                    <select id="gradient-position" class="form-control">
+                                                        @foreach ($position_array as $key => $value)
+                                                            <option value="{{ $value }}"
+                                                                @if ($position) {{ $value == $position ? 'selected' : '' }} @endif>
+                                                                {{ $key }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card card-secondary">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-lg-6 col-md-12">
+                                                    <x-color-component name="settings[app_primary_color]" value="{{ $settings['app_primary_color'] ?? null }}">
+                                                        Text color
+                                                    </x-color-component>
+
+                                                    <x-color-component name="settings[app_secondary_color]" value="{{ $settings['app_secondary_color'] ?? null }}">
+                                                        Secondary color
+                                                    </x-color-component>
+
+                                                    <x-color-component name="settings[button_text_color]" value="{{ $settings['button_text_color'] ?? null }}">
+                                                        Button text color
+                                                    </x-color-component>
+
+                                                    <x-color-component name="settings[button_background_color]" value="{{ $settings['button_background_color'] ?? null }}">
+                                                        Button background
+                                                    </x-color-component>                                                    
+
+                                                    <input type="hidden" id="hidden-background-color" name="settings[background_gradient_color]"/>
+                                                </div>
+                                                <div class="col-lg-6 col-md-12">
+                                                    {{-- App registraion start --}}
+                                                    <x-checkbox-component name="settings[app_registration_required]" checked="{{ isset($settings['app_registration_required']) && $settings['app_registration_required'] == 1 ? true : false }}">
+                                                        Registration
+                                                    </x-checkbox-component>
+                                                    {{-- App registration end --}}
+
+                                                    {{-- Team feature start --}}
+                                                    <x-checkbox-component name="settings[app_team_enabled]" checked="{{ isset($settings['app_team_enabled']) && $settings['app_team_enabled'] == 1 ? true : false }}">
+                                                        Team enabled
+                                                    </x-checkbox-component>
+                                                    {{-- Team feature end --}}
+
+                                                    <div class="form-group">
+                                                        <label>Registration data will expire after (In hours)</label>
+                                                        <input class="form-control" type="number" name="settings[registration_expire_after]" value="{{ $settings['registration_expire_after'] ?? ""}}" placeholder="Enter value in hours"  />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- /.card-body -->
+                                    </div>
+                                    <!-- /.card -->
+                                    <!-- /.card -->
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-center">
+                        <button class="main-btn width-100">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection
+@push('page_scripts')
+    <script>
+        $('#add-color-input').on('click', function() {
+            var $colorInput = $(
+                '<div class="position-relative"><span class="remove-color"><i class="fa fa-close" style = "font-size:18px; color:red;" > </i></span> <input type = "color" class = "color-input"> </div>'
+            );
+            setTimeout(() => {
+                updateGradientPreview();
+            }, 500);
+
+
+            $('#color-inputs-container').append($colorInput);
+            $colorInput.on('change', function() {
+                updateGradientPreview();
+            });
+        });
+
+        $('.color-input').on('change', function() {
+            updateGradientPreview();
+        });
+
+        $('#gradient-position').on('change', function() {
+            updateGradientPreview();
+        })
+
+        function updateGradientPreview() {
+            var colors = [];
+
+            $('.color-input').each(function() {
+                colors.push($(this).val());
+            });
+
+            if (colors.length === 1) {
+                colors.push(colors[0])
+            }
+
+            var gradientPosition = $('#gradient-position').val();
+            var gradientValue = 'linear-gradient(' + gradientPosition + ', ' + colors.join(', ') + ')';
+            // console.log(colors.toString());
+
+
+            $('#hidden-background-color').val(gradientValue);
+            $('#gradient-preview').css('background', gradientValue);
+        }
+        $(document).ready(function() {
+            updateGradientPreview();
+
+            $('body').on('click', '.remove-color', function() {
+
+                $(this).parent().remove();
+                updateGradientPreview();
+            });
+        })
+    </script>
+@endpush

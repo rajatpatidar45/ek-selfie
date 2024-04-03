@@ -1,0 +1,82 @@
+import React, { useEffect, useState } from 'react'
+import { FunFactors, PageRoutes } from "../models/RootEnum";
+import { useNavigate } from "react-router-dom";
+import { deviceOsType } from '../hooks/useDeviceType';
+import { useTranslation } from 'react-i18next';
+import LogoHeader from '../components/common/LogoHeader';
+import { Locals } from '../helpers/Storage';
+import { useAppSettings } from '../hooks/useAppSettings';
+
+export const ThankYouPage = () => {
+    const navigate = useNavigate()
+    const { t, i18n } = useTranslation();
+    const { appSettings } = useAppSettings();
+
+    const { isIOS } = deviceOsType()
+    const [image, setImage] = useState<string>("/images/folder-ios.png")
+
+    useEffect(() => {
+        setImage(isIOS ? '/images/folder-ios.png' : '/images/folder.png')
+    }, [isIOS])
+
+    const handleFunFactor = (factor: string) => {
+        localStorage.setItem(Locals.FUN_FACTOR, factor);
+        if(factor === FunFactors.PHOTO && appSettings?.app_team_enabled == "1"){
+            navigate(PageRoutes.TEAM)
+        }else{
+            navigate(PageRoutes.Registration)
+        }
+    }
+
+    return (
+        <section className="proximus-section-another">
+            <div className="container">
+                <LogoHeader />
+                <div className="upload-section">
+                    <div className="upload-content-div">
+                        <p className="upload-content text-center">
+                            {t('thankyou.title')}
+                        </p>
+                    </div>
+                    <div className="folder-div">
+                        <img src={image} alt="" className="img-fluid" />
+                    </div>
+                    <div className="upload-content-div">
+                        <p className="upload-content text-center">{t('thankyou.share_it_online')}</p>
+                    </div>
+                </div>
+                <div className="category-section mt-0 upload-category">
+                    <div className="cate-div" onClick={() => handleFunFactor(FunFactors.PHOTO)}>
+                        <a className="cate-img">
+                            <img
+                                src="/front/assets/img/with_filter.png"
+                                alt=""
+                                className="img-fluid category-img"
+                            />
+                        </a>
+                        <a
+                            className="main-btn secondary-btn up-btn"
+                            style={{ width: '150px'}}
+                        >
+                            {t('funfactor.with_filter')}
+                        </a>
+                    </div>
+                    <div className="cate-div" onClick={() => handleFunFactor(FunFactors.FILTER)}>
+                        <a className="cate-img">
+                            <img
+                                src="/front/assets/img/with_photo.png"
+                                alt=""
+                                className="img-fluid category-img"
+                            />
+                        </a>
+
+                        <a
+                            className="main-btn secondary-btn up-btn"
+                            style={{width: '150px'}}
+                        > {t('funfactor.with_photo')}</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    )
+}

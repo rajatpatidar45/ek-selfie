@@ -1,0 +1,26 @@
+
+
+export enum PageRoutes {
+  FunFactor = '/fun-factor',
+  Registration = '/registration',
+  TEAM = '/select-team',
+  FILTERS = '/filters',
+  FILTERS_CAMERA = '/filters-camera',
+  CameraType = '/camera-type',
+  Artists = '/artists',
+  Liveview = '/live-view',
+  Preview = '/preview',
+  ThankYou = '/thankyou',
+  Language = '/language',
+  Root = '/',
+}
+
+export enum FunFactors {
+  PHOTO = 'photo',
+  FILTER = 'filter',
+}
+
+export enum CameraTypes {
+  SELFIE = 'selfie',
+  PORTRAIT = 'portrait',
+}
