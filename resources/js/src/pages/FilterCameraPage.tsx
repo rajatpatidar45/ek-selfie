@@ -97,7 +97,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
     const initFunction = async function() {
     if(!window.deepARVar){
       window.deepARVar = await deepar.initialize({
-        licenseKey: '6d4ae486d8f4841813846fe3a0062528d922a92e984abad44e38254d4c10dcba53d2caf1c43bf719',
+        licenseKey: '5a504feb1bd31db1b367289faef2cbe28c7061d06beb2d960c72a2a381727b52e39f1a0077fef943',
         previewElement: document.querySelector('#deepar-div'),
         effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
         // effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
