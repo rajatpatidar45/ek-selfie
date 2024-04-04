@@ -162,31 +162,7 @@ const LiveViewVideoPage = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-			{selectedCombination?.asset_type === 'video' ? 
-				<video width="100%" height="100%" autoPlay
-					style={{ position: 'absolute', left: 0 }}
-					ref={selectedRef}
-					// onEnded={() => capture(() => { }, () => { })}
-					onTimeUpdate={(res) => {
-						const currentTime = res.target.currentTime;
-						if(Math.floor(currentTime) === Number(selectedCombination?.capture_second)){
-							capture(() => { }, () => { })
-						}
-					}}
-				>
-					<source src={Utils.getImagePath(selectedCombination?.asset_path)} type="video/webm" />
-					Your browser does not support the video tag.
-				</video>
-				:
-
-				<img src={Utils.getImagePath(selectedCombination?.asset_path)} alt="" />
-			}
-
-			{capturedUrl.length > 0 &&
-				<div className="captured-img-wrapper">
-					<img src={capturedUrl} className="captured-img"/>
-				</div>
-			}
+			
 		</>
 	}, [selectedCombination, capturedUrl])
 
@@ -214,7 +190,33 @@ const LiveViewVideoPage = () => {
 
 	let component = NoPermissionView
 	if (cameraPermission === CameraState.ACTIVE) {
-		component = RenderWebcam
+		component = <>
+		{selectedCombination?.asset_type === 'video' ? 
+				<video width="100%" height="100%" autoPlay
+					style={{ position: 'absolute', left: 0 }}
+					ref={selectedRef}
+					// onEnded={() => capture(() => { }, () => { })}
+					onTimeUpdate={(res) => {
+						const currentTime = res.target.currentTime;
+						if(Math.floor(currentTime) === Number(selectedCombination?.capture_second)){
+							capture(() => { }, () => { })
+						}
+					}}
+				>
+					<source src={Utils.getImagePath(selectedCombination?.asset_path)} type="video/webm" />
+					Your browser does not support the video tag.
+				</video>
+				:
+
+				<img src={Utils.getImagePath(selectedCombination?.asset_path)} alt="" />
+			}
+
+			{capturedUrl.length > 0 &&
+				<div className="captured-img-wrapper">
+					<img src={capturedUrl} className="captured-img"/>
+				</div>
+			}
+		</>
 	} else if (cameraPermission === CameraState.CHECKING) {
 		component = <div className='no-camera-preview justify-content-center' style={divHeight}>
 			<p className='text-center pl-2 pr-2'>
@@ -239,7 +241,8 @@ const LiveViewVideoPage = () => {
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
 				<div className="ph-vd-div position-relative">
-					{component}					
+					{component}
+					{RenderWebcam}
 				</div>
 			</div>
 
