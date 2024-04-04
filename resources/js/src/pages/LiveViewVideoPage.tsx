@@ -126,16 +126,6 @@ const LiveViewVideoPage = () => {
 		//navigate(PageRoutes.Preview.replace(':locale', i18n.resolvedLanguage), { state: { url } })
 	}, [webcamRef, frame])
 
-	useEffect(() => {
-		if (selectedAsset) {
-			setFacingMode(
-				selectedAsset?.facingmode === FacingMode.ENVIRONMENT
-					? FacingMode.ENVIRONMENT
-					: FacingMode.USER,
-			)
-		}
-	}, [selectedAsset])
-
 	const divHeight: React.CSSProperties = {
 		height: frameHeight,
 	}
@@ -143,13 +133,14 @@ const LiveViewVideoPage = () => {
 	const RenderWebcam = React.useMemo(() => {
 		return <>
 			<Webcam
+				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
 				style={{ width: '100%', objectFit: 'cover', height: frameHeight }}
 				videoConstraints={{
 					width: frameWidth,
 					height: frameHeight,
-					aspectRatio: 3/2
+					facingMode: 'user'
 				}}
 				mirrored
 				onUserMediaError={(err) => {
@@ -192,13 +183,13 @@ const LiveViewVideoPage = () => {
 		<>
 		{selectedCombination?.asset_type === 'video' ? 
 				<video width="100%" height="100%" autoPlay
-					style={{ position: 'absolute', left: 0 }}
+					style={{ position: 'absolute', left: 0, zIndex: 10 }}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
 					onTimeUpdate={(res) => {
 						const currentTime = res.target.currentTime;
 						if(Math.floor(currentTime) === Number(selectedCombination?.capture_second)){
-							capture(() => { }, () => { })
+							// capture(() => { }, () => { })
 						}
 					}}
 				>
