@@ -188,9 +188,8 @@ const LiveViewVideoPage = () => {
 		}
 	}, [error])
 
-	let component = NoPermissionView
-	if (cameraPermission === CameraState.ACTIVE) {
-		component = <>
+	const MainView = (
+		<>
 		{selectedCombination?.asset_type === 'video' ? 
 				<video width="100%" height="100%" autoPlay
 					style={{ position: 'absolute', left: 0 }}
@@ -217,6 +216,11 @@ const LiveViewVideoPage = () => {
 				</div>
 			}
 		</>
+	);
+
+	let component = NoPermissionView
+	if (cameraPermission === CameraState.ACTIVE){
+		component = MainView
 	} else if (cameraPermission === CameraState.CHECKING) {
 		component = <div className='no-camera-preview justify-content-center' style={divHeight}>
 			<p className='text-center pl-2 pr-2'>
