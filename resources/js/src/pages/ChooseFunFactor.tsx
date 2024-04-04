@@ -50,7 +50,7 @@ const ChooseFunFactor = () => {
                         <a onClick={() => handleFunFactor(FunFactors.PHOTO)} className="cate-img">
                             <img src="/front/assets/img/with_photo.png" alt="" className="img-fluid category-img" />
                         </a>
-                        <button type='button' onClick={() => handleFunFactor(FunFactors.PHOTO)} className="main-btn secondary-btn" style={{ width: '215px' }}>
+                        <button type='button' onClick={() => handleFunFactor(FunFactors.PHOTO)} className="main-btn secondary-btn">
                             {t('funfactor.with_photo')}
                         </button>
                     </div>
@@ -63,7 +63,7 @@ const ChooseFunFactor = () => {
                                 className="img-fluid category-img"
                             />
                         </a>
-                        <button type='button' onClick={() => handleFunFactor(FunFactors.FILTER)} className="main-btn secondary-btn" style={{ width: '215px' }}>
+                        <button type='button' onClick={() => handleFunFactor(FunFactors.FILTER)} className="main-btn secondary-btn">
                             {t('funfactor.with_filter')}
                         </button>
                     </div>

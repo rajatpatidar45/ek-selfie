@@ -167,7 +167,7 @@ const LiveViewVideoPage = () => {
 					onTimeUpdate={(res) => {
 						const currentTime = res.target.currentTime;
 						if(Math.floor(currentTime) === Number(selectedCombination?.capture_second)){
-							//capture(() => { }, () => { })
+							capture(() => { }, () => { })
 						}
 					}}
 				>

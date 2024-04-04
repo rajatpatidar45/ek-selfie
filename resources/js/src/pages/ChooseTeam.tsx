@@ -41,7 +41,7 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
                 <a onClick={() => handleSelection(team?.id?.toString() ?? '')} className="cate-img">
                     <img src={Utils.getImagePath(team.thumbnail)} alt={team.name ?? ''} className="img-fluid category-img" />
                 </a>
-                <button type='button' onClick={() => handleSelection(team?.id?.toString() ?? '')} className="main-btn secondary-btn" style={{ width: '215px' }}>
+                <button type='button' onClick={() => handleSelection(team?.id?.toString() ?? '')} className="main-btn secondary-btn">
                     {team.name}
                 </button>
             </div>

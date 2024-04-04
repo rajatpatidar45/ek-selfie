@@ -16,7 +16,7 @@ export const ThankYouPage = () => {
     const [image, setImage] = useState<string>("/images/folder-ios.png")
 
     useEffect(() => {
-        setImage(isIOS ? '/images/folder-ios.png' : '/images/folder.png')
+        setImage(isIOS ? '/front/assets/img/folder-ios.png' : '/front/assets/img/folder.png')
     }, [isIOS])
 
     const handleFunFactor = (factor: string) => {
@@ -56,7 +56,7 @@ export const ThankYouPage = () => {
                         </a>
                         <a
                             className="main-btn secondary-btn up-btn"
-                            style={{ width: '150px'}}
+                            style={{ minWidth: '150px'}}
                         >
                             {t('funfactor.with_filter')}
                         </a>
@@ -72,7 +72,7 @@ export const ThankYouPage = () => {
 
                         <a
                             className="main-btn secondary-btn up-btn"
-                            style={{width: '150px'}}
+                            style={{minWidth: '150px'}}
                         > {t('funfactor.with_photo')}</a>
                     </div>
                 </div>

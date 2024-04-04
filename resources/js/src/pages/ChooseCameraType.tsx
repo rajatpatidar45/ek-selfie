@@ -27,25 +27,26 @@ const ChooseCameraType = () => {
                     <h3 className="heading head-color">{t('camera_type.title')}</h3>
                 </div>
 
-                <div className="choose-div">
-                    <a className="camera-link my-3" onClick={() => handleCameraType(CameraTypes.SELFIE)}>
+                <div className="cate-div">
+                    <a className="camera-link mb-3" onClick={() => handleCameraType(CameraTypes.SELFIE)}>
                         <img src="/front/assets/img/selfie.png" />
                     </a>
-                    <button type="button" style={{ width: '200px', margin: '0 auto'}}
+                    <button type="button" className="main-btn"
                         onClick={() => handleCameraType(CameraTypes.SELFIE)}
-                        className="main-btn"
                     >
                         Selfie
                     </button>
                 </div>
 
-                <div className="choose-div">
-                    <a className="camera-link my-3" onClick={() => handleCameraType(CameraTypes.PORTRAIT)}>
+                <div className="cate-div">
+                    <a className="camera-link mb-3" onClick={() => handleCameraType(CameraTypes.PORTRAIT)}>
                         <img src="/front/assets/img/portrait.png" />
                     </a>
-                    <button type="button" onClick={() => handleCameraType(CameraTypes.PORTRAIT)} className="main-btn"
-                        style={{ width: '200px', margin: '0 auto'}}
-                    >Portrait</button>
+                    <button type="button" className="main-btn"
+                        onClick={() => handleCameraType(CameraTypes.PORTRAIT)}
+                    >
+                        Portrait
+                    </button>
                 </div>
             </div>
         </section>
