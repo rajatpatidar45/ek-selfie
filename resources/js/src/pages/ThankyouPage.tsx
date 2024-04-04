@@ -46,7 +46,7 @@ export const ThankYouPage = () => {
                     </div>
                 </div>
                 <div className="category-section mt-0 upload-category">
-                    <div className="cate-div" onClick={() => handleFunFactor(FunFactors.PHOTO)}>
+                    <div className="cate-div" onClick={() => handleFunFactor(FunFactors.FILTER)}>
                         <a className="cate-img">
                             <img
                                 src="/front/assets/img/with_filter.png"
@@ -61,7 +61,7 @@ export const ThankYouPage = () => {
                             {t('funfactor.with_filter')}
                         </a>
                     </div>
-                    <div className="cate-div" onClick={() => handleFunFactor(FunFactors.FILTER)}>
+                    <div className="cate-div" onClick={() => handleFunFactor(FunFactors.PHOTO)}>
                         <a className="cate-img">
                             <img
                                 src="/front/assets/img/with_photo.png"

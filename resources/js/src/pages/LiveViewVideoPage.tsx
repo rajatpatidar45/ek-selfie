@@ -147,8 +147,9 @@ const LiveViewVideoPage = () => {
 				ref={webcamRef}
 				style={{ width: '100%', objectFit: 'cover', height: frameHeight }}
 				videoConstraints={{
-					width: frameWidth,
+					// width: frameWidth,
 					height: frameHeight,
+					aspectRatio: 2/3,
 				}}
 				onUserMediaError={(err) => {
 					console.error("[onUserMediaError]", err)
