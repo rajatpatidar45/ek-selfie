@@ -116,6 +116,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           console.log("In useEffect return ");
           if (window.deepARVar) {
             window.deepARVar.shutdown();
+            window.deepARVar = null
           }
         }
     },[])
