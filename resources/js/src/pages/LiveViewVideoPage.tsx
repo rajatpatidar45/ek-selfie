@@ -182,8 +182,40 @@ const LiveViewVideoPage = () => {
 		}
 	}, [error])
 
+	const FaceEffect= () => {
+
+		const initFunction = async function() {
+	
+		if(!window.deepARVar){
+		  window.deepARVar = await deepar.initialize({
+			licenseKey: '5a504feb1bd31db1b367289faef2cbe28c7061d06beb2d960c72a2a381727b52e39f1a0077fef943',
+			previewElement: document.querySelector('#deepar-div'),
+			// effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
+			//effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
+			// effect: '/1711713327', //unComment that line When both projects run on same IP
+		  });
+		}
+		}
+	
+		useEffect(() => {
+			initFunction()
+	
+			return () => {
+			  if (window.deepARVar) {
+				window.deepARVar.shutdown();
+				window.deepARVar = null
+			  }
+			}
+		},[])
+		
+		return null;
+	  }
+
 	const MainView = (
 		<>
+			<div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: '100%', objectFit: 'cover', height: frameHeight }}>
+          </div>
+		{ FaceEffect() }
 		{selectedCombination?.asset_type === 'video' ? 
 				<video width="100%" height="100%" autoPlay
 					style={{ position: 'absolute', left: 0, zIndex: 1 }}
@@ -239,7 +271,7 @@ const LiveViewVideoPage = () => {
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
 				<div className="ph-vd-div position-relative">
-					{RenderWebcam}
+					{/* {RenderWebcam} */}
 					{component}
 				</div>
 			</div>
