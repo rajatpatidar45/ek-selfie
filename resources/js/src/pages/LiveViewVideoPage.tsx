@@ -151,6 +151,7 @@ const LiveViewVideoPage = () => {
 					height: frameHeight,
 					aspectRatio: 2/3,
 				}}
+				mirrored
 				onUserMediaError={(err) => {
 					console.error("[onUserMediaError]", err)
 					setError(err)
