@@ -17,6 +17,7 @@ import { Combination } from '../models/Combination'
 import { Locals } from '../helpers/Storage'
 import CapturePictureActions from '../components/CapturePictureActions'
 import { renderMatches } from 'react-router-dom'
+import { toast } from 'react-toastify'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -102,24 +103,25 @@ const LiveViewVideoPage = () => {
 			height: originalWidth * 3 / 2
 		})
 
-		const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
-		const resizedSelectedImage = await resizeImage(selectedRef!.current!, {
-			width: originalWidth, //selectedRef!.current!.clientWidth,
-			height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
-			originalWidth,
-			originalHeight,
-			frameWidth,
-			frameHeight
-		}).catch((err) => {
-			setSelectedImageLoaded(true)
-			return;
-		})
+		try{
+			const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
+			const resizedSelectedImage = await resizeImage(selectedRef!.current!, {
+				width: originalWidth, //selectedRef!.current!.clientWidth,
+				height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
+				originalWidth,
+				originalHeight,
+				frameWidth,
+				frameHeight
+			})
 
-		const selectedUrl = window.URL.createObjectURL(resizedSelectedImage)
+			const selectedUrl = window.URL.createObjectURL(resizedSelectedImage)
 
-		const processedImage = await mergeImages([capturedUrl, selectedUrl])
-		const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
-		setCapturedUrl(url);
+			const processedImage = await mergeImages([capturedUrl, selectedUrl])
+			const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
+			setCapturedUrl(url);
+		}catch(e) {
+			console.log(e);
+		}
 
 		end && end()
 
@@ -130,18 +132,25 @@ const LiveViewVideoPage = () => {
 		height: frameHeight,
 	}
 
+	console.log(frameWidth, frameHeight);
 	const RenderWebcam = React.useMemo(() => {
 		return <>
 			<Webcam
 				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
-				style={{ width: '100%', objectFit: 'cover', height: frameHeight }}
+				// style={{objectFit: 'cover' }}
 				videoConstraints={{
-					width: frameWidth,
+					width: frameWidth ,
 					height: frameHeight,
-					facingMode: 'user'
+					
+					// aspectRatio: 3/2
 				}}
+				// forceScreenshotSourceSize={true}
+				height={frameHeight}
+				width={frameWidth}
+				minScreenshotWidth={frameWidth}
+				minScreenshotHeight={frameHeight}
 				mirrored
 				onUserMediaError={(err) => {
 					console.error("[onUserMediaError]", err)
@@ -183,13 +192,13 @@ const LiveViewVideoPage = () => {
 		<>
 		{selectedCombination?.asset_type === 'video' ? 
 				<video width="100%" height="100%" autoPlay
-					style={{ position: 'absolute', left: 0, zIndex: 10 }}
+					style={{ position: 'absolute', left: 0, zIndex: 1 }}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
 					onTimeUpdate={(res) => {
 						const currentTime = res.target.currentTime;
 						if(Math.floor(currentTime) === Number(selectedCombination?.capture_second)){
-							// capture(() => { }, () => { })
+							capture(() => { }, () => { })
 						}
 					}}
 				>
