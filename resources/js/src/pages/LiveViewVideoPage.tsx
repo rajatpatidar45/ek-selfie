@@ -18,6 +18,7 @@ import { Locals } from '../helpers/Storage'
 import CapturePictureActions from '../components/CapturePictureActions'
 import { renderMatches } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import * as deepar from 'deepar'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -218,7 +219,7 @@ const LiveViewVideoPage = () => {
 		{ FaceEffect() }
 		{selectedCombination?.asset_type === 'video' ? 
 				<video width="100%" height="100%" autoPlay
-					style={{ position: 'absolute', left: 0, zIndex: 1 }}
+					style={{ position: 'absolute', left: 0, zIndex: 1, top: 0 }}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
 					onTimeUpdate={(res) => {
