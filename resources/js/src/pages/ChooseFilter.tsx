@@ -54,7 +54,7 @@ const ChooseFilter = ({
 	return (
 		<section className="proximus-form-section">
 			<div className="arrow">
-				<BackArrow onClick={() => alert()} />
+				<BackArrow onClick={() => navigate(-1)} />
 			</div>
 			<div className="container">
 				<div className="question-section">
