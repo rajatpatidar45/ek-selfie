@@ -97,7 +97,6 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
     const initFunction = async function() {
 
     if(!window.deepARVar){
-      console.log("In initFunction");
       window.deepARVar = await deepar.initialize({
         licenseKey: '5a504feb1bd31db1b367289faef2cbe28c7061d06beb2d960c72a2a381727b52e39f1a0077fef943',
         previewElement: document.querySelector('#deepar-div'),
@@ -110,10 +109,8 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
     useEffect(() => {
         initFunction()
-        console.log("In useEffect");
 
         return () => {
-          console.log("In useEffect return ");
           if (window.deepARVar) {
             window.deepARVar.shutdown();
             window.deepARVar = null
