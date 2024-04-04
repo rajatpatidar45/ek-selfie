@@ -77,11 +77,14 @@ const ChooseFilter = ({
 									src={Utils.getImagePath(selectedFilter?.id == a?.id ? (a.background_thumbnail ?? a.thumbnail) : a.thumbnail)}
 									alt=""
 									className={`player-img`}
+									onError={(e) => {
+										e.target.src = '/images/user_placeholder.png'
+									}}
 								/>
 
 								<CheckPlayer />
 								<div className="head-div">
-									<p className="player-head">Kevin De Bruyne</p>
+									<p className="player-head">{ a.name }</p>
 								</div>
 							</div>
 						))}

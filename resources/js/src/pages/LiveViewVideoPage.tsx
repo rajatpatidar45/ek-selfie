@@ -134,16 +134,15 @@ const LiveViewVideoPage = () => {
 
 	console.log(frameWidth, frameHeight);
 	const RenderWebcam = React.useMemo(() => {
-		return <>
-			<Webcam
+		return <Webcam
 				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
-				// style={{objectFit: 'cover' }}
+				style={{objectFit: 'cover' }}
 				videoConstraints={{
 					width: frameWidth ,
 					height: frameHeight,
-					
+
 					// aspectRatio: 3/2
 				}}
 				// forceScreenshotSourceSize={true}
@@ -162,8 +161,6 @@ const LiveViewVideoPage = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-			
-		</>
 	}, [selectedCombination, capturedUrl])
 
 	const NoPermissionView = (
