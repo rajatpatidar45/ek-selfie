@@ -140,22 +140,19 @@ const LiveViewVideoPage = () => {
 				ref={webcamRef}
 				style={{objectFit: 'cover' }}
 				videoConstraints={{
-					width: frameWidth ,
-					height: frameHeight,
-
-					// aspectRatio: 3/2
+					width: {exact: frameWidth} ,
+					height: {exact: frameHeight} ,
+					aspectRatio:  0.6666666667 ,
 				}}
-				// forceScreenshotSourceSize={true}
 				height={frameHeight}
 				width={frameWidth}
-				minScreenshotWidth={frameWidth}
-				minScreenshotHeight={frameHeight}
+				// minScreenshotWidth={frameWidth}
+				// minScreenshotHeight={frameHeight}
 				mirrored
 				onUserMediaError={(err) => {
 					console.error("[onUserMediaError]", err)
 					setError(err)
 				}}
-
 				onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
 				onLoad={() => {}}
 				screenshotQuality={1}
