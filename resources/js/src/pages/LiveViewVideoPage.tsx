@@ -245,8 +245,8 @@ const LiveViewVideoPage = () => {
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
 				<div className="ph-vd-div position-relative">
-					{component}
 					{RenderWebcam}
+					{component}
 				</div>
 			</div>
 
