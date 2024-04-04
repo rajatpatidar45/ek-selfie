@@ -9,13 +9,13 @@ export type FrameSize = {
 }
 export function useWindowSize() {
     const frameWidthHeightRatio = 3/2;
-	const borderWidthInFrame = 0;
-  // Initialize state with undefined width/height so server and client renders match
+    const borderWidthInFrame = 0;
+    // Initialize state with undefined width/height so server and client renders match
     const width =  window.innerWidth
     const height =  window.innerHeight
     const ratio = window.devicePixelRatio
-    const originalWidth =  window.innerWidth * ratio
-    const originalHeight =  window.innerHeight * ratio
+    const originalWidth =  width * ratio
+    const originalHeight =  height * ratio
     const frameWidth =  width - 2*borderWidthInFrame
     const frameHeight =  frameWidth * frameWidthHeightRatio
 

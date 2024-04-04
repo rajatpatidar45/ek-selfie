@@ -145,10 +145,11 @@ const LiveViewVideoPage = () => {
 			<Webcam
 				audio={false}
 				ref={webcamRef}
-				style={{ width: '100%', objectFit: 'cover', height: frameHeight }}
+				//style={{ width: '100%', objectFit: 'cover', height: frameHeight }}
 				videoConstraints={{
 					width: frameWidth,
 					height: frameHeight,
+					aspectRatio: 3/2
 				}}
 				mirrored
 				onUserMediaError={(err) => {
