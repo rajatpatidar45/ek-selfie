@@ -196,6 +196,7 @@ const LiveViewVideoPage = () => {
 						}
 					}}
 				>
+					{console.log("Video tag source " + (selectedCombination?.asset_path ?? ""))}
 					<source src={Utils.getImagePath(selectedCombination?.asset_path)} type="video/webm" />
 					Your browser does not support the video tag.
 				</video>
