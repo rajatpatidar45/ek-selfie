@@ -95,7 +95,6 @@ const ChooseFilter = ({
 						<button type="button"
 							onClick={handleGoToNext}
 							className="main-btn"
-							style={{ width: '180px', margin: '0 auto'}}
 						>{t('choose_filter.take_photo')}</button>
 					</div>
 				}
