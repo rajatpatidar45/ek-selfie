@@ -48,11 +48,9 @@ label.mb-2.mt-2.facingmode{
                                             @enderror
                                         </div>
 
-                                        @php
-                                            $is_team_enabled = \App\Utils\Helpers::GetSetting('app_team_enabled');
-                                        @endphp
-
-                                        @if ($is_team_enabled == 1)
+                                        @if (count($teams) == 1)
+                                        <input type="hidden" name="team_id" value="{{ $teams[0]->id }}" />
+                                        @else
                                         <div class="form-group">
                                             <label for="person_name">Select team</label>
                                             <select class="form-select" name="team_id">
