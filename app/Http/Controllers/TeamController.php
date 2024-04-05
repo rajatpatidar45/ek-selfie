@@ -17,7 +17,7 @@ class TeamController extends Controller
     }
 
     public function indexAction(){
-        $response['teams'] = Team::paginate();
+        $response['teams'] = Team::withCount('players')->paginate();
         return view('team.index', $response);
     }
 

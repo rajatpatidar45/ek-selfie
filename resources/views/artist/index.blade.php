@@ -16,9 +16,9 @@
                     <thead>
                         <tr>
                             <th width="30px">ID</th>
-                            <th>Name</th>
                             <th>Thumbnail</th>
-                            <th>Asset</th>
+                            <th>Name</th>
+                            <th>Team</th>
                             <th width="100px">Action</th>
                         </tr>
                     </thead>
@@ -40,19 +40,17 @@
                         data: 'id',
                         name: 'id'
                     },
-
-                    {
-                        data: 'name',
-                        name: 'name'
-                    },
-
                     {
                         data: 'thumbnail',
                         name: 'thumbnail'
                     },
                     {
-                        data: 'asset',
-                        name: 'asset'
+                        data: 'name',
+                        name: 'name'
+                    },                    
+                    {
+                        data: 'team',
+                        name: 'Team'
                     },
                     {
                         data: 'action',

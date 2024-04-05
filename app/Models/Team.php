@@ -13,4 +13,9 @@ class Team extends Model
         'name',
         'thumbnail',
     ];
+
+    public function players()
+    {
+        return $this->hasmany(Artist::class);
+    }
 }

@@ -35,19 +35,13 @@
     </a>
 </li>
 
-@php
-    $is_team_enabled = \App\Utils\Helpers::GetSetting('app_team_enabled');
-@endphp
-
-@if ($is_team_enabled == 1)
-    <li class="nav-item">
-        <a href="{{ route('teams.index') }}"
-            class="nav-link {{ strpos(Route::currentRouteName(), 'team') !== false ? 'active' : '' }}">
-            <i class="nav-icon fas fa-users"></i>
-            <p>Teams</p>
-        </a>
-    </li>
-@endif
+<li class="nav-item">
+    <a href="{{ route('teams.index') }}"
+        class="nav-link {{ strpos(Route::currentRouteName(), 'team') !== false ? 'active' : '' }}">
+        <i class="nav-icon fas fa-users"></i>
+        <p>Teams</p>
+    </a>
+</li>
 
 <li class="nav-item">
     <a href="{{ route('combinations.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'combination') !== false ? 'active' : '' }}">

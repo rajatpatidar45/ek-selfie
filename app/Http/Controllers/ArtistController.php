@@ -29,7 +29,7 @@ class ArtistController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Artist::latest()->select('id','name', 'thumbnail')->get();
+            $data = Artist::latest()->select('id','name', 'thumbnail','team_id')->get();
             
             return Datatables::of($data)->addIndexColumn()
                 ->addColumn('action', function($row){
@@ -46,8 +46,11 @@ class ArtistController extends Controller
                 ->addColumn('asset', function ($row){
                     return ArtistAsset::where('artist_id',$row->id)->count();
                 })
+                ->addColumn('team', function ($row){
+                    return $row->team ? $row->team->name : '';
+                })
                 
-                ->rawColumns(['action', 'thumbnail','assest'])
+                ->rawColumns(['thumbnail','team','action', 'assest'])
                 ->make(true);
         }
 

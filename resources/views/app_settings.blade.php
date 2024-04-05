@@ -201,12 +201,6 @@
                                                     </x-checkbox-component>
                                                     {{-- App registration end --}}
 
-                                                    {{-- Team feature start --}}
-                                                    <x-checkbox-component name="settings[app_team_enabled]" checked="{{ isset($settings['app_team_enabled']) && $settings['app_team_enabled'] == 1 ? true : false }}">
-                                                        Team enabled
-                                                    </x-checkbox-component>
-                                                    {{-- Team feature end --}}
-
                                                     <div class="form-group">
                                                         <label>Registration data will expire after (In hours)</label>
                                                         <input class="form-control" type="number" name="settings[registration_expire_after]" value="{{ $settings['registration_expire_after'] ?? ""}}" placeholder="Enter value in hours"  />

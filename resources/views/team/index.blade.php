@@ -35,9 +35,11 @@
                                         <i class="fa fa-edit"></i>
                                     </a>
 
+                                    @if($team->players_count == 0)
                                     <button class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Delete" onclick="ConfirmForDeleteUser('{{ route('team.delete', ['team' => $team->id])}}')">
                                         <i class="fa fa-trash"></i>
                                     </button>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

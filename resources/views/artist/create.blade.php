@@ -3,7 +3,15 @@
 @section('content')
 <div class="col-12">
     <div class="card">
-        <div class="card-body">
+        <div class="card-body">            
+            @if(count($teams) == 0)
+                <h5 class="text-center">You don't have any teams yet. Please create team first</h5>
+                <h5 class="text-center mt-4">
+                    <a href="{{ route('team.create') }}" class="btn main-btn btn-sm">
+                        Create team
+                    </a>
+                <h5>
+            @else
             <form method="post" action="{{ route('artist.store') }}" enctype="multipart/form-data" class="artist-form">
                 @csrf
                 <div class="row">
@@ -25,24 +33,21 @@
                                             @enderror
                                         </div>
 
-                                        @php
-                                            $is_team_enabled = \App\Utils\Helpers::GetSetting('app_team_enabled');
-                                        @endphp
-
-                                        @if ($is_team_enabled == 1)
-                                        <div class="form-group">
-                                            <label for="person_name">Select team</label>
-                                            <select class="form-select" name="team_id">
-                                                <option value="">Select team</option>
-                                                @foreach ($teams as $team)
-                                                    <option value="{{ $team->id }}">{{ $team->name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                           
+                                        @if (count($teams) == 1)
+                                        <input type="hidden" name="team_id" value="{{ $teams[0]->id }}" />
+                                        @else
+                                            <div class="form-group">
+                                                <label for="person_name">Select team</label>
+                                                <select class="form-select" name="team_id">
+                                                    <option value="">Select team</option>
+                                                    @foreach ($teams as $team)
+                                                        <option value="{{ $team->id }}">{{ $team->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
                                         @endif
 
-                                        <x-checkbox-component name="is_active">
+                                        <x-checkbox-component name="is_active" checked="{{ true }}">
                                             Active
                                         </x-checkbox-component>
                                     </div>
@@ -132,6 +137,7 @@
                     </div>
                 </div>
             </form>
+            @endif
         </div>
     </div>
 </div>
