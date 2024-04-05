@@ -163,7 +163,7 @@ class ArtistController extends Controller
         //     }
         // }
 
-        return redirect()->back()->with('success',"Artist updated successfully");
+        return redirect()->route('artists.index')->with('success',"Artist updated successfully!");
     }
 
     public function delete(Artist $artist_id){
