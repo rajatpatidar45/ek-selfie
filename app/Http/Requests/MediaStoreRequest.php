@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class CombinationUpdateRequest extends FormRequest
+class MediaStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,12 +24,13 @@ class CombinationUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'combination_name' => 'required',
+            'name' => 'required',
             'players' => 'required|array',
-            'asset' => 'nullable|file',
-            'team_id' => 'nullable|exists:teams,id',
-            'capture_second' => 'nullable|numeric',
-            'hand_type' => 'nullable|in:left,right',
+            'asset' => 'required|file',
+            // 'team_id' => 'nullable|exists:teams,id',
+            'capture_second' => 'required|numeric',
+            'camera_type' => 'nullable|in:portrait,selfie',
+            'hand_type' => "required_if:camera_type,==,selfie"
         ];
     }
 }

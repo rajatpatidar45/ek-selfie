@@ -5,6 +5,7 @@ use App\Http\Controllers\ArtistController;
 use App\Http\Controllers\CombinationController;
 use App\Http\Controllers\FilterController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
@@ -63,14 +64,14 @@ Route::group(['prefix' => 'admin','middleware' => ['auth']], function() {
         Route::post('/{team}/delete', [TeamController::class, 'deleteAction'])->name('team.delete');
     });
 
-    /*************** Combinations related path ****************/
-    Route::group(['prefix' => 'combinations'], function() {
-        Route::get('/', [CombinationController::class, 'indexAction'])->name('combinations.index');
-        Route::get('/create', [CombinationController::class, 'createAction'])->name('combination.create');
-        Route::post('/store', [CombinationController::class, 'storeAction'])->name('combination.store');
-        Route::get('/{combination}/edit', [CombinationController::class, 'editAction'])->name('combination.edit');
-        Route::post('/{combination}/update', [CombinationController::class, 'updateAction'])->name('combination.update');
-        Route::post('/{combination}/delete', [CombinationController::class, 'deleteAction'])->name('combination.delete');
+    /*************** Media related path ****************/
+    Route::group(['prefix' => 'media'], function() {
+        Route::get('/', [MediaController::class, 'indexAction'])->name('media.index');
+        Route::get('/create', [MediaController::class, 'createAction'])->name('media.create');
+        Route::post('/store', [MediaController::class, 'storeAction'])->name('media.store');
+        Route::get('/{media}/edit', [MediaController::class, 'editAction'])->name('media.edit');
+        Route::post('/{media}/update', [MediaController::class, 'updateAction'])->name('media.update');
+        Route::post('/{media}/delete', [MediaController::class, 'deleteAction'])->name('media.delete');
     });
 
     /** Admins */

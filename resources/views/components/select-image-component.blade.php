@@ -6,7 +6,5 @@
     </label>
     <h6 class="mt-3">{{$slot}}</h6>
 
-    @error($name)
-        <div><span class="error">*{{ $message }}</span></div>
-    @enderror
+    <span class="error invalid-feedback">@error($name) {{ $message }} @enderror</span>
 </div>

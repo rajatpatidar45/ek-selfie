@@ -4,10 +4,10 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <div class="card-title">Combinations</div>
+                <div class="card-title">Media's</div>
                 <div class="card-tools">
-                    <a href="{{ route('combination.create') }}" class="btn theme-color">
-                        Create new combination
+                    <a href="{{ route('media.create') }}" class="btn theme-color">
+                        Create new media
                     </a>
                 </div>
             </div>
@@ -16,35 +16,35 @@
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Combination name</th>
+                            <th>Name</th>
                             <th>Players</th>
-                            <th>Team</th>
+                            <th>Camera type</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($combinations as $key => $combination)
+                        @foreach ($medias as $key => $media)
                             <tr>
                                 <td>{{ $key + 1 }}</td>
-                                <td>{{ $combination->combination_name }}</td>
+                                <td>{{ $media->name }}</td>
                                 <td>
-                                    {{ implode(', ', $combination->players()->pluck('name')->toArray()) }}
+                                    {{ implode(', ', $media->players()->pluck('name')->toArray()) }}
                                 </td>
-                                <td>{{ $combination->team ? $combination->team->name : '' }}</td>
+                                <td>{{ $media->camera_type}} {{ $media->camera_type == 'selfie' ? ': '.$media->hand_type : '' }}</td>
 
                                 <td>
-                                    <a href="{{ route('combination.edit', ['combination' => $combination->id]) }}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="Edit">
+                                    <a href="{{ route('media.edit', ['media' => $media->id]) }}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="Edit">
                                         <i class="fa fa-edit"></i>
                                     </a>
 
-                                    <button class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Delete" onclick="ConfirmForDelete('{{ route('combination.delete', ['combination' => $combination->id])}}')">
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Delete" onclick="ConfirmForDelete('{{ route('media.delete', ['media' => $media->id])}}')">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </td>
                             </tr>
                         @endforeach
 
-                        @if (count($combinations) == 0)
+                        @if (count($medias) == 0)
                             <tr>
                                 <td colspan="6" class="text-center">Data not found</td>
                             </tr>
@@ -52,7 +52,7 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="4">{{ $combinations->links() }}</td>
+                            <td colspan="4">{{ $medias->links() }}</td>
                         </tr>
                     </tfoot>
                 </table>

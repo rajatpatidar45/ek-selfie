@@ -5,11 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Combination extends Model
+class Media extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['combination_name', 'asset_type', 'asset_path', 'capture_second', 'hand_type', 'team_id'];
+    protected $fillable = ['name', 'asset_type', 'camera_type','asset_path', 'capture_second', 'hand_type', 'team_id','asset_mime'];
 
     /**
      * The attributes that should be hidden for serialization.

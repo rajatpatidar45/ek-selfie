@@ -44,9 +44,9 @@
 </li>
 
 <li class="nav-item">
-    <a href="{{ route('combinations.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'combination') !== false ? 'active' : '' }}">
+    <a href="{{ route('media.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'media') !== false ? 'active' : '' }}">
         <i class="nav-icon fas fa-film"></i>
-        <p>Combinations</p>
+        <p>Media</p>
     </a>
 </li>
 
