@@ -27,6 +27,8 @@ export interface Artist {
   id: number | null,
   name: string | null,
   thumbnail: string | null,
+  tshirt_thumbnail: string | null,
+  background_thumbnail: string | null,
   fullimage: string | null,
   assets: Array<Asset> | null
 }

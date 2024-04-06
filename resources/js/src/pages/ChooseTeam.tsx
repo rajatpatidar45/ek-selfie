@@ -22,24 +22,32 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
 		setLoading(teamState?.loading ?? false)
 	}, [teamState])
 
-    const handleSelection = (team_id: (string)) => {
+    const handleSelection = (team_id: string, replace: boolean = false) => {
         localStorage.setItem(Locals.TEAM_ID, team_id);
-        navigate(PageRoutes.Registration)
+        navigate(PageRoutes.Registration, {replace})
     }
 
     const Loading = <Loader text={t('choose_team.loading')} />
 
     useEffect(() => {
-        if(appSettings?.app_team_enabled != "1"){
-            navigate(PageRoutes.Registration, { replace : true })
+        if(teamState?.teams?.length === 0){
+            handleSelection("", true)
+        }else if(teamState?.teams?.length === 1){
+            handleSelection(teamState?.teams[0]?.id, true)
         }
-    }, [appSettings?.app_team_enabled])
+    }, [teamState.teams])
 
     const renderTeams = teamState.teams?.map((team, team_index) => {
         return (
             <div className="cate-div" key={`team_${team.id}`}>
                 <a onClick={() => handleSelection(team?.id?.toString() ?? '')} className="cate-img">
-                    <img src={Utils.getImagePath(team.thumbnail)} alt={team.name ?? ''} className="img-fluid category-img" />
+                    <img
+                        src={Utils.getImagePath(team.thumbnail)} alt={team.name ?? ''} 
+                        className="img-fluid category-img"
+                        onError={(e) => {
+                            e.target.src = '/images/user_placeholder.png'
+                        }}
+                    />
                 </a>
                 <button type='button' onClick={() => handleSelection(team?.id?.toString() ?? '')} className="main-btn secondary-btn">
                     {team.name}

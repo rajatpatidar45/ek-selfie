@@ -10,6 +10,7 @@ import type { AppServiceState } from '../redux/slices/AppServiceSlice'
 import type { UserService } from '../services/UserService'
 import { TeamState } from '../redux/slices/TeamSlice'
 import { FieldState, getFields } from '../redux/slices/FieldSlice'
+import { Locals } from '../helpers/Storage'
 
 export interface ArtistModel {
   saveSelectedArtist?(artist: Artist): void
@@ -39,15 +40,11 @@ export function withArtists<P>(WrappedComponent: React.ComponentType<P>) {
     const registerService = AppContainer.get<UserService>(TYPES.UserService)
 
     useEffect(() => {
-      if (
-        appSettingState.appSettings !== null &&
-        appSettingState.translations !== null &&
-        artists == null &&
-        loading == null
-      ) {
-        dispatch(getArtists())
-      }
-    }, [dispatch, appSettingState, artists, loading])
+      const selectedTeamId = localStorage.getItem(Locals.TEAM_ID) ?? "";
+        const query = "team_id="+selectedTeamId;
+        
+        dispatch(getArtists(query))
+    }, [])
 
     return (
       <WrappedComponent

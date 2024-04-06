@@ -93,9 +93,9 @@ export class AppSettingApi {
   }
 }
 export class ArtistApi {
-  static getArtist(): Promise<ResponseWrapper<Array<Artist>>> {
+  static getArtist(query: string): Promise<ResponseWrapper<Array<Artist>>> {
     return PROXClient.client()
-      .get<ResponseWrapper<Array<Artist>>>('/artists')
+      .get<ResponseWrapper<Array<Artist>>>('/artists?'+query)
       .then((r) => Promise.resolve(r.data))
   }
 }

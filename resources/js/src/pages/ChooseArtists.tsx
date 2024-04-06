@@ -105,14 +105,14 @@ const Page = ({
 		return (
 			<span className="tshirt" key={`tshirt_${number}`}>
 				{selectedArtists[number] ? 
-					<img src={selectedArtists[number].thumbnail}
+					<img src={selectedArtists[number].tshirt_thumbnail ?? '/front/assets/img/shirt_placeholder.png'}
 						alt=""
 						onError={(e) => {
-							e.target.src = "/images/shirt_placeholder.png"
+							e.target.src = "/front/assets/img/shirt_placeholder.png"
 						}}
 					/>
 						:
-					<img src="/images/shirt_placeholder.png" alt="" />
+					<img src="/front/assets/img/shirt_placeholder.png" alt="" />
 				}
 			</span>
 		)
@@ -160,13 +160,15 @@ const Page = ({
 						</div>
 					}
 				</div>
-				<div className="player-btn d-flex">
-					<button type="button" onClick={() => handleTakePhoto()} disabled={!selectedCombination} className="main-btn" style={{ width: '180px', margin: '0 auto' }}>
-						{!selectedCombination ? t('choose_artist.confirm') : t('choose_artist.take_photo') }
-					</button>
-				</div>
+				{artistState?.artists?.length > 0 &&
+					<div className="player-btn d-flex">
+						<button type="button" onClick={() => handleTakePhoto()} disabled={!selectedCombination} className="main-btn" style={{ width: '180px', margin: '0 auto' }}>
+							{!selectedCombination ? t('choose_artist.confirm') : t('choose_artist.take_photo') }
+						</button>
+					</div>
+				}
 			</div>
-			{selectedCameraType === 'portrait' &&
+			{selectedCameraType === 'portrait' && artistState?.artists?.length > 0 &&
 				<div className="player-tshirt">
 					{renderShirts}
 				</div>

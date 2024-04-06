@@ -5,7 +5,7 @@ import type { Artist } from '../models/Artist'
 
 @injectable()
 export class ArtistServiceImpl implements ArtistService {
-  getArtists(): Promise<Array<Artist>> {
-    return ArtistApi.getArtist().then((data) => Promise.resolve(data.data!))
+  getArtists(query: string): Promise<Array<Artist>> {
+    return ArtistApi.getArtist(query).then((data) => Promise.resolve(data.data!))
   }
 }

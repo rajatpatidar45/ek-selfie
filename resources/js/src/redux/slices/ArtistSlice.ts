@@ -16,9 +16,9 @@ const initialState: ArtistState = {
   error: null,
 }
 
-export const getArtists = createAsyncThunk<Array<Artist>, void, { rejectValue: SNTLError }>(
+export const getArtists = createAsyncThunk<Array<Artist>, string, { rejectValue: SNTLError }>(
   'getArtists',
-  async () => await AppContainer.get<ArtistService>(TYPES.ArtistService).getArtists(),
+  async (query: string) => await AppContainer.get<ArtistService>(TYPES.ArtistService).getArtists(query),
 )
 
 const artistSlice = createSlice({
