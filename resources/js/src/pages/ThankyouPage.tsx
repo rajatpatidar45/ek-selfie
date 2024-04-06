@@ -45,7 +45,8 @@ export const ThankYouPage = () => {
                         <p className="upload-content text-center">{t('thankyou.share_it_online')}</p>
                     </div>
                 </div>
-                <div className="category-section mt-0 upload-category">
+            </div>
+            <div className="category-section mt-0 upload-category">
                     <div className="cate-div" onClick={() => handleFunFactor(FunFactors.FILTER)}>
                         <a className="cate-img">
                             <img
@@ -76,7 +77,6 @@ export const ThankYouPage = () => {
                         > {t('funfactor.with_photo')}</a>
                     </div>
                 </div>
-            </div>
         </section>
     )
 }

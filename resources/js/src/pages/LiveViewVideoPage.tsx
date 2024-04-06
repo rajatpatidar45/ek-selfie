@@ -183,7 +183,7 @@ const LiveViewVideoPage = () => {
 	const MainView = (
 		<>
 		{selectedMedia?.asset_type === 'video' ? 
-				<video width={frameWidth} height={frameHeight} autoPlay
+				<video width={frameWidth} height={frameHeight} autoPlay muted 
 					style={{ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 }}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
