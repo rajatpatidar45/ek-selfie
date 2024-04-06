@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next';
 
@@ -20,6 +20,8 @@ const ChooseFunFactor = () => {
     const { appSettings } = useAppSettings();
     const dispatch = useAppDispatch()
 
+    const [maxListheight, setMaxListHeight] = useState('68vh')
+
     const handleFunFactor = (factor: string) => {
         localStorage.setItem(Locals.FUN_FACTOR, factor);
         if(factor === FunFactors.PHOTO && appSettings?.app_team_enabled == "1"){
@@ -28,6 +30,14 @@ const ChooseFunFactor = () => {
             navigate(PageRoutes.Registration)
         }
     }
+
+    useEffect(() => {
+        setTimeout(() => {
+            const HeaderHeight = document.querySelector('.main-header')?.clientHeight ?? 130;
+            const HeadingHeight = document.querySelector('.heading-div')?.clientHeight ?? 72;
+            setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight) + 'px');
+        }, 1000)
+    }, [])
 
     useEffect(() => {
         if(appSettings?.app_team_enabled == "1"){
@@ -44,7 +54,7 @@ const ChooseFunFactor = () => {
                 <div className="heading-div">
                     <h3 className="heading text-center p-0">{t('funfactor.title')}</h3>
                 </div>
-                <div className="category-section">
+                <div className="category-section" style={{maxHeight: maxListheight}}>
 
                     <div className="cate-div">
                         <a onClick={() => handleFunFactor(FunFactors.PHOTO)} className="cate-img">

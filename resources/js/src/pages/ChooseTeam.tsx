@@ -17,6 +17,7 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
     const { appSettings } = useAppSettings();
 
     const [isLoading, setLoading] = useState(false)
+    const [maxListheight, setMaxListHeight] = useState('68vh')
 
     useEffect(() => {
 		setLoading(teamState?.loading ?? false)
@@ -26,6 +27,14 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
         localStorage.setItem(Locals.TEAM_ID, team_id);
         navigate(PageRoutes.Registration, {replace})
     }
+
+    useEffect(() => {
+        setTimeout(() => {
+            const HeaderHeight = document.querySelector('.main-header')?.clientHeight ?? 130;
+            const HeadingHeight = document.querySelector('.heading-div')?.clientHeight ?? 72;
+            setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight) + 'px');
+        }, 1000)
+    }, [])
 
     const Loading = <Loader text={t('choose_team.loading')} />
 
@@ -59,11 +68,11 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
     return (
         <section className="proximus-section bg-overlay">
             <div className="container">
-                <LogoHeader />
+                <LogoHeader  />
                 <div className="heading-div">
                     <h3 className="heading text-center p-0">{t('team.title')}</h3>
                 </div>
-                <div className="category-section">
+                <div className="category-section" style={{maxHeight: maxListheight}}>
                     {isLoading ?
                         Loading
                         :

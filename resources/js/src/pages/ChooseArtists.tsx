@@ -27,6 +27,8 @@ const Page = ({
 	const [combinations, setCombinations] = useState<Combination[]>([])
 	const [selectedCombination, setSelectedCombination] = useState<Combination | null>()
 
+	const [maxListheight, setMaxListHeight] = useState('68vh')
+
 	const cameraType = localStorage.getItem(Locals.CAMERA_TYPE);
 	const [selectedCameraType, setCameraType] = useState(cameraType ?? 'portrait');
 
@@ -101,6 +103,17 @@ const Page = ({
 		navigate(PageRoutes.Liveview);
 	}
 
+	useEffect(() => {
+        setTimeout(() => {
+            const HeaderHeight = document.querySelector('.main-header')?.clientHeight ?? 60;
+            const HeadingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
+            const FixedBottomContainer = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
+			
+            setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
+        }, 1000)
+    }, [])
+
+
 	const renderShirts = [0, 1, 2, 3].map((number) => {
 		return (
 			<span className="tshirt" key={`tshirt_${number}`}>
@@ -131,10 +144,10 @@ const Page = ({
 					<h3 className="question">{t('choose_artist.portrait_title')}</h3>
 					}
 				</div>
-				<div className={`players-section-wrapper ${selectedCameraType}`}>
+				<div className={`players-section-wrapper ${selectedCameraType}`} style={{maxHeight: maxListheight}}>
 					{isLoading ? Loading
 					:
-						<div className="players-section">
+						<div className="players-section" >
 							
 							{artistState?.artists?.map((a, i) => (
 								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${(selectedArtists.length > 0 && !canBeSelect.includes(a?.id))  ? 'disabled' : ''}`}
@@ -153,26 +166,31 @@ const Page = ({
 									</div>
 									<CheckPlayer />
 									<div className="head-div">
-										<p className="player-head">{a.name} {a.id}</p>
+										<p className="player-head">{a.name}</p>
 									</div>
 								</div>
 							))}
 						</div>
 					}
 				</div>
-				{artistState?.artists?.length > 0 &&
+				
+			</div>
+
+			<div className="fixed-bottom-container">
+				{(artistState?.artists?.length ?? 0) > 0 &&
 					<div className="player-btn d-flex">
 						<button type="button" onClick={() => handleTakePhoto()} disabled={!selectedCombination} className="main-btn" style={{ width: '180px', margin: '0 auto' }}>
 							{!selectedCombination ? t('choose_artist.confirm') : t('choose_artist.take_photo') }
 						</button>
 					</div>
 				}
-			</div>
-			{selectedCameraType === 'portrait' && artistState?.artists?.length > 0 &&
-				<div className="player-tshirt">
-					{renderShirts}
-				</div>
-			}
+
+				{selectedCameraType === 'portrait' && (artistState?.artists?.length ?? 0) > 0 &&
+					<div className="player-tshirt">
+						{renderShirts}
+					</div>
+				}
+			</div>			
 		</section>
 	)
 }
