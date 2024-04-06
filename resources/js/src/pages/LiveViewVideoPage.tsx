@@ -184,7 +184,7 @@ const LiveViewVideoPage = () => {
 		<>
 		{selectedMedia?.asset_type === 'video' ? 
 				<video width={frameWidth} height={frameHeight} autoPlay
-					style={{ position: 'absolute', left: (width - frameWidth) / 2, zIndex: 1 }}
+					style={{ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 }}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
 					onTimeUpdate={(res) => {
