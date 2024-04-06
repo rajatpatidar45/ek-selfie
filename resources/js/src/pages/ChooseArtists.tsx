@@ -179,7 +179,7 @@ const Page = ({
 			<div className="fixed-bottom-container">
 				{(artistState?.artists?.length ?? 0) > 0 &&
 					<div className="player-btn text-center">
-						<button type="button" onClick={() => handleTakePhoto()} disabled={!selectedMedia} className="main-btn" style={{ width: '180px', margin: '0 auto' }}>
+						<button type="button" onClick={() => handleTakePhoto()} disabled={!selectedMedia} className="main-btn">
 							{!selectedMedia ? t('choose_artist.confirm') : t('choose_artist.take_photo') }
 						</button>
 					</div>
