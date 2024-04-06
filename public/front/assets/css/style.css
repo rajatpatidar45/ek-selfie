@@ -87,6 +87,15 @@ a:hover {
         background-blend-mode: overlay;
     }
 
+    .proximus-section .category-section, .camera-page .category-section{
+        max-height: 69vh;
+        overflow-y: auto;
+    }
+
+    .proximus-section .heading-div{
+        padding-bottom: 10px;
+    }
+
     .logo {
         height: 80px;
         width: auto;
@@ -96,7 +105,7 @@ a:hover {
         display: flex;
         justify-content: center;
         align-items: center;
-        padding: 30px;
+        height: 130px;
     }
 
     .live-view-page .logo-div{
@@ -147,6 +156,12 @@ a:hover {
         margin-top: 80px;
     }
 
+    .fixed-bottom-container{
+        width: 100%;
+        position: fixed;
+        bottom: 0;
+    }
+
     .content-div {
         padding: 25px 0;
         margin: 10px 0;
@@ -181,7 +196,7 @@ a:hover {
         justify-content: center;
         text-align: center;
         align-items: center;
-        margin: 45px 0;
+        margin: 4vh 0;
     }
 
     .cate-img {
@@ -289,12 +304,7 @@ a:hover {
     }
 
     .players-section-wrapper{
-        height: 60vh;
         overflow: auto;
-    }
-
-    .players-section-wrapper.selfie{
-        height: 71vh;
     }
 
     .players-section {
@@ -321,13 +331,13 @@ a:hover {
 
     .question-section {
         text-align: center;
-        margin-bottom: 25px;
+        padding-bottom: 15px;
     }
 
     .question {
         color: var(--color-primary);
         font-size: 25px;
-        font-weight: 800;
+        font-family: var(--primary-bold);
     }
 
     .player-btn .main-btn {
@@ -336,7 +346,8 @@ a:hover {
     }
 
     .player-btn {
-        margin-top: 5%;
+        /* margin-top: 5%; */
+        padding-bottom: 5px;
     }
 
     .check {
@@ -362,8 +373,6 @@ a:hover {
     }
 
     .player-tshirt {
-        position: fixed;
-        bottom: 0;
         display: flex;
         width: 100%;
         padding: 0 20px;
