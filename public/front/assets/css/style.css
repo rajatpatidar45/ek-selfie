@@ -162,6 +162,14 @@ a:hover {
         bottom: 0;
     }
 
+    .filters-page .players-section{
+        padding-bottom: 90px;
+    }
+
+    .filters-page .fixed-bottom-container{
+        bottom: 30px;
+    }
+
     .content-div {
         padding: 25px 0;
         margin: 10px 0;
@@ -322,7 +330,6 @@ a:hover {
     .players-div {
         margin-bottom: 10px;
         position: relative;
-        height: 170px;
     }
 
     .players-div.disabled:not(.selected) {
@@ -637,11 +644,11 @@ a:hover {
         stroke: var(--color-primary);
     }
 
-    .live-view-page .back-svg path {
+    .live-view-page .back-svg path, .team-page .back-svg path {
         fill: var(--color-white);
     }
 
-    .live-view-page .back-svg #Rectangle_255 {
+    .live-view-page .back-svg #Rectangle_255, .team-page .back-svg #Rectangle_255 {
         stroke: var(--color-white);
     }
 

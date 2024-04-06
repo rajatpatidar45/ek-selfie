@@ -66,9 +66,9 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
     })
 
     return (
-        <section className="proximus-section bg-overlay">
+        <section className="proximus-section bg-overlay team-page">
+            <LogoHeader showBackIcon />
             <div className="container">
-                <LogoHeader  />
                 <div className="heading-div">
                     <h3 className="heading text-center p-0">{t('team.title')}</h3>
                 </div>

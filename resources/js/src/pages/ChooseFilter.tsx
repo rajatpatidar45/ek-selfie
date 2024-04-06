@@ -25,6 +25,7 @@ const ChooseFilter = ({
 
 	const [isLoading, setLoading] = useState(false)
 	const [selectedFilter, setSelectedFilter] = useState<Filter>()
+	const [maxListheight, setMaxListHeight] = useState('68vh')
 
 	useEffect(() => {
 		setLoading(filterState?.loading ?? false)
@@ -51,8 +52,17 @@ const ChooseFilter = ({
 		navigate(PageRoutes.FILTERS_CAMERA);
 	}
 
+	useEffect(() => {
+        setTimeout(() => {
+            const HeaderHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
+            const HeadingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
+            
+            setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight) + 'px');
+        }, 1000)
+    }, [])
+
 	return (
-		<section className="proximus-form-section">
+		<section className="proximus-form-section filters-page">
 			<div className="arrow">
 				<BackArrow onClick={() => navigate(-1)} />
 			</div>
@@ -61,7 +71,7 @@ const ChooseFilter = ({
 					<h3 className="question">Selecteer je filter</h3>
 				</div>
 				{isLoading ? Loading :
-					<div className="players-section height-auto">
+					<div className="players-section" style={{maxHeight: maxListheight}}>
 						{ filterState?.filters?.map((a, i) => (
 							<div key={`filter_${a.id}`}
 								className={`players-div text-center ${selectedFilter?.id == a?.id ? 'selected' : ''}`}
@@ -89,13 +99,16 @@ const ChooseFilter = ({
 							</div>
 						))}
 					</div>
-				}
-				{selectedFilter?.id &&
-					<div className="player-btn filter-btn d-flex position-fixed bottom-0 my-5">
-						<button type="button"
-							onClick={handleGoToNext}
+				}				
+			</div>
+			<div className="fixed-bottom-container">
+				{(selectedFilter?.id ?? 0) > 0 &&
+					<div className="player-btn text-center">
+						<button type="button" onClick={() => handleGoToNext()}
 							className="main-btn"
-						>{t('choose_filter.take_photo')}</button>
+						>
+							{t('choose_filter.take_photo')}
+						</button>
 					</div>
 				}
 			</div>
