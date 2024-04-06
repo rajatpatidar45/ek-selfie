@@ -69,7 +69,10 @@
                 </div>
 
                 <div class="form-group text-center">
-                    <button type="submit" class="btn main-btn">Submit</button>
+                    <button type="submit" class="btn main-btn">
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        Submit
+                    </button>
                 </div>
             </form>
         </div>
@@ -97,6 +100,8 @@
                 
                 const action = $(this).attr('action');
                 var formData = new FormData(this);
+                const submitButton = $(this).find('button[type="submit"]')
+                submitButton.attr('disabled', 'disabled');
                 $.ajax({
                     beforeSend: function (xhr){
                         xhr.setRequestHeader("Accept","application/json");
@@ -110,10 +115,10 @@
                     contentType: false, // NEEDED, DON'T OMIT THIS (requires jQuery 1.6+)
                     processData: false,
                     success: function(res){
-                        console.log(res)
                         window.location.href = res.redirect
                     },
                     error: function(err){
+                        submitButton.removeAttr('disabled');
                         if(err.status === 422){
                            
                             const response = JSON.parse(err.responseText);

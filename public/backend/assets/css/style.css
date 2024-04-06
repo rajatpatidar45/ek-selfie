@@ -12,6 +12,10 @@
     --font-22: 22px;
 }
 
+button[type="submit"]:not([disabled]) .spinner-border{
+    display: none;
+}
+
 .secondary-color {
     background: #40C1E1 !important;
 }
