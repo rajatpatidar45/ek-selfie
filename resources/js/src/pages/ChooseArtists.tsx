@@ -10,8 +10,8 @@ import BackArrow from '../components/common/BackArrow'
 import CheckPlayer from '../components/common/CheckPlayer'
 import { Artist } from '../models/Artist'
 import { Locals } from '../helpers/Storage'
-import { ArtistApi, CombinationApi } from '../Apis/PROXClient'
-import { Combination } from '../models/Combination'
+import { MediaApi } from '../Apis/PROXClient'
+import { Media } from '../models/Media'
 
 const Page = ({
 	artistState,
@@ -24,8 +24,8 @@ const Page = ({
 	const [selectedArtists, setSelectedArtists] = useState<Artist[]>([])
 	const [canBeSelect, setCanBeSelect] = useState<number[]>([])
 
-	const [combinations, setCombinations] = useState<Combination[]>([])
-	const [selectedCombination, setSelectedCombination] = useState<Combination | null>()
+	const [medias, setMedias] = useState<Media[]>([])
+	const [selectedMedia, setSelectedMedia] = useState<Media | null>()
 
 	const [maxListheight, setMaxListHeight] = useState('68vh')
 
@@ -37,8 +37,8 @@ const Page = ({
 	}, [artistState])
 
 	useEffect(() => {
-		CombinationApi.getCombinations().then((cmbs) => {
-			setCombinations(cmbs.data ?? [])
+		MediaApi.getMedias().then((m) => {
+			setMedias(m.data ?? [])
 		})
 	}, [])
 
@@ -49,24 +49,24 @@ const Page = ({
 		/** Getting ids of selected artists */
 		const seletedArtistsIds = selectedArtists.map(sa => sa.id);
 
-		/** Filtering all those combinations where all seletedArtistsIds are available. */
-		const availableCombinationsAfterFilter  = combinations.filter((c) => {
+		/** Filtering all those medias where all seletedArtistsIds are available. */
+		const availablemediaItemsAfterFilter  = medias.filter((c) => {
 			return seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
 		});
 
 		/** Storing in the state all players ids which is making combinations to selectedArtists */
-		const canBeSelectIds = availableCombinationsAfterFilter.map(ac => ac.players_ids).flat(1);
+		const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
 		setCanBeSelect(canBeSelectIds ?? []);
 
-		/** Finding first combination where criteria met. */
-		const findFirstCombinationOfSelectedPlayers = availableCombinationsAfterFilter.find(av => {
+		/** Finding first media where criteria met. */
+		const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {
 			return av.players_ids?.sort().join(',') === seletedArtistsIds?.sort()?.join(',');
 		});
 
-		if(findFirstCombinationOfSelectedPlayers){
-			setSelectedCombination(findFirstCombinationOfSelectedPlayers);
+		if(findFirstMediaOfSelectedPlayers){
+			setSelectedMedia(findFirstMediaOfSelectedPlayers);
 		}else{
-			setSelectedCombination(null);
+			setSelectedMedia(null);
 		}
 	}, [selectedArtists])
 
@@ -99,7 +99,7 @@ const Page = ({
 	}
 
 	const handleTakePhoto = () => {
-		localStorage.setItem(Locals.SELECTED_COMBINATION, JSON.stringify(selectedCombination));
+		localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
 		navigate(PageRoutes.Liveview);
 	}
 
@@ -179,8 +179,8 @@ const Page = ({
 			<div className="fixed-bottom-container">
 				{(artistState?.artists?.length ?? 0) > 0 &&
 					<div className="player-btn text-center">
-						<button type="button" onClick={() => handleTakePhoto()} disabled={!selectedCombination} className="main-btn" style={{ width: '180px', margin: '0 auto' }}>
-							{!selectedCombination ? t('choose_artist.confirm') : t('choose_artist.take_photo') }
+						<button type="button" onClick={() => handleTakePhoto()} disabled={!selectedMedia} className="main-btn" style={{ width: '180px', margin: '0 auto' }}>
+							{!selectedMedia ? t('choose_artist.confirm') : t('choose_artist.take_photo') }
 						</button>
 					</div>
 				}

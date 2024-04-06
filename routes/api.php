@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ImageUploadController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\CombinationController;
 use App\Http\Controllers\FilterController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -26,12 +27,10 @@ Route::post('upload', [ImageUploadController::class, "upload"]);
 Route::get('app_settings', [AppSettingsController::class, "index"]);
 
 Route::get('artists', [ArtistApiController::class, "index"]);
-Route::get('artists/get-combination', [CombinationController::class, "getCombination"]);
 
 Route::get('artists/{artist}', [ArtistApiController::class, "show"]);
 
-
-Route::get('combinations', [CombinationController::class, "getApiCombinations"]);
+Route::get('medias', [MediaController::class, "getApiMedias"]);
 
 Route::get('teams', [TeamController::class, "getApiTeams"]);
 Route::get('filters', [FilterController::class, "getApiFilters"]);

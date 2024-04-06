@@ -6,18 +6,15 @@ import Webcam from 'react-webcam'
 import { CameraState, useCamera } from '../hooks/useCamera'
 import { FacingMode } from '../models/FacingMode'
 import { Utils } from '../utils/Utils'
-import { SplashPage } from './SplashPage'
 import type { Asset } from '../models/Artist'
 import { useAppSettings } from '../hooks/useAppSettings'
 import { withArtists } from '../HOC/withArtists'
 import { type FrameSize, useWindowSize } from '../hooks/useWidnowSize'
 import { useTranslation } from 'react-i18next';
 import LogoHeader from '../components/common/LogoHeader'
-import { Combination } from '../models/Combination'
 import { Locals } from '../helpers/Storage'
 import CapturePictureActions from '../components/CapturePictureActions'
-import { renderMatches } from 'react-router-dom'
-import { toast } from 'react-toastify'
+import { Media } from '../models/Media'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -69,18 +66,18 @@ const LiveViewVideoPage = () => {
 	const [capturedUrl, setCapturedUrl] = useState<string>('')
 	const [uploadResponse, setUploadResponse] = useState<any>(null)
 
-	const [selectedCombination, setSelectedCombination] = useState<Combination | null>(null)
+	const [selectedMedia, setSelectedMedia] = useState<Media | null>(null)
 
 	useEffect(() => {
 		setTimeout(() => {
 			setIncreasableNumber(increasableNumber + 1)
 		}, 100)
 
-		const localCombination = localStorage.getItem(Locals.SELECTED_COMBINATION);
-		if(localCombination){
-			const parsedLocalCombination = JSON.parse(localCombination);
-			if(parsedLocalCombination){
-				setSelectedCombination(parsedLocalCombination);
+		const localMedia = localStorage.getItem(Locals.SELECTED_MEDIA);
+		if(localMedia){
+			const parsedLocalMedia = JSON.parse(localMedia);
+			if(parsedLocalMedia){
+				setSelectedMedia(parsedLocalMedia);
 			}
 		}
 	}, [])
@@ -158,7 +155,7 @@ const LiveViewVideoPage = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-	}, [selectedCombination, capturedUrl])
+	}, [selectedMedia, capturedUrl])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
@@ -184,25 +181,25 @@ const LiveViewVideoPage = () => {
 
 	const MainView = (
 		<>
-		{selectedCombination?.asset_type === 'video' ? 
+		{selectedMedia?.asset_type === 'video' ? 
 				<video width="100%" height="100%" autoPlay
 					style={{ position: 'absolute', left: 0, zIndex: 1 }}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
 					onTimeUpdate={(res) => {
 						const currentTime = res.target.currentTime;
-						if(Math.floor(currentTime) === Number(selectedCombination?.capture_second)){
+						if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
 							capture(() => { }, () => { })
 						}
 					}}
 				>
-					{console.log("Video tag source " + (selectedCombination?.asset_path ?? ""))}
-					<source src={Utils.getImagePath(selectedCombination?.asset_path)} type="video/webm" />
+					{console.log("Video tag source " + (selectedMedia?.asset_path ?? ""))}
+					<source src={Utils.getImagePath(selectedMedia?.asset_path)} type="video/webm" />
 					Your browser does not support the video tag.
 				</video>
 				:
 
-				<img src={Utils.getImagePath(selectedCombination?.asset_path)} alt="" />
+				<img src={Utils.getImagePath(selectedMedia?.asset_path)} alt="" />
 			}
 
 			{capturedUrl.length > 0 &&

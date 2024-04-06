@@ -7,7 +7,7 @@ export enum Locals {
   REGISTRATION_DATA ='RegistrationData',
   REGISTRATION_DATA_EXPIRE_AT ='RegistrationDataExpireAt',
   SELECTED_LOCALE = 'SelectedLocale',
-  SELECTED_COMBINATION = 'SelectedCombination',
+  SELECTED_MEDIA = 'SelectedMedia',
 }
 
 export interface IStorage {

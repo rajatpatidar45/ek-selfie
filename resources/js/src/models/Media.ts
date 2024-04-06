@@ -1,5 +1,5 @@
 
-export interface Combination {
+export interface Media {
     id?: number | null,
     combination_name?: string | null,
     asset_type?: string | null,

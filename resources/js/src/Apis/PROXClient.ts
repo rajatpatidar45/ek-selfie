@@ -3,7 +3,7 @@ import { FetchRquest } from '../utils/FetchRequest'
 import * as ApiContants from './ApiConstants'
 import type { AppSettings } from '../models/AppSettings'
 import type { Artist } from '../models/Artist'
-import type { Combination } from '../models/Combination'
+import type { Combination } from '../models/Media'
 import type { Register } from '../models/Register'
 import type { ResponseWrapper } from '../models/ResponseWrapper'
 import type { PageTranslations } from '../models/Translations'
@@ -100,10 +100,10 @@ export class ArtistApi {
   }
 }
 
-export class CombinationApi {
-  static getCombinations(): Promise<ResponseWrapper<Array<Combination>>> {
+export class MediaApi {
+  static getMedias(): Promise<ResponseWrapper<Array<Combination>>> {
     return PROXClient.client()
-      .get<ResponseWrapper<Array<Combination>>>('/combinations')
+      .get<ResponseWrapper<Array<Combination>>>('/media')
       .then((r) => Promise.resolve(r.data))
   }
 }
