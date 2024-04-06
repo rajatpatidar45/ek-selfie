@@ -15,6 +15,7 @@ import LogoHeader from '../components/common/LogoHeader'
 import { Locals } from '../helpers/Storage'
 import CapturePictureActions from '../components/CapturePictureActions'
 import { Media } from '../models/Media'
+import { CameraTypes } from '../models/RootEnum'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -129,7 +130,6 @@ const LiveViewVideoPage = () => {
 		height: frameHeight,
 	}
 
-	console.log(frameWidth, frameHeight);
 	const RenderWebcam = React.useMemo(() => {
 		return <Webcam
 				screenshotFormat='image/jpeg'
@@ -140,6 +140,7 @@ const LiveViewVideoPage = () => {
 					width: {exact: frameWidth} ,
 					height: {exact: frameHeight} ,
 					aspectRatio:  0.6666666667 ,
+					facingMode : localStorage.getItem(Locals.CAMERA_TYPE) == CameraTypes.SELFIE ? 'user' : 'environment'
 				}}
 				height={frameHeight}
 				width={frameWidth}
@@ -182,8 +183,8 @@ const LiveViewVideoPage = () => {
 	const MainView = (
 		<>
 		{selectedMedia?.asset_type === 'video' ? 
-				<video width="100%" height="100%" autoPlay
-					style={{ position: 'absolute', left: 0, zIndex: 1 }}
+				<video width={frameWidth} height={frameHeight} autoPlay
+					style={{ position: 'absolute', left: (width - frameWidth) / 2, zIndex: 1 }}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
 					onTimeUpdate={(res) => {

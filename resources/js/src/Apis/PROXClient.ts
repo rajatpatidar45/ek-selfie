@@ -103,7 +103,7 @@ export class ArtistApi {
 export class MediaApi {
   static getMedias(): Promise<ResponseWrapper<Array<Combination>>> {
     return PROXClient.client()
-      .get<ResponseWrapper<Array<Combination>>>('/media')
+      .get<ResponseWrapper<Array<Combination>>>('/medias')
       .then((r) => Promise.resolve(r.data))
   }
 }

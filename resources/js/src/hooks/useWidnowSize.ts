@@ -16,8 +16,8 @@ export function useWindowSize() {
     const ratio = window.devicePixelRatio
     const originalWidth =  width * ratio
     const originalHeight =  height * ratio
-    const frameWidth =  width - 2*borderWidthInFrame
-    const frameHeight =  frameWidth * frameWidthHeightRatio
+    const frameHeight =  height - 260
+    const frameWidth =  frameHeight*2/3
 
   const [windowSize, setWindowSize] = useState<FrameSize>({width,
       height,
@@ -34,8 +34,12 @@ export function useWindowSize() {
             const ratio = window.devicePixelRatio
             const originalWidth =  window.innerWidth * ratio
             const originalHeight =  window.innerHeight * ratio
-            const frameWidth =  width - 2*borderWidthInFrame
-            const frameHeight = frameWidth * frameWidthHeightRatio
+
+            const frameHeight =  height - 260
+            const frameWidth =  frameHeight*2/3
+
+            // const frameWidth =  width - 2*borderWidthInFrame
+            // const frameHeight = frameWidth * frameWidthHeightRatio
             setWindowSize({width,
                 height,
                 originalWidth,
@@ -49,6 +53,6 @@ export function useWindowSize() {
         return () => window.removeEventListener('resize', handleResize)
     }, []) // Empty array ensures that effect is only run on mount
 
-    // console.log(windowSize);
+    console.log(windowSize);
   return windowSize
 }
