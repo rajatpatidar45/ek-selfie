@@ -112,6 +112,12 @@ a:hover {
         /* height: calc(((100dvh - 100vw*3/2 - 6px) / 2) + 10px); */
         /* padding: 0; */
     }
+    
+    .live-view-page{
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
 
     .heading {
         font-size: 30px;

@@ -237,7 +237,7 @@ const LiveViewVideoPage = () => {
 		<section className="proximus-photo-section live-view-page">
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
-				<div className="ph-vd-div position-relative">
+				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
 					{RenderWebcam}
 					{component}
 				</div>

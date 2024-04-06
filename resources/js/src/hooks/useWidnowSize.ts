@@ -16,8 +16,13 @@ export function useWindowSize() {
     const ratio = window.devicePixelRatio
     const originalWidth =  width * ratio
     const originalHeight =  height * ratio
-    const frameHeight =  height - 260
-    const frameWidth =  frameHeight*2/3
+    let frameHeight =  height - 260
+    let frameWidth =  frameHeight*2/3
+
+    if(frameWidth > width){
+      frameWidth = width
+      frameHeight = frameWidth * 3/2
+    }
 
   const [windowSize, setWindowSize] = useState<FrameSize>({width,
       height,
@@ -35,8 +40,13 @@ export function useWindowSize() {
             const originalWidth =  window.innerWidth * ratio
             const originalHeight =  window.innerHeight * ratio
 
-            const frameHeight =  height - 200
-            const frameWidth =  frameHeight*2/3
+            let frameHeight =  height - 200
+            let frameWidth =  frameHeight*2/3
+
+            if(frameWidth > width){
+              frameWidth = width
+              frameHeight = frameWidth * 3/2
+            }
 
             // const frameWidth =  width - 2*borderWidthInFrame
             // const frameHeight = frameWidth * frameWidthHeightRatio
