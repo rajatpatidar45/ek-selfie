@@ -142,8 +142,8 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
     <section className="proximus-photo-section live-view-page">
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
-				<div className="ph-vd-div position-relative">
-          <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: '100%', objectFit: 'cover', height: frameHeight }}>
+				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
+          <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight }}>
           </div>
 					{ FaceEffect() }
 
