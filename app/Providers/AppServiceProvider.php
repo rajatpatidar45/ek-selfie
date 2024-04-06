@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
         JsonResource::withoutWrapping();
         Paginator::useBootstrapFive();
         if(env('APP_ENV') !== 'local') {
-            URL::forceScheme('http');
+            URL::forceScheme('https');
         }
     }
 }
