@@ -65,6 +65,11 @@
   "camera_type": {
     "title" : "Kies je camera"
   },
+  "hand_type": {
+    "title" : "Links of rechtshandig?",
+    "left" : "Links",
+    "right" : "Rechts"
+  },
   "preview": {
     "title": "Tevreden met je foto?",
     "accept": "Ja, opslaan",

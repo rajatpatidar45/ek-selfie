@@ -41,9 +41,11 @@ export function withArtists<P>(WrappedComponent: React.ComponentType<P>) {
 
     useEffect(() => {
       const selectedTeamId = localStorage.getItem(Locals.TEAM_ID) ?? "";
-        const query = "team_id="+selectedTeamId;
+      const selectedCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? "";
+      const selectedHandType = localStorage.getItem(Locals.HAND_TYPE) ?? "";
+      const query = `team_id=${selectedTeamId}&camera_type=${selectedCameraType}&hand_type=${selectedHandType}`
         
-        dispatch(getArtists(query))
+      dispatch(getArtists(query))
     }, [])
 
     return (

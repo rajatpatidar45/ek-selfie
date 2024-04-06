@@ -22,6 +22,7 @@ import Registration from './Registration';
 import ChooseCameraType from './ChooseCameraType';
 import ChooseArtists from './ChooseArtists';
 import ChooseTeam from './ChooseTeam';
+import ChooseHandType from './ChooseHandType';
 
 export default function SNTLRouter() {
 	return (
@@ -36,6 +37,7 @@ export default function SNTLRouter() {
 					<Route path={PageRoutes.TEAM} element={<ChooseTeam />} />
 					<Route path={PageRoutes.Registration} element={<Registration artistState={undefined} />} />
 					<Route path={PageRoutes.CameraType} element={<ChooseCameraType />} />
+					<Route path={PageRoutes.HandType} element={<ChooseHandType />} />
 					<Route path={PageRoutes.Artists} element={<ChooseArtists />} />
 					<Route path={PageRoutes.Liveview} element={<LiveViewVideoPage />} />
 					{/* <Route path={PageRoutes.Liveview} element={<LiveViewPage />} /> */}

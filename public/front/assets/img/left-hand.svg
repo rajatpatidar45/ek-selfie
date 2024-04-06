@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="122.485" height="166.438" viewBox="0 0 122.485 166.438">
+  <defs>
+    <clipPath id="clip-path">
+      <rect id="Rectangle_271" data-name="Rectangle 271" width="122.485" height="166.438" fill="none" stroke="#707070" stroke-width="4"/>
+    </clipPath>
+  </defs>
+  <g id="Group_495" data-name="Group 495" transform="translate(-118.162 -241)">
+    <g id="Group_493" data-name="Group 493" transform="translate(133.313 241)">
+      <g id="Group_492" data-name="Group 492" transform="translate(-15.15)" clip-path="url(#clip-path)">
+        <path id="Path_512" data-name="Path 512" d="M42.733,25.22a9.867,9.867,0,0,1,19.732,0V78.67l.043-65.955a9.867,9.867,0,0,1,19.732,0V78.952L82.287,24.5a9.868,9.868,0,0,1,19.733,0V88.64l.045-37.607a9.867,9.867,0,0,1,19.732,0v70.831c0,27.664-18.457,43.941-46.84,43.941-50.139,0-41.349-57.446-66.824-71.931A9.641,9.641,0,0,1,4.212,80.688,9.946,9.946,0,0,1,17.6,76.826c15.979,9.085,21.924,20.937,25.131,31.336Z" transform="translate(-1.156 -1.184)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      </g>
+    </g>
+  </g>
+</svg>

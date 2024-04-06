@@ -65,6 +65,11 @@
   "camera_type": {
     "title" : "Choisissez votre appareil photo"
   },
+  "hand_type": {
+    "title" : "Gaucher ou droitier ?",
+    "left" : "Gauche",
+    "right" : "Droit"
+  },
   "preview": {
     "title": "Êtes-vous satisfait de votre photo?",
     "accept": "Oui, je l'enregistre",

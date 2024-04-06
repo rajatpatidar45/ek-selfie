@@ -7,6 +7,7 @@ export enum PageRoutes {
   FILTERS = '/filters',
   FILTERS_CAMERA = '/filters-camera',
   CameraType = '/camera-type',
+  HandType = '/hand-type',
   Artists = '/artists',
   Liveview = '/live-view',
   Preview = '/preview',
@@ -23,4 +24,9 @@ export enum FunFactors {
 export enum CameraTypes {
   SELFIE = 'selfie',
   PORTRAIT = 'portrait',
+}
+
+export enum HandTypes {
+  LEFT = 'left',
+  RIGHT = 'right',
 }

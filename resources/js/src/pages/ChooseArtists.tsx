@@ -105,7 +105,7 @@ const Page = ({
 
 	useEffect(() => {
         setTimeout(() => {
-            const HeaderHeight = document.querySelector('.main-header')?.clientHeight ?? 60;
+			const HeaderHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
             const HeadingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
             const FixedBottomContainer = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
 			

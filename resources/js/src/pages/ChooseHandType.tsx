@@ -1,0 +1,70 @@
+import React, { useEffect, useState } from 'react'
+
+import BackArrow from '../components/common/BackArrow'
+import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
+import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { Locals } from '../helpers/Storage'
+
+const ChooseHandType = () => {
+
+    const navigate = useNavigate()
+    const { t } = useTranslation();
+
+    const [maxListheight, setMaxListHeight] = useState('68vh')
+
+    const handleHandType = (handType: string) => {
+        localStorage.setItem(Locals.HAND_TYPE, handType);
+        navigate(PageRoutes.Artists);
+    }
+
+    useEffect(() => {
+        setTimeout(() => {
+            const HeaderHeight = document.querySelector('.main-header')?.clientHeight ?? 60;
+            const HeadingHeight = document.querySelector('.heading-div')?.clientHeight ?? 72;
+            setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight) + 'px');
+        }, 1000)
+    }, [])
+
+    return (
+        <section className="proximus-form-section choose-section">
+            <div className="arrow">
+                <BackArrow onClick={() => navigate(-1)} />
+            </div>
+
+            <div className="container text-center">
+                <div className="heading-div">
+                    <h3 className="heading head-color">{t('hand_type.title')}</h3>
+                </div>
+
+                <div className="category-section" style={{maxHeight: maxListheight}}>
+
+                    <div className="cate-div">
+                        <a className="camera-link my-3" onClick={() => handleHandType(HandTypes.LEFT)}>
+                            <img src="/front/assets/img/left-hand.svg" style={{ marginLeft: -20 }} />
+                        </a>
+                        <button type="button"
+                            onClick={() => handleHandType(HandTypes.LEFT)}
+                            className="main-btn"
+                        >
+                            {t('hand_type.left')}
+                        </button>
+                    </div>
+
+                    <div className="cate-div">
+                        <a className="camera-link my-3" onClick={() => handleHandType(HandTypes.RIGHT)}>
+                            <img src="/front/assets/img/right-hand.svg" style={{ marginRight: -20 }} />
+                        </a>
+                        <button type="button"
+                            onClick={() => handleHandType(HandTypes.RIGHT)}
+                            className="main-btn"
+                        >
+                            {t('hand_type.right')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    )
+}
+export default ChooseHandType

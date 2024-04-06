@@ -15,7 +15,11 @@ const ChooseCameraType = () => {
 
     const handleCameraType = (cameraType: string) => {
         localStorage.setItem(Locals.CAMERA_TYPE, cameraType);
-        navigate(PageRoutes.Artists);
+        if(cameraType === CameraTypes.SELFIE){
+            navigate(PageRoutes.HandType);
+        }else{
+            navigate(PageRoutes.Artists);
+        }
     }
 
     useEffect(() => {

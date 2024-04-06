@@ -65,6 +65,9 @@
   "camera_type": {
     "title" : "Choose your camera"
   },
+  "hand_type": {
+    "title" : "Left or right handed?"
+  },
   "preview": {
     "title": "Are you satisfied with your photo?",
     "accept": "Yes, save it",

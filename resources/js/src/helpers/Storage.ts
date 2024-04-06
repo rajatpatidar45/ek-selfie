@@ -3,6 +3,7 @@ export enum Locals {
   FUN_FACTOR = 'FunFactor',
   TEAM_ID = 'TeamId',
   CAMERA_TYPE ='CameraType',
+  HAND_TYPE ='HandType',
   REGISTRATION_DATA ='RegistrationData',
   REGISTRATION_DATA_EXPIRE_AT ='RegistrationDataExpireAt',
   SELECTED_LOCALE = 'SelectedLocale',
