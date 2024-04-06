@@ -146,7 +146,7 @@ const LiveViewVideoPage = () => {
 				width={frameWidth}
 				// minScreenshotWidth={frameWidth}
 				// minScreenshotHeight={frameHeight}
-				mirrored
+				mirrored={localStorage.getItem(Locals.CAMERA_TYPE) == CameraTypes.SELFIE ? true : false}
 				onUserMediaError={(err) => {
 					console.error("[onUserMediaError]", err)
 					setError(err)
