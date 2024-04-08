@@ -16,6 +16,7 @@ import { Locals } from '../helpers/Storage'
 import CapturePictureActions from '../components/CapturePictureActions'
 import { Media } from '../models/Media'
 import { CameraTypes } from '../models/RootEnum'
+import ReactPlayer from 'react-player'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -208,7 +209,9 @@ const LiveViewVideoPageTest = () => {
 
 	const MainView = (
 		<>
-		{selectedMedia?.asset_type === 'video' ? 
+		<ReactPlayer controls playing={true} height={frameHeight} volume={0} width={frameWidth} playsinline autoPlay muted={true} url={Utils.getImagePath(selectedMedia?.asset_path)} style={{position: 'absolute', zIndex: 1, left: 0, top: 0, width: frameWidth, height: frameHeight}} />
+
+		{/* {selectedMedia?.asset_type === 'video' ? 
 				<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
 					style={{ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 }}
 					ref={selectedRef}
@@ -221,7 +224,7 @@ const LiveViewVideoPageTest = () => {
 					}}
 				>
 					<source src={`https://poc.selfie-app.be/storage/medias/1712399098.webm`} type={`video/webm`} />
-					{/* <source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia.asset_mime ?? undefined} /> */}
+					{/* <source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia.asset_mime ?? undefined} /> 
 
 					Your browser does not support the video tag.
 				</video>
@@ -234,7 +237,7 @@ const LiveViewVideoPageTest = () => {
 				<div className="captured-img-wrapper">
 					<img src={capturedUrl} className="captured-img"/>
 				</div>
-			}
+			} */}
 		</>
 	);
 
@@ -276,7 +279,7 @@ const LiveViewVideoPageTest = () => {
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
 				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
-					{/* {RenderWebcam} */}
+					{RenderWebcam}
 					{component}
 				</div>
 				<div className="bottom-actions" style={{width: 220}}>
