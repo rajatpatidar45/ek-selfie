@@ -18,6 +18,7 @@ import { Media } from '../models/Media'
 import { CameraTypes } from '../models/RootEnum'
 import ReactPlayer from 'react-player'
 
+
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
 	const ctx = canvas.getContext('2d')
