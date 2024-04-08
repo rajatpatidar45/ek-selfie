@@ -97,7 +97,7 @@ class MediaController extends Controller
             }
 
             $data['asset_type'] = $asset_type;
-            $data['asset_path'] = $this->_imageUploadService->uploadFile($request->file('thumbnail'), 'public/medias')->getPath();
+            $data['asset_path'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias')->getPath();
             $data['asset_mime'] = $mime_type;
         }
        
