@@ -220,8 +220,9 @@ const LiveViewVideoPage = () => {
 						}
 					}}
 				>
-					{console.log("Video tag source " + (selectedMedia?.asset_path ?? ""))}
-					<source src={Utils.getImagePath(selectedMedia?.asset_path)} type="video/webm" />
+					<source src={`https://poc.selfie-app.be/storage/medias/1712399098.webm`} type={`video/webm`} />
+					<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia.asset_mime ?? undefined} />
+
 					Your browser does not support the video tag.
 				</video>
 				:
