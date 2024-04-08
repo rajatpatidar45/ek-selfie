@@ -1,0 +1,293 @@
+/* eslint-disable */
+import _ from 'lodash'
+import mergeImages from 'merge-images'
+import React, { useEffect, useRef, useState } from 'react'
+import Webcam from 'react-webcam'
+import { CameraState, useCamera } from '../hooks/useCamera'
+import { FacingMode } from '../models/FacingMode'
+import { Utils } from '../utils/Utils'
+import type { Asset } from '../models/Artist'
+import { useAppSettings } from '../hooks/useAppSettings'
+import { withArtists } from '../HOC/withArtists'
+import { type FrameSize, useWindowSize } from '../hooks/useWidnowSize'
+import { useTranslation } from 'react-i18next';
+import LogoHeader from '../components/common/LogoHeader'
+import { Locals } from '../helpers/Storage'
+import CapturePictureActions from '../components/CapturePictureActions'
+import { Media } from '../models/Media'
+import { CameraTypes } from '../models/RootEnum'
+
+export const resizeImage = async (file: any, frame: FrameSize) => {
+	const canvas = document.createElement('canvas')
+	const ctx = canvas.getContext('2d')
+
+	canvas.width = frame.width
+	canvas.height = frame.height
+
+	const bitmap = await createImageBitmap(file)
+	const { width, height } = bitmap
+
+	const ratio = Math.max(frame.width / width, frame.height / height)
+
+	const x = (frame.width - width * ratio) / 2
+	const y = (frame.height - height * ratio) / 2
+
+	ctx?.drawImage(bitmap, 0, 0, width, height, x, y, width * ratio, height * ratio)
+
+	return new Promise<Blob>((resolve) => {
+		canvas.toBlob(
+			(blob) => {
+				resolve(blob!)
+			},
+			'image/jpg',
+			1,
+		)
+	})
+}
+
+const LiveViewVideoPageTest = () => {
+
+	// handleRoute({ getSelectedArtist })
+
+	const selectedRef = useRef<HTMLVideoElement>(null)
+
+	const { cameraState } = useCamera()
+
+	const { t } = useTranslation();
+	const appSettingsState = useAppSettings()
+	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize()
+
+	const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight })
+	const [increasableNumber, setIncreasableNumber] = useState<number>(0)
+	const [facingMode, setFacingMode] = useState<FacingMode>(FacingMode.USER)
+	const [selectedAsset, setSelectedAsset] = useState<Asset | undefined>(undefined)
+	const [isSelectedImageLoaded, setSelectedImageLoaded] = useState<Boolean>(false)
+	const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(CameraState.INACTIVE)
+	const [error, setError] = useState<Error | undefined>(undefined)
+	const [capturedUrl, setCapturedUrl] = useState<string>('')
+	const [uploadResponse, setUploadResponse] = useState<any>(null)
+
+	const [selectedMedia, setSelectedMedia] = useState<Media | null>(null)
+
+	const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
+	const [selectedCameraType, setCameraType] = useState<string | null>(localCameraType)
+
+	/****** Orientation change event code start */
+	const getOrientation = () => window.screen.orientation.type;
+	const [orientation, setOrientation] = useState(getOrientation())
+
+	const updateOrientation = event => {
+		setOrientation(getOrientation())
+	}
+
+	useEffect(() => {
+		window.addEventListener(
+		  'orientationchange',
+		  updateOrientation
+		)
+		return () => {
+		  window.removeEventListener(
+			'orientationchange',
+			updateOrientation
+		  )
+		}
+	}, [])
+
+	/****** Orientation change event code end */
+
+	useEffect(() => {
+		setTimeout(() => {
+			setIncreasableNumber(increasableNumber + 1)
+		}, 100)
+
+		const localMedia = localStorage.getItem(Locals.SELECTED_MEDIA);
+		if(localMedia){
+			const parsedLocalMedia = JSON.parse(localMedia);
+			if(parsedLocalMedia){
+				setSelectedMedia(parsedLocalMedia);
+			}
+		}
+	}, [])
+
+	useEffect(() => {
+		setCameraPermission(cameraState)
+	}, [cameraState])
+
+	useEffect(() => {
+		setFrame({ width, height, originalWidth, originalHeight, frameWidth, frameHeight })
+	}, [height, width, originalWidth, originalHeight, frameWidth, frameHeight])
+
+	const webcamRef = React.useRef<Webcam>(null)
+
+	const capture = React.useCallback(async (start, end) => {
+		start && start()
+
+		const imageSrc = webcamRef.current?.getScreenshot({
+			width: originalWidth, //selectedRef!.current!.clientWidth,
+			height: originalWidth * 3 / 2
+		})
+
+		try{
+			const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
+			const resizedSelectedImage = await resizeImage(selectedRef!.current!, {
+				width: originalWidth, //selectedRef!.current!.clientWidth,
+				height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
+				originalWidth,
+				originalHeight,
+				frameWidth,
+				frameHeight
+			})
+
+			const selectedUrl = window.URL.createObjectURL(resizedSelectedImage)
+
+			const processedImage = await mergeImages([capturedUrl, selectedUrl])
+			const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
+			setCapturedUrl(url);
+		}catch(e) {
+			console.log(e);
+		}
+
+		end && end()
+
+		//navigate(PageRoutes.Preview.replace(':locale', i18n.resolvedLanguage), { state: { url } })
+	}, [webcamRef, frame])
+
+	const divHeight: React.CSSProperties = {
+		height: frameHeight,
+	}
+
+	const RenderWebcam = React.useMemo(() => {
+		return <Webcam
+				screenshotFormat='image/jpeg'
+				audio={false}
+				ref={webcamRef}
+				style={{objectFit: 'cover' }}
+				videoConstraints={{
+					width: {exact: frameWidth} ,
+					height: {exact: frameHeight} ,
+					// aspectRatio:  0.6666666667 ,
+					facingMode : selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment'
+				}}
+				height={frameHeight}
+				width={frameWidth}
+				// minScreenshotWidth={frameWidth}
+				// minScreenshotHeight={frameHeight}
+				mirrored={selectedCameraType == CameraTypes.SELFIE ? true : false}
+				onUserMediaError={(err) => {
+					console.error("[onUserMediaError]", err)
+					setError(err)
+				}}
+				onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
+				onLoad={() => {}}
+				screenshotQuality={1}
+				imageSmoothing={true}
+			/>
+	}, [selectedMedia, capturedUrl])
+
+	const NoPermissionView = (
+		<div className='no-camera-preview justify-content-center' style={divHeight}>
+			<p className='text-center pl-2 pr-2'>
+				{t('loading.reload_page_for_camera_access')}
+				<span style={{ color: 'red' }}>
+					{error ? " " + error.message : null}
+				</span>
+			</p>
+			<button style={{ zIndex: 100 }}
+				onClick={() => { window.location.reload() }}
+				className='btn btn_submit'
+			>
+				{t('loading.refresh')}
+			</button>
+		</div>
+	)
+	useEffect(() => {
+		if (error) {
+			setCameraPermission(CameraState.EXCEPTION)
+		}
+	}, [error])
+
+	const MainView = (
+		<>
+		{selectedMedia?.asset_type === 'video' ? 
+				<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
+					style={{ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 }}
+					ref={selectedRef}
+					// onEnded={() => capture(() => { }, () => { })}
+					onTimeUpdate={(res) => {
+						const currentTime = res.target.currentTime;
+						if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
+							capture(() => { }, () => { })
+						}
+					}}
+				>
+					<source src={`https://poc.selfie-app.be/storage/medias/1712399098.webm`} type={`video/webm`} />
+					{/* <source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia.asset_mime ?? undefined} /> */}
+
+					Your browser does not support the video tag.
+				</video>
+				:
+
+				<img src={Utils.getImagePath(selectedMedia?.asset_path)} alt="" />
+			}
+
+			{capturedUrl.length > 0 &&
+				<div className="captured-img-wrapper">
+					<img src={capturedUrl} className="captured-img"/>
+				</div>
+			}
+		</>
+	);
+
+	const rotateComponent = <div className="rotate-screen-wrapper">
+		<div className='rotate-title'>
+			{t('camera.rotate_title')}
+		</div>
+		<img src={'/images/turn.svg'} alt="" />
+	</div>
+
+	let component = NoPermissionView
+	if (cameraPermission === CameraState.ACTIVE){
+		component = MainView
+		// {selectedCameraType === CameraTypes.PORTRAIT && MainView }
+		// {/* {(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent } */}
+		// {(selectedCameraType === CameraTypes.SELFIE && orientation.includes('landscape')) && MainView }
+		// </>
+	} else if (cameraPermission === CameraState.CHECKING) {
+		component = <div className='no-camera-preview justify-content-center' style={divHeight}>
+			<p className='text-center pl-2 pr-2'>
+				{t('loading.camera_state')}
+			</p>
+		</div>
+	}
+
+	const handleRefresh = () => {
+		// if(!capturedUrl.length){
+		// 	return;
+		// }
+
+		setCapturedUrl("");
+		setUploadResponse(null);
+		selectedRef.current.currentTime = 0;
+		selectedRef.current?.load()
+	}
+
+	return (
+		<section className="proximus-photo-section live-view-page">
+			<LogoHeader showBackIcon />
+			<div className="photo-video-section">
+				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
+					{/* {RenderWebcam} */}
+					{component}
+				</div>
+				<div className="bottom-actions" style={{width: 220}}>
+					<LogoHeader />
+					<CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+				</div>
+			</div>
+
+			<CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+		</section>
+	)
+}
+
+export default withArtists(LiveViewVideoPageTest)
