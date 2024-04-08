@@ -69,6 +69,11 @@ export function useWindowSize() {
           if(isLanscape){
             frameHeight =  height
             frameWidth =  frameHeight*3/2
+
+            if(frameWidth > (width - 220)){
+              frameWidth = width - 220;
+              frameHeight = frameWidth * 2/3
+            }
         
             // if(frameWidth > width){
             //   frameWidth = width

@@ -622,12 +622,22 @@ body {
         flex-direction: column;
         justify-content: space-evenly;
     }
+
+    .live-view-page .bottom-actions .photo-tool-section{
+        padding: 0;
+    }
+
     /* #landscape-screen {
         display: flex;
     } */
 
     .photo-video-section {
         display: flex;
+    }
+
+    .photo-video-section.left {
+        display: flex;
+        flex-direction: row-reverse;
     }
 }
 

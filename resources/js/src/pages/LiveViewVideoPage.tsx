@@ -15,7 +15,9 @@ import LogoHeader from '../components/common/LogoHeader'
 import { Locals } from '../helpers/Storage'
 import CapturePictureActions from '../components/CapturePictureActions'
 import { Media } from '../models/Media'
-import { CameraTypes } from '../models/RootEnum'
+import { CameraTypes, HandTypes } from '../models/RootEnum'
+import ReactPlayer from 'react-player'
+
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -70,7 +72,11 @@ const LiveViewVideoPage = () => {
 	const [selectedMedia, setSelectedMedia] = useState<Media | null>(null)
 
 	const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
+	const localHandType = localStorage.getItem(Locals.HAND_TYPE) ?? HandTypes.LEFT;
 	const [selectedCameraType, setCameraType] = useState<string | null>(localCameraType)
+	const [selectedHandType, setHandType] = useState<string | null>(localHandType)
+
+	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
 	/****** Orientation change event code start */
 	const getOrientation = () => window.screen.orientation.type;
@@ -85,6 +91,13 @@ const LiveViewVideoPage = () => {
 		  'orientationchange',
 		  updateOrientation
 		)
+
+		const topStyle = selectedCameraType === CameraTypes.PORTRAIT ? 0 : (height - frameHeight ) / 2;
+		const leftStyle = selectedCameraType === CameraTypes.PORTRAIT ? (width - frameWidth ) / 2 : (selectedHandType === HandTypes.LEFT ? 220 : 0);
+		setLayerStyle((prev) => {
+			return {...prev, top: topStyle, left: leftStyle}
+		})
+
 		return () => {
 		  window.removeEventListener(
 			'orientationchange',
@@ -161,7 +174,7 @@ const LiveViewVideoPage = () => {
 				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
-				style={{objectFit: 'cover' }}
+				style={{objectFit: 'cover'}}
 				videoConstraints={{
 					width: {exact: frameWidth} ,
 					height: {exact: frameHeight} ,
@@ -208,9 +221,11 @@ const LiveViewVideoPage = () => {
 
 	const MainView = (
 		<>
-		{selectedMedia?.asset_type === 'video' ? 
+		<ReactPlayer controls playing={true} height={frameHeight} volume={0} width={frameWidth} playsinline autoPlay muted={true} url={Utils.getImagePath(selectedMedia?.asset_path)} style={{position: 'absolute', zIndex: 1, left: 0, top: 0, width: frameWidth, height: frameHeight}} />
+
+		{/* {selectedMedia?.asset_type === 'video' ? 
 				<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
-					style={{ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 }}
+					style={{position: 'absolute', zIndex: 1, left: 0, top: 0}}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
 					onTimeUpdate={(res) => {
@@ -220,9 +235,7 @@ const LiveViewVideoPage = () => {
 						}
 					}}
 				>
-					<source src={`https://poc.selfie-app.be/storage/medias/1712399098.webm`} type={`video/webm`} />
-					{/* <source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia.asset_mime ?? undefined} /> */}
-
+					<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia.asset_mime ?? undefined} />
 					Your browser does not support the video tag.
 				</video>
 				:
@@ -234,7 +247,7 @@ const LiveViewVideoPage = () => {
 				<div className="captured-img-wrapper">
 					<img src={capturedUrl} className="captured-img"/>
 				</div>
-			}
+			} */}
 		</>
 	);
 
@@ -274,8 +287,8 @@ const LiveViewVideoPage = () => {
 	return (
 		<section className="proximus-photo-section live-view-page">
 			<LogoHeader showBackIcon />
-			<div className="photo-video-section">
-				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
+			<div className={`photo-video-section ${selectedHandType}`}>
+				<div className="ph-vd-div position-relative" style={{height: frameHeight }}>
 					{RenderWebcam}
 					{component}
 				</div>
