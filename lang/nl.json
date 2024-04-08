@@ -82,6 +82,9 @@
     "back_button": "Nog een foto maken",
     "share":"Deel",
     "share_it_online": "Deel hem online"
+  },
+  "camera": {
+    "rotate_title" : "Tournez votre appareil photo"
   }
 }
 

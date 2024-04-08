@@ -16,12 +16,30 @@ export function useWindowSize() {
     const ratio = window.devicePixelRatio
     const originalWidth =  width * ratio
     const originalHeight =  height * ratio
-    let frameHeight =  height - 260
-    let frameWidth =  frameHeight*2/3
 
-    if(frameWidth > width){
-      frameWidth = width
-      frameHeight = frameWidth * 3/2
+    const isLanscape = width > height;
+
+    let frameHeight =  height - 260
+      let frameWidth =  frameHeight*2/3
+  
+      if(frameWidth > width){
+        frameWidth = width
+        frameHeight = frameWidth * 3/2
+      }
+
+    if(isLanscape){
+      frameHeight =  height
+      frameWidth =  frameHeight*3/2
+
+      if(frameWidth > (width - 220)){
+        frameWidth = width - 220;
+        frameHeight = frameWidth * 2/3
+      }
+  
+      // if(frameWidth > width){
+      //   frameWidth = width
+      //   frameHeight = frameWidth * 3/2
+      // }
     }
 
   const [windowSize, setWindowSize] = useState<FrameSize>({width,
@@ -40,13 +58,23 @@ export function useWindowSize() {
             const originalWidth =  window.innerWidth * ratio
             const originalHeight =  window.innerHeight * ratio
 
-            let frameHeight =  height - 200
+            let frameHeight =  height - 260
             let frameWidth =  frameHeight*2/3
-
+        
             if(frameWidth > width){
               frameWidth = width
               frameHeight = frameWidth * 3/2
             }
+      
+          if(isLanscape){
+            frameHeight =  height
+            frameWidth =  frameHeight*3/2
+        
+            // if(frameWidth > width){
+            //   frameWidth = width
+            //   frameHeight = frameWidth * 3/2
+            // }
+          }
 
             // const frameWidth =  width - 2*borderWidthInFrame
             // const frameHeight = frameWidth * frameWidthHeightRatio
@@ -63,5 +91,6 @@ export function useWindowSize() {
         return () => window.removeEventListener('resize', handleResize)
     }, []) // Empty array ensures that effect is only run on mount
 
+    console.log(windowSize);
   return windowSize
 }

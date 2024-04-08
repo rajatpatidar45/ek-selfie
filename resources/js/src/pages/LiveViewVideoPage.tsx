@@ -165,7 +165,7 @@ const LiveViewVideoPage = () => {
 				videoConstraints={{
 					width: {exact: frameWidth} ,
 					height: {exact: frameHeight} ,
-					aspectRatio:  0.6666666667 ,
+					// aspectRatio:  0.6666666667 ,
 					facingMode : selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment'
 				}}
 				height={frameHeight}
@@ -221,7 +221,7 @@ const LiveViewVideoPage = () => {
 					}}
 				>
 					<source src={`https://poc.selfie-app.be/storage/medias/1712399098.webm`} type={`video/webm`} />
-					<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia.asset_mime ?? undefined} />
+					{/* <source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia.asset_mime ?? undefined} /> */}
 
 					Your browser does not support the video tag.
 				</video>
@@ -238,12 +238,20 @@ const LiveViewVideoPage = () => {
 		</>
 	);
 
+	const rotateComponent = <div className="rotate-screen-wrapper">
+		<div className='rotate-title'>
+			{t('camera.rotate_title')}
+		</div>
+		<img src={'/images/turn.svg'} alt="" />
+	</div>
+
 	let component = NoPermissionView
 	if (cameraPermission === CameraState.ACTIVE){
-		component = <>
-		{selectedCameraType === CameraTypes.PORTRAIT && MainView }
-		{/* {selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait') } */}
-		</>
+		component = MainView
+		// {selectedCameraType === CameraTypes.PORTRAIT && MainView }
+		// {/* {(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent } */}
+		// {(selectedCameraType === CameraTypes.SELFIE && orientation.includes('landscape')) && MainView }
+		// </>
 	} else if (cameraPermission === CameraState.CHECKING) {
 		component = <div className='no-camera-preview justify-content-center' style={divHeight}>
 			<p className='text-center pl-2 pr-2'>
@@ -271,14 +279,13 @@ const LiveViewVideoPage = () => {
 					{RenderWebcam}
 					{component}
 				</div>
+				<div className="bottom-actions" style={{width: 220}}>
+					<LogoHeader />
+					<CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+				</div>
 			</div>
 
 			<CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
-
-			<div className="bottom-actions">
-				<LogoHeader />
-				<CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
-			</div>
 		</section>
 	)
 }

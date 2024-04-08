@@ -82,5 +82,8 @@
     "back_button": "Faire une autre photo",
     "share":"Partager",
     "share_it_online": "Partagez-le en ligne"
+  },
+  "camera": {
+    "rotate_title" : "Draai je camera"
   }
 }

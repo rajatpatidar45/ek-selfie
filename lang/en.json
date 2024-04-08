@@ -80,5 +80,8 @@
     "back_button": "Take another one",
     "share":"share",
     "share_it_online": "Share it online"
+  },
+  "camera": {
+    "rotate_title" : "Turn your camera"
   }
 }
