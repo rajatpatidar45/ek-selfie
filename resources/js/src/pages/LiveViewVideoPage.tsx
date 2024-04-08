@@ -69,6 +69,29 @@ const LiveViewVideoPage = () => {
 
 	const [selectedMedia, setSelectedMedia] = useState<Media | null>(null)
 
+	/****** Orientation change event code start */
+	const getOrientation = () => window.screen.orientation.type;
+	const [orientation, setOrientation] = useState(getOrientation())
+
+	const updateOrientation = event => {
+		setOrientation(getOrientation())
+	}
+
+	useEffect(() => {
+		window.addEventListener(
+		  'orientationchange',
+		  updateOrientation
+		)
+		return () => {
+		  window.removeEventListener(
+			'orientationchange',
+			updateOrientation
+		  )
+		}
+	}, [])
+
+	/****** Orientation change event code end */
+
 	useEffect(() => {
 		setTimeout(() => {
 			setIncreasableNumber(increasableNumber + 1)
@@ -183,7 +206,7 @@ const LiveViewVideoPage = () => {
 	const MainView = (
 		<>
 		{selectedMedia?.asset_type === 'video' ? 
-				<video width={frameWidth} height={frameHeight} autoPlay muted playsinline 
+				<video width={frameWidth} height={frameHeight} autoPlay muted playsInline 
 					style={{ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 }}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
