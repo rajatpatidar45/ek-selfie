@@ -69,6 +69,9 @@ const LiveViewVideoPage = () => {
 
 	const [selectedMedia, setSelectedMedia] = useState<Media | null>(null)
 
+	const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
+	const [selectedCameraType, setCameraType] = useState<string | null>(localCameraType)
+
 	/****** Orientation change event code start */
 	const getOrientation = () => window.screen.orientation.type;
 	const [orientation, setOrientation] = useState(getOrientation())
@@ -163,13 +166,13 @@ const LiveViewVideoPage = () => {
 					width: {exact: frameWidth} ,
 					height: {exact: frameHeight} ,
 					aspectRatio:  0.6666666667 ,
-					facingMode : localStorage.getItem(Locals.CAMERA_TYPE) == CameraTypes.SELFIE ? 'user' : 'environment'
+					facingMode : selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment'
 				}}
 				height={frameHeight}
 				width={frameWidth}
 				// minScreenshotWidth={frameWidth}
 				// minScreenshotHeight={frameHeight}
-				mirrored={localStorage.getItem(Locals.CAMERA_TYPE) == CameraTypes.SELFIE ? true : false}
+				mirrored={selectedCameraType == CameraTypes.SELFIE ? true : false}
 				onUserMediaError={(err) => {
 					console.error("[onUserMediaError]", err)
 					setError(err)
@@ -206,7 +209,7 @@ const LiveViewVideoPage = () => {
 	const MainView = (
 		<>
 		{selectedMedia?.asset_type === 'video' ? 
-				<video width={frameWidth} height={frameHeight} autoPlay muted playsInline 
+				<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
 					style={{ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 }}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
@@ -236,7 +239,10 @@ const LiveViewVideoPage = () => {
 
 	let component = NoPermissionView
 	if (cameraPermission === CameraState.ACTIVE){
-		component = MainView
+		component = <>
+		{selectedCameraType === CameraTypes.PORTRAIT && MainView }
+		{/* {selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait') } */}
+		</>
 	} else if (cameraPermission === CameraState.CHECKING) {
 		component = <div className='no-camera-preview justify-content-center' style={divHeight}>
 			<p className='text-center pl-2 pr-2'>
@@ -246,9 +252,9 @@ const LiveViewVideoPage = () => {
 	}
 
 	const handleRefresh = () => {
-		if(!capturedUrl.length){
-			return;
-		}
+		// if(!capturedUrl.length){
+		// 	return;
+		// }
 
 		setCapturedUrl("");
 		setUploadResponse(null);
