@@ -44,7 +44,7 @@ const ChooseCameraType = () => {
                 <div className="category-section" style={{maxHeight: maxListheight}}>
                     <div className="cate-div">
                         <a className="camera-link mb-3" onClick={() => handleCameraType(CameraTypes.SELFIE)}>
-                            <img src="/front/assets/img/selfie.png" />
+                            <img src="/front/assets/img/selfie.svg" />
                         </a>
                         <button type="button" className="main-btn"
                             onClick={() => handleCameraType(CameraTypes.SELFIE)}
@@ -55,7 +55,7 @@ const ChooseCameraType = () => {
 
                     <div className="cate-div">
                         <a className="camera-link mb-3" onClick={() => handleCameraType(CameraTypes.PORTRAIT)}>
-                            <img src="/front/assets/img/portrait.png" />
+                            <img src="/front/assets/img/portrait.svg" />
                         </a>
                         <button type="button" className="main-btn"
                             onClick={() => handleCameraType(CameraTypes.PORTRAIT)}
