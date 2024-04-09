@@ -15,7 +15,8 @@ import LogoHeader from '../components/common/LogoHeader'
 import { Locals } from '../helpers/Storage'
 import CapturePictureActions from '../components/CapturePictureActions'
 import { Media } from '../models/Media'
-import { CameraTypes, HandTypes } from '../models/RootEnum'
+import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
+import { useNavigate } from 'react-router-dom'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -54,14 +55,11 @@ const LiveViewVideoPage = () => {
 	const { cameraState } = useCamera()
 
 	const { t } = useTranslation();
-	const appSettingsState = useAppSettings()
+	const navigate = useNavigate()
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize()
 
 	const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight })
 	const [increasableNumber, setIncreasableNumber] = useState<number>(0)
-	const [facingMode, setFacingMode] = useState<FacingMode>(FacingMode.USER)
-	const [selectedAsset, setSelectedAsset] = useState<Asset | undefined>(undefined)
-	const [isSelectedImageLoaded, setSelectedImageLoaded] = useState<Boolean>(false)
 	const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(CameraState.INACTIVE)
 	const [error, setError] = useState<Error | undefined>(undefined)
 	const [capturedUrl, setCapturedUrl] = useState<string>('')
@@ -116,7 +114,11 @@ const LiveViewVideoPage = () => {
 			const parsedLocalMedia = JSON.parse(localMedia);
 			if(parsedLocalMedia){
 				setSelectedMedia(parsedLocalMedia);
+			}else{
+				navigate(PageRoutes.Root)
 			}
+		}else{
+			navigate(PageRoutes.Root)
 		}
 	}, [])
 
