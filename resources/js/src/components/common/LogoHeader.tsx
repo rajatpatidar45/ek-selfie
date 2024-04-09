@@ -17,7 +17,7 @@ const LogoHeader = ({showBackIcon = false}) => {
             }
 
             <div className="logo-div">
-                <img src={Utils.getImagePath(appSettings?.main_logo)} alt="" className="logo" />
+                <img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
             </div>
         </div>
     )
