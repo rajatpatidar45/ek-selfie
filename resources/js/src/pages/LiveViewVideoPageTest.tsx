@@ -209,27 +209,23 @@ const LiveViewVideoPageTest = () => {
 	}, [error])
 
 	const MainView = (
-		<>
-		{selectedMedia?.asset_type === 'video' ? 
-				<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
-					style={{ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 }}
-					ref={selectedRef}
-					// onEnded={() => capture(() => { }, () => { })}
-					onTimeUpdate={(res) => {
-						const currentTime = res.target.currentTime;
-						if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
-							capture(() => { }, () => { })
-						}
-					}}
-				>
-					<source src={`https://poc.selfie-app.be/storage/medias/1712399098.webm`} type={`video/webm`} />
-					<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia.asset_mime ?? undefined} />
-					Your browser does not support the video tag.
-				</video>
-				:
-
-				<img src={Utils.getImagePath(selectedMedia?.asset_path)} alt="" />
-			}
+		<>		
+			<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
+				style={{ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 }}
+				ref={selectedRef}
+				// onEnded={() => capture(() => { }, () => { })}
+				onTimeUpdate={(res) => {
+					const currentTime = res.target.currentTime;
+					if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
+						capture(() => { }, () => { })
+					}
+				}}
+			>
+				<source src={`https://poc.selfie-app.be/storage/medias/1712399098.webm`} type={`video/webm`} />
+				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia.asset_mime ?? undefined} />
+				Your browser does not support the video tag.
+			</video>
+				
 
 			{capturedUrl.length > 0 &&
 				<div className="captured-img-wrapper">
