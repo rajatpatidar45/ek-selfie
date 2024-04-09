@@ -35,13 +35,6 @@ const Registration = ({
     }
 
     useEffect(() => {
-        const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
-        if(registration_data){
-            handleSubmitForm(true)
-        }
-    }, [])
-
-    useEffect(() => {
 
         const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
         const registration_data_expire_at = localStorage.getItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
@@ -50,7 +43,7 @@ const Registration = ({
             if (registration_data_parsed && registration_data_expire_at && (new Date().getTime() < Number(registration_data_expire_at))) {
                 handleSubmitForm(true)
             }
-        }       
+        }
     }, [app_registration_required, navigate])
 
     return (
