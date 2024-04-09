@@ -48,10 +48,10 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
             <input type={field.field_type}
               className="form-control input-box"
               placeholder={Utils.getFieldName(field?.name ?? '', currentLocale) + (field.required ? '*' : '') }
-              name={field?.id?.toString()}
+              name={field?.slug?.toString()}
               required={field.required ?? false}
               onChange={handleChange}
-              value={fieldValues?.[field?.id?.toString()] ?? ""}
+              value={fieldValues?.[field?.slug?.toString()] ?? ""}
             />
           </div>
         }
@@ -61,10 +61,10 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
             <input type={`date`}
               className="form-control input-box"
               placeholder={Utils.getFieldName(field?.name ?? '', currentLocale)}
-              name={field?.id?.toString()}
+              name={field?.slug?.toString()}
               required={field.required ?? false}
               onChange={handleChange}
-              value={fieldValues?.[field?.id?.toString()] ?? ""}
+              value={fieldValues?.[field?.slug?.toString()] ?? ""}
             />
           </div>
         }
@@ -77,11 +77,11 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
                   <div className="form-check" key={field?.id + '_' + fo?.id}>
                     <input className="form-check-input"
                       type="radio"
-                      name={field?.id?.toString()}
+                      name={field?.slug?.toString()}
                       id={fo?.id + field?.id?.toString()}
                       value={Utils.getFieldName(fo?.value ?? '', currentLocale)}
                       onChange={handleChange}
-                      checked={(fieldValues?.[field?.id?.toString()] == Utils.getFieldName(fo?.value ?? '', currentLocale)) ? true : false}
+                      checked={(fieldValues?.[field?.slug?.toString()] == Utils.getFieldName(fo?.value ?? '', currentLocale)) ? true : false}
                     />
                     <label className="form-check-label" htmlFor={fo?.id + field?.id?.toString()}>
                       {Utils.getFieldName(fo?.value ?? '', currentLocale)}
@@ -96,12 +96,12 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
           <div className="form-group form-check">
             <input className="form-check-input"
               type="checkbox"
-              name={field?.id?.toString()}
+              name={field?.slug?.toString()}
               id={field?.id?.toString()}
               value="1"
               onChange={handleChange}
               required={field.required ?? false}
-              checked={(fieldValues?.[field?.id?.toString()] == true) ? true : false}
+              checked={(fieldValues?.[field?.slug?.toString()] == true) ? true : false}
             />
             <label className="form-check-label" htmlFor={field?.id?.toString() ?? ""}>
               {Utils.getFieldName(field?.name ?? '', currentLocale)}
@@ -111,7 +111,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
         {(field.field_type === 'dropdown' && (field?.field_options?.length ?? 0) > 0 ) && 
           <div className="form-group position-relative">
-            <select className="form-select input-box" defaultValue={""} onChange={handleChange} required={field.required ?? false} name={field?.id?.toString()}>
+            <select className="form-select input-box" defaultValue={""} onChange={handleChange} required={field.required ?? false} name={field?.slug?.toString()}>
               <option value="" disabled>{Utils.getFieldName(field?.name ?? '', currentLocale)}</option>
               {field?.field_options?.map((fo) => {
                 return <option key={field?.id + '_' + fo?.id} value={Utils.getFieldName(fo?.value ?? '', currentLocale)}>{Utils.getFieldName(fo?.value ?? '', currentLocale)}</option>
