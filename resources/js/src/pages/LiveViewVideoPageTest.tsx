@@ -75,7 +75,7 @@ const LiveViewVideoPageTest = () => {
 	const [selectedCameraType, setCameraType] = useState<string | null>(localCameraType)
 
 	/****** Orientation change event code start */
-	const getOrientation = () => window.screen.orientation.type;
+	const getOrientation = () => window?.screen?.orientation?.type ?? 'portrait-primary';
 	const [orientation, setOrientation] = useState(getOrientation())
 
 	const updateOrientation = event => {

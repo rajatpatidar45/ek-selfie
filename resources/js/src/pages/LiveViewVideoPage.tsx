@@ -77,7 +77,7 @@ const LiveViewVideoPage = () => {
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
 	/****** Orientation change event code start */
-	const getOrientation = () => window.screen.orientation.type;
+	const getOrientation = () => window?.screen?.orientation?.type ?? 'portrait-primary';
 	const [orientation, setOrientation] = useState(getOrientation())
 
 	const updateOrientation = event => {
@@ -217,11 +217,11 @@ const LiveViewVideoPage = () => {
 		}
 	}, [error])
 
-	const MainView = (
+	const MainViewPortrait = (
 		<>
 		{selectedMedia?.asset_type === 'video' ? 
 				<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
-					style={{position: 'absolute', zIndex: 1, left: 0, top: 0}}
+					style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 					ref={selectedRef}
 					// onEnded={() => capture(() => { }, () => { })}
 					onTimeUpdate={(res) => {
@@ -247,6 +247,24 @@ const LiveViewVideoPage = () => {
 		</>
 	);
 
+	const MainViewLanscape = (
+		<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
+			style={{position: 'absolute', zIndex: 1}}
+			ref={selectedRef}
+			// onEnded={() => capture(() => { }, () => { })}
+			onTimeUpdate={(res) => {
+				const currentTime = res.target.currentTime;
+				if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
+					capture(() => { }, () => { })
+				}
+			}}
+		>
+			<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia?.asset_mime ?? undefined} />
+				Your browser does not support the video tag.
+		</video>
+	)
+
+
 	const rotateComponent = <div className="rotate-screen-wrapper">
 		<div className='rotate-title'>
 			{t('camera.rotate_title')}
@@ -256,11 +274,10 @@ const LiveViewVideoPage = () => {
 
 	let component = NoPermissionView
 	if (cameraPermission === CameraState.ACTIVE){
-		component = MainView
-		// {selectedCameraType === CameraTypes.PORTRAIT && MainView }
-		// {/* {(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent } */}
-		// {(selectedCameraType === CameraTypes.SELFIE && orientation.includes('landscape')) && MainView }
-		// </>
+		component = <>
+		{selectedCameraType === CameraTypes.PORTRAIT && MainViewPortrait }
+		{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('landscape')) && MainViewLanscape }
+		</>
 	} else if (cameraPermission === CameraState.CHECKING) {
 		component = <div className='no-camera-preview justify-content-center' style={divHeight}>
 			<p className='text-center pl-2 pr-2'>
@@ -284,9 +301,10 @@ const LiveViewVideoPage = () => {
 		<section className="proximus-photo-section live-view-page">
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section ${selectedHandType}`}>
-				<div className="ph-vd-div position-relative" style={{height: frameHeight }}>
+				<div className="ph-vd-div position-relative" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
 					{RenderWebcam}
 					{component}
+					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
 				</div>
 				<div className="bottom-actions" style={{width: 220}}>
 					<LogoHeader />
