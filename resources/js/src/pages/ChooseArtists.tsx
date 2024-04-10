@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
 // import { useTranslation } from '../hooks/useTranslation'
-import { PageRoutes } from '../models/RootEnum'
+import { CameraTypes, PageRoutes } from '../models/RootEnum'
 import type { ArtistState } from '../redux/slices/ArtistSlice'
 import { useTranslation } from 'react-i18next';
 import BackArrow from '../components/common/BackArrow'
@@ -100,7 +100,11 @@ const Page = ({
 
 	const handleTakePhoto = () => {
 		localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
-		navigate(PageRoutes.Liveview);
+		if(selectedCameraType === CameraTypes.SELFIE){
+			navigate(PageRoutes.SelfieCamera);
+		}else{
+			navigate(PageRoutes.Liveview);
+		}
 	}
 
 	useEffect(() => {

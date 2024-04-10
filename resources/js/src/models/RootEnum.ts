@@ -10,6 +10,7 @@ export enum PageRoutes {
   HandType = '/hand-type',
   Artists = '/artists',
   Liveview = '/live-view',
+  SelfieCamera = '/selfie',
   LiveviewTest = '/live-view-test',
   Preview = '/preview',
   ThankYou = '/thankyou',
