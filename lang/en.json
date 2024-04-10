@@ -83,5 +83,10 @@
   },
   "camera": {
     "rotate_title" : "Turn your camera"
+  },
+  "general" : {
+    "more_info" : "More info",
+    "close" : "Close",
+    "newsletter_content" : "As controller, Proximus may store my personal data (the data contained in this form and the context in which it was collected) in its files with the aim of personalizing communications based on my interests (derived from the events and competitions in which I have participated ) and contact me by telephone and via digital channels (e-mail and/or text message). I know that I have the right to withdraw my consent at any time and that my data will be processed in accordance with Proximus' privacy policy, which informs me on how to adjust my privacy settings and how to withdraw my consent. See also Scarlet's privacy policy"
   }
 }
