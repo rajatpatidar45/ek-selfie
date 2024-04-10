@@ -179,7 +179,7 @@ const LiveViewVideoPage = () => {
 					// width: {exact: frameWidth} ,
 					// height: {exact: frameHeight} ,
 					// aspectRatio:  0.6666666667 ,
-					facingMode : 'user' //selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment'
+					facingMode : selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment'
 				}}
 				height={frameHeight}
 				width={frameWidth}
