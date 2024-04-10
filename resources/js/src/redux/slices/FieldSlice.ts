@@ -10,9 +10,12 @@ export interface FieldState {
   fields: Array<Field>
   error?: SNTLError | null
 }
+
+const localFields = localStorage.getItem('local_fields');
+
 const initialState: FieldState = {
   loading: null,
-  fields: [],
+  fields: localFields ? JSON.parse(localFields) : [],
   error: null,
 }
 
