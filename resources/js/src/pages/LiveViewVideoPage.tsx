@@ -174,12 +174,12 @@ const LiveViewVideoPage = () => {
 				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
-				style={{objectFit: 'cover'}}
+				style={{objectFit: 'fill'}}
 				videoConstraints={{
-					width: {exact: frameWidth} ,
-					height: {exact: frameHeight} ,
+					// width: {exact: frameWidth} ,
+					// height: {exact: frameHeight} ,
 					// aspectRatio:  0.6666666667 ,
-					facingMode : selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment'
+					facingMode : 'user' //selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment'
 				}}
 				height={frameHeight}
 				width={frameWidth}
@@ -221,7 +221,7 @@ const LiveViewVideoPage = () => {
 
 	const MainViewPortrait = (
 		<>
-			<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
+			<video width={frameWidth} height={frameHeight} playsInline autoPlay muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
 				// onEnded={() => capture(() => { }, () => { })}
@@ -245,7 +245,7 @@ const LiveViewVideoPage = () => {
 	);
 
 	const MainViewLanscape = (
-		<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
+		<video width={frameWidth} height={frameHeight} playsInline autoPlay muted
 			style={{position: 'absolute', zIndex: 1}}
 			ref={selectedRef}
 			// onEnded={() => capture(() => { }, () => { })}
