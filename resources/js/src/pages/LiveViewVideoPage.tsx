@@ -174,7 +174,7 @@ const LiveViewVideoPage = () => {
 				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
-				style={{objectFit: 'contain'}}
+				style={{objectFit: 'fill'}}
 				videoConstraints={{
 					// width: {exact: frameWidth} ,
 					// height: {exact: frameHeight} ,
