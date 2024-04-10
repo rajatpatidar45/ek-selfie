@@ -24,7 +24,7 @@ import ChooseArtists from './ChooseArtists';
 import ChooseTeam from './ChooseTeam';
 import ChooseHandType from './ChooseHandType';
 import LiveViewVideoPageTest from './LiveViewVideoPageTest';
-import LiveViewlandscape from './LiveViewlandscape';
+import LiveViewLandscape from './LiveViewLandscape';
 
 export default function SNTLRouter() {
 	return (
@@ -42,7 +42,7 @@ export default function SNTLRouter() {
 					<Route path={PageRoutes.HandType} element={<ChooseHandType />} />
 					<Route path={PageRoutes.Artists} element={<ChooseArtists />} />
 					<Route path={PageRoutes.Liveview} element={<LiveViewVideoPage />} />
-					<Route path={PageRoutes.SelfieCamera} element={<LiveViewlandscape />} />
+					<Route path={PageRoutes.SelfieCamera} element={<LiveViewLandscape />} />
 					<Route path={PageRoutes.LiveviewTest} element={<LiveViewVideoPageTest />} />
 					{/* <Route path={PageRoutes.Liveview} element={<LiveViewPage />} /> */}
 					<Route path={PageRoutes.Preview} element={<PreviewPage />} />
