@@ -7,6 +7,7 @@ import { PageRoutes } from '../../models/RootEnum';
 import { useNavigate } from 'react-router-dom';
 import { Locals } from '../../helpers/Storage';
 import { useAppSettings } from '../../hooks/useAppSettings';
+import Modal from 'react-bootstrap/Modal';
 
 const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmitForm: () => void }) => {
 
@@ -17,6 +18,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
   const [fieldValues, setFieldValues] = useState<StringKeyValueContainer>();
   const [errors, setErrors] = useState<StringKeyValueContainer>();
+  const [showNewsletterModal, setShowNewletterModal] = useState<boolean>(false);
 
   const handleChange = (e: any) => {
     const {name, value, type} = e.target;
@@ -106,6 +108,13 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
             <label className="form-check-label" htmlFor={field?.id?.toString() ?? ""}>
               {Utils.getFieldName(field?.name ?? '', currentLocale)}
             </label>
+
+            {field.slug === 'accept_mail_newsletter' && 
+              <a href="#" style={{textDecoration: 'underline'}} onClick={(e) => {
+                e.preventDefault();
+                setShowNewletterModal(true);
+              }}>{t('general.more_info')}</a>
+            }
           </div>
         }
 
@@ -141,6 +150,21 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
           </div>
         </form>
       }
+
+      <Modal centered show={showNewsletterModal} onHide={() => setShowNewletterModal(false)}>
+        <Modal.Body>
+          {t('general.newsletter_content')}
+
+          <div className="text-center mt-3">
+            <a style={{textDecoration: 'underline'}} href="#" onClick={(e) => {
+              e.preventDefault();
+              setShowNewletterModal(false)
+            }}>
+              {t('general.close')}
+            </a>
+          </div>
+        </Modal.Body>
+        </Modal>
     </div>
     
   )

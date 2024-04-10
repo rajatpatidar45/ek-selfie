@@ -62,7 +62,9 @@ p {
 }
 
 a {
+    color: var(--color-primary);
     text-decoration: none;
+    font-family: var(--primary-bold);
 }
 
 a:hover {
