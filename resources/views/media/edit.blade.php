@@ -62,9 +62,14 @@
                     <span class="error invalid-feedback">@error('players') {{ $message }} @enderror</span>
                 </div>
 
-                <div class="col-12 text-center m-auto form-group">
-                    <x-select-image-component name="asset" accept="image/*, video/*">
-                        Video
+                <div class="col-6 text-center m-auto form-group asset_media">
+                    <x-select-image-component name="asset" accept="video/webm">
+                        Webm Video for Android 
+                    </x-select-image-component>
+                </div>
+                <div class="col-6 text-center m-auto form-group asset_media_ios">
+                    <x-select-image-component name="asset_ios" accept="video/mp4">
+                        mp4 Video for IOS 
                     </x-select-image-component>
                 </div>
 

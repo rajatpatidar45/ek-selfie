@@ -27,6 +27,7 @@ class MediaUpdateRequest extends FormRequest
             'name' => 'required',
             'players' => 'required|array',
             'asset' => 'nullable|file',
+            'asset_ios' => 'nullable|file',
             // 'team_id' => 'nullable|exists:teams,id',
             'capture_second' => 'nullable|numeric',
             'camera_type' => 'nullable|in:portrait,selfie',

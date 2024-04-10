@@ -9,7 +9,7 @@ class Media extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'asset_type', 'camera_type','asset_path', 'capture_second', 'hand_type', 'team_id','asset_mime'];
+    protected $fillable = ['name', 'asset_type', 'camera_type','asset_path', 'capture_second', 'hand_type', 'team_id','asset_mime','asset_ios'];
 
     /**
      * The attributes that should be hidden for serialization.

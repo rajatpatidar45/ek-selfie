@@ -27,6 +27,7 @@ class MediaStoreRequest extends FormRequest
             'name' => 'required',
             'players' => 'required|array',
             'asset' => 'required|file',
+            'asset_ios' => 'required|file',
             // 'team_id' => 'nullable|exists:teams,id',
             'capture_second' => 'required|numeric',
             'camera_type' => 'nullable|in:portrait,selfie',
