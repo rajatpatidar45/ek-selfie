@@ -232,7 +232,8 @@ const LiveViewVideoPage = () => {
 					}
 				}}
 			>
-				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia?.asset_mime ?? undefined} />
+				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
+				<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4`} />
 				Your browser does not support the video tag.
 			</video>
 
@@ -256,7 +257,8 @@ const LiveViewVideoPage = () => {
 				}
 			}}
 		>
-			<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia?.asset_mime ?? undefined} />
+			<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
+			<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4`} />
 				Your browser does not support the video tag.
 		</video>
 	)
