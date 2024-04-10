@@ -51,7 +51,7 @@ const Page = ({
 
 		/** Filtering all those medias where all seletedArtistsIds are available. */
 		const availablemediaItemsAfterFilter  = medias.filter((c) => {
-			return seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
+			return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
 		});
 
 		/** Storing in the state all players ids which is making combinations to selectedArtists */
