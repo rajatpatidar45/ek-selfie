@@ -662,9 +662,9 @@ body {
         padding: 0;
     }
 
-    /* #landscape-screen {
+    #landscape-screen {
         display: flex;
-    } */
+    }
 
     .photo-video-section {
         display: flex;

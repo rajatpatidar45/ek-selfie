@@ -59,12 +59,7 @@
 
     <body class="welcome-screen layout-screen">
         <noscript>You need to enable JavaScript to run this app.</noscript>
-        <div id="root"></div>
-        <div id="landscape-screen">
-            <h3>Please rotate your device</h3>
-            <p>We don't support landscape mode yet. Please go back to portrait mode for the best experience.</p>
-        </div>
-        
+        <div id="root"></div>        
     </body>
 
     <script>

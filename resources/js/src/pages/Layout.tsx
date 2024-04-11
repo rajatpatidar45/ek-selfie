@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import type { AppServiceState } from '../redux/slices/AppServiceSlice'
@@ -20,6 +20,7 @@ const Layout = ({
 
 	const [label, setLabel] 	= useState<string>('Loader...')
 	const [loading, setLoading] = useState<boolean>(true)
+	const [showLandscapePrevented, setLandscapePrevented] = useState<boolean>(true)
 
 	const { isMobile } = deviceType()
 	const { t } = useTranslation();
@@ -53,6 +54,14 @@ const Layout = ({
 		)
 	}
 
+	useEffect(() => {
+		if(location.pathname === '/selfie'){
+			setLandscapePrevented(false)
+		}else{
+			setLandscapePrevented(true)
+		}
+	  }, [location]);
+
 	const NoCameraComponent = (
 		<SplashPage
 			isAnimating={true}
@@ -64,20 +73,28 @@ const Layout = ({
 
 	return (
 		<>
+			{ showLandscapePrevented &&
+				<div id="landscape-screen">
+					<h3>Please rotate your device</h3>
+					<p>We don't support landscape mode yet. Please go back to portrait mode for the best experience.</p>
+				</div>
+			}
+
 			{loading ? (
 				NoCameraComponent
 			) : (
-				<Outlet
-					context={{
-						cameraStatus,
-						settingLoading,
-						translationLoading,
-						translations,
-						appSettings,
-						translation,
-					}}
-				/>
-			)}
+					<Outlet
+						context={{
+							cameraStatus,
+							settingLoading,
+							translationLoading,
+							translations,
+							appSettings,
+							translation,
+						}}
+					/>
+				)
+			}
 		</>
 	)
 }
