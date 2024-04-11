@@ -678,6 +678,14 @@ body {
     .proximus-photo-section {
         background-color: var(--color-black);
     }
+
+    .proximus-photo-section.live-view-page .ph-vd-div{
+        transition: all 0.5s ease-in-out 0s;
+    }
+
+    .proximus-photo-section.live-view-page video{
+        transition: all 0.5s ease-in-out 0s;
+    }
 }
 
 
