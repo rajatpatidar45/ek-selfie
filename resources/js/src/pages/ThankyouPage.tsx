@@ -29,7 +29,7 @@ export const ThankYouPage = () => {
     }
 
     return (
-        <section className="proximus-section-another">
+        <section className="proximus-section">
             <div className="container">
                 <LogoHeader />
                 <div className="upload-section">

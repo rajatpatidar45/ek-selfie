@@ -72,7 +72,7 @@ a:hover {
     text-decoration: none;
 }
 
-@media only screen and (max-width:992px) {
+@media only screen and (max-width:768px) {
 
     .proximus-section {
         height: 100dvh;
@@ -480,11 +480,6 @@ a:hover {
         font-size: 20px;
     }
 
-    .proximus-section-another {
-        background-color: var(--color-black);
-        height: 100dvh;
-    }
-
     .upload-content {
         font-size: 30px;
         color: var(--color-white);
@@ -786,5 +781,11 @@ a:hover {
 
     .mb-8 {
         margin-bottom: 7rem;
+    }
+}
+
+@media only screen and (min-width:769px) {
+    .proximus-section {
+        background-color: var(--color-black)
     }
 }
