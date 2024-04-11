@@ -23,6 +23,7 @@ const Layout = ({
 	const [showLandscapePrevented, setLandscapePrevented] = useState<boolean>(true)
 
 	const { isMobile } = deviceType()
+	const location = useLocation();
 	const { t } = useTranslation();
 
 	useEffect(() => {
