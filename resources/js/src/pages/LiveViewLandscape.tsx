@@ -128,20 +128,20 @@ const LiveViewLandscape = () => {
 	}, [height, width, originalWidth, originalHeight, frameWidth, frameHeight])
 
 	const webcamRef = React.useRef<Webcam>(null)
-
+	
 	const capture = React.useCallback(async (start, end) => {
 		start && start()
 
 		const imageSrc = webcamRef.current?.getScreenshot({
-			width: originalWidth, //selectedRef!.current!.clientWidth,
-			height: originalWidth * 3 / 2
+			width: originalWidth , //selectedRef!.current!.clientWidth,
+			height: originalWidth * 2 / 3
 		})
 
 		try{
 			const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
 			const resizedSelectedImage = await resizeImage(selectedRef!.current!, {
 				width: originalWidth, //selectedRef!.current!.clientWidth,
-				height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
+				height: originalWidth * 2 / 3, //selectedRef!.current!.clientHeight,
 				originalWidth,
 				originalHeight,
 				frameWidth,
