@@ -17,7 +17,7 @@ export function useWindowSize() {
     const originalWidth =  width * ratio
     const originalHeight =  height * ratio
 
-    const isLanscape = width > height;
+    let isLanscape = width > height;
 
     let frameHeight =  height - 260
       let frameWidth =  frameHeight*2/3
@@ -50,9 +50,13 @@ export function useWindowSize() {
     useEffect(() => {
         // Handler to call on window resize
         function handleResize() {
+          
+
             // Set window width/height to state
             const width =  window.innerWidth
             const height =  window.innerHeight
+
+            let isLanscape = width > height;
 
             const ratio = window.devicePixelRatio
             const originalWidth =  window.innerWidth * ratio
