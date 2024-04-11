@@ -192,7 +192,7 @@ const LiveViewLandscape = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-	}, [selectedMedia, capturedUrl])
+	}, [selectedMedia, capturedUrl, frameWidth, frameHeight])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
