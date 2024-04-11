@@ -621,6 +621,7 @@ body {
         display: flex;
         flex-direction: column;
         justify-content: space-evenly;
+        background: #000;
     }
 
     .live-view-page .bottom-actions .photo-tool-section{
