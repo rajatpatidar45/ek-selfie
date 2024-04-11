@@ -672,26 +672,6 @@ a:hover {
     .check-player #Icon_akar-check{
         stroke: var(--color-primary);
     }
-
-    .captured-img-wrapper{
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        top: 0;
-        z-index: 2;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-blend-mode: overlay;
-        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.75));
-    }
-
-    .captured-img-wrapper .captured-img{
-        transform: rotate(352deg);
-        width: 75%;
-        position: absolute;
-        border: 2px solid white;
-    }
 }
 
 @media only screen and (min-width: 769px) and (max-width: 1024px) {
