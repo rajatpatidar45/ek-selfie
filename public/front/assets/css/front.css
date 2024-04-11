@@ -613,6 +613,10 @@ body {
         display: none;
     }
 
+    .live-view-page .logo-div{
+        text-align: center;
+    }
+
     .live-view-page>.photo-tool-section{
         display: none;
     }
