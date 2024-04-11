@@ -46,6 +46,15 @@
     src: url('../fonts/TradeGothic.otf');
 }
 
+@keyframes zoom-in-zoom-out {
+    0% {
+        transform: rotate(0deg) scale(0, 0);
+    }
+    100% {
+        transform: rotate(360deg) scale(1, 1);
+    }
+}
+
 body {
     font-family: var(--primary-font) !important;
     margin: 0;
@@ -608,6 +617,7 @@ body {
     width: 75%;
     position: absolute;
     border: 2px solid white;
+    animation: zoom-in-zoom-out 0.5s ease-in-out;
 }
 
 @media (orientation: portrait) {
@@ -663,6 +673,10 @@ body {
     .photo-video-section.left {
         display: flex;
         flex-direction: row-reverse;
+    }
+
+    .proximus-photo-section {
+        background-color: var(--color-black);
     }
 }
 
