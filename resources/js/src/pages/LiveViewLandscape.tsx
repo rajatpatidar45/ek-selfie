@@ -97,7 +97,7 @@ const LiveViewLandscape = () => {
 			updateOrientation
 		  )
 		}
-	}, [])
+	}, [orientation])
 
 	/****** Orientation change event code end */
 
@@ -128,7 +128,7 @@ const LiveViewLandscape = () => {
 	}, [height, width, originalWidth, originalHeight, frameWidth, frameHeight])
 
 	const webcamRef = React.useRef<Webcam>(null)
-	
+
 	const capture = React.useCallback(async (start, end) => {
 		start && start()
 
