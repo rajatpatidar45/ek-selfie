@@ -109,12 +109,6 @@ a:hover {
         align-items: center;
         height: 110px;
     }
-
-    .live-view-page .logo-div{
-        /* text-align: center; */
-        /* height: calc(((100dvh - 100vw*3/2 - 6px) / 2) + 10px); */
-        /* padding: 0; */
-    }
     
     .live-view-page{
         display: flex;
