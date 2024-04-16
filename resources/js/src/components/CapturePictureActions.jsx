@@ -23,18 +23,6 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
 			return;
 		}
 
-        const anchorElement = document.createElement('a')
-        anchorElement.href = capturedUrl
-        anchorElement.download = new Date().getTime();
-
-        document.body.appendChild(anchorElement)
-        anchorElement.click()
-
-        document.body.removeChild(anchorElement)
-
-        navigate(PageRoutes.ThankYou);
-        return;
-
         setDownloading(true);
 
         try{
