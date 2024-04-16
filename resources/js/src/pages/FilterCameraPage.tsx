@@ -69,7 +69,6 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           
           const capturedVideo = await window.deepARVar.finishVideoRecording();
           setRecording(false);
-          console.log(capturedVideo);
           const capturedUrl = URL.createObjectURL(capturedVideo)
           setCapturedUrl(capturedUrl);
         }else{
@@ -169,8 +168,15 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
 					{capturedUrl.length > 0 &&
 						<div className="captured-img-wrapper">
-							<img src={capturedUrl} className="captured-img"/>
-						</div>
+              {selectedMediaType === 'photo' && <img src={capturedUrl} className="captured-img"/> }
+
+              {selectedMediaType === 'video' &&
+                <video  controls loop className="captured-img">
+                  <source src={capturedUrl} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+              }  
+            </div>
 					}
 				</div>
 			</div>
