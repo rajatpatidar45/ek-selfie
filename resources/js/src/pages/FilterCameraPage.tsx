@@ -63,7 +63,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
             const capturedVideo = await window.deepARVar.finishVideoRecording();
             setRecording(false);
             setRecordTime(10)
-            clearInterval(timeInterval)
+            clearInterval(timerId);
             const capturedUrl = URL.createObjectURL(capturedVideo)
             setCapturedUrl(capturedUrl);
         } else {
