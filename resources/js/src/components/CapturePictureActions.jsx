@@ -33,14 +33,14 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
             formdata.append('file', newFile)
             formdata.append('locale', i18n.language)
-            if(registration_data){
-                const parsed = JSON.parse(registration_data);
-                if(parsed){
-                    Object.keys(parsed).forEach(function(key) {
-                        formdata.append(`fields[${key}]`, parsed[key])
-                    })
-                }
-            }
+            // if(registration_data){
+            //     const parsed = JSON.parse(registration_data);
+            //     if(parsed){
+            //         Object.keys(parsed).forEach(function(key) {
+            //             formdata.append(`fields[${key}]`, parsed[key])
+            //         })
+            //     }
+            // }
 
             dispatch(getSendImageDataMethod(formdata))
             .then((_response) => {
