@@ -11,8 +11,3 @@ export const getImageDataMethod = (formdata) => (dispatch) =>
   ErrorHandler(dispatch)(
     GetImageApi.getImage(formdata).then((response) => Promise.resolve(response?.data)),
   )
-
-export const getRegisterDataMethod = (formdata) => (dispatch) =>
-  ErrorHandler(dispatch)(
-    RegisterApi.getRegister(formdata).then((response) => Promise.resolve(response?.data)),
-  )
