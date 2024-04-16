@@ -35,7 +35,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [selectedMediaType, setMediaType] = useState<string>('photo')
   const [isRecording, setRecording] = useState<boolean>(false)
   const [uploadResponse, setUploadResponse] = useState<any>(null)
-  const [recordTime, setRecordTime] = useState<number>(0)
+  const [recordTime, setRecordTime] = useState<number | null>(null)
 
   const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
     CameraState.INACTIVE,
@@ -70,6 +70,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           
           const capturedVideo = await window.deepARVar.finishVideoRecording();
           setRecording(false);
+          setRecordTime(null)
           const capturedUrl = URL.createObjectURL(capturedVideo)
           setCapturedUrl(capturedUrl);
         }else{
@@ -83,9 +84,9 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
               document.getElementById('shutter-btn')?.click();
             }else{
               setRecordTime(prev => {
-                return prev - 1
+                return prev ? (prev - 1) : 10
               });
-            }            
+            }
           }, 1000)
           await window.deepARVar.startVideoRecording();
         }
