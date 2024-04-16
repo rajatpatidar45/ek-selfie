@@ -31,6 +31,8 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight })
   
   const [capturedUrl, setCapturedUrl] = useState<string>('')
+  const [selectedMediaType, setMediaType] = useState<string>('photo')
+  const [isRecording, setRecording] = useState<boolean>(false)
   const [uploadResponse, setUploadResponse] = useState<any>(null)
 
   const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
@@ -56,11 +58,25 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const capture = React.useCallback(async (start, end) => {
       start && start()
 
-    const imageSrc = await window.deepARVar.takeScreenshot()
+      if(selectedMediaType === 'photo'){
+        const imageSrc = await window.deepARVar.takeScreenshot()
 
-    const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
-    setCapturedUrl(capturedUrl);
-  }, [navigate, frame])
+        const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
+        setCapturedUrl(capturedUrl);
+      }else if(selectedMediaType === 'video'){
+        if(isRecording){
+          console.log("recording started...")
+          const capturedVideo = await window.deepARVar.finishVideoRecording();
+          setRecording(false);
+          console.log(capturedVideo);
+        }else{
+          setRecording(true);
+          await window.deepARVar.startVideoRecording();
+        }
+        
+      }
+      
+  }, [navigate, frame, selectedMediaType, isRecording])
 
   const divHeight: React.CSSProperties = {
     height: window.innerHeight,
@@ -98,10 +114,10 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
     if(!window.deepARVar){
       window.deepARVar = await deepar.initialize({
-        licenseKey: '5a504feb1bd31db1b367289faef2cbe28c7061d06beb2d960c72a2a381727b52e39f1a0077fef943',
+        licenseKey: '78f27bd7328927ac63b9ea09f41ef0e52860b47c75c917c9545c095b73646cc78827d23daf33b889',
         previewElement: document.querySelector('#deepar-div'),
-        // effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
-        effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
+        effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
+        // effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
         // effect: '/1711713327', //unComment that line When both projects run on same IP
       });
     }
@@ -139,7 +155,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
     component = NoPermissionView
   }
   return (
-    <section className="proximus-photo-section live-view-page">
+    <section className="proximus-photo-section live-view-page filter-page">
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
 				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
@@ -167,7 +183,12 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
               />
             </button>
           </span>
-          <span className="sutter-content">NEED DE FOTO</span>
+          <div className="photo-video-wrapper">
+            {selectedMediaType === 'photo' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Photo</div>}
+            <div onClick={() => setMediaType('photo')} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div>
+            <div onClick={() => setMediaType('video')} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div>
+            {selectedMediaType === 'video' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Video</div>}
+          </div>
         </div>
         :
 			  <CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={() => {

@@ -46,6 +46,17 @@
     src: url('../fonts/TradeGothic.otf');
 }
 
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% {  transform: rotate(359deg); }
+}
+
+.spinner {
+    -webkit-animation: spin 2s linear infinite;
+    -moz-animation: spin 2s linear infinite;
+    animation: spin 2s linear infinite;
+}
+
 @keyframes zoom-in-zoom-out {
     0% {
         transform: rotate(0deg) scale(0, 0);
@@ -618,6 +629,28 @@ body {
     position: absolute;
     border: 2px solid white;
     animation: zoom-in-zoom-out 0.5s ease-in-out;
+}
+
+.filter-page .captured-img-wrapper .captured-img {
+    width: 65%;
+}
+
+.filter-page .photo-video-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-size: 14px;
+}
+
+.filter-page .photo-video-wrapper .item-btn{
+    padding: 0 5px;
+    padding-bottom: 5px;
+    transition: all 0.5s;
+}
+
+.filter-page .photo-video-wrapper .item-btn.active{
+    color : #c8ab54;
 }
 
 @media (orientation: portrait) {

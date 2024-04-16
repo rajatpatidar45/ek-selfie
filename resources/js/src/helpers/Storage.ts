@@ -8,6 +8,7 @@ export enum Locals {
   REGISTRATION_DATA_EXPIRE_AT ='RegistrationDataExpireAt',
   SELECTED_LOCALE = 'SelectedLocale',
   SELECTED_MEDIA = 'SelectedMedia',
+  MAIL_RECIPIENT_ID = 'MailRecipientId',
 }
 
 export interface IStorage {
