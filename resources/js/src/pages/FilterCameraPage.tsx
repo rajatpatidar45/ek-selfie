@@ -35,7 +35,8 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [selectedMediaType, setMediaType] = useState<string>('photo')
   const [isRecording, setRecording] = useState<boolean>(false)
   const [uploadResponse, setUploadResponse] = useState<any>(null)
-  const [recordTime, setRecordTime] = useState<number | null>(null)
+  const [recordTime, setRecordTime] = useState<number>(10)
+  const timerRef = React.useRef(recordTime);
 
   const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
     CameraState.INACTIVE,
@@ -54,6 +55,27 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
     setCameraPermission(cameraState)
   }, [cameraState])
 
+  const startTimer = () => {
+    const timerId = setInterval(async () => {
+        timerRef.current -= 1;
+
+        if (timerRef.current < 1) {
+            const capturedVideo = await window.deepARVar.finishVideoRecording();
+            setRecording(false);
+            setRecordTime(10)
+            clearInterval(timeInterval)
+            const capturedUrl = URL.createObjectURL(capturedVideo)
+            setCapturedUrl(capturedUrl);
+        } else {
+            setRecordTime(timerRef.current);
+        }
+    }, 1000);
+
+    return () => {
+        clearInterval(timerId);
+    };
+  }
+
   useEffect(() => {
     setFrame({ width, height, originalWidth, originalHeight, frameHeight, frameWidth})
   }, [height, width, originalWidth, originalHeight])
@@ -67,32 +89,12 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
         const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
         setCapturedUrl(capturedUrl);
       }else if(selectedMediaType === 'video'){
-        if(isRecording){
-          
-          const capturedVideo = await window.deepARVar.finishVideoRecording();
-          setRecording(false);
-          setRecordTime(null)
-          clearInterval(timeInterval)
-          const capturedUrl = URL.createObjectURL(capturedVideo)
-          setCapturedUrl(capturedUrl);
-        }else{
+        
           setRecording(true);
           setRecordTime(10);
           console.log("recording started...")
-          timeInterval = setInterval(() => {
-            console.log(recordTime);
-            if(recordTime === 0){
-              clearInterval(timeInterval)
-              document.getElementById('shutter-btn')?.click();
-            }else{
-              setRecordTime(prev => {
-                return prev ? (prev - 1) : 10
-              });
-            }
-          }, 1000)
           await window.deepARVar.startVideoRecording();
-        }
-        
+          startTimer()
       }
       
   }, [navigate, frame, selectedMediaType, isRecording, recordTime])
