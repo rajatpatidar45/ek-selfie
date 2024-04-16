@@ -35,6 +35,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [selectedMediaType, setMediaType] = useState<string>('photo')
   const [isRecording, setRecording] = useState<boolean>(false)
   const [uploadResponse, setUploadResponse] = useState<any>(null)
+  const [recordTime, setRecordTime] = useState<number>(10)
 
   const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
     CameraState.INACTIVE,
@@ -73,13 +74,25 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           setCapturedUrl(capturedUrl);
         }else{
           setRecording(true);
+          setRecordTime(10);
           console.log("recording started...")
+          let timeInterval = setInterval(() => {
+
+            if(recordTime === 0){
+              clearTimeout(timeInterval)
+              document.getElementById('#shutter-btn')?.click();
+            }else{
+              setRecordTime(prev => {
+                return prev - 1
+              });
+            }            
+          }, 1000)
           await window.deepARVar.startVideoRecording();
         }
         
       }
       
-  }, [navigate, frame, selectedMediaType, isRecording])
+  }, [navigate, frame, selectedMediaType, isRecording, recordTime])
 
   const divHeight: React.CSSProperties = {
     height: window.innerHeight,
@@ -165,7 +178,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>
 					{ FaceEffect() }
-
+          {recordTime > 0 && <div className="captured-img-wrapper">{recordTime}</div> }
 					{capturedUrl.length > 0 &&
 						<div className="captured-img-wrapper">
               {selectedMediaType === 'photo' && <img src={capturedUrl} className="captured-img"/> }
@@ -183,7 +196,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
       {capturedUrl.length === 0 ?
         <div className="photo-tool-section flex-column">
           <span className="sutter-div">
-            <button className="btn p-0" type='button' onClick={() => {
+            <button className="btn p-0" type='button' id="shutter-btn" onClick={() => {
               capture(() => {}, () => {})
             }}>
               <img
