@@ -48,6 +48,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [selectedFilter, setSelectedFilter] = useState<Filter>(localStorageSelectedFilter ? JSON.parse(localStorageSelectedFilter) : null)
 
   const appSettingsState = useAppSettings()
+  let timeInterval;
 
   useEffect(() => {
     setCameraPermission(cameraState)
@@ -71,13 +72,14 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           const capturedVideo = await window.deepARVar.finishVideoRecording();
           setRecording(false);
           setRecordTime(null)
+          clearInterval(timeInterval)
           const capturedUrl = URL.createObjectURL(capturedVideo)
           setCapturedUrl(capturedUrl);
         }else{
           setRecording(true);
           setRecordTime(10);
           console.log("recording started...")
-          let timeInterval = setInterval(() => {
+          timeInterval = setInterval(() => {
             console.log(recordTime);
             if(recordTime === 0){
               clearInterval(timeInterval)
