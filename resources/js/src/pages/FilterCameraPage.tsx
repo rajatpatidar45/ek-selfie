@@ -80,7 +80,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           let timeInterval = setInterval(() => {
 
             if(recordTime === 0){
-              clearTimeout(timeInterval)
+              clearInterval(timeInterval)
               document.getElementById('shutter-btn')?.click();
             }else{
               setRecordTime(prev => {
@@ -179,7 +179,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>
 					{ FaceEffect() }
-          {recordTime > 0 && <div className="captured-img-wrapper">{recordTime}</div> }
+          {isRecording && <div className="captured-img-wrapper">{recordTime}</div> }
 					{capturedUrl.length > 0 &&
 						<div className="captured-img-wrapper">
               {selectedMediaType === 'photo' && <img src={capturedUrl} className="captured-img"/> }
