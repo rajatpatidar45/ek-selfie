@@ -89,7 +89,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
         const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
         setCapturedUrl(capturedUrl);
       }else if(selectedMediaType === 'video'){
-        
+          timerRef.current = 10
           setRecording(true);
           setRecordTime(10);
           console.log("recording started...")
