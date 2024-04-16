@@ -10,6 +10,7 @@ export const GET_REGISTER_END_POINT = 'register'
 export const IS_MOCK = PROFILE === 'mock'
 
 export const MEDIA_OBJECT_END_POINT = 'media-objects';
+export const MAIL_RECIPIENT_END_POINT = 'mail-recipient';
 
 export const GUESTCAM_BASE_URL = import.meta.env.VITE_GUESTCAM_BASE_URL
 export const GUESTCAM_API_TOKEN = import.meta.env.VITE_GUESTCAM_API_TOKEN

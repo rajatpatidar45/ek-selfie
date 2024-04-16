@@ -8,6 +8,8 @@ import { useNavigate } from 'react-router-dom';
 import { Locals } from '../../helpers/Storage';
 import { useAppSettings } from '../../hooks/useAppSettings';
 import Modal from 'react-bootstrap/Modal';
+import { RegisterApi } from '../../Apis/PROXClient';
+import { Spinner } from '../common/Spinner';
 
 const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmitForm: () => void }) => {
 
@@ -19,6 +21,8 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
   const [fieldValues, setFieldValues] = useState<StringKeyValueContainer>();
   const [errors, setErrors] = useState<StringKeyValueContainer>();
   const [showNewsletterModal, setShowNewletterModal] = useState<boolean>(false);
+
+  const [saving, setSaving] = useState<boolean>(false)
 
   const handleChange = (e: any) => {
     const {name, value, type} = e.target;
@@ -32,19 +36,42 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
   const handleSubmit = (e: any) => {
     e.preventDefault()
-    let registration_expire_after = Number(app_settings.appSettings?.registration_expire_after) ?? 48;
-    let expire_at = new Date().getTime()+(registration_expire_after*60*60*1000);
 
-    const stringifyForm = JSON.stringify(fieldValues);
-    localStorage.setItem(Locals.REGISTRATION_DATA, stringifyForm);
-    localStorage.setItem(Locals.REGISTRATION_DATA_EXPIRE_AT, expire_at.toString());
-    navigate(PageRoutes.CameraType);
+    setSaving(true)
+    const payload = { locale: currentLocale, fields: fieldValues, email : fieldValues?.email }
 
-    handleSubmitForm();
+    RegisterApi.register(payload).then((res) => {
+      const mail_recipient = res.data;
+      let registration_expire_after = Number(app_settings.appSettings?.registration_expire_after) ?? 48;
+      let expire_at = new Date().getTime()+(registration_expire_after*60*60*1000);
+
+      const stringifyForm = JSON.stringify(mail_recipient);
+      localStorage.setItem(Locals.MAIL_RECIPIENT_ID, mail_recipient?.id);
+      localStorage.setItem(Locals.REGISTRATION_DATA, stringifyForm);
+      localStorage.setItem(Locals.REGISTRATION_DATA_EXPIRE_AT, expire_at.toString());
+
+      setSaving(false)
+      navigate(PageRoutes.CameraType);
+      handleSubmitForm();
+
+    }).catch((e) => {
+      console.log(e);
+      setSaving(false)
+    })
+  }
+
+  const getColNumber = (field_slug) => {
+    if(field_slug === 'mobile_number_country_code'){
+      return 'col-4 pe-0'
+    }else if(field_slug === 'mobile_number'){
+      return 'col-8'
+    }else{
+      return 'col-12'
+    }
   }
 
   const renderFields = fields.map((field: Field) => {
-      return <div className="field-item" key={`field_${field?.id}`}>
+      return <div className={`field-item ${getColNumber(field.slug)}`} key={`field_${field?.id}`}>
         {['text', 'email', 'number'].includes(field.field_type ?? '') && 
           <div className="form-group">
             <input type={field.field_type}
@@ -120,17 +147,17 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
         {(field.field_type === 'dropdown' && (field?.field_options?.length ?? 0) > 0 ) && 
           <div className="form-group position-relative">
-            <select className="form-select input-box" defaultValue={""} onChange={handleChange} required={field.required ?? false} name={field?.slug?.toString()}>
-              <option value="" disabled>{Utils.getFieldName(field?.name ?? '', currentLocale)}</option>
+            <select className="form-control input-box" defaultValue={""} onChange={handleChange} required={field.required ?? false} name={field?.slug?.toString()}>
+              {/* <option value="" disabled>{Utils.getFieldName(field?.name ?? '', currentLocale)}</option> */}
               {field?.field_options?.map((fo) => {
                 return <option key={field?.id + '_' + fo?.id} value={Utils.getFieldName(fo?.value ?? '', currentLocale)}>{Utils.getFieldName(fo?.value ?? '', currentLocale)}</option>
               })}
             </select>
-            <span className="select-arrow">
+            {/* <span className="select-arrow">
               <svg fill="none" strokeWidth="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" className="stroke-000000"></path>
               </svg>
-            </span>
+            </span> */}
           </div>
         }
 
@@ -141,12 +168,16 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
     <div className="fields-wrapper">
       {fields.length > 0 &&
         <form onSubmit={handleSubmit} id="registration_form">
+          <div className="row">
           {renderFields}
 
           <div className="form-group">
-            <button type="submit" className="main-btn" style={{width: '60%'}}>
-              {t('registration.submit_button')}
+            <button type="submit" className="main-btn" style={{width: '60%'}} disabled={saving}>
+              {!saving ? t('registration.submit_button') : 
+                <Spinner animating color="#fff" />
+              }
             </button>
+          </div>
           </div>
         </form>
       }

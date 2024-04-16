@@ -132,7 +132,7 @@ export class GetImageApi {
 }
 export class RegisterApi {
   static register(payload: Register): Promise<AxiosResponse<any>> {
-    return PROXClient.client().post(ApiContants.GET_REGISTER_END_POINT, payload)
+    return PROXClient.guestcamClient().post(ApiContants.MAIL_RECIPIENT_END_POINT, payload)
   }
 }
 
