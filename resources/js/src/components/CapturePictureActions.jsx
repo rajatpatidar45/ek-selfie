@@ -47,6 +47,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
 
                 const anchorElement = document.createElement('a')
                 anchorElement.href = _response.content_url
+                anchorElement.target = '_blank'
                 anchorElement.download = _response.name.replace('/','-');
 
                 document.body.appendChild(anchorElement)
