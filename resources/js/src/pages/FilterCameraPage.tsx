@@ -35,7 +35,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [selectedMediaType, setMediaType] = useState<string>('photo')
   const [isRecording, setRecording] = useState<boolean>(false)
   const [uploadResponse, setUploadResponse] = useState<any>(null)
-  const [recordTime, setRecordTime] = useState<number>(10)
+  const [recordTime, setRecordTime] = useState<number>(0)
 
   const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
     CameraState.INACTIVE,
@@ -80,7 +80,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
             if(recordTime === 0){
               clearTimeout(timeInterval)
-              document.getElementById('#shutter-btn')?.click();
+              document.getElementById('shutter-btn')?.click();
             }else{
               setRecordTime(prev => {
                 return prev - 1
