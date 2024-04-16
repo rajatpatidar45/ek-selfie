@@ -97,7 +97,7 @@ const LiveViewLandscape = () => {
 			updateOrientation
 		  )
 		}
-	}, [orientation])
+	}, [orientation, frameHeight, frameHeight])
 
 	/****** Orientation change event code end */
 
