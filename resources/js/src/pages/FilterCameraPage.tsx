@@ -66,14 +66,15 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
         setCapturedUrl(capturedUrl);
       }else if(selectedMediaType === 'video'){
         if(isRecording){
-          console.log("recording started...")
+          
           const capturedVideo = await window.deepARVar.finishVideoRecording();
           setRecording(false);
           console.log(capturedVideo);
-          const capturedUrl = capturedVideo
+          const capturedUrl = URL.createObjectURL(capturedVideo)
           setCapturedUrl(capturedUrl);
         }else{
           setRecording(true);
+          console.log("recording started...")
           await window.deepARVar.startVideoRecording();
         }
         
