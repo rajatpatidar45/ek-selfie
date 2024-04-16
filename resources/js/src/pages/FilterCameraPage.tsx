@@ -20,6 +20,7 @@ import { useDispatch } from 'react-redux'
 import { getSendImageDataMethod } from '../redux/action/Action'
 import { toast } from 'react-toastify'
 import { Locals } from '../helpers/Storage'
+import { DEEPAR_LICENCE_KEY } from '../Apis/ApiConstants'
 
 const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
@@ -114,7 +115,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
     if(!window.deepARVar){
       window.deepARVar = await deepar.initialize({
-        licenseKey: '78f27bd7328927ac63b9ea09f41ef0e52860b47c75c917c9545c095b73646cc78827d23daf33b889',
+        licenseKey: DEEPAR_LICENCE_KEY,
         previewElement: document.querySelector('#deepar-div'),
         effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
         // effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
