@@ -78,7 +78,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           setRecordTime(10);
           console.log("recording started...")
           let timeInterval = setInterval(() => {
-
+            console.log(recordTime);
             if(recordTime === 0){
               clearInterval(timeInterval)
               document.getElementById('shutter-btn')?.click();
