@@ -646,9 +646,7 @@ body {
 }
 
 .filter-page .photo-video-wrapper .item-btn{
-    padding: 0 5px;
-    padding-bottom: 5px;
-    transition: all 0.5s;
+    padding: 5px;
 }
 
 .filter-page .photo-video-wrapper .item-btn.active{

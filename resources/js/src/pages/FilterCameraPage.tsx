@@ -1,6 +1,10 @@
 /* eslint-disable */
 import _ from 'lodash'
 import React, { useEffect, useState } from 'react'
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Pagination } from 'swiper/modules';
+
+import 'swiper/css';
 import { useNavigate } from 'react-router-dom'
 import { CameraState, useCamera } from '../hooks/useCamera'
 import { Utils } from '../utils/Utils'
@@ -211,12 +215,30 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
               />
             </button>
           </span>
-          <div className="photo-video-wrapper">
-            {selectedMediaType === 'photo' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Photo</div>}
-            <div onClick={() => setMediaType('photo')} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div>
-            <div onClick={() => setMediaType('video')} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div>
-            {selectedMediaType === 'video' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Video</div>}
-          </div>
+          <Swiper
+            slidesPerView={3}
+            spaceBetween={2}
+            centeredSlides={true}
+            pagination={{
+              clickable: true,
+            }}
+            onActiveIndexChange={(res) => {
+              if(res.activeIndex === 0){
+                setMediaType('photo')
+              }else{
+                setMediaType('video')
+              }
+            }}
+            modules={[Pagination]}
+            className="photo-video-wrapper w-50"
+          >
+            <SwiperSlide><div onClick={() => setMediaType('photo')} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div></SwiperSlide>
+            <SwiperSlide><div onClick={() => setMediaType('video')} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div></SwiperSlide>
+            {/* {selectedMediaType === 'photo' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Photo</div>}
+            
+            
+            {selectedMediaType === 'video' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Video</div>} */}
+            </Swiper>
         </div>
         :
 			  <CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={() => {
