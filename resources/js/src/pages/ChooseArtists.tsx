@@ -182,13 +182,11 @@ const Page = ({
 				</div>
 				<div className={`players-section-wrapper ${selectedCameraType}`} style={{maxHeight: maxListheight}}>
 
-					{(isLoading || isLoadingMedia ) ? Loading :
-						canBeSelect.length === 0 &&
-							<div className="text-center">
-								{t('choose_artist.not_available')}
-							</div>
-					}
-					
+					{!(isLoading || isLoadingMedia ) && canBeSelect.length === 0 &&
+						<div className="text-center">
+							{t('choose_artist.not_available')}
+						</div>
+					}					
 
 					{(isLoading || isLoadingMedia ) ? Loading
 					:
