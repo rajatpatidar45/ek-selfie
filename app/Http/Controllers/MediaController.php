@@ -138,18 +138,21 @@ class MediaController extends Controller
     }
 
     public function getApiMedias(Request $request){
+        $query = Media::with('players');
+        
+        if(!empty($request->camera_type)){
+            $query->where('camera_type', $request->camera_type);
+        }
 
-        $medias = Cache::remember(self::CACHE_KEY, 86500, function () {
-            $medias = Media::with('players')->get();
+        $mediaCollection = $query->get();
 
-            return $medias->map(function ($media) {
-                $players_ids = $media->players->pluck('id')->toArray();
-                $response = $media->toArray();
-                $response['players_ids'] = $players_ids;
+        $medias = $mediaCollection->map(function ($media) {
+            $players_ids = $media->players->pluck('id')->toArray();
+            $response = $media->toArray();
+            $response['players_ids'] = $players_ids;
 
-                unset($response['players']);
-                return $response;
-            });
+            unset($response['players']);
+            return $response;
         });
 
         return response()->json($medias);

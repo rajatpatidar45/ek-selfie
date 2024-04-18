@@ -32,7 +32,8 @@
     "selfie_title": "Met wie ga je op de foto?",
     "artist_loading": "Artiest ophalen",
     "confirm" : "Bevestigen",
-    "take_photo": "Foto nemen"
+    "take_photo": "Foto nemen",
+    "not_available" : "Geen spelers beschikbaar"
   },
   "choose_filter": {
     "title": "Selecteer je filter",

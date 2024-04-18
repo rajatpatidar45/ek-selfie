@@ -32,7 +32,8 @@
     "selfie_title": "Who do you want to take a photo with?",
     "artist_loading": "Fetching artist",
     "confirm" : "Confirm",
-    "take_photo": "Take photo"
+    "take_photo": "Take photo",
+    "not_available" : "No players available"
   },
   "choose_filter": {
     "title": "Select your filter",

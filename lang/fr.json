@@ -32,7 +32,8 @@
     "selfie_title": "Avec qui voulez-vous prendre une photo?",
     "artist_loading": "Récupérer l'artiste",
     "confirm" : "Confirmer",
-    "take_photo": "prendre une photo"
+    "take_photo": "prendre une photo",
+    "not_available" : "Aucun joueur disponible"
   },
   "choose_filter": {
     "title": "Sélectionnez votre filtre",

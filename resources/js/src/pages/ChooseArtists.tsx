@@ -24,6 +24,7 @@ const Page = ({
 	const windowSizes = useWindowSize()
 
 	const [isLoading, setLoading] = useState(false)
+	const [isLoadingMedia, setLoadingMedia] = useState(false)
 	const [selectedArtists, setSelectedArtists] = useState<Artist[]>([])
 	const [canBeSelect, setCanBeSelect] = useState<number[]>([])
 
@@ -35,13 +36,37 @@ const Page = ({
 	const cameraType = localStorage.getItem(Locals.CAMERA_TYPE);
 	const [selectedCameraType, setCameraType] = useState(cameraType ?? 'portrait');
 
+	const handType = localStorage.getItem(Locals.HAND_TYPE);
+	const [selectedHandType, setHandType] = useState(handType ?? 'left');
+
 	useEffect(() => {
 		setLoading(artistState?.loading ?? false)
 	}, [artistState])
 
 	useEffect(() => {
-		MediaApi.getMedias().then((m) => {
-			setMedias(m.data ?? [])
+		setLoadingMedia(true)
+		const query = 'camera_type='+selectedCameraType;
+		MediaApi.getMedias(query).then((m) => {
+			const resMedias: Array<Media> = m.data ?? [];
+			console.log("resMedias", resMedias);
+			const availablemediaItemsAfterFilter = resMedias.filter((c) => {
+				if(selectedCameraType === CameraTypes.SELFIE){
+					return selectedCameraType === c.camera_type && selectedHandType === c.hand_type;
+				}
+
+				return selectedCameraType === c.camera_type;
+			})
+
+			console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
+			const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
+			console.log("canBeSelectIds", canBeSelectIds);
+			setCanBeSelect(canBeSelectIds ?? []);
+
+			setMedias(resMedias ?? [])
+			setLoadingMedia(false)
+		}).catch((err)=>{
+			console.log(err)
+			setLoadingMedia(false)
 		})
 	}, [])
 
@@ -54,6 +79,10 @@ const Page = ({
 
 		/** Filtering all those medias where all seletedArtistsIds are available. */
 		const availablemediaItemsAfterFilter  = medias.filter((c) => {
+			if(selectedCameraType === CameraTypes.SELFIE){
+				return selectedCameraType === c.camera_type && selectedHandType === c.hand_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
+			}
+
 			return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
 		});
 
@@ -152,12 +181,21 @@ const Page = ({
 					}
 				</div>
 				<div className={`players-section-wrapper ${selectedCameraType}`} style={{maxHeight: maxListheight}}>
-					{isLoading ? Loading
+
+					{(isLoading || isLoadingMedia ) ? Loading :
+						canBeSelect.length === 0 &&
+							<div className="text-center">
+								{t('choose_artist.not_available')}
+							</div>
+					}
+					
+
+					{(isLoading || isLoadingMedia ) ? Loading
 					:
-						<div className="players-section" >
-							
+						<div className="players-section">
+
 							{artistState?.artists?.map((a, i) => (
-								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${(selectedArtists.length > 0 && !canBeSelect.includes(a?.id))  ? 'disabled' : ''}`}
+								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? 'disabled' : ''}`}
 									key={`artist_${i}`}
 									onClick={() => handleChooseArtist(a)}
 								>
