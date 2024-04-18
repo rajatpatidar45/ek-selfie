@@ -12,6 +12,7 @@ import { Artist } from '../models/Artist'
 import { Locals } from '../helpers/Storage'
 import { MediaApi } from '../Apis/PROXClient'
 import { Media } from '../models/Media'
+import { useWindowSize } from '../hooks/useWidnowSize'
 
 const Page = ({
 	artistState,
