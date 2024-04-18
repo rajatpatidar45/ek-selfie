@@ -657,6 +657,22 @@ body {
     left: 0;
 }
 
+.back-svg path {
+    fill: var(--color-primary);
+}
+
+.back-svg #Rectangle_255 {
+    stroke: var(--color-primary);
+}
+
+.live-view-page .back-svg path, .team-page .back-svg path {
+    fill: var(--color-white);
+}
+
+.live-view-page .back-svg #Rectangle_255, .team-page .back-svg #Rectangle_255 {
+    stroke: var(--color-white);
+}
+
 @media (orientation: portrait) {
     .rotate-screen-wrapper {
         position: fixed;
