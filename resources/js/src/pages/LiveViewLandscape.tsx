@@ -14,6 +14,7 @@ import CapturePictureActions from '../components/CapturePictureActions'
 import { Media } from '../models/Media'
 import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
+import BackArrow from '../components/common/BackArrow'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -285,6 +286,9 @@ const LiveViewLandscape = () => {
 			</div>}
 
             {orientation.includes('landscape') && <div className={`photo-video-section ${selectedHandType}`}>
+				<div className="position-absolute left-0">
+                    <BackArrow onClick={() => navigate(-1)} />
+                </div>
 				<div className="ph-vd-div position-relative" style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
 					{RenderWebcam}
 					{component}

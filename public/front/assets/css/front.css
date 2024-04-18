@@ -653,6 +653,10 @@ body {
     color : #c8ab54;
 }
 
+.left-0{
+    left: 0;
+}
+
 @media (orientation: portrait) {
     .rotate-screen-wrapper {
         position: fixed;
