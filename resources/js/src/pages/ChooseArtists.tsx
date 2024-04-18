@@ -20,6 +20,8 @@ const Page = ({
 	const navigate = useNavigate()
 	const { t } = useTranslation();
 
+	const windowSizes = useWindowSize()
+
 	const [isLoading, setLoading] = useState(false)
 	const [selectedArtists, setSelectedArtists] = useState<Artist[]>([])
 	const [canBeSelect, setCanBeSelect] = useState<number[]>([])
@@ -115,7 +117,7 @@ const Page = ({
 			
             setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
         }, 1000)
-    }, [])
+    }, [windowSizes])
 
 
 	const renderShirts = [0, 1, 2, 3].map((number) => {

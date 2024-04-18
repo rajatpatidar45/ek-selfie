@@ -13,6 +13,7 @@ import { Artist } from '../models/Artist'
 import { FilterState } from '../redux/slices/FilterSlice';
 import { Filter } from '../interface/FilterServiceInterface';
 import { Utils } from '../utils/Utils';
+import { useWindowSize } from '../hooks/useWidnowSize';
 
 const ChooseFilter = ({
 	filterState,
@@ -22,6 +23,8 @@ const ChooseFilter = ({
 	const navigate = useNavigate()
 	const { appSettings } = useAppSettings()
 	const { t, i18n } = useTranslation();
+
+	const windowSizes = useWindowSize()
 
 	const [isLoading, setLoading] = useState(false)
 	const [selectedFilter, setSelectedFilter] = useState<Filter>()
@@ -59,7 +62,7 @@ const ChooseFilter = ({
             
             setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight) + 'px');
         }, 1000)
-    }, [])
+    }, [windowSizes])
 
 	return (
 		<section className="proximus-form-section filters-page">

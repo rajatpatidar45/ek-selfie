@@ -5,11 +5,14 @@ import { CameraTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Locals } from '../helpers/Storage'
+import { useWindowSize } from '../hooks/useWidnowSize'
 
 const ChooseCameraType = () => {
 
     const navigate = useNavigate()
     const { t } = useTranslation();
+
+    const windowSizes = useWindowSize()
 
     const [maxListheight, setMaxListHeight] = useState('68vh')
 
@@ -28,7 +31,7 @@ const ChooseCameraType = () => {
             const HeadingHeight = document.querySelector('.heading-div')?.clientHeight ?? 72;
             setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight) + 'px');
         }, 1000)
-    }, [])
+    }, [windowSizes])
 
     return (
         <section className="proximus-form-section choose-section camera-page">

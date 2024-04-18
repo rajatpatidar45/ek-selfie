@@ -12,6 +12,7 @@ import LogoHeader from '../components/common/LogoHeader'
 import { useAppSettings } from '../hooks/useAppSettings';
 import { useAppDispatch } from '../redux/store';
 import { Locals } from '../helpers/Storage';
+import { useWindowSize } from '../hooks/useWidnowSize';
 
 const ChooseFunFactor = () => {
     
@@ -19,6 +20,8 @@ const ChooseFunFactor = () => {
     const { t } = useTranslation();
     const { appSettings } = useAppSettings();
     const dispatch = useAppDispatch()
+
+    const windowSizes = useWindowSize()
 
     const [maxListheight, setMaxListHeight] = useState('68vh')
 
@@ -37,7 +40,7 @@ const ChooseFunFactor = () => {
             const HeadingHeight = document.querySelector('.heading-div')?.clientHeight ?? 72;
             setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight) + 'px');
         }, 1000)
-    }, [])
+    }, [windowSizes])
 
     useEffect(() => {
         if(appSettings?.app_team_enabled == "1"){

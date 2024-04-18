@@ -10,11 +10,14 @@ import { useAppSettings } from '../hooks/useAppSettings';
 import { Locals } from '../helpers/Storage';
 import { Loader } from '../components/common/Loader';
 import { withTeams } from '../HOC/withTeams';
+import { useWindowSize } from '../hooks/useWidnowSize';
 
 const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
     const navigate = useNavigate()
     const { t } = useTranslation();
     const { appSettings } = useAppSettings();
+
+    const windowSizes = useWindowSize()
 
     const [isLoading, setLoading] = useState(false)
     const [maxListheight, setMaxListHeight] = useState('68vh')
@@ -34,7 +37,7 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
             const HeadingHeight = document.querySelector('.heading-div')?.clientHeight ?? 72;
             setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight) + 'px');
         }, 1000)
-    }, [])
+    }, [windowSizes])
 
     const Loading = <Loader text={t('choose_team.loading')} />
 
