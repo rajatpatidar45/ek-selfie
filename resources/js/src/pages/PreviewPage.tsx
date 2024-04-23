@@ -32,9 +32,13 @@ const PreviewPage = ({
     const data = await fetch(url ?? '')
     const blob = await data.blob()
     const user_id = localStorage.getItem('user_id');
+    const mail_recipient_id = localStorage.getItem('email');
+    const event_id = localStorage.getItem('event_id');
     const formdata = new FormData()
     formdata.append('image', blob, 'image.jpg')
     formdata.append('user_id', user_id ?? "")
+    formdata.append('mail_recipient_id', mail_recipient_id ?? "")
+    formdata.append('event_id', event_id ?? "")
 
     setDownloading(true)
     dispatch(getSendImageDataMethod(formdata))
