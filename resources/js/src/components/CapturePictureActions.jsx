@@ -33,6 +33,11 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
             formdata.append('file', newFile)
             formdata.append('locale', i18n.language)
+            const event_id = localStorage.getItem('event_id');
+            formdata.append('user_id', user_id ?? "")
+            formdata.append('mail_recipient_id', mail_recipient_id ?? "")
+            formdata.append('event_id', event_id ?? "")
+
             // if(registration_data){
             //     const parsed = JSON.parse(registration_data);
             //     if(parsed){
@@ -56,7 +61,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
                 document.body.removeChild(anchorElement)
 
                 navigate(PageRoutes.ThankYou);
-                
+
                 setDownloading(false);
             })
         }catch(e){
