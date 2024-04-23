@@ -11,7 +11,7 @@ import { Team } from '../models/Team'
 import { Field } from '../interface/FieldServiceInterface'
 import { Filter } from '../interface/FilterServiceInterface'
 
-axios.defaults.withCredentials = true;
+// axios.defaults.withCredentials = true;
 
 function CreateClient(
   baseURL: string | undefined,
