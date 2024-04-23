@@ -31,10 +31,10 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             const formdata = new FormData()
             const newFile = new File([blob], "captured.jpg")
             const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
+            const event_id = registration_data.event_id;
             formdata.append('file', newFile)
             formdata.append('locale', i18n.language)
-            const event_id = localStorage.getItem('event_id');
-            formdata.append('user_id', user_id ?? "")
+
             formdata.append('mail_recipient_id', mail_recipient_id ?? "")
             formdata.append('event_id', event_id ?? "")
 
