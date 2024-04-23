@@ -34,7 +34,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA));
             console.info(registration_data)
             const event_id = registration_data.event_id;
-            const mail_recipient_id = registration_data.email;
+            const mail_recipient_id = registration_data.id;
             formdata.append('file', newFile)
             formdata.append('locale', i18n.language)
 
