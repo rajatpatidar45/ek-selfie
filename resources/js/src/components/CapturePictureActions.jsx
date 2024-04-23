@@ -30,7 +30,9 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             const blob = await data.blob()
             const formdata = new FormData()
             const newFile = new File([blob], "captured.jpg")
+            console.info({ data: localStorage.getItem(Locals.REGISTRATION_DATA)})
             const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA));
+            console.info(registration_data)
             const event_id = registration_data.event_id;
             const mail_recipient_id = registration_data.mail_recipient_id;
             formdata.append('file', newFile)
