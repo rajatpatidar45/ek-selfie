@@ -63,11 +63,13 @@
                 </div>
 
                 <div class="col-6 text-center m-auto form-group asset_media">
+                    <p>{{ url($media->asset_path) }}</p>
                     <x-select-image-component name="asset" accept="video/webm">
                         Webm Video for Android 
                     </x-select-image-component>
                 </div>
                 <div class="col-6 text-center m-auto form-group asset_media_ios">
+                    <p>{{ url($media->asset_ios) }}</p>
                     <x-select-image-component name="asset_ios" accept="video/mp4">
                         mp4 Video for IOS 
                     </x-select-image-component>
