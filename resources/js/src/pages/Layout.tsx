@@ -55,11 +55,19 @@ const Layout = ({
 
 	if (!isMobile && translation) {
 		return (
-			<MobileSupportOnly
-				color={'white'}
-				logo={appSettings?.main_logo}
-				text={translation?.launch?.desktop_not_support_msg}
-			/>
+			<>
+				{ showLandscapePrevented &&
+					<div id="landscape-screen">
+						<h3>Please rotate your device</h3>
+						<p>We don't support landscape mode yet. Please go back to portrait mode for the best experience.</p>
+					</div>
+				}
+				<MobileSupportOnly
+					color={'white'}
+					logo={appSettings?.main_logo}
+					text={translation?.launch?.desktop_not_support_msg}
+				/>
+			</>
 		)
 	}
 
