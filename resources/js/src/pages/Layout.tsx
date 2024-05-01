@@ -45,6 +45,14 @@ const Layout = ({
 
 	}, [cameraStatus, settingLoading, translationLoading])
 
+	useEffect(() => {
+		if(location.pathname === '/selfie'){
+			setLandscapePrevented(false)
+		}else{
+			setLandscapePrevented(true)
+		}
+	}, [location]);
+
 	if (!isMobile && translation) {
 		return (
 			<MobileSupportOnly
@@ -54,14 +62,6 @@ const Layout = ({
 			/>
 		)
 	}
-
-	useEffect(() => {
-		if(location.pathname === '/selfie'){
-			setLandscapePrevented(false)
-		}else{
-			setLandscapePrevented(true)
-		}
-	  }, [location]);
 
 	const NoCameraComponent = (
 		<SplashPage
