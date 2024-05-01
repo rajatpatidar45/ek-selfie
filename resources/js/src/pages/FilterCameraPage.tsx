@@ -41,6 +41,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [uploadResponse, setUploadResponse] = useState<any>(null)
   const [recordTime, setRecordTime] = useState<number>(10)
   const timerRef = React.useRef(recordTime);
+  const swiperRef = React.useRef(null);
 
   const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
     CameraState.INACTIVE,
@@ -224,6 +225,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
             pagination={{
               clickable: true,
             }}
+            ref={swiperRef}
             onActiveIndexChange={(res) => {
               if(res.activeIndex === 0){
                 setMediaType('photo')
@@ -234,8 +236,8 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
             modules={[Pagination]}
             className="photo-video-wrapper w-50"
           >
-            <SwiperSlide><div onClick={() => setMediaType('photo')} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div></SwiperSlide>
-            <SwiperSlide><div onClick={() => setMediaType('video')} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div></SwiperSlide>
+            <SwiperSlide><div onClick={() => { setMediaType('photo'); swiperRef?.current?.swiper?.slideTo(0) }} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div></SwiperSlide>
+            <SwiperSlide><div onClick={() => { setMediaType('video'); swiperRef?.current?.swiper?.slideTo(1) }} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div></SwiperSlide>
             {/* {selectedMediaType === 'photo' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Photo</div>}
             
             

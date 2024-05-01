@@ -12,6 +12,8 @@ export interface Field {
   field_type?: 'text' | 'email' | 'number' | 'radio' | 'checkbox' | 'date' | 'dropdown',
   group?: string | null,
   field_options?: Array<FieldOption> | null,
+  placeholder?: StringKeyValueContainer,
+  meta_attributes?: StringKeyValueContainer,
   required?: boolean | null,
 }
 
