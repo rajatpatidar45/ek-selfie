@@ -52,11 +52,11 @@ const Registration = ({
                 <div className="form-main-div">
                     <div className="heading-div">
                         <h3 className="heading head-color">{t('registration.title')}</h3>
-                        <div className="form-content-div">
+                        {/* <div className="form-content-div">
                             <p className="content">
                                 {t('registration.description')}
                             </p>
-                        </div>
+                        </div> */}
                     </div>
                     <div className="form-section">
                         {isLoading ? Loading :

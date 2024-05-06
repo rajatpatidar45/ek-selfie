@@ -38,45 +38,45 @@ export const ThankYouPage = () => {
                             {t('thankyou.title')}
                         </p>
                     </div>
-                    <div className="folder-div">
+                    {/* <div className="folder-div">
                         <img src={image} alt="" className="img-fluid" />
                     </div>
                     <div className="upload-content-div">
                         <p className="upload-content text-center">{t('thankyou.share_it_online')}</p>
-                    </div>
+                    </div> */}
                 </div>
             </div>
             <div className="category-section mt-0 upload-category">
-                    <div className="cate-div" onClick={() => handleFunFactor(FunFactors.FILTER)}>
-                        <a className="cate-img">
-                            <img
-                                src="/front/assets/img/with_filter.png"
-                                alt=""
-                                className="img-fluid category-img"
-                            />
-                        </a>
-                        <a
-                            className="main-btn secondary-btn up-btn"
-                            style={{ minWidth: '150px'}}
-                        >
-                            {t('funfactor.with_filter')}
-                        </a>
-                    </div>
-                    <div className="cate-div" onClick={() => handleFunFactor(FunFactors.PHOTO)}>
-                        <a className="cate-img">
-                            <img
-                                src="/front/assets/img/with_photo.png"
-                                alt=""
-                                className="img-fluid category-img"
-                            />
-                        </a>
-
-                        <a
-                            className="main-btn secondary-btn up-btn"
-                            style={{minWidth: '150px'}}
-                        > {t('funfactor.with_photo')}</a>
-                    </div>
+                <div className="cate-div" onClick={() => handleFunFactor(FunFactors.FILTER)}>
+                    <a className="cate-img">
+                        <img
+                            src="/front/assets/img/with_filter.png"
+                            alt=""
+                            className="img-fluid category-img"
+                        />
+                    </a>
+                    <a
+                        className="main-btn secondary-btn up-btn"
+                        style={{ minWidth: '150px'}}
+                    >
+                        {t('funfactor.with_filter')}
+                    </a>
                 </div>
+                <div className="cate-div" onClick={() => handleFunFactor(FunFactors.PHOTO)}>
+                    <a className="cate-img">
+                        <img
+                            src="/front/assets/img/with_photo.png"
+                            alt=""
+                            className="img-fluid category-img"
+                        />
+                    </a>
+
+                    <a
+                        className="main-btn secondary-btn up-btn"
+                        style={{minWidth: '150px'}}
+                    > {t('funfactor.with_photo')}</a>
+                </div>
+            </div>
         </section>
     )
 }

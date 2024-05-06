@@ -42,7 +42,7 @@
   },
   "registration": {
     "loading" : "Chargement...",
-    "title": "Complétez vos coordonnées pour continuer",
+    "title": "Remplissez vos coordonnées et recevez votre photo par email et WhatsApp",
     "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab atque cupiditate",
     "fields_name_label": "Nom",
     "fields_name_placeholder": "Nom",
@@ -79,7 +79,7 @@
       "downloading": "téléchargement d'images"
   },
   "thankyou": {
-    "title": "Photo enregistrée. Partagez-la !",
+    "title": "Vous recevrez votre photo par email et WhatsApp. Vous pouvez ensuite le sauvegarder et le partager en ligne en toute simplicité!",
     "back_button": "Faire une autre photo",
     "share":"Partager",
     "share_it_online": "Partagez-le en ligne"
@@ -90,6 +90,9 @@
   "general" : {
     "more_info" : "Plus d'informations",
     "close" : "fermer",
-    "newsletter_content" : "En tant que responsable du traitement, Proximus peut stocker mes données personnelles (les données contenues dans ce formulaire et le contexte dans lequel elles ont été collectées) dans ses fichiers dans le but de personnaliser les communications en fonction de mes intérêts (dérivés des événements et compétitions auxquels j'ai participé). participé ) et contactez-moi par téléphone et via les canaux numériques (e-mail et/ou SMS). Je sais que j'ai le droit de retirer mon consentement à tout moment et que mes données seront traitées conformément à la politique de confidentialité de Proximus, qui m'informe sur la manière d'ajuster mes paramètres de confidentialité et de retirer mon consentement. Voir aussi la politique de confidentialité de Scarlet"
+    "newsletter_content" : "En tant que responsable du traitement, Proximus peut stocker mes données personnelles (les données contenues dans ce formulaire et le contexte dans lequel elles ont été collectées) dans ses fichiers dans le but de personnaliser les communications en fonction de mes intérêts (dérivés des événements et compétitions auxquels j'ai participé). participé ) et contactez-moi par téléphone et via les canaux numériques (e-mail et/ou SMS). Je sais que j'ai le droit de retirer mon consentement à tout moment et que mes données seront traitées conformément à la politique de confidentialité de Proximus, qui m'informe sur la manière d'ajuster mes paramètres de confidentialité et de retirer mon consentement. Voir aussi la politique de confidentialité de Scarlet",
+    "satisfied" : "Satisfait?",
+    "yes" : "Oui",
+    "no_retry" : "Non (reprise)"
   }
 }

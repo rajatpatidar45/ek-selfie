@@ -22,7 +22,7 @@ export function useWindowSize() {
     let isLanscape = width > height;
 
     let isFilterMode = localStorage.getItem(Locals.FUN_FACTOR) === 'filter' ? true : false;
-    let frameHeight =  isFilterMode ? (height - 200) : (height - 260)
+    let frameHeight =  isFilterMode ? (height - 190) : (height - 200)
       let frameWidth =  frameHeight*2/3
   
       if(frameWidth > width){
@@ -67,7 +67,7 @@ export function useWindowSize() {
             const originalWidth =  window.innerWidth * ratio
             const originalHeight =  window.innerHeight * ratio
 
-            let frameHeight =  isFilterMode ? (height - 200) : (height - 260)
+            let frameHeight =  isFilterMode ? (height - 190) : (height - 200)
             let frameWidth =  frameHeight*2/3
         
             if(frameWidth > width){

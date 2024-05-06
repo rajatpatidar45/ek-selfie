@@ -14,16 +14,16 @@ import { Locals } from '../helpers/Storage'
 const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, handleSharePhoto = () => {}}) => {
 
     const navigate = useNavigate()
-    const { i18n } = useTranslation();
+    const { i18n, t } = useTranslation();
     const dispatch = useAppDispatch();
-    const [isDownloading, setDownloading] = useState(false)
+    const [isUploading, setUploading] = useState(false)
 
-    const handleDownloadPhoto = async () => {
+    const handleUploadPhoto = async () => {
 		if(!capturedUrl.length){
 			return;
 		}
 
-        setDownloading(true);
+        setUploading(true);
 
         try{
             const data = await fetch(capturedUrl ?? '')
@@ -53,48 +53,53 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             dispatch(getSendImageDataMethod(formdata))
             .then((_response) => {
 
-                const anchorElement = document.createElement('a')
-                anchorElement.href = _response.content_url
-                anchorElement.target = '_blank'
-                anchorElement.download = _response.name.replace('/','-');
+                setUploading(false);
 
-                document.body.appendChild(anchorElement)
-                anchorElement.click()
+                // const anchorElement = document.createElement('a')
+                // anchorElement.href = _response.content_url
+                // anchorElement.target = '_blank'
+                // anchorElement.download = _response.name.replace('/','-');
 
-                document.body.removeChild(anchorElement)
+                // document.body.appendChild(anchorElement)
+                // anchorElement.click()
 
-                navigate(PageRoutes.ThankYou);
+                // document.body.removeChild(anchorElement)
 
-                setDownloading(false);
+                navigate(PageRoutes.ThankYou, {replace : true});
             })
         }catch(e){
             console.error(e)
-            setDownloading(false);
+            setUploading(false);
             toast('Something went wrong please try again')
         }
 	}
 
     return (
         <div className="photo-tool-section">
-            <span className={`controle-item ${capturedUrl.length > 0 ? 'active' : ''} `} onClick={handleDownloadPhoto}>
-                {isDownloading ? <Spinner animating color={`#515151`} /> : <DownloadIcon />}
-                <div className="tool-name">
-                    <p className="to-name">sla op</p>
-                </div>
-            </span>
+            <h3 className={`title ${!capturedUrl.length ? 'text-muted' : ''} `}>{t('general.satisfied')}</h3>
 
-            <span className={`controle-item ${capturedUrl.length > 0 ? 'active' : ''} `} onClick={handleRefresh}>
-                <RefreshIcon />
-                <div className="tool-name">
-                    <p className="to-name">herneem</p>
-                </div>
-            </span>
-            <span className={`controle-item ${capturedUrl.length > 0 ? 'active' : ''} `} onClick={handleSharePhoto}>
-                <ShareIcon />
-                <div className="tool-name">
-                    <p className="to-name">Deel</p>
-                </div>
-            </span>
+            <div className="photo-tool-btn-wrapper">
+                <button type="button" disabled={!capturedUrl.length || isUploading} className="btn main-btn secondary-btn" onClick={handleUploadPhoto}>
+                    {isUploading ? <Spinner animating color={`#515151`} /> : t('general.yes')}
+                </button>
+
+                <button type="button" disabled={!capturedUrl.length || isUploading} className="btn main-btn secondary-btn" onClick={handleRefresh}>
+                    {t('general.no_retry')}
+                </button>
+                {/**<span className={`controle-item ${capturedUrl.length > 0 ? 'active' : ''} `} onClick={handleDownloadPhoto}>
+                    {isDownloading ? <Spinner animating color={`#515151`} /> : <DownloadIcon />}
+                    <div className="tool-name">
+                        <p className="to-name">sla op</p>
+                    </div>
+                </span>
+
+                <span className={`controle-item ${capturedUrl.length > 0 ? 'active' : ''} `} onClick={handleRefresh}>
+                    <RefreshIcon />
+                    <div className="tool-name">
+                        <p className="to-name">herneem</p>
+                    </div>
+                </span>*/}
+            </div>
         </div>
     )
 }
