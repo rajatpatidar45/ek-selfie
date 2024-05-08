@@ -31,67 +31,67 @@ label.mb-2.mt-2.facingmode{
                 @csrf
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="card card-primary">
-                            <div class="card-body">
-                                <div class="row align-items-center">
-                                    <div class="col-3">
-                                        <div class="form-group">
-                                            <label for="person_name">Person name</label>
-                                            <input type="text" class="form-control @error('name') is-invalid @enderror"
-                                                placeholder="Enter Person Name"
-                                                name="name"
-                                                id="person_name"
-                                                value="{{ $artist->name }}"
-                                            />
-                                            @error('name')
-                                                <div> <span class="error">*{{ $message }}</span></div>
-                                            @enderror
-                                        </div>
-
-                                        @if (count($teams) == 1)
-                                        <input type="hidden" name="team_id" value="{{ $teams[0]->id }}" />
-                                        @else
-                                        <div class="form-group">
-                                            <label for="person_name">Select team</label>
-                                            <select class="form-select" name="team_id">
-                                                <option value="">Select team</option>
-                                                @foreach ($teams as $team)
-                                                    <option value="{{ $team->id }}" {{ $artist->team_id == $team->id ? 'selected' : '' }}>{{ $team->name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                           
-                                        @endif
-
-                                        <x-checkbox-component name="is_active" checked="{{ $artist->is_active }}">
-                                            Active
-                                        </x-checkbox-component>
-                                    </div>
-
-                                    <div class="col-3 text-center">
-                                        <x-select-image-component name="thumbnail" url="{{ $artist->thumbnail }}">
-                                            Artist Thumbnail
-                                        </x-select-image-component>
-                                    </div>
-
-                                    <div class="col-3 text-center">
-                                        <x-select-image-component name="background_thumbnail" url="{{ $artist->background_thumbnail }}">
-                                            Background (Hover) Thumbnail
-                                        </x-select-image-component>
-                                    </div>
-
-                                    <div class="col-3 text-center">
-                                        <x-select-image-component name="tshirt_thumbnail" url="{{ $artist->tshirt_thumbnail }}">
-                                            T-shirt Thumbnail
-                                        </x-select-image-component>
-                                    </div>
+                        <div class="row align-items-center">
+                            <div class="col-3">
+                                <div class="form-group">
+                                    <label for="person_name">Person name</label>
+                                    <input type="text" class="form-control @error('name') is-invalid @enderror"
+                                        placeholder="Enter Person Name"
+                                        name="name"
+                                        id="person_name"
+                                        value="{{ $artist->name }}"
+                                    />
+                                    @error('name')
+                                        <div> <span class="error">*{{ $message }}</span></div>
+                                    @enderror
                                 </div>
+
+                                @if (count($teams) == 1)
+                                <input type="hidden" name="team_id" value="{{ $teams[0]->id }}" />
+                                @else
+                                <div class="form-group">
+                                    <label for="person_name">Select team</label>
+                                    <select class="form-select" name="team_id">
+                                        <option value="">Select team</option>
+                                        @foreach ($teams as $team)
+                                            <option value="{{ $team->id }}" {{ $artist->team_id == $team->id ? 'selected' : '' }}>{{ $team->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                    
+                                @endif
+
+                                <x-checkbox-component name="is_active" checked="{{ $artist->is_active }}">
+                                    Active
+                                </x-checkbox-component>
                             </div>
-                            <!-- /.card-body -->
+
+                            <div class="col-3 text-center">
+                                <x-select-image-component name="thumbnail" url="{{ $artist->thumbnail }}">
+                                    Artist Thumbnail
+                                </x-select-image-component>
+                            </div>
+
+                            <div class="col-3 text-center">
+                                <x-select-image-component name="background_thumbnail" url="{{ $artist->background_thumbnail }}">
+                                    Background (Hover) Thumbnail
+                                </x-select-image-component>
+                            </div>
+
+                            <div class="col-3 text-center">
+                                <x-select-image-component name="tshirt_thumbnail" url="{{ $artist->tshirt_thumbnail }}">
+                                    T-shirt Thumbnail
+                                </x-select-image-component>
+                            </div>
                         </div>
-                        <!-- /.card -->
+
+                        <div class="row justify-content-center mt-5">
+                            <div class="col-2">
+                                <button class="main-btn">Update person</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-12">
+                    {{-- <div class="col-md-12">
                         <div class="card card-secondary">
                             <div class="card-body">
                                 <p>Edit template</p>
@@ -161,7 +161,7 @@ label.mb-2.mt-2.facingmode{
                                 <button class="main-btn">Save artist</button>
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
 
                 </div>
             </form>

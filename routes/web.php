@@ -25,7 +25,9 @@ use Illuminate\Support\Facades\Route;
 
 Auth::routes();
 Route::group(['prefix' => 'admin','middleware' => ['auth']], function() {
-    Route::get('/', [UserController::class, 'index'])->name('admin');
+    Route::get('/', function(){
+        return redirect()->route('artists.index');
+    })->name('admin');
 
     // Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');

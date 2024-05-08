@@ -1,11 +1,11 @@
 <!-- need to remove -->
-<li class="nav-item">
+{{-- <li class="nav-item">
     <a href="{{ route('users.index') }}"
         class="nav-link {{ in_array(Route::currentRouteName(), ['users.index']) ? 'active' : '' }}">
         <i class="nav-icon  fas fa-user-friends"></i>
         <p>Users</p>
     </a>
-</li>
+</li> --}}
 <li class="nav-item">
     <a href="{{ route('artists.index') }}"
         class="nav-link {{ strpos(Route::currentRouteName(), 'artist') !== false ? 'active' : '' }}">
@@ -20,13 +20,13 @@
         <p>Filters</p>
     </a>
 </li>
-<li class="nav-item">
+{{-- <li class="nav-item">
     <a href="{{ route('admins.index') }}"
         class="nav-link {{ in_array(Route::currentRouteName(), ['admins.index']) ? 'active' : '' }}">
         <i class="nav-icon fas fa-user-cog"></i>
         <p>Admins</p>
     </a>
-</li>
+</li> --}}
 <li class="nav-item">
     <a href="{{ route('app_settings') }}"
         class="nav-link {{ in_array(Route::currentRouteName(), ['app_settings']) ? 'active' : '' }}">
@@ -50,7 +50,7 @@
     </a>
 </li>
 
-<li class="nav-item">
+{{-- <li class="nav-item">
     <a href="{{ route('gallery') }}"
         class="nav-link {{ in_array(Route::currentRouteName(), ['gallery']) ? 'active' : '' }}">
         <i class="nav-icon fas fa-image"></i>
@@ -62,4 +62,4 @@
         <i class="nav-icon fas fa-archive"></i>
         <p>Images Zip</p>
     </a>
-</li>
+</li> --}}
