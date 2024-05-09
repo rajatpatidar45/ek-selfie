@@ -51,6 +51,11 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             // }
 
             dispatch(getSendImageDataMethod(formdata))
+            .catch((e) => {
+                console.error(e)
+                setUploading(false);
+                toast('Something went wrong please try again')
+            })
             .then((_response) => {
 
                 setUploading(false);
