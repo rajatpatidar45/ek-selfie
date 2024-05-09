@@ -60,7 +60,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             const year    = dateObj.getUTCFullYear();
 
             const newDate = `${year}-${month}-${day}`;
-            const public_id = `${newDate}-${date.getHours()}${date.getMinutes()}${date.getSeconds()}`;
+            const public_id = `${newDate}-${dateObj.getHours()}${dateObj.getMinutes()}${dateObj.getSeconds()}`;
 
             const folder = GUESTCAM_CLIENT_NAME + "/" + GUESTCAM_EVENT_NAME + newDate
             const metadata = "mail_recipient_id="+mail_recipient_id + "|event_id="+event_id
