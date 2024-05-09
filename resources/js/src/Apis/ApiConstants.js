@@ -1,5 +1,7 @@
 /* eslint-disable */
 export const BASE_URL = import.meta.env.VITE_APP_BASE_API
+export const GUESTCAM_CLIENT_NAME = import.meta.env.VITE_GUESTCAM_CLIENT_NAME
+export const GUESTCAM_EVENT_NAME = import.meta.env.VITE_GUESTCAM_EVENT_NAME
 // Auth end point for api requests
 export const UPLOAD_END_POINT = 'upload'
 export const GET_END_POINT = 'artists'
@@ -15,3 +17,9 @@ export const MAIL_RECIPIENT_END_POINT = 'mail-recipient';
 export const GUESTCAM_BASE_URL = import.meta.env.VITE_GUESTCAM_BASE_URL
 export const GUESTCAM_API_TOKEN = import.meta.env.VITE_GUESTCAM_API_TOKEN
 export const DEEPAR_LICENCE_KEY = import.meta.env.VITE_DEEPAR_LICENCE_KEY
+
+/**** Cloudinary */
+
+export const CLOUDINARY_BASE_URL = import.meta.env.CLOUDINARY_BASE_URL
+export const CLOUDINARY_CLOUD_NAME = import.meta.env.CLOUDINARY_CLOUD_NAME
+export const CLOUDINARY_CLOUD_PRESET = import.meta.env.CLOUDINARY_CLOUD_PRESET

@@ -10,6 +10,8 @@ import DownloadIcon from './icons/DownloadIcon'
 import { getSendImageDataMethod } from '../redux/action/Action'
 import { useAppDispatch } from '../redux/store'
 import { Locals } from '../helpers/Storage'
+import { CloudinaryClient } from '../Apis/PROXClient'
+import { GUESTCAM_CLIENT_NAME, GUESTCAM_EVENT_NAME } from '../Apis/ApiConstants'
 
 const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, handleSharePhoto = () => {}}) => {
 
@@ -33,13 +35,13 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             console.info({ data: localStorage.getItem(Locals.REGISTRATION_DATA)})
             const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA));
             console.info(registration_data)
-            const event_id = registration_data.event_id;
-            const mail_recipient_id = registration_data.id;
+            const event_id = registration_data.event_id ?? "";
+            const mail_recipient_id = registration_data.id ?? "";
             formdata.append('file', newFile)
             formdata.append('locale', i18n.language)
 
-            formdata.append('mail_recipient_id', mail_recipient_id ?? "")
-            formdata.append('event_id', event_id ?? "")
+            formdata.append('mail_recipient_id', mail_recipient_id)
+            formdata.append('event_id', event_id)
 
             // if(registration_data){
             //     const parsed = JSON.parse(registration_data);
@@ -49,29 +51,41 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             //         })
             //     }
             // }
+            console.log("newFile: ")
+            console.log(newFile)
 
-            dispatch(getSendImageDataMethod(formdata))
-            .then((_response) => {
+            const dateObj = new Date();
+            const month   = dateObj.getUTCMonth() + 1; // months from 1-12
+            const day     = dateObj.getUTCDate();
+            const year    = dateObj.getUTCFullYear();
 
+            const newDate = `${year}-${month}-${day}`;
+            const public_id = `${newDate}-${date.getHours()}${date.getMinutes()}${date.getSeconds()}`;
+
+            const folder = GUESTCAM_CLIENT_NAME + "/" + GUESTCAM_EVENT_NAME + newDate
+            const metadata = "mail_recipient_id="+mail_recipient_id + "|event_id="+event_id
+            CloudinaryClient.uploadfile(newFile, folder, {public_id: public_id}, metadata)
+            .then(() => {
                 setUploading(false);
-
-                // const anchorElement = document.createElement('a')
-                // anchorElement.href = _response.content_url
-                // anchorElement.target = '_blank'
-                // anchorElement.download = _response.name.replace('/','-');
-
-                // document.body.appendChild(anchorElement)
-                // anchorElement.click()
-
-                // document.body.removeChild(anchorElement)
-
                 navigate(PageRoutes.ThankYou, {replace : true});
-            })
-            .catch((e) => {
+            }).catch(() => {
                 console.error(e)
                 setUploading(false);
                 toast('Something went wrong please try again')
             })
+
+            // dispatch(getSendImageDataMethod(formdata))
+            // .then((_response) => {
+
+            //     setUploading(false);
+
+            //     navigate(PageRoutes.ThankYou, {replace : true});
+            // })
+            // .catch((e) => {
+            //     console.error(e)
+            //     setUploading(false);
+            //     toast('Something went wrong please try again')
+            // })
         }catch(e){
             console.error(e)
             setUploading(false);

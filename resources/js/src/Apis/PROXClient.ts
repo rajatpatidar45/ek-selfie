@@ -34,6 +34,7 @@ const GUESTCAM_API_HEADER = {...API_HEADER, 'api_token' : ApiContants.GUESTCAM_A
 class PROXClient {
   private static instance: PROXClient
   private static guestcamInstance: PROXClient
+  private static cloudinaryInstance: PROXClient
   private apiClient: AxiosInstance
   private constructor(client: AxiosInstance) {
     this.apiClient = client
@@ -52,6 +53,14 @@ class PROXClient {
         CreateClient(ApiContants.GUESTCAM_BASE_URL, GUESTCAM_API_HEADER, async (headers: any) => headers),
       )
     return this.guestcamInstance
+  }
+
+  public static cloudinaryClient(): PROXClient {
+    if (!this.cloudinaryInstance)
+      this.cloudinaryInstance = new PROXClient(
+        CreateClient(ApiContants.CLOUDINARY_BASE_URL, {}),
+      )
+    return this.cloudinaryInstance
   }
 
   public get<T>(path: string, params?: any): Promise<AxiosResponse<T>> {
@@ -151,5 +160,33 @@ export class FilterApi {
     return PROXClient.client()
       .get<ResponseWrapper<Array<Filter>>>('/filters')
       .then((r) => Promise.resolve(r.data))
+  }
+}
+
+export class CloudinaryClient {
+  static async uploadfile(file: File, folder: string, payload: object | undefined, metadata: string | undefined): Promise<AxiosResponse<any>> {
+      const data = new FormData()
+      const cloud_name = ApiContants.CLOUDINARY_CLOUD_NAME;
+      data.append('file', file)
+      data.append('upload_preset', ApiContants.CLOUDINARY_CLOUD_PRESET)
+      data.append("cloud_name", cloud_name)
+      data.append("folder", folder)
+      data.append("resource_type", "raw")
+
+      const action = file.type.includes("video") ? "video" : "image";
+      let url = `/${action}/upload`;
+
+      if (typeof metadata === "string") {
+        data.append("metadata", metadata)
+      }
+
+      if (typeof payload === "object") {
+          Object.keys(payload).forEach(key => {
+              data.append(key, payload[key])
+          });
+      }
+
+      return await PROXClient.cloudinaryClient().post(url, data)
+      .then((r) => Promise.resolve(r.data));
   }
 }
