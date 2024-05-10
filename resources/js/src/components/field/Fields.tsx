@@ -53,9 +53,23 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
       navigate(PageRoutes.CameraType);
       handleSubmitForm();
 
-    }).catch((e) => {
-      console.log(e);
+    }).catch((err) => {
+      console.log(err);
       setSaving(false)
+
+      if(err?.response?.status === 422) {
+        const tmpErrors = err?.response?.data?.errors;
+        var errs = {...errors};
+        Object.keys(tmpErrors).forEach(key => {
+          if(key.startsWith('fields.')){
+            errs[key.replace('fields.', '')] = tmpErrors[key][0]
+          }else{
+            errs[key] = tmpErrors[key][0];
+          }
+        })
+
+        setErrors(errs);
+      }
     })
   }
 
@@ -74,11 +88,13 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
         {['text', 'email', 'number'].includes(field.field_type ?? '') && 
           <div className="form-group">
             <input type={field.field_type}
-              className="form-control input-box"
+              className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''}`}
               placeholder={Utils.getFieldName(field?.name ?? '', currentLocale) + (field.required ? '*' : '') }
               name={field?.slug?.toString()}
               required={field.required ?? false}
               onChange={handleChange}
+              minLength={field?.meta_attributes?.min ?? 0}
+              maxLength={field?.meta_attributes?.max ?? 0}
               value={fieldValues?.[field?.slug?.toString()] ?? ""}
             />
           </div>
