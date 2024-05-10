@@ -42,7 +42,7 @@
   },
   "registration": {
     "loading" : "Loading...",
-    "title": "Fill in your details and receive your photo by email and WhatsApp",
+    "title": "Enter your details and receive your photo by email and WhatsApp",
     "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab atque cupiditate",
     "fields_name_label": "Name",
     "fields_name_placeholder": "Name",

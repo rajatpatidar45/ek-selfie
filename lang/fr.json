@@ -42,7 +42,7 @@
   },
   "registration": {
     "loading" : "Chargement...",
-    "title": "Remplissez vos coordonnées et recevez votre photo par email et WhatsApp",
+    "title": "Entrez vos coordonnées et recevez votre photo par email et WhatsApp",
     "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab atque cupiditate",
     "fields_name_label": "Nom",
     "fields_name_placeholder": "Nom",
