@@ -163,6 +163,16 @@ export class FilterApi {
   }
 }
 
+export class GuestcamApi {
+  static getNameAndFolderForNewMedia(): Promise<AxiosResponse<any>> {
+    return PROXClient.guestcamClient().get(ApiContants.NAME_AND_FOLDER_END_POINT)
+  }
+
+  static storeMediaObjectData(payload: object): Promise<AxiosResponse<any>> {
+    return PROXClient.guestcamClient().post(ApiContants.MEDIA_OBJECT_DATA_END_POINT, payload)
+  }
+}
+
 export class CloudinaryClient {
   static async uploadfile(file: File, folder: string, payload: object | undefined, metadata: string | undefined): Promise<AxiosResponse<any>> {
       const data = new FormData()
@@ -177,7 +187,7 @@ export class CloudinaryClient {
       let url = `/${action}/upload`;
 
       if (typeof metadata === "string") {
-        data.append("metadata", metadata)
+        data.append("context", metadata)
       }
 
       if (typeof payload === "object") {
@@ -186,6 +196,7 @@ export class CloudinaryClient {
           });
       }
 
+      console.log(ApiContants.CLOUDINARY_BASE_URL);
       return await PROXClient.cloudinaryClient().post(url, data)
       .then((r) => Promise.resolve(r.data));
   }

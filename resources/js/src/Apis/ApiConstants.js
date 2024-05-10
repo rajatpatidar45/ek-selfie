@@ -12,6 +12,8 @@ export const GET_REGISTER_END_POINT = 'register'
 export const IS_MOCK = PROFILE === 'mock'
 
 export const MEDIA_OBJECT_END_POINT = 'media-objects';
+export const MEDIA_OBJECT_DATA_END_POINT = 'media-objects/data';
+export const NAME_AND_FOLDER_END_POINT = 'media-objects/name-folder';
 export const MAIL_RECIPIENT_END_POINT = 'mail-recipient';
 
 export const GUESTCAM_BASE_URL = import.meta.env.VITE_GUESTCAM_BASE_URL
@@ -20,6 +22,6 @@ export const DEEPAR_LICENCE_KEY = import.meta.env.VITE_DEEPAR_LICENCE_KEY
 
 /**** Cloudinary */
 
-export const CLOUDINARY_BASE_URL = import.meta.env.CLOUDINARY_BASE_URL
-export const CLOUDINARY_CLOUD_NAME = import.meta.env.CLOUDINARY_CLOUD_NAME
-export const CLOUDINARY_CLOUD_PRESET = import.meta.env.CLOUDINARY_CLOUD_PRESET
+export const CLOUDINARY_BASE_URL = import.meta.env.VITE_CLOUDINARY_BASE_URL
+export const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
+export const CLOUDINARY_CLOUD_PRESET = import.meta.env.VITE_CLOUDINARY_CLOUD_PRESET

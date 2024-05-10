@@ -1,23 +1,16 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageRoutes } from '../models/RootEnum'
 import { toast } from 'react-toastify'
 import { useTranslation } from 'react-i18next'
 import { Spinner } from './common/Spinner'
-import RefreshIcon from './icons/RefreshIcon'
-import ShareIcon from './icons/ShareIcon'
-import DownloadIcon from './icons/DownloadIcon'
-import { getSendImageDataMethod } from '../redux/action/Action'
-import { useAppDispatch } from '../redux/store'
 import { Locals } from '../helpers/Storage'
-import { CloudinaryClient } from '../Apis/PROXClient'
-import { GUESTCAM_CLIENT_NAME, GUESTCAM_EVENT_NAME } from '../Apis/ApiConstants'
+import { CloudinaryClient, GuestcamApi } from '../Apis/PROXClient'
 
 const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, handleSharePhoto = () => {}}) => {
 
     const navigate = useNavigate()
-    const { i18n, t } = useTranslation();
-    const dispatch = useAppDispatch();
+    const { t } = useTranslation();
     const [isUploading, setUploading] = useState(false)
 
     const handleUploadPhoto = async () => {
@@ -30,62 +23,42 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
         try{
             const data = await fetch(capturedUrl ?? '')
             const blob = await data.blob()
-            const formdata = new FormData()
-            const newFile = new File([blob], "captured.jpg")
+            
+            const typeArray = blob.type.split("/");
+            const filename = "captured." + (typeArray[1] ?? 'png')
+            const newFile = new File([blob], filename)
             console.info({ data: localStorage.getItem(Locals.REGISTRATION_DATA)})
             const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA));
             console.info(registration_data)
             const event_id = registration_data.event_id ?? "";
             const mail_recipient_id = registration_data.id ?? "";
-            formdata.append('file', newFile)
-            formdata.append('locale', i18n.language)
+          
+            GuestcamApi.getNameAndFolderForNewMedia().then((res) => {
+                const folder = res.data.folder
+                const name = res.data.name
 
-            formdata.append('mail_recipient_id', mail_recipient_id)
-            formdata.append('event_id', event_id)
-
-            // if(registration_data){
-            //     const parsed = JSON.parse(registration_data);
-            //     if(parsed){
-            //         Object.keys(parsed).forEach(function(key) {
-            //             formdata.append(`fields[${key}]`, parsed[key])
-            //         })
-            //     }
-            // }
-            console.log("newFile: ")
-            console.log(newFile)
-
-            const dateObj = new Date();
-            const month   = dateObj.getUTCMonth() + 1; // months from 1-12
-            const day     = dateObj.getUTCDate();
-            const year    = dateObj.getUTCFullYear();
-
-            const newDate = `${year}-${month}-${day}`;
-            const public_id = `${newDate}-${dateObj.getHours()}${dateObj.getMinutes()}${dateObj.getSeconds()}`;
-
-            const folder = GUESTCAM_CLIENT_NAME + "/" + GUESTCAM_EVENT_NAME + newDate
-            const metadata = "mail_recipient_id="+mail_recipient_id + "|event_id="+event_id
-            CloudinaryClient.uploadfile(newFile, folder, {public_id: public_id}, metadata)
-            .then(() => {
-                setUploading(false);
-                navigate(PageRoutes.ThankYou, {replace : true});
-            }).catch(() => {
+                const metadata = "mail_recipient_id="+mail_recipient_id + "|event_id="+event_id
+                CloudinaryClient.uploadfile(newFile, folder, {public_id: name}, metadata)
+                .then((res) => {
+                    let mediaObjectPayload = {...res, mail_recipient_id, name }
+                    GuestcamApi.storeMediaObjectData(mediaObjectPayload).then((mediaObjectRes) => {
+                        setUploading(false);
+                        navigate(PageRoutes.ThankYou, {replace : true});
+                    }).catch((e) => {
+                        console.error(e)
+                        setUploading(false);
+                        toast('Something went wrong please try again')
+                    });
+                }).catch((e) => {
+                    console.error(e)
+                    setUploading(false);
+                    toast('Something went wrong please try again')
+                })
+            }).catch((e) => {
                 console.error(e)
                 setUploading(false);
                 toast('Something went wrong please try again')
             })
-
-            // dispatch(getSendImageDataMethod(formdata))
-            // .then((_response) => {
-
-            //     setUploading(false);
-
-            //     navigate(PageRoutes.ThankYou, {replace : true});
-            // })
-            // .catch((e) => {
-            //     console.error(e)
-            //     setUploading(false);
-            //     toast('Something went wrong please try again')
-            // })
         }catch(e){
             console.error(e)
             setUploading(false);

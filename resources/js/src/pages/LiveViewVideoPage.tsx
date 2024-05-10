@@ -302,6 +302,13 @@ const LiveViewVideoPage = () => {
 			<div className={`photo-video-section ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
 					{RenderWebcam}
+					<input type="file" onChange={(e) => {
+						const fl = e.target.files[0]
+
+						const capturedUrl = window.URL.createObjectURL(fl)
+						setCapturedUrl(capturedUrl);
+
+					}} />
 					{component}
 					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
 				</div>
