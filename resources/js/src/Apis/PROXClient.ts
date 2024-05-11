@@ -30,7 +30,7 @@ const API_HEADER = {
   'Content-Transfer-Encoding': 'base64',
 }
 
-const GUESTCAM_API_HEADER = {...API_HEADER, 'api_token' : ApiContants.GUESTCAM_API_TOKEN}
+const GUESTCAM_API_HEADER = {...API_HEADER, 'api-token' : ApiContants.GUESTCAM_API_TOKEN}
 class PROXClient {
   private static instance: PROXClient
   private static guestcamInstance: PROXClient
