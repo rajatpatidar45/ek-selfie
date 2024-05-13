@@ -26,6 +26,14 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
   const handleChange = (e: any) => {
     const {name, value, type} = e.target;
+
+    if(errors?.[name]){
+      setErrors(prev => {
+        delete prev[name];
+        return {...prev}
+      })
+    }
+
     setFieldValues(prev => {
       return {
         ...prev,
@@ -97,19 +105,22 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
               maxLength={field?.meta_attributes?.max ?? 0}
               value={fieldValues?.[field?.slug?.toString()] ?? ""}
             />
+            { (errors?.[field.slug] && fieldValues?.[field?.slug?.toString()]?.length > 0) ? <p className="text-danger pt-0">{errors?.[field.slug]}</p> : ''}
+
           </div>
         }
 
         {field.field_type === 'date' && 
           <div className="form-group">
             <input type={`date`}
-              className="form-control input-box"
+              className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `}
               placeholder={Utils.getFieldName(field?.name ?? '', currentLocale)}
               name={field?.slug?.toString()}
               required={field.required ?? false}
               onChange={handleChange}
               value={fieldValues?.[field?.slug?.toString()] ?? ""}
             />
+            { (errors?.[field.slug] && fieldValues?.[field?.slug?.toString()]?.length > 0) ? <p className="text-danger pt-0">{errors?.[field.slug]}</p> : ''}
           </div>
         }
 
@@ -162,12 +173,14 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
         {(field.field_type === 'dropdown' && (field?.field_options?.length ?? 0) > 0 ) && 
           <div className="form-group position-relative">
-            <select className="form-control input-box" defaultValue={""} onChange={handleChange} required={field.required ?? false} name={field?.slug?.toString()}>
+            <select className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `} defaultValue={""} onChange={handleChange} required={field.required ?? false} name={field?.slug?.toString()}>
               {/* <option value="" disabled>{Utils.getFieldName(field?.name ?? '', currentLocale)}</option> */}
               {field?.field_options?.map((fo) => {
                 return <option key={field?.id + '_' + fo?.id} value={Utils.getFieldName(fo?.value ?? '', currentLocale)}>{Utils.getFieldName(fo?.value ?? '', currentLocale)}</option>
               })}
             </select>
+            { (errors?.[field.slug] && fieldValues?.[field?.slug?.toString()]?.length > 0) ? <p className="text-danger pt-0">{errors?.[field.slug]}</p> : ''}
+            
             {/* <span className="select-arrow">
               <svg fill="none" strokeWidth="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" className="stroke-000000"></path>
