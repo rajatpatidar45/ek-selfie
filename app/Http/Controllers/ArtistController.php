@@ -11,6 +11,7 @@ use App\Services\ImageUploadService;
 use App\Utils\Constants;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\URL;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -117,27 +118,46 @@ class ArtistController extends Controller
         $data = $request->validated();
 
         $data['thumbnail'] = $artist->thumbnail;
+        $removable_photos = [];
         if($request->hasFile('thumbnail')){
+            if(!empty($artist->thumbnail)){
+                array_push($removable_photos, $artist->thumbnail);
+            }
             $data['thumbnail'] = $this->_imageUploadService->uploadFile($request->file('thumbnail'), 'public/artists/thumbnail')->getPath();
         }
 
         $data['background_thumbnail'] = $artist->background_thumbnail;
         if($request->hasFile('background_thumbnail')){
+            if(!empty($artist->background_thumbnail)){
+                array_push($removable_photos, $artist->background_thumbnail);
+            }
             $data['background_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('background_thumbnail'), 'public/artists/thumbnail')->getPath();
         }
 
         $data['tshirt_thumbnail'] = $artist->tshirt_thumbnail;
         if($request->hasFile('tshirt_thumbnail')){
+            if(!empty($artist->tshirt_thumbnail)){
+                array_push($removable_photos, $artist->tshirt_thumbnail);
+            }
+
             $data['tshirt_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('tshirt_thumbnail'), 'public/artists/thumbnail')->getPath();
         }
        
-        $artist_assest = $request->file(Constants::ARTIST_IMAGES);
-        $artist_facing_mode = $request->input(Constants::ARTIST_FACINGMODE);
-        $artist_langauge = $request->input(Constants::LANGUAGES_SELECT);
-        $all_images_links = $request->image_link;
+        // $artist_assest = $request->file(Constants::ARTIST_IMAGES);
+        // $artist_facing_mode = $request->input(Constants::ARTIST_FACINGMODE);
+        // $artist_langauge = $request->input(Constants::LANGUAGES_SELECT);
+        // $all_images_links = $request->image_link;
 
         /**update artist */
         $artist->update($data);
+        
+        if(count($removable_photos) > 0){
+            foreach ($removable_photos as $key => $photo_path) {
+                if(File::exists(public_path($photo_path))){
+                    File::delete(public_path($photo_path));
+                }
+            }
+        }
            
         // if($artist_assest){
         //     foreach($artist_assest as $key => $image){
