@@ -10,6 +10,7 @@ import { useAppSettings } from '../../hooks/useAppSettings';
 import Modal from 'react-bootstrap/Modal';
 import { RegisterApi } from '../../Apis/PROXClient';
 import { Spinner } from '../common/Spinner';
+import countries from '../../mock-data/countries.json'
 
 const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmitForm: () => void }) => {
 
@@ -18,7 +19,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
   const app_settings = useAppSettings();
   const currentLocale = i18n.language;
 
-  const [fieldValues, setFieldValues] = useState<StringKeyValueContainer>();
+  const [fieldValues, setFieldValues] = useState<StringKeyValueContainer>({mobile_number_country_code : "+32"});
   const [errors, setErrors] = useState<StringKeyValueContainer>();
   const [showNewsletterModal, setShowNewletterModal] = useState<boolean>(false);
 
@@ -173,9 +174,15 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
         {(field.field_type === 'dropdown' && (field?.field_options?.length ?? 0) > 0 ) && 
           <div className="form-group position-relative">
-            <select className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `} defaultValue={""} onChange={handleChange} required={field.required ?? false} name={field?.slug?.toString()}>
+            <select className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `} defaultValue={"+32"} onChange={handleChange} required={field.required ?? false} name={field?.slug?.toString()}>
               {/* <option value="" disabled>{Utils.getFieldName(field?.name ?? '', currentLocale)}</option> */}
-              {field?.field_options?.map((fo) => {
+              {field?.slug === "mobile_number_country_code" ? countries.map((cntr) => {
+                return <option key={cntr.code} value={cntr.dial_code}>
+                  {cntr.code} ({cntr.dial_code})
+                </option>
+              })
+              :
+              field?.field_options?.map((fo) => {
                 return <option key={field?.id + '_' + fo?.id} value={Utils.getFieldName(fo?.value ?? '', currentLocale)}>{Utils.getFieldName(fo?.value ?? '', currentLocale)}</option>
               })}
             </select>
