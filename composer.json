@@ -7,6 +7,7 @@
     "require": {
         "php": "^8.0.2",
         "andreaselia/laravel-api-to-postman": "^1.13",
+        "doctrine/dbal": "3",
         "guzzlehttp/guzzle": "^7.2",
         "infyomlabs/laravel-ui-adminlte": "^5.1",
         "intervention/image": "^2.7",
