@@ -59,7 +59,7 @@ const Registration = ({
                         </div> */}
                     </div>
                     <div className="form-section">
-                        {isLoading ? Loading :
+                        {fieldState?.fields?.length === 0 ? Loading :
                             <Fields fields={fieldState.fields ?? []}
                                 handleSubmitForm={handleSubmitForm}
                             />
