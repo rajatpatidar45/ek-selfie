@@ -176,9 +176,9 @@ const LiveViewVideoPage = () => {
 				ref={webcamRef}
 				style={{objectFit: 'cover'}}
 				videoConstraints={{
-					width: {exact: frameWidth} ,
+					// width: {exact: frameWidth} ,
 					height: {exact: frameHeight} ,
-					// aspectRatio:  0.6666666667 ,
+					aspectRatio:  0.6666666667 ,
 					facingMode : selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment'
 				}}
 				height={frameHeight}
