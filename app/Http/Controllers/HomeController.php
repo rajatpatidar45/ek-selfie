@@ -19,10 +19,10 @@ class HomeController extends Controller
     {
         $fields = [];
         try{
-            $PATH = env('VITE_GUESTCAM_BASE_URL').'/fields';
-            $res = Http::get($PATH);
+            // $PATH = env('VITE_GUESTCAM_BASE_URL').'/fields';
+            // $res = Http::get($PATH);
 
-            $fields = $res->json();
+            // $fields = $res->json();
         }catch(Exception $e){
             Log::error($e);
         }
