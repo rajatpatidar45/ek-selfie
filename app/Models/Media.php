@@ -30,4 +30,8 @@ class Media extends Model
     {
         return $this->belongsTo(Team::class);
     }
+
+    public function media_assets(){
+        return $this->hasMany(MediaAsset::class);
+    }
 }
