@@ -15,7 +15,7 @@
                 <div class="col-lg-6 col-md-6 col-12 form-group">
                     <label>Capture from second</label>
                     <input type="number" value="{{ $media->capture_second }}" class="form-control @error('capture_second') is-invalid @enderror" name="capture_second" placeholder="Enter seconds" />
-                    <span class="error invalid-feedback">@error('capture_second') {{ $message }} @enderror</span>
+                    @error('capture_second')<span class="error invalid-feedback"> {{ $message }} @enderror</span>
                 </div>
 
                 <div class="col-lg-6 col-md-6 col-12 form-group">
@@ -35,7 +35,7 @@
                         <option value="left" {{ $media->hand_type == 'left' ? 'selected' : '' }}>Left hand</option>
                         <option value="right" {{ $media->hand_type == 'right' ? 'selected' : '' }}>Right hand</option>
                     </select>
-                    <span class="error invalid-feedback">@error('hand_type') {{ $message }} @enderror</span>
+                    @error('hand_type') <span class="error invalid-feedback">{{ $message }} @enderror</span>
                 </div>
 
                 {{-- <div class="col-lg-6 col-md-6 col-12 form-group">
@@ -80,7 +80,8 @@
                     <div class="col-2 text-center m-auto form-group">
                         <label class="text-uppercase">{{ $lang }}</label>
                     </div>
-                    <div class="col-5 text-center m-auto form-group asset_media">
+
+                    <div class="col-5 text-center m-auto form-group asset_media" id="asset_{{$lang}}_webm">
                         <div class="upload-widget-webm select-image-wrapper @error('asset.{{$lang}}.webm') is-invalid @enderror">
                             <img src="{{ $media_assets[$lang]['thumb_webm'] }}" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
                             <input type="hidden" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}" name="asset[{{ $lang }}][webm]" accept="video/webm" id="asset_{{ $lang }}" />
@@ -91,7 +92,8 @@
                             <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
                         </div>
                     </div>
-                    <div class="col-5 text-center m-auto form-group asset_media_ios">
+
+                    <div class="col-5 text-center m-auto form-group asset_media_ios" id="asset_{{$lang}}_mp4">
                         <div class="upload-widget-mp4 select-image-wrapper @error('asset.{{$lang}}.mp4') is-invalid @enderror">
                             <img src="{{ $media_assets[$lang]['thumb_mp4'] }}" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
                             <input type="hidden" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}" name="asset[{{ $lang }}][mp4]" accept="video/webm" id="asset_ios_{{ $lang }}" />
@@ -164,12 +166,14 @@
                             if(response.errors){
                                 const errors = response.errors
                                 for (const [key, value] of Object.entries(errors)) {
-                                    if(key === 'asset'){
-                                        $('.select-image-wrapper').addClass('is-invalid');
-                                        $('.select-image-wrapper .invalid-feedback').text(value[0]);
-                                        $('.select-image-wrapper .invalid-feedback').css('display','block');
+                                    if(key.startsWith("asset")){
+                                        const div_id = '#'+key.replaceAll('.', '_') 
+                                        $(div_id).children('.select-image-wrapper').first().addClass('is-invalid');
+                                        $(div_id).find('.invalid-feedback').first().text(value[0]);
+                                        $(div_id).find('.invalid-feedback').first().css('display','block');
+
                                     }else{
-                                        // console.log(`${key}: ${value}`);
+                                        
                                         $('[name="'+key+'"]').addClass('is-invalid');
                                         $('[name="'+key+'"]').next('.invalid-feedback').text(value[0]);
                                     }
