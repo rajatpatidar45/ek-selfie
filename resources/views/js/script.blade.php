@@ -20,5 +20,46 @@
         $('.page-item  [rel=prev]').html('Previous');
         $('.page-item  [rel=next]').html('Next');
 
+
+        //**************** SCRIPT TO UPLOAD MEDIA ASSET ON CLOUDINARY *********************/
+        // console.log({{ env('VITE_CLOUDINARY_CLOUD_NAME') }});
+        // console.log({{ env('VITE_CLOUDINARY_CLOUD_PRESET') }});
+        
+        var myWidgetWebM = cloudinary.createUploadWidget({
+            cloudName: "{{ env('VITE_CLOUDINARY_CLOUD_NAME') }}", 
+            uploadPreset: "{{ env('VITE_CLOUDINARY_CLOUD_PRESET') }}",
+            folder : 'proximus/ek2024/static',
+            maxFiles: 1,
+            clientAllowedFormats: ["webm"]
+        }, (error, result) => {
+            if (!error && result && result.event === "success") {
+                $(window.selectedElement).closest('.upload-widget-webm').children('.thumbnail-img').first().attr("src", result.info.thumbnail_url)
+                $(window.selectedElement).closest('.upload-widget-webm').children('.thumbnail-file').val(result.info.secure_url)
+                console.log('Done! Here is the image info: ', result.info);
+            }
+        })
+        $('body').on('click', '.upload-widget-webm', function(e) {
+            window.selectedElement = e.target
+            myWidgetWebM.open();
+        });
+
+        var myWidgetMp4 = cloudinary.createUploadWidget({
+            cloudName: "{{ env('VITE_CLOUDINARY_CLOUD_NAME') }}", 
+            uploadPreset: "{{ env('VITE_CLOUDINARY_CLOUD_PRESET') }}",
+            folder : 'proximus/ek2024/static',
+            maxFiles: 1,
+            clientAllowedFormats: ["mp4"]
+        }, (error, result) => {
+            if (!error && result && result.event === "success") {
+                $(window.selectedElement).closest('.upload-widget-mp4').children('.thumbnail-img').attr("src", result.info.thumbnail_url)
+                $(window.selectedElement).closest('.upload-widget-mp4').children('.thumbnail-file').val(result.info.secure_url)
+                console.log('Done! Here is the image info: ', result.info);
+            }
+        })
+        $('body').on('click', '.upload-widget-mp4', function(e) {
+            window.selectedElement = e.target
+            myWidgetMp4.open();
+        });
+        //**************** END SCRIPT TO UPLOAD MEDIA ASSET ON CLOUDINARY *********************/
     });
 </script>

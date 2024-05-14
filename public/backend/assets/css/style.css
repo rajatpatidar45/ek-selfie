@@ -635,6 +635,12 @@ i.fa.fa-close {
     background-color: var(--secondary-color);
 }
 
+.select-image-wrapper.upload-widget-mp4 .thumbnail-img,
+.select-image-wrapper.upload-widget-webm .thumbnail-img{
+    height: 100px;
+    width: 100px;
+}
+
 .select-image-wrapper.is-invalid .thumbnail-img{
     background-color: var(--danger-color);
 }
@@ -661,6 +667,11 @@ i.fa.fa-close {
     cursor: default;
     background-color: transparent;
     border: none;
+}
+
+.select-image-wrapper.upload-widget-mp4 .edit-thumbnail-wrapper,
+.select-image-wrapper.upload-widget-webm .edit-thumbnail-wrapper{
+    left: calc(50% - 18px);
 }
 
 .select-image-wrapper .edit-thumbnail-wrapper i{
