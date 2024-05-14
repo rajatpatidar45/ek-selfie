@@ -82,7 +82,7 @@
                     </div>
                     <div class="col-5 text-center m-auto form-group asset_media">
                         <div class="upload-widget-webm select-image-wrapper @error('asset.{{$lang}}.webm') is-invalid @enderror">
-                            <img src="{{ $media_assets[$lang]['asset_webm'] }}" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
+                            <img src="{{ $media_assets[$lang]['thumb_webm'] }}" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
                             <input type="hidden" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}" name="asset[{{ $lang }}][webm]" accept="video/webm" id="asset_{{ $lang }}" />
                             <label class="edit-thumbnail-wrapper m-0" for="asset_{{ $lang }}">
                                 <i class="fa fa-edit"></i>
@@ -93,7 +93,7 @@
                     </div>
                     <div class="col-5 text-center m-auto form-group asset_media_ios">
                         <div class="upload-widget-mp4 select-image-wrapper @error('asset.{{$lang}}.mp4') is-invalid @enderror">
-                            <img src="{{ $media_assets[$lang]['asset_mp4'] }}" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
+                            <img src="{{ $media_assets[$lang]['thumb_mp4'] }}" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
                             <input type="hidden" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}" name="asset[{{ $lang }}][mp4]" accept="video/webm" id="asset_ios_{{ $lang }}" />
                             <label class="edit-thumbnail-wrapper m-0" for="asset_ios_{{ $lang }}">
                                 <i class="fa fa-edit"></i>
