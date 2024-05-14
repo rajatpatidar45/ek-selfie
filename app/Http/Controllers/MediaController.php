@@ -6,6 +6,7 @@ use App\Http\Requests\MediaStoreRequest;
 use App\Http\Requests\MediaUpdateRequest;
 use App\Models\Artist;
 use App\Models\Media;
+use App\Models\MediaAsset;
 use App\Models\ModelMeta;
 use App\Models\Team;
 use App\Services\ImageUploadService;
@@ -43,19 +44,20 @@ class MediaController extends Controller
     public function storeAction(MediaStoreRequest $request){
 
         $data = $request->validated();
+        $data['asset_type'] = 'video';
 
-        $mime_type = $request->file('asset')->getMimeType();
-        $asset_type = 'image';
-        if(strpos($mime_type, 'video/') !== false){
-            $asset_type = 'video';
-        }
-
-        $data['asset_path'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias')->getPath();
-        $data['asset_ios'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias')->getPath();
-        $data['asset_type'] = $asset_type;
-        $data['asset_mime'] = $mime_type;
-        
         $media = Media::create($data);
+        if ($media && $request->asset){
+            foreach ($request->asset as $key => $asset)
+            {
+                $assetData['media_id']   = $media->id;
+                $assetData['locale']     = $key;
+                $assetData['asset_mp4']  = $asset['mp4'];
+                $assetData['asset_webm'] = $asset['webm'];
+
+                MediaAsset::create($assetData);
+            }
+        }
         
         $players = $request->players ?? [];
 
@@ -81,29 +83,43 @@ class MediaController extends Controller
         $response['artists'] = Artist::all();
         $media->load('players');
         $response['media'] = $media;
+        $mediaAssets = $media->media_assets()->get();
+        $mediaAssetsMapped = [];
+        foreach ($mediaAssets as $key => $asset) {
+
+            $mp4_thumb = str_replace('/upload', '/upload/c_limit,h_60,w_90', $asset->asset_mp4);
+            $mp4_thumb = str_replace('.mp4', '.jpg', $mp4_thumb);
+
+            $webm_thumb = str_replace('/upload', '/upload/c_limit,h_60,w_90', $asset->asset_webm);
+            $webm_thumb = str_replace('.webm', '.jpg', $webm_thumb);
+
+            $mediaAssetsMapped[$asset->locale]['asset_mp4']  = $asset->asset_mp4;
+            $mediaAssetsMapped[$asset->locale]['thumb_mp4']  = $mp4_thumb;
+            $mediaAssetsMapped[$asset->locale]['asset_webm'] = $asset->asset_webm;
+            $mediaAssetsMapped[$asset->locale]['thumb_webm']  = $webm_thumb;
+        }
+
+        $response['media_assets'] = $mediaAssetsMapped;
         return view('media.edit', $response);
     }
 
     /**update media */
     public function updateAction(MediaUpdateRequest $request, Media $media){
-        
+
         $data = $request->validated();
 
-        $data['asset_path'] = $media->asset_path;
-        if($request->hasFile('asset')){
-            $asset_type = 'image';
-            $mime_type = $request->file('asset')->getMimeType();
-            if(strpos($mime_type, 'video/') !== false){
-                $asset_type = 'video';
+        $data['asset_type'] = $media->asset_type ?? 'video';
+
+        if ($media && $request->asset){
+            foreach ($request->asset as $key => $asset)
+            {
+                $match['media_id']       = $media->id;
+                $match['locale']         = $key;
+                $assetData['asset_mp4']  = $asset['mp4'];
+                $assetData['asset_webm'] = $asset['webm'];
+
+                MediaAsset::updateOrcreate($match, $assetData);
             }
-
-            $data['asset_type'] = $asset_type;
-            $data['asset_path'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias')->getPath();
-            $data['asset_mime'] = $mime_type;
-        }
-
-        if($request->hasFile('asset_ios')){
-            $data['asset_ios'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias')->getPath();
         }
        
         $media->update($data);
@@ -131,6 +147,8 @@ class MediaController extends Controller
     }
 
     public function deleteAction(Media $media){
+        
+        MediaAsset::where('media_id', $media->id)->delete();
         $media->delete();
         Cache::forget(self::CACHE_KEY);
         Session::flash('success', 'Media updated successfully');
