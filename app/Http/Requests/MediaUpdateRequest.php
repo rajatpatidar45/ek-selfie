@@ -26,7 +26,9 @@ class MediaUpdateRequest extends FormRequest
         return [
             'name' => 'required',
             'players' => 'required|array',
-            'asset' => 'nullable|file',
+            // 'asset' => 'required|array',
+            // 'asset.*.mp4' => 'required',
+            // 'asset.*.webm' => 'required',
             'asset_ios' => 'nullable|file',
             // 'team_id' => 'nullable|exists:teams,id',
             'capture_second' => 'nullable|numeric',

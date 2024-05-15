@@ -64,17 +64,37 @@
                     <span class="error invalid-feedback">@error('players') {{ $message }} @enderror</span>
                 </div>
 
-                <div class="col-6 text-center m-auto form-group asset_media">
-                    <x-select-image-component name="asset" accept="video/webm">
-                        Webm Video for Android 
-                    </x-select-image-component>
+                @php $languages = ['en', 'fr', 'nl'] @endphp
+                <div class="col-2 text-center m-auto form-group">
+                    <label> Video on language</label>
+                    <select class="form-select" name="asset_locale" id="">
+                        @foreach ($languages as $lang)
+                            <option value="{{ $lang }}">{{ $lang }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                <div class="col-6 text-center m-auto form-group asset_media_ios">
-                    <x-select-image-component name="asset_ios" accept="video/mp4">
-                        mp4 Video for IOS <small></small>
-                    </x-select-image-component>
+                <div class="col-5 text-center m-auto form-group asset_media">
+                    <div class="select-image-wrapper @error('asset.{{$lang}}.webm') is-invalid @enderror">
+                        <img src="/images/placeholder-1-1.jpg" class="thumbnail-img img-fluid" />
+                        <input type="file" class="thumbnail-file img-fluid" name="asset" accept="video/webm" id="asset_{{ $lang }}" />
+                        <label class="edit-thumbnail-wrapper m-0" for="asset_{{ $lang }}">
+                            <i class="fa fa-edit"></i>
+                        </label>
+                        <h6 class="mt-3">Webm Video for Android in {{ $lang }}</h6>
+                        <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
+                    </div>
                 </div>
-
+                <div class="col-5 text-center m-auto form-group asset_media_ios">
+                    <div class="select-image-wrapper @error('asset.{{$lang}}.mp4') is-invalid @enderror">
+                        <img src="/images/placeholder-1-1.jpg" class="thumbnail-img img-fluid" />
+                        <input type="file" class="thumbnail-file img-fluid" name="asset_ios" accept="video/mp4" id="asset_ios_{{ $lang }}" />
+                        <label class="edit-thumbnail-wrapper m-0" for="asset_ios_{{ $lang }}">
+                            <i class="fa fa-edit"></i>
+                        </label>
+                        <h6 class="mt-3">mp4 Video for IOS in {{ $lang }}</h6>
+                        <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
+                    </div>
+                </div>
                 <div class="form-group text-center mt-5">
                     <button type="submit" class="btn main-btn">
                         <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
@@ -136,10 +156,11 @@
                             if(response.errors){
                                 const errors = response.errors
                                 for (const [key, value] of Object.entries(errors)) {
-                                    if(key === 'asset'){
-                                        $('.select-image-wrapper').addClass('is-invalid');
-                                        $('.select-image-wrapper .invalid-feedback').text(value[0]);
-                                        $('.select-image-wrapper .invalid-feedback').css('display','block');
+                                    if(key.startsWith("asset")){
+                                        const div_id = '#'+key.replaceAll('.', '_') 
+                                        $(div_id).children('.select-image-wrapper').first().addClass('is-invalid');
+                                        $(div_id).find('.invalid-feedback').first().text(value[0]);
+                                        $(div_id).find('.invalid-feedback').first().css('display','block');
                                     }else{
                                         // console.log(`${key}: ${value}`);
                                         $('[name="'+key+'"]').addClass('is-invalid');

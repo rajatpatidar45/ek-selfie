@@ -15,7 +15,7 @@
                 <div class="col-lg-6 col-md-6 col-12 form-group">
                     <label>Capture from second</label>
                     <input type="number" value="{{ $media->capture_second }}" class="form-control @error('capture_second') is-invalid @enderror" name="capture_second" placeholder="Enter seconds" />
-                    <span class="error invalid-feedback">@error('capture_second') {{ $message }} @enderror</span>
+                    @error('capture_second')<span class="error invalid-feedback"> {{ $message }} @enderror</span>
                 </div>
 
                 <div class="col-lg-6 col-md-6 col-12 form-group">
@@ -35,7 +35,7 @@
                         <option value="left" {{ $media->hand_type == 'left' ? 'selected' : '' }}>Left hand</option>
                         <option value="right" {{ $media->hand_type == 'right' ? 'selected' : '' }}>Right hand</option>
                     </select>
-                    <span class="error invalid-feedback">@error('hand_type') {{ $message }} @enderror</span>
+                    @error('hand_type') <span class="error invalid-feedback">{{ $message }} @enderror</span>
                 </div>
 
                 {{-- <div class="col-lg-6 col-md-6 col-12 form-group">
@@ -62,7 +62,7 @@
                     <span class="error invalid-feedback">@error('players') {{ $message }} @enderror</span>
                 </div>
 
-                <div class="col-6 text-center m-auto form-group asset_media">
+                {{-- <div class="col-6 text-center m-auto form-group asset_media">
                     <p>{{ url($media->asset_path) }}</p>
                     <x-select-image-component name="asset" accept="video/webm">
                         Webm Video for Android 
@@ -73,7 +73,49 @@
                     <x-select-image-component name="asset_ios" accept="video/mp4">
                         mp4 Video for IOS 
                     </x-select-image-component>
+                </div> --}}
+
+                @php
+                    $languages = ['en', 'fr', 'nl'];
+                    $lang_keys = array_keys($media_assets);
+                    $lang = $lang_keys[0]
+                @endphp
+
+                <div class="col-2 text-center m-auto form-group">
+                    <label> Video on language</label>
+                    <select class="form-select select-language" name="asset_locale" id="">
+                        @foreach ($languages as $locale)
+                            <option {{ $loop->index == 0 ? "selected" : ''}}>{{ $locale }}</option>
+                        @endforeach
+                    </select>
                 </div>
+
+                @foreach ($languages as $lang)
+
+                    <div class="col-5 text-center m-auto form-group asset_media d-none" id="asset_{{$lang}}_webm">
+                        <div class="select-image-wrapper @error('asset.{{$lang}}.webm') is-invalid @enderror">
+                            <img src="" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
+                            <input type="file" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}" name="asset[{{ $lang }}][webm]" accept="video/webm" id="asset_{{ $lang }}" />
+                            <label class="edit-thumbnail-wrapper m-0" for="asset_{{ $lang }}">
+                                <i class="fa fa-edit"></i>
+                            </label>
+                            <h6 class="mt-3">Webm Video for Android in {{ $lang }}</h6>
+                            <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
+                        </div>
+                    </div>
+
+                    <div class="col-5 text-center m-auto form-group asset_media_ios d-none" id="asset_{{$lang}}_mp4">
+                        <div class="select-image-wrapper @error('asset.{{$lang}}.mp4') is-invalid @enderror">
+                            <img src="" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
+                            <input type="file" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}" name="asset[{{ $lang }}][mp4]" accept="video/mp4" id="asset_ios_{{ $lang }}" />
+                            <label class="edit-thumbnail-wrapper m-0" for="asset_ios_{{ $lang }}">
+                                <i class="fa fa-edit"></i>
+                            </label>
+                            <h6 class="mt-3">mp4 Video for IOS in {{ $lang }}</h6>
+                            <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
+                        </div>
+                    </div>
+                @endforeach
 
                 <div class="form-group text-center">
                     <button type="submit" class="btn main-btn">
@@ -92,6 +134,21 @@
             $(function() {
                 $('.select2').select2();
             });
+
+            
+            let val = $('.select-language').val();
+            $('#asset_'+val+'_mp4').removeClass('d-none');
+            $('#asset_'+val+'_webm').removeClass('d-none');
+
+            $('body').on('change','.select-language', function(e){
+                let lang = e.target.value;
+                $('.asset_media').addClass('d-none');
+                $('.asset_media_ios').addClass('d-none');
+
+                $('#asset_'+lang+'_mp4').removeClass('d-none');
+                $('#asset_'+lang+'_webm').removeClass('d-none');
+            });
+
 
             $('body').on('change','select[name="camera_type"]', function(e){
                 const val = $(this).val();
@@ -135,12 +192,14 @@
                             if(response.errors){
                                 const errors = response.errors
                                 for (const [key, value] of Object.entries(errors)) {
-                                    if(key === 'asset'){
-                                        $('.select-image-wrapper').addClass('is-invalid');
-                                        $('.select-image-wrapper .invalid-feedback').text(value[0]);
-                                        $('.select-image-wrapper .invalid-feedback').css('display','block');
+                                    if(key.startsWith("asset")){
+                                        const div_id = '#'+key.replaceAll('.', '_') 
+                                        $(div_id).children('.select-image-wrapper').first().addClass('is-invalid');
+                                        $(div_id).find('.invalid-feedback').first().text(value[0]);
+                                        $(div_id).find('.invalid-feedback').first().css('display','block');
+
                                     }else{
-                                        // console.log(`${key}: ${value}`);
+                                        
                                         $('[name="'+key+'"]').addClass('is-invalid');
                                         $('[name="'+key+'"]').next('.invalid-feedback').text(value[0]);
                                     }

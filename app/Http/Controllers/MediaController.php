@@ -6,10 +6,12 @@ use App\Http\Requests\MediaStoreRequest;
 use App\Http\Requests\MediaUpdateRequest;
 use App\Models\Artist;
 use App\Models\Media;
+use App\Models\MediaAsset;
 use App\Models\ModelMeta;
 use App\Models\Team;
 use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
@@ -43,19 +45,20 @@ class MediaController extends Controller
     public function storeAction(MediaStoreRequest $request){
 
         $data = $request->validated();
+        $data['asset_type'] = 'video';
 
-        $mime_type = $request->file('asset')->getMimeType();
-        $asset_type = 'image';
-        if(strpos($mime_type, 'video/') !== false){
-            $asset_type = 'video';
-        }
-
-        $data['asset_path'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias')->getPath();
-        $data['asset_ios'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias')->getPath();
-        $data['asset_type'] = $asset_type;
-        $data['asset_mime'] = $mime_type;
-        
         $media = Media::create($data);
+        if ($media){
+
+            $match['media_id']   = $media->id;
+            $match['locale']     = $request->asset_locale;
+
+            $assetData = $match;
+            $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias')->getPath();
+            $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias')->getPath();
+
+            MediaAsset::UpdateOrCreate($match, $assetData);
+        }
         
         $players = $request->players ?? [];
 
@@ -81,29 +84,43 @@ class MediaController extends Controller
         $response['artists'] = Artist::all();
         $media->load('players');
         $response['media'] = $media;
+        $mediaAssets = $media->media_assets()->get();
+        $mediaAssetsMapped = [];
+        foreach ($mediaAssets as $key => $asset) {
+
+            $mediaAssetsMapped[$asset->locale]['asset_mp4']  = $asset->asset_mp4;
+            $mediaAssetsMapped[$asset->locale]['asset_webm'] = $asset->asset_webm;
+        }
+
+        $response['media_assets'] = $mediaAssetsMapped;
         return view('media.edit', $response);
     }
 
     /**update media */
     public function updateAction(MediaUpdateRequest $request, Media $media){
-        
+
         $data = $request->validated();
 
-        $data['asset_path'] = $media->asset_path;
-        if($request->hasFile('asset')){
-            $asset_type = 'image';
-            $mime_type = $request->file('asset')->getMimeType();
-            if(strpos($mime_type, 'video/') !== false){
-                $asset_type = 'video';
+        $data['asset_type'] = $media->asset_type ?? 'video';
+
+        $locale = $request->asset_locale;
+        // $asset_lang = (array_keys($request->asset));
+
+        if ($media && $request->asset){
+                
+            $file_data = $request->asset[$locale];
+
+            $match['media_id'] = $media->id;
+            $match['locale']   = $locale;
+            $assetData = $match;
+
+            if($file_data['webm'] instanceof UploadedFile){
+                $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($file_data['webm'], 'public/medias')->getPath();
             }
-
-            $data['asset_type'] = $asset_type;
-            $data['asset_path'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias')->getPath();
-            $data['asset_mime'] = $mime_type;
-        }
-
-        if($request->hasFile('asset_ios')){
-            $data['asset_ios'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias')->getPath();
+            if($file_data['mp4'] instanceof UploadedFile){
+                $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($file_data['mp4'], 'public/medias')->getPath();
+            }
+            MediaAsset::UpdateOrCreate($match, $assetData);
         }
        
         $media->update($data);
@@ -131,6 +148,8 @@ class MediaController extends Controller
     }
 
     public function deleteAction(Media $media){
+        
+        MediaAsset::where('media_id', $media->id)->delete();
         $media->delete();
         Cache::forget(self::CACHE_KEY);
         Session::flash('success', 'Media updated successfully');
@@ -146,10 +165,16 @@ class MediaController extends Controller
 
         $mediaCollection = $query->get();
 
-        $medias = $mediaCollection->map(function ($media) {
+        $medias = $mediaCollection->map(function ($media) use ($request) {
             $players_ids = $media->players->pluck('id')->toArray();
+            $matchedLocaleMedia = $media->media_assets()->where('locale', '=', $request->locale)->first();
             $response = $media->toArray();
             $response['players_ids'] = $players_ids;
+
+            if($matchedLocaleMedia){
+                $response['asset_ios'] = $matchedLocaleMedia->asset_mp4;
+                $response['asset_path'] = $matchedLocaleMedia->asset_webm;
+            }
 
             unset($response['players']);
             return $response;
