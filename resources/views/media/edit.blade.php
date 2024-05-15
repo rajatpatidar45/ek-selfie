@@ -75,16 +75,27 @@
                     </x-select-image-component>
                 </div> --}}
 
-                @php $languages = ['en', 'fr', 'nl'] @endphp
-                @foreach ($languages as $lang)
-                    <div class="col-2 text-center m-auto form-group">
-                        <label class="text-uppercase">{{ $lang }}</label>
-                    </div>
+                @php
+                    $languages = ['en', 'fr', 'nl'];
+                    $lang_keys = array_keys($media_assets);
+                    $lang = $lang_keys[0]
+                @endphp
 
-                    <div class="col-5 text-center m-auto form-group asset_media" id="asset_{{$lang}}_webm">
-                        <div class="upload-widget-webm select-image-wrapper @error('asset.{{$lang}}.webm') is-invalid @enderror">
-                            <img src="{{ $media_assets[$lang]['thumb_webm'] }}" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
-                            <input type="hidden" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}" name="asset[{{ $lang }}][webm]" accept="video/webm" id="asset_{{ $lang }}" />
+                <div class="col-2 text-center m-auto form-group">
+                    <label> Video on language</label>
+                    <select class="form-select select-language" name="asset_locale" id="">
+                        @foreach ($languages as $locale)
+                            <option {{ $loop->index == 0 ? "selected" : ''}}>{{ $locale }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                @foreach ($languages as $lang)
+
+                    <div class="col-5 text-center m-auto form-group asset_media d-none" id="asset_{{$lang}}_webm">
+                        <div class="select-image-wrapper @error('asset.{{$lang}}.webm') is-invalid @enderror">
+                            <img src="" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
+                            <input type="file" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}" name="asset[{{ $lang }}][webm]" accept="video/webm" id="asset_{{ $lang }}" />
                             <label class="edit-thumbnail-wrapper m-0" for="asset_{{ $lang }}">
                                 <i class="fa fa-edit"></i>
                             </label>
@@ -93,10 +104,10 @@
                         </div>
                     </div>
 
-                    <div class="col-5 text-center m-auto form-group asset_media_ios" id="asset_{{$lang}}_mp4">
-                        <div class="upload-widget-mp4 select-image-wrapper @error('asset.{{$lang}}.mp4') is-invalid @enderror">
-                            <img src="{{ $media_assets[$lang]['thumb_mp4'] }}" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
-                            <input type="hidden" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}" name="asset[{{ $lang }}][mp4]" accept="video/webm" id="asset_ios_{{ $lang }}" />
+                    <div class="col-5 text-center m-auto form-group asset_media_ios d-none" id="asset_{{$lang}}_mp4">
+                        <div class="select-image-wrapper @error('asset.{{$lang}}.mp4') is-invalid @enderror">
+                            <img src="" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
+                            <input type="file" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}" name="asset[{{ $lang }}][mp4]" accept="video/mp4" id="asset_ios_{{ $lang }}" />
                             <label class="edit-thumbnail-wrapper m-0" for="asset_ios_{{ $lang }}">
                                 <i class="fa fa-edit"></i>
                             </label>
@@ -123,6 +134,21 @@
             $(function() {
                 $('.select2').select2();
             });
+
+            
+            let val = $('.select-language').val();
+            $('#asset_'+val+'_mp4').removeClass('d-none');
+            $('#asset_'+val+'_webm').removeClass('d-none');
+
+            $('body').on('change','.select-language', function(e){
+                let lang = e.target.value;
+                $('.asset_media').addClass('d-none');
+                $('.asset_media_ios').addClass('d-none');
+
+                $('#asset_'+lang+'_mp4').removeClass('d-none');
+                $('#asset_'+lang+'_webm').removeClass('d-none');
+            });
+
 
             $('body').on('change','select[name="camera_type"]', function(e){
                 const val = $(this).val();
