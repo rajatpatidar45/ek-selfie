@@ -11,6 +11,7 @@ use App\Models\ModelMeta;
 use App\Models\Team;
 use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
@@ -47,16 +48,16 @@ class MediaController extends Controller
         $data['asset_type'] = 'video';
 
         $media = Media::create($data);
-        if ($media && $request->asset){
-            foreach ($request->asset as $key => $asset)
-            {
-                $assetData['media_id']   = $media->id;
-                $assetData['locale']     = $key;
-                $assetData['asset_mp4']  = $asset['mp4'];
-                $assetData['asset_webm'] = $asset['webm'];
+        if ($media){
 
-                MediaAsset::create($assetData);
-            }
+            $match['media_id']   = $media->id;
+            $match['locale']     = $request->asset_locale;
+
+            $assetData = $match;
+            $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias')->getPath();
+            $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias')->getPath();
+
+            MediaAsset::UpdateOrCreate($match, $assetData);
         }
         
         $players = $request->players ?? [];
@@ -87,16 +88,8 @@ class MediaController extends Controller
         $mediaAssetsMapped = [];
         foreach ($mediaAssets as $key => $asset) {
 
-            $mp4_thumb = str_replace('/upload', '/upload/c_limit,h_60,w_90', $asset->asset_mp4);
-            $mp4_thumb = str_replace('.mp4', '.jpg', $mp4_thumb);
-
-            $webm_thumb = str_replace('/upload', '/upload/c_limit,h_60,w_90', $asset->asset_webm);
-            $webm_thumb = str_replace('.webm', '.jpg', $webm_thumb);
-
             $mediaAssetsMapped[$asset->locale]['asset_mp4']  = $asset->asset_mp4;
-            $mediaAssetsMapped[$asset->locale]['thumb_mp4']  = $mp4_thumb;
             $mediaAssetsMapped[$asset->locale]['asset_webm'] = $asset->asset_webm;
-            $mediaAssetsMapped[$asset->locale]['thumb_webm']  = $webm_thumb;
         }
 
         $response['media_assets'] = $mediaAssetsMapped;
@@ -110,16 +103,24 @@ class MediaController extends Controller
 
         $data['asset_type'] = $media->asset_type ?? 'video';
 
-        if ($media && $request->asset){
-            foreach ($request->asset as $key => $asset)
-            {
-                $match['media_id']       = $media->id;
-                $match['locale']         = $key;
-                $assetData['asset_mp4']  = $asset['mp4'];
-                $assetData['asset_webm'] = $asset['webm'];
+        $locale = $request->asset_locale;
+        // $asset_lang = (array_keys($request->asset));
 
-                MediaAsset::updateOrcreate($match, $assetData);
+        if ($media && $request->asset){
+                
+            $file_data = $request->asset[$locale];
+
+            $match['media_id'] = $media->id;
+            $match['locale']   = $locale;
+            $assetData = $match;
+
+            if($file_data['webm'] instanceof UploadedFile){
+                $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($file_data['webm'], 'public/medias')->getPath();
             }
+            if($file_data['mp4'] instanceof UploadedFile){
+                $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($file_data['mp4'], 'public/medias')->getPath();
+            }
+            MediaAsset::UpdateOrCreate($match, $assetData);
         }
        
         $media->update($data);
