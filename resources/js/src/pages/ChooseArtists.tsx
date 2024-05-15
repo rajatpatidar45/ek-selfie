@@ -19,7 +19,7 @@ const Page = ({
 }: { artistState?: ArtistState }) => {
 	// const { translation } = useTranslation()
 	const navigate = useNavigate()
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 
 	const windowSizes = useWindowSize()
 
@@ -45,7 +45,7 @@ const Page = ({
 
 	useEffect(() => {
 		setLoadingMedia(true)
-		const query = 'camera_type='+selectedCameraType;
+		const query = 'camera_type='+selectedCameraType + '&locale='+i18n.language;
 		MediaApi.getMedias(query).then((m) => {
 			const resMedias: Array<Media> = m.data ?? [];
 			console.log("resMedias", resMedias);
