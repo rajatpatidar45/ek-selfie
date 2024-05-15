@@ -164,10 +164,16 @@ class MediaController extends Controller
 
         $mediaCollection = $query->get();
 
-        $medias = $mediaCollection->map(function ($media) {
+        $medias = $mediaCollection->map(function ($media) use ($request) {
             $players_ids = $media->players->pluck('id')->toArray();
+            $matchedLocaleMedia = $media->media_assets()->where('locale', '=', $request->locale)->first();
             $response = $media->toArray();
             $response['players_ids'] = $players_ids;
+
+            if($matchedLocaleMedia){
+                $response['asset_ios'] = $matchedLocaleMedia->asset_mp4;
+                $response['asset_path'] = $matchedLocaleMedia->asset_webm;
+            }
 
             unset($response['players']);
             return $response;
