@@ -26,10 +26,10 @@ class MediaStoreRequest extends FormRequest
         return [
             'name' => 'required',
             'players' => 'required|array',
-            'asset' => 'required|file',
+            // 'asset' => 'required|file',
             // 'asset.*.mp4' => 'required',
             // 'asset.*.webm' => 'required',
-            'asset_ios' => 'required|file',
+            // 'asset_ios' => 'required|file',
             // 'team_id' => 'nullable|exists:teams,id',
             'capture_second' => 'required|numeric',
             'camera_type' => 'nullable|in:portrait,selfie',
