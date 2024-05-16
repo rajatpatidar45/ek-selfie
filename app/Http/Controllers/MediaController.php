@@ -54,15 +54,18 @@ class MediaController extends Controller
             $match['locale']     = $request->asset_locale;
 
             $assetData = $match;
-            
-            $name = $request->file('asset')->getClientOriginalName();
-            $name = str_replace(' ', '_', $name);
-            $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias', $name)->getPath();
-            
-            $name_mp4 = $request->file('asset_ios')->getClientOriginalName();
-            $name_mp4 = str_replace(' ', '_', $name_mp4);
-            $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias', $name_mp4)->getPath();
+            if($request->hasFile('asset')){
 
+                $name = $request->file('asset')->getClientOriginalName();
+                $name = str_replace(' ', '_', $name);
+                $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias', $name)->getPath();
+            }
+            if($request->hasFile('asset_ios')){
+
+                $name_mp4 = $request->file('asset_ios')->getClientOriginalName();
+                $name_mp4 = str_replace(' ', '_', $name_mp4);
+                $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias', $name_mp4)->getPath();
+            }
             MediaAsset::UpdateOrCreate($match, $assetData);
         }
         
