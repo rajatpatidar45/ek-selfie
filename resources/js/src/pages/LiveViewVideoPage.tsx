@@ -231,7 +231,7 @@ const LiveViewVideoPage = () => {
 						capture(() => { }, () => { })
 					}
 				}}
-                   preload="none">
+                   preload="auto">
 				<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
 				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
 				Your browser does not support the video tag.
@@ -256,7 +256,7 @@ const LiveViewVideoPage = () => {
 					capture(() => { }, () => { })
 				}
 			}}
-               preload="none">
+               preload="auto">
 			<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
 			<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
 				Your browser does not support the video tag.
