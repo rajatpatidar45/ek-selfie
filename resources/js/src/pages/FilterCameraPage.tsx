@@ -142,8 +142,8 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
       window.deepARVar = await deepar.initialize({
         licenseKey: DEEPAR_LICENCE_KEY,
         previewElement: document.querySelector('#deepar-div'),
-        effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
-        // effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
+        //effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
+        effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
         // effect: '/1711713327', //unComment that line When both projects run on same IP
       });
     }
