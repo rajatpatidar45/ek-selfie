@@ -219,7 +219,7 @@ const LiveViewLandscape = () => {
 
 	const MainViewLandscape = (
         <>
-		<video preload='metadata' width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
+		<video width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
 			style={{position: 'absolute', zIndex: 1, left: 0}}
 			ref={selectedRef}
 			// onEnded={() => capture(() => { }, () => { })}
@@ -229,7 +229,7 @@ const LiveViewLandscape = () => {
 					capture(() => { }, () => { })
 				}
 			}}
-		>
+               preload="none">
 			<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
 			<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
 				Your browser does not support the video tag.

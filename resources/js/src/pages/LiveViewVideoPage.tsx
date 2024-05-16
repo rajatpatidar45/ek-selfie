@@ -221,7 +221,7 @@ const LiveViewVideoPage = () => {
 
 	const MainViewPortrait = (
 		<>
-			<video preload='metadata' width={frameWidth} height={frameHeight} playsInline autoPlay muted
+			<video width={frameWidth} height={frameHeight} playsInline autoPlay muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
 				// onEnded={() => capture(() => { }, () => { })}
@@ -231,7 +231,7 @@ const LiveViewVideoPage = () => {
 						capture(() => { }, () => { })
 					}
 				}}
-			>
+                   preload="none">
 				<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
 				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
 				Your browser does not support the video tag.
@@ -246,7 +246,7 @@ const LiveViewVideoPage = () => {
 	);
 
 	const MainViewLanscape = (
-		<video preload='metadata' width={frameWidth} height={frameHeight} playsInline autoPlay muted
+		<video width={frameWidth} height={frameHeight} playsInline autoPlay muted
 			style={{position: 'absolute', zIndex: 1}}
 			ref={selectedRef}
 			// onEnded={() => capture(() => { }, () => { })}
@@ -256,7 +256,7 @@ const LiveViewVideoPage = () => {
 					capture(() => { }, () => { })
 				}
 			}}
-		>
+               preload="none">
 			<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
 			<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
 				Your browser does not support the video tag.
