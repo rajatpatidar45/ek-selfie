@@ -221,7 +221,7 @@ const LiveViewVideoPage = () => {
 
 	const MainViewPortrait = (
 		<>
-			<video width={frameWidth} height={frameHeight} playsInline autoPlay muted
+			<video preload='metadata' width={frameWidth} height={frameHeight} playsInline autoPlay muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
 				// onEnded={() => capture(() => { }, () => { })}
@@ -246,7 +246,7 @@ const LiveViewVideoPage = () => {
 	);
 
 	const MainViewLanscape = (
-		<video width={frameWidth} height={frameHeight} playsInline autoPlay muted
+		<video preload='metadata' width={frameWidth} height={frameHeight} playsInline autoPlay muted
 			style={{position: 'absolute', zIndex: 1}}
 			ref={selectedRef}
 			// onEnded={() => capture(() => { }, () => { })}

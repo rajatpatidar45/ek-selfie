@@ -219,7 +219,7 @@ const LiveViewLandscape = () => {
 
 	const MainViewLandscape = (
         <>
-		<video width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
+		<video preload='metadata' width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
 			style={{position: 'absolute', zIndex: 1, left: 0}}
 			ref={selectedRef}
 			// onEnded={() => capture(() => { }, () => { })}

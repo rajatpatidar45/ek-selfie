@@ -207,8 +207,8 @@ const LiveViewVideoPageTest = () => {
 	}, [error])
 
 	const MainView = (
-		<>		
-			<video width={frameWidth} height={frameHeight} playsInline autoPlay muted 
+		<>
+			<video preload='metadata' width={frameWidth} height={frameHeight} playsInline autoPlay muted
 				style={{ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 }}
 				ref={selectedRef}
 				// onEnded={() => capture(() => { }, () => { })}
@@ -223,7 +223,7 @@ const LiveViewVideoPageTest = () => {
 				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={selectedMedia?.asset_mime ?? undefined} />
 				Your browser does not support the video tag.
 			</video>
-				
+
 
 			{capturedUrl.length > 0 &&
 				<div className="captured-img-wrapper">
