@@ -62,62 +62,43 @@
                     <span class="error invalid-feedback">@error('players') {{ $message }} @enderror</span>
                 </div>
 
-                {{-- <div class="col-6 text-center m-auto form-group asset_media">
-                    <p>{{ url($media->asset_path) }}</p>
-                    <x-select-image-component name="asset" accept="video/webm">
-                        Webm Video for Android 
-                    </x-select-image-component>
-                </div>
-                <div class="col-6 text-center m-auto form-group asset_media_ios">
-                    <p>{{ url($media->asset_ios) }}</p>
-                    <x-select-image-component name="asset_ios" accept="video/mp4">
-                        mp4 Video for IOS 
-                    </x-select-image-component>
-                </div> --}}
-
                 @php
                     $languages = ['en', 'fr', 'nl'];
                     $lang_keys = array_keys($media_assets);
                     $lang = $lang_keys[0]
                 @endphp
 
-                <div class="col-2 text-center m-auto form-group">
-                    <label> Video on language</label>
+                <div class="col-2 text-center form-group">
+                    <label> Video language</label>
                     <select class="form-select select-language" name="asset_locale" id="">
                         @foreach ($languages as $locale)
-                            <option {{ $loop->index == 0 ? "selected" : ''}}>{{ $locale }}</option>
+                            <option {{ $locale == $lang ? "selected" : ''}}>{{ $locale }}</option>
                         @endforeach
                     </select>
                 </div>
 
                 @foreach ($languages as $lang)
 
-                    <div class="col-5 text-center m-auto form-group asset_media d-none" id="asset_{{$lang}}_webm">
-                        <div class="select-image-wrapper @error('asset.{{$lang}}.webm') is-invalid @enderror">
-                            <img src="" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
-                            <input type="file" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}" name="asset[{{ $lang }}][webm]" accept="video/webm" id="asset_{{ $lang }}" />
-                            <label class="edit-thumbnail-wrapper m-0" for="asset_{{ $lang }}">
-                                <i class="fa fa-edit"></i>
-                            </label>
-                            <h6 class="mt-3">Webm Video for Android in {{ $lang }}</h6>
-                            <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
-                        </div>
+                    <div class="col-5 text-center form-group asset_media d-none" id="asset_{{$lang}}_webm">
+                        <label class="" for="asset_{{ $lang }}">
+                            Webm Video for Android in {{ $lang }}
+                        </label>
+                        <input type="file" class="form-control @error('asset.{{$lang}}.webm') is-invalid @enderror" value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}" name="asset[{{ $lang }}][webm]" accept="video/webm" id="asset_{{ $lang }}" />
+                        <span class="m-0"> {{  str_replace( "/storage/medias/", " ",$media_assets[$lang]['asset_webm'] ?? '') }} </span>
+                        <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
                     </div>
 
-                    <div class="col-5 text-center m-auto form-group asset_media_ios d-none" id="asset_{{$lang}}_mp4">
-                        <div class="select-image-wrapper @error('asset.{{$lang}}.mp4') is-invalid @enderror">
-                            <img src="" onerror="this.src='/images/placeholder-1-1.jpg'" class="thumbnail-img img-fluid" />
-                            <input type="file" class="thumbnail-file img-fluid" value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}" name="asset[{{ $lang }}][mp4]" accept="video/mp4" id="asset_ios_{{ $lang }}" />
-                            <label class="edit-thumbnail-wrapper m-0" for="asset_ios_{{ $lang }}">
-                                <i class="fa fa-edit"></i>
-                            </label>
-                            <h6 class="mt-3">mp4 Video for IOS in {{ $lang }}</h6>
-                            <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
-                        </div>
+                    <div class="col-5 text-center form-group asset_media_ios d-none" id="asset_{{$lang}}_mp4">
+                        <label class="" for="asset_ios_{{ $lang }}">
+                            mp4 Video for IOS in {{ $lang }}
+                        </label>
+                        <input type="file" class="form-control @error('asset.{{$lang}}.mp4') is-invalid @enderror" value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}" name="asset[{{ $lang }}][mp4]" accept="video/mp4" id="asset_ios_{{ $lang }}" />
+                        <span class="m-0"> {{ str_replace("/storage/medias/", " ",$media_assets[$lang]['asset_mp4'] ?? '') }} </span>
+                        <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
                     </div>
                 @endforeach
 
-                <div class="form-group text-center">
+                <div class="form-group text-center mt-3">
                     <button type="submit" class="btn main-btn">
                         <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                         Submit
