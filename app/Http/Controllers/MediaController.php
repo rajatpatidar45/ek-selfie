@@ -123,12 +123,13 @@ class MediaController extends Controller
             $match['locale']   = $locale;
             $assetData = $match;
 
-            if($file_data['webm'] instanceof UploadedFile){
+            if(isset($file_data['webm']) and $file_data['webm'] instanceof UploadedFile){
                 $name = $file_data['webm']->getClientOriginalName();
                 $name = str_replace(' ', '_', $name);
                 $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($file_data['webm'], 'public/medias', $name)->getPath();
             }
-            if($file_data['mp4'] instanceof UploadedFile){
+
+            if(isset($file_data['mp4']) and $file_data['mp4'] instanceof UploadedFile){
                 $name = $file_data['mp4']->getClientOriginalName();
                 $name = str_replace(' ', '_', $name);
                 $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($file_data['mp4'], 'public/medias', $name)->getPath();
