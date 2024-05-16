@@ -35,13 +35,16 @@ const Registration = ({
     }
 
     useEffect(() => {
-
-        const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
-        const registration_data_expire_at = localStorage.getItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
-        if (registration_data) {
-            const registration_data_parsed = JSON.parse(registration_data);
-            if (registration_data_parsed && registration_data_expire_at && (new Date().getTime() < Number(registration_data_expire_at))) {
-                handleSubmitForm(true)
+        if (app_registration_required == '0') {
+            handleSubmitForm(true)
+        }else{
+            const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
+            const registration_data_expire_at = localStorage.getItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
+            if (registration_data) {
+                const registration_data_parsed = JSON.parse(registration_data);
+                if (registration_data_parsed && registration_data_expire_at && (new Date().getTime() < Number(registration_data_expire_at))) {
+                    handleSubmitForm(true)
+                }
             }
         }
     }, [app_registration_required, navigate])
