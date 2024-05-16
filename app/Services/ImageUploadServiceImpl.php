@@ -34,10 +34,12 @@ class ImageUploadServiceImpl implements ImageUploadService
         return new FileResource($path);
     }
 
-    function uploadFile(UploadedFile $file, string $folder = "uploads"): FileResource
+    function uploadFile(UploadedFile $file, string $folder = "uploads", $name = null): FileResource
     {
         try {
-            $name = time().'.'.$file->getClientOriginalExtension();
+            if(empty($name)){
+                $name = time().'.'.$file->getClientOriginalExtension();
+            }
             $saved_file = Storage::putFileAs($folder, $file, $name);
             $path = Storage::url($saved_file);
             

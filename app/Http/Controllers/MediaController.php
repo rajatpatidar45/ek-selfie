@@ -54,8 +54,14 @@ class MediaController extends Controller
             $match['locale']     = $request->asset_locale;
 
             $assetData = $match;
-            $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias')->getPath();
-            $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias')->getPath();
+            
+            $name = $request->file('asset')->getClientOriginalName();
+            $name = str_replace(' ', '_', $name);
+            $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias', $name)->getPath();
+            
+            $name_mp4 = $request->file('asset_ios')->getClientOriginalName();
+            $name_mp4 = str_replace(' ', '_', $name_mp4);
+            $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias', $name_mp4)->getPath();
 
             MediaAsset::UpdateOrCreate($match, $assetData);
         }
@@ -115,10 +121,14 @@ class MediaController extends Controller
             $assetData = $match;
 
             if($file_data['webm'] instanceof UploadedFile){
-                $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($file_data['webm'], 'public/medias')->getPath();
+                $name = $file_data['webm']->getClientOriginalName();
+                $name = str_replace(' ', '_', $name);
+                $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($file_data['webm'], 'public/medias', $name)->getPath();
             }
             if($file_data['mp4'] instanceof UploadedFile){
-                $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($file_data['mp4'], 'public/medias')->getPath();
+                $name = $file_data['mp4']->getClientOriginalName();
+                $name = str_replace(' ', '_', $name);
+                $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($file_data['mp4'], 'public/medias', $name)->getPath();
             }
             MediaAsset::UpdateOrCreate($match, $assetData);
         }
