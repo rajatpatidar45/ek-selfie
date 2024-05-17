@@ -138,6 +138,7 @@ a:hover {
         font-family: var(--primary-light);
         border: 1px solid var(--color-primary);
         min-width: 200px;
+        z-index: 1;
     }
 
     .secondary-btn {

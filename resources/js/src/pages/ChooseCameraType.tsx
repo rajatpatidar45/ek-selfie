@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Locals } from '../helpers/Storage'
 import { useWindowSize } from '../hooks/useWidnowSize'
+import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 const ChooseCameraType = () => {
 
@@ -47,7 +48,11 @@ const ChooseCameraType = () => {
                 <div className="category-section" style={{maxHeight: maxListheight}}>
                     <div className="cate-div">
                         <a className="camera-link mb-3" onClick={() => handleCameraType(CameraTypes.SELFIE)}>
-                            <img src="/front/assets/img/selfie.svg" />
+                            <LazyLoadImage 
+                                src={'/front/assets/img/selfie.svg'}
+                                alt={'Selfie'}
+                                effect={'blur'}
+                            />
                         </a>
                         <button type="button" className="main-btn"
                             onClick={() => handleCameraType(CameraTypes.SELFIE)}
@@ -58,7 +63,11 @@ const ChooseCameraType = () => {
 
                     <div className="cate-div">
                         <a className="camera-link mb-3" onClick={() => handleCameraType(CameraTypes.PORTRAIT)}>
-                            <img src="/front/assets/img/portrait.svg" />
+                            <LazyLoadImage 
+                                src={'/front/assets/img/portrait.svg'}
+                                alt={'Portrait'}
+                                effect={'blur'}
+                            />
                         </a>
                         <button type="button" className="main-btn"
                             onClick={() => handleCameraType(CameraTypes.PORTRAIT)}

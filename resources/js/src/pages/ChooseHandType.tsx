@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Locals } from '../helpers/Storage'
 import { useWindowSize } from '../hooks/useWidnowSize'
+import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 const ChooseHandType = () => {
 
@@ -43,7 +44,12 @@ const ChooseHandType = () => {
 
                     <div className="cate-div">
                         <a className="camera-link my-3" onClick={() => handleHandType(HandTypes.LEFT)}>
-                            <img src="/front/assets/img/left-hand.svg" style={{ marginLeft: -20 }} />
+                            <LazyLoadImage 
+                                src={'/front/assets/img/left-hand.svg'}
+                                alt={'Left'}
+                                effect={'blur'}
+                                style={{ marginLeft: -20 }}
+                            />
                         </a>
                         <button type="button"
                             onClick={() => handleHandType(HandTypes.LEFT)}
@@ -55,7 +61,12 @@ const ChooseHandType = () => {
 
                     <div className="cate-div">
                         <a className="camera-link my-3" onClick={() => handleHandType(HandTypes.RIGHT)}>
-                            <img src="/front/assets/img/right-hand.svg" style={{ marginRight: -20 }} />
+                            <LazyLoadImage 
+                                src={'/front/assets/img/right-hand.svg'}
+                                alt={'Right'}
+                                effect={'blur'}
+                                style={{ marginRight: -20 }}
+                            />
                         </a>
                         <button type="button"
                             onClick={() => handleHandType(HandTypes.RIGHT)}

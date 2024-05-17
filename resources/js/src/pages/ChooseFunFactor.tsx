@@ -13,6 +13,7 @@ import { useAppSettings } from '../hooks/useAppSettings';
 import { useAppDispatch } from '../redux/store';
 import { Locals } from '../helpers/Storage';
 import { useWindowSize } from '../hooks/useWidnowSize';
+import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 const ChooseFunFactor = () => {
     
@@ -61,7 +62,12 @@ const ChooseFunFactor = () => {
 
                     <div className="cate-div">
                         <a onClick={() => handleFunFactor(FunFactors.PHOTO)} className="cate-img">
-                            <img src="/front/assets/img/with_photo.png" alt="" className="img-fluid category-img" />
+                            <LazyLoadImage 
+                                src={'/front/assets/img/with_photo.png'}
+                                alt={`Filter`}
+                                className="img-fluid category-img"
+                                effect={'blur'}
+                            />
                         </a>
                         <button type='button' onClick={() => handleFunFactor(FunFactors.PHOTO)} className="main-btn secondary-btn">
                             {t('funfactor.with_photo')}
@@ -70,10 +76,11 @@ const ChooseFunFactor = () => {
 
                     <div className="cate-div">
                         <a onClick={() => handleFunFactor(FunFactors.FILTER)} className="cate-img">
-                            <img
-                                src="/front/assets/img/with_filter.png"
-                                alt=""
+                            <LazyLoadImage 
+                                src={'/front/assets/img/with_filter.png'}
+                                alt={`Filter`}
                                 className="img-fluid category-img"
+                                effect={'blur'}
                             />
                         </a>
                         <button type='button' onClick={() => handleFunFactor(FunFactors.FILTER)} className="main-btn secondary-btn">

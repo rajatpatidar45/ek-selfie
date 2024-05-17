@@ -4,6 +4,8 @@ import i18n from 'i18next';
 import { Provider } from 'react-redux';
 import { I18nextProvider } from 'react-i18next';
 
+import 'react-lazy-load-image-component/src/effects/blur.css';
+
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import nlTranslation from '../../../lang/nl.json';

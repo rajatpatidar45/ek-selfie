@@ -11,6 +11,7 @@ import { Locals } from '../helpers/Storage';
 import { Loader } from '../components/common/Loader';
 import { withTeams } from '../HOC/withTeams';
 import { useWindowSize } from '../hooks/useWidnowSize';
+import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
     const navigate = useNavigate()
@@ -53,12 +54,11 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
         return (
             <div className="cate-div" key={`team_${team.id}`}>
                 <a onClick={() => handleSelection(team?.id?.toString() ?? '')} className="cate-img">
-                    <img
-                        src={Utils.getImagePath(team.thumbnail)} alt={team.name ?? ''} 
+                    <LazyLoadImage 
+                        src={team.thumbnail ? Utils.getImagePath(team.thumbnail) : '/images/user_placeholder.png'}
+                        alt={team.name ?? ''}
                         className="img-fluid category-img"
-                        onError={(e) => {
-                            e.target.src = '/images/user_placeholder.png'
-                        }}
+                        effect={'blur'}
                     />
                 </a>
                 <button type='button' onClick={() => handleSelection(team?.id?.toString() ?? '')} className="main-btn secondary-btn">
