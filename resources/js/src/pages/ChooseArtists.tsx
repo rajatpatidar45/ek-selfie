@@ -13,6 +13,7 @@ import { Locals } from '../helpers/Storage'
 import { MediaApi } from '../Apis/PROXClient'
 import { Media } from '../models/Media'
 import { useWindowSize } from '../hooks/useWidnowSize'
+import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 const Page = ({
 	artistState,
@@ -198,14 +199,19 @@ const Page = ({
 									onClick={() => handleChooseArtist(a)}
 								>
 									<div className="select">
-										<img
-											src={a.thumbnail}
+										<LazyLoadImage 
+											src={(selectedArtists.includes(a) && a.background_thumbnail) ? a.background_thumbnail : a.thumbnail}
+											placeholderSrc={'/images/user_placeholder.png'}
+											className="player-img selected"
+										/>
+										{/* <img
+											src={selectedArtists.includes(a) ? a.background_thumbnail : a.thumbnail}
 											onError={(e) => {
 												e.target.src = '/images/user_placeholder.png'
 											}}
 											alt=""
 											className="player-img selected"
-										/>
+										/> */}
 									</div>
 									<CheckPlayer />
 									<div className="head-div">
