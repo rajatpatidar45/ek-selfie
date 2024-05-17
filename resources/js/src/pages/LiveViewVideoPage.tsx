@@ -17,6 +17,7 @@ import CapturePictureActions from '../components/CapturePictureActions'
 import { Media } from '../models/Media'
 import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
+import { deviceOsType } from '../hooks/useDeviceType'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -53,6 +54,9 @@ const LiveViewVideoPage = () => {
 	const selectedRef = useRef<HTMLVideoElement>(null)
 
 	const { cameraState } = useCamera()
+
+	const { isIOS } = deviceOsType()
+	console.log('find device '+ isIOS);
 
 	const { t } = useTranslation();
 	const navigate = useNavigate()
@@ -232,8 +236,9 @@ const LiveViewVideoPage = () => {
 					}
 				}}
                    preload="auto">
-				<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
-				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
+
+				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
+				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} /> }
 				Your browser does not support the video tag.
 			</video>
 
@@ -257,8 +262,9 @@ const LiveViewVideoPage = () => {
 				}
 			}}
                preload="auto">
-			<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
-			<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
+			
+			{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> : 
+			<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} /> }
 				Your browser does not support the video tag.
 		</video>
 	)
