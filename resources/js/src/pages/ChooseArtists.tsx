@@ -14,6 +14,7 @@ import { MediaApi } from '../Apis/PROXClient'
 import { Media } from '../models/Media'
 import { useWindowSize } from '../hooks/useWidnowSize'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
+import 'react-lazy-load-image-component/src/effects/blur.css';
 
 const Page = ({
 	artistState,
@@ -201,8 +202,9 @@ const Page = ({
 									<div className="select">
 										<LazyLoadImage 
 											src={(selectedArtists.includes(a) && a.background_thumbnail) ? a.background_thumbnail : a.thumbnail}
-											placeholderSrc={'/images/user_placeholder.png'}
+											// placeholderSrc={'/images/user_placeholder.png'}
 											className="player-img selected"
+											effect="blur"
 										/>
 										{/* <img
 											src={selectedArtists.includes(a) ? a.background_thumbnail : a.thumbnail}
