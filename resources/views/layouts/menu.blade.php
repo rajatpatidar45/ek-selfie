@@ -20,13 +20,13 @@
         <p>Filters</p>
     </a>
 </li>
-{{-- <li class="nav-item">
+<li class="nav-item">
     <a href="{{ route('admins.index') }}"
         class="nav-link {{ in_array(Route::currentRouteName(), ['admins.index']) ? 'active' : '' }}">
         <i class="nav-icon fas fa-user-cog"></i>
         <p>Admins</p>
     </a>
-</li> --}}
+</li>
 <li class="nav-item">
     <a href="{{ route('app_settings') }}"
         class="nav-link {{ in_array(Route::currentRouteName(), ['app_settings']) ? 'active' : '' }}">

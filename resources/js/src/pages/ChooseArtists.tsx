@@ -155,13 +155,12 @@ const Page = ({
 		return (
 			<span className="tshirt" key={`tshirt_${number}`}>
 				{selectedArtists[number] ? 
-					<img src={selectedArtists[number].tshirt_thumbnail ?? '/front/assets/img/shirt_placeholder.png'}
-						alt=""
-						onError={(e) => {
-							e.target.src = "/front/assets/img/shirt_placeholder.png"
-						}}
+					<LazyLoadImage 
+						src={selectedArtists[number].tshirt_thumbnail ?? '/front/assets/img/shirt_placeholder.png'}
+						//className="player-img selected"
+						effect="blur"
 					/>
-						:
+					:
 					<img src="/front/assets/img/shirt_placeholder.png" alt="" />
 				}
 			</span>

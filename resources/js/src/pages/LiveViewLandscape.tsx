@@ -15,6 +15,7 @@ import { Media } from '../models/Media'
 import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
 import BackArrow from '../components/common/BackArrow'
+import { deviceOsType } from '../hooks/useDeviceType'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -49,11 +50,12 @@ const LiveViewLandscape = () => {
 	// handleRoute({ getSelectedArtist })
 
 	const selectedRef = useRef<HTMLVideoElement>(null)
+	
+	const { t } 			= useTranslation();
+	const navigate 			= useNavigate()
+	const { isIOS } 		= deviceOsType()
+	const { cameraState } 	= useCamera()
 
-	const { cameraState } = useCamera()
-
-	const { t } = useTranslation();
-	const navigate = useNavigate()
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize()
 
 	const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight })
@@ -62,9 +64,7 @@ const LiveViewLandscape = () => {
 	const [error, setError] = useState<Error | undefined>(undefined)
 	const [capturedUrl, setCapturedUrl] = useState<string>('')
 	const [uploadResponse, setUploadResponse] = useState<any>(null)
-
 	const [selectedMedia, setSelectedMedia] = useState<Media | null>(null)
-
 	const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
 	const localHandType = localStorage.getItem(Locals.HAND_TYPE) ?? HandTypes.LEFT;
 	const [selectedCameraType, setCameraType] = useState<string | null>(localCameraType)
@@ -176,7 +176,7 @@ const LiveViewLandscape = () => {
 				videoConstraints={{
 					// width: {exact: frameWidth} ,
 					// height: {exact: frameHeight} ,
-					// aspectRatio:  0.6666666667 ,
+					aspectRatio:  0.6666666667 ,
 					facingMode : 'user'
 				}}
 				height={frameHeight}
@@ -229,9 +229,13 @@ const LiveViewLandscape = () => {
 					capture(() => { }, () => { })
 				}
 			}}
-               preload="auto">
-			<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
-			<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
+			preload="auto"
+		>
+			{isIOS ? 
+				<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
+				:
+				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
+			}
 				Your browser does not support the video tag.
 		</video>
 

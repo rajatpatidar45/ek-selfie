@@ -51,16 +51,13 @@ const LiveViewVideoPage = () => {
 
 	// handleRoute({ getSelectedArtist })
 
-	const selectedRef = useRef<HTMLVideoElement>(null)
+	const { t } 			= useTranslation();
+	const navigate 			= useNavigate()
+	const { isIOS } 	  	= deviceOsType()
+	const selectedRef 		= useRef<HTMLVideoElement>(null)
+	const { cameraState } 	= useCamera()
 
-	const { cameraState } = useCamera()
-
-	const { isIOS } = deviceOsType()
-	console.log('find device '+ isIOS);
-
-	const { t } = useTranslation();
-	const navigate = useNavigate()
-	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize()
+	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize();
 
 	const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight })
 	const [increasableNumber, setIncreasableNumber] = useState<number>(0)
@@ -68,9 +65,7 @@ const LiveViewVideoPage = () => {
 	const [error, setError] = useState<Error | undefined>(undefined)
 	const [capturedUrl, setCapturedUrl] = useState<string>('')
 	const [uploadResponse, setUploadResponse] = useState<any>(null)
-
 	const [selectedMedia, setSelectedMedia] = useState<Media | null>(null)
-
 	const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
 	const localHandType = localStorage.getItem(Locals.HAND_TYPE) ?? HandTypes.LEFT;
 	const [selectedCameraType, setCameraType] = useState<string | null>(localCameraType)

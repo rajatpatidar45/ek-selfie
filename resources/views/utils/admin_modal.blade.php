@@ -2,7 +2,7 @@
     aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
-            <div class="modal-header border-0">
+            <div class="modal-header align-items-center">
                 <h2 class="modal-title" id="createAdminModalLabel">Create admin</h2>
                 <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -57,16 +57,15 @@
                             </div>
                         </div>
                     </div>
-                </form>
-                <div class="row my-3 justify-content-center">
-                    <div class="col-12 text-center">
+
+                    <div class="form-group text-center">
                         <button class="btn main-btn" type="submit">
                             Save Admin
                         </button>
 
                         <button type="button" data-bs-dismiss="modal" class="btn bg-danger">Cancel</button>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>

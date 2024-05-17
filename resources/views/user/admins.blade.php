@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-    @include('utils.alert')
     <div class="col-12">
         <div class="card">
             <div class="card-header">
