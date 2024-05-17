@@ -680,3 +680,11 @@ i.fa.fa-close {
     border-radius: 50%;
     cursor: pointer;
 }
+.videoPreview{
+    cursor: pointer;
+}
+
+.video-preview-ifrem{
+    height: 80vh;
+    width: 100% !important;
+}

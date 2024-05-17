@@ -84,7 +84,12 @@
                             Webm Video for Android in {{ $lang }}
                         </label>
                         <input type="file" class="form-control @error('asset.{{$lang}}.webm') is-invalid @enderror" value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}" name="asset[{{ $lang }}][webm]" accept="video/webm" id="asset_{{ $lang }}" />
-                        <span class="m-0"> {{  str_replace( "/storage/medias/", " ",$media_assets[$lang]['asset_webm'] ?? '') }} </span>
+                       
+                        @if(!empty($media_assets[$lang]['asset_webm']))
+                            <span class="m-0 videoPreview" data-asset="{{ url($media_assets[$lang]['asset_webm']) }}">
+                                {{  str_replace( "/storage/medias/", " ",$media_assets[$lang]['asset_webm'] ?? '') }}
+                            </span>
+                        @endif
                         <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
                     </div>
 
@@ -93,7 +98,12 @@
                             mp4 Video for IOS in {{ $lang }}
                         </label>
                         <input type="file" class="form-control @error('asset.{{$lang}}.mp4') is-invalid @enderror" value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}" name="asset[{{ $lang }}][mp4]" accept="video/mp4" id="asset_ios_{{ $lang }}" />
-                        <span class="m-0"> {{ str_replace("/storage/medias/", " ",$media_assets[$lang]['asset_mp4'] ?? '') }} </span>
+                        
+                        @if(!empty($media_assets[$lang]['asset_webm']))
+                            <span class="m-0 videoPreview" data-asset="{{ url($media_assets[$lang]['asset_mp4']) }}">
+                                {{ str_replace("/storage/medias/", " ",$media_assets[$lang]['asset_mp4'] ?? '') }}
+                            </span>
+                        @endif
                         <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
                     </div>
                 @endforeach
@@ -105,6 +115,16 @@
                     </button>
                 </div>
             </form>
+        </div>
+        <div class="modal fade" id="videoPreviewModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-lg">
+              <div class="modal-content">
+                <div class="modal-body">
+                  <iframe class="video-preview-ifrem" width="420" height="345" src=''>
+                  </iframe>
+                </div>
+              </div>
+            </div>
         </div>
     </div>
 </div>
@@ -130,6 +150,14 @@
                 $('#asset_'+lang+'_webm').removeClass('d-none');
             });
 
+            $('body').on('click','.videoPreview', function(e){
+                const url = $(this).attr('data-asset');
+                $('#videoPreviewModal iframe').attr('src', url);
+                $('#videoPreviewModal').modal('show');
+            })
+            $("#videoPreviewModal").on('hidden.bs.modal', function (e) {
+                $("#videoPreviewModal iframe").attr("src", "");
+            });    
 
             $('body').on('change','select[name="camera_type"]', function(e){
                 const val = $(this).val();
