@@ -26,7 +26,7 @@ class ArtistStoreRequest extends FormRequest
     {
         return [
             'name' => 'required',
-            'thumbnail' => 'required|file|mimes:png,jpg,jped,webp,gif',
+            'thumbnail' => 'file|mimes:png,jpg,jped,webp,gif',
             'is_active' => 'boolean',
             'team_id' => 'nullable|exists:teams,id'
         ];

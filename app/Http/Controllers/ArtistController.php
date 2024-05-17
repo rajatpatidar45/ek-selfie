@@ -70,7 +70,10 @@ class ArtistController extends Controller
         $artist_facing_mode = $request->input(Constants::ARTIST_FACINGMODE);
         $artist_langauge = $request->input(Constants::LANGUAGES_SELECT);
        
-        $data['thumbnail'] = $this->_imageUploadService->uploadFile($request->file('thumbnail'), 'public/artists/thumbnail')->getPath();
+        if($request->hasFile('thumbnail')){
+            $data['thumbnail'] = $this->_imageUploadService->uploadFile($request->file('thumbnail'), 'public/artists/thumbnail')->getPath();
+        }
+        $data['thumbnail'] = '/images/user_placeholder.png';
 
         if($request->hasFile('background_thumbnail')){
             $data['background_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('background_thumbnail'), 'public/artists/thumbnail')->getPath();
