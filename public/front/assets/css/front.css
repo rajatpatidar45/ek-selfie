@@ -84,7 +84,8 @@ body {
     left: 0;
     right: 0;
     flex-direction: column;
-    background-color: var(--light-color);
+    background-color: #ffffff;
+    color: #000;
 }
 
 .circle {
