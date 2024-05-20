@@ -75,6 +75,15 @@ class AppSettingController extends Controller
                 ]);
             }
 
+            if(!empty($request->app_locale)){
+                $key = "app_locale";
+                $value = implode(",", $request->app_locale);
+                AppSettings::updateOrCreate(['key' => $key], [
+                    'key' => $key,
+                    'value' => $value
+                ]);
+            }
+
             $settings = $request->settings ?? [];
             foreach ($settings as $key => $value) {
                 AppSettings::updateOrCreate(['key' => $key], [

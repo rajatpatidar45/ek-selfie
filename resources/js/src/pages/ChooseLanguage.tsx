@@ -5,11 +5,14 @@ import { useTranslation } from 'react-i18next';
 import LogoHeader from '../components/common/LogoHeader'
 import { PageRoutes } from '../models/RootEnum'
 import { Locals } from '../helpers/Storage';
+import { useAppSelector } from '../redux/store';
 
 const ChooseLanguage = () => {
     
     const navigate = useNavigate()
     const { t, i18n } = useTranslation();
+
+    const { appSettings } = useAppSelector((state) => state.appSettingsReducer)
 
     const HandlePressOnLanguage = (lng: string) => {
         localStorage.setItem(Locals.SELECTED_LOCALE, lng);
@@ -37,19 +40,14 @@ const ChooseLanguage = () => {
                     </h3>
                 </div>
                 <div className="proximus-btn-section">
-                    <button type="button"
-                        onClick={() => HandlePressOnLanguage('nl')}
-                        className="main-btn width-btn secondary-btn"
-                    >
-                        {t('language.lang_nl')}
-                    </button>
-
-                    <button type="button"
-                        onClick={() => HandlePressOnLanguage('fr')}
-                        className="main-btn width-btn secondary-btn"
-                    >
-                         {t('language.lang_fr')}
-                    </button>
+                    {appSettings?.languages?.map(language => {
+                        return <button type="button"
+                            onClick={() => HandlePressOnLanguage(language?.locale)}
+                            className="main-btn width-btn secondary-btn"
+                        >
+                            {language?.name}
+                        </button>
+                    })}
                 </div>
             </div>
         </section>

@@ -1,7 +1,7 @@
 export interface Language {
     id: number | null,
     flag: string | null,
-    code: string | null,
+    locale: string | null,
     slug: string | null,
     name: string | null,
     is_default: boolean | null

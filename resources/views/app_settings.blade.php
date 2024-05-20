@@ -210,9 +210,22 @@
                                         </div>
                                         <!-- /.card-body -->
                                     </div>
-                                    <!-- /.card -->
-                                    <!-- /.card -->
+                                    <div class="card card-secondary">
+                                        <div class="card-body">
+                                            <div class="row form-group">
+                                                <div class="col-lg-12 col-md-12">
+                                                    <p><b> Select app languages</b></p>
+                                                    @php $selected_lang = explode(",", $settings['app_locale']) @endphp
 
+                                                    @foreach (\App\Utils\Constants::LANGUAGES as $key=>$language )
+                                                        <input type="checkbox" {{ in_array($key, $selected_lang) ? 'checked' : ''}} value="{{ $key }}" name="app_locale[]" id="lang_{{$key}}">
+                                                        <label class="form-label" for="lang_{{$key}}">{{ $language['name'] }}</label></br>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- /.card-body -->
+                                    </div>
                                 </div>
                             </div>
                         </div>

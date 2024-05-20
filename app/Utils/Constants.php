@@ -43,10 +43,11 @@ class Constants
     const ROLE_ADMIN = "admin";
     const ROLES = [Constants::ROLE_USER, Constants::ROLE_ADMIN];
     const LANGUAGES = [
-          'en'=>'English',
-          'fr'=>'French',
-          'nl'=>'Netherlands'
-    ]; 
+          'en'=> ['name' => 'English', 'locale' => 'en'],
+          'fr'=> ['name' => 'Français', 'locale' => 'fr'],
+          'nl'=> ['name' => 'Netherlands', 'locale' => 'nl'],
+          'de'=> ['name' => 'German', 'locale' => 'de']
+    ];
     const LANGUAGES_SELECT = "locale";
 
    
