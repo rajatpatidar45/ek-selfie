@@ -688,3 +688,6 @@ i.fa.fa-close {
     height: 80vh;
     width: 100% !important;
 }
+.video-preview-ifrem video{
+    min-width: 100% !important;
+}
