@@ -93,6 +93,7 @@ const ChooseFilter = ({
 									className="player-img"
 									effect="blur"
 									alt=""
+									onError={e => e.target.src="/images/user_placeholder.png"}								
 								/>
 								<CheckPlayer />
 								<div className="head-div">
