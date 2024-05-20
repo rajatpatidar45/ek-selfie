@@ -32,7 +32,7 @@ const Page = ({
 	const [medias, setMedias] = useState<Media[]>([])
 	const [selectedMedia, setSelectedMedia] = useState<Media | null>()
 
-	const [maxListheight, setMaxListHeight] = useState('68vh')
+	const [maxListheight, setMaxListHeight] = useState('0px')
 
 	const cameraType = localStorage.getItem(Locals.CAMERA_TYPE);
 	const [selectedCameraType, setCameraType] = useState(cameraType ?? 'portrait');
@@ -188,7 +188,7 @@ const Page = ({
 						</div>
 					}					
 
-					{(isLoading || isLoadingMedia ) ? Loading
+					{(isLoading || isLoadingMedia || (maxListheight === '0px') ) ? Loading
 					:
 						<div className="players-section">
 
