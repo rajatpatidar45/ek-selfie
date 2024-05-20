@@ -124,9 +124,9 @@
         <div class="modal fade" id="videoPreviewModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-dialog-lg">
               <div class="modal-content">
-                <div class="modal-body">
-                  <iframe class="video-preview-ifrem" width="420" height="345" src=''>
-                  </iframe>
+                <div class="modal-body" style="background: #000">
+                  <video class="video-preview-ifrem" autoplay controls muted src=''>
+                  </video>
                 </div>
               </div>
             </div>
@@ -157,11 +157,11 @@
 
             $('body').on('click','.videoPreview', function(e){
                 const url = $(this).attr('data-asset');
-                $('#videoPreviewModal iframe').attr('src', url);
+                $('#videoPreviewModal video').attr('src', url);
                 $('#videoPreviewModal').modal('show');
             })
             $("#videoPreviewModal").on('hidden.bs.modal', function (e) {
-                $("#videoPreviewModal iframe").attr("src", "");
+                $("#videoPreviewModal video").attr("src", "");
             });    
 
             $('body').on('change','select[name="camera_type"]', function(e){
