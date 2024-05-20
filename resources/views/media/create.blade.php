@@ -64,7 +64,7 @@
                     <span class="error invalid-feedback">@error('players') {{ $message }} @enderror</span>
                 </div>
 
-                @php $languages = ['en', 'fr', 'nl'] @endphp
+                {{-- @php $languages = ['en', 'fr', 'nl'] @endphp --}}
                 <div class="col-2 text-center m-auto form-group">
                     <label> Video  language</label>
                     <select class="form-select" name="asset_locale" id="">
@@ -75,19 +75,19 @@
                 </div>
                 <div class="col-5 text-center m-auto form-group asset_media">
                     <div class="@error('asset.{{$lang}}.webm') is-invalid @enderror">
-                        <label class="" for="asset_{{ $lang }}">
+                        <label class="" for="asset_webm">
                             Webm Video for Android
                         </label>
-                        <input type="file" class="form-control" name="asset" accept="video/webm" id="asset_{{ $lang }}" required/>
+                        <input type="file" class="form-control" name="asset" accept="video/webm" id="asset_webm" required/>
                         <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
                     </div>
                 </div>
                 <div class="col-5 text-center m-auto form-group asset_media_ios">
                     <div class="@error('asset.{{$lang}}.mp4') is-invalid @enderror">
-                        <label class="" for="asset_ios_{{ $lang }}">
+                        <label class="" for="asset_ios">
                             mp4 Video for IOS
                         </label>
-                        <input type="file" class="form-control" name="asset_ios" accept="video/mp4" id="asset_ios_{{ $lang }}" required/>
+                        <input type="file" class="form-control" name="asset_ios" accept="video/mp4" id="asset_ios" required/>
                         <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
                     </div>
                 </div>

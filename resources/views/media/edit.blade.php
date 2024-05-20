@@ -63,7 +63,6 @@
                 </div>
 
                 @php
-                    $languages = ['en', 'fr', 'nl'];
                     $lang_keys = array_keys($media_assets);
                     $lang = $lang_keys[0]
                 @endphp

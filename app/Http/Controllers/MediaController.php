@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MediaStoreRequest;
 use App\Http\Requests\MediaUpdateRequest;
+use App\Models\AppSettings;
 use App\Models\Artist;
 use App\Models\Media;
 use App\Models\MediaAsset;
@@ -39,6 +40,10 @@ class MediaController extends Controller
     public function createAction(){
         $response['teams'] = Team::all();
         $response['artists'] = Artist::all();
+        $languages = AppSettings::where(['key' => 'app_locale'])->first();
+        $languages = explode(',', $languages->value);
+        $response['languages'] = $languages;
+
         return view('media.create', $response);
     }
    
@@ -102,6 +107,10 @@ class MediaController extends Controller
         }
 
         $response['media_assets'] = $mediaAssetsMapped;
+        $languages = AppSettings::where(['key' => 'app_locale'])->first();
+        $languages = explode(',', $languages->value);
+        $response['languages'] = $languages;
+
         return view('media.edit', $response);
     }
 
