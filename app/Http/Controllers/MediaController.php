@@ -180,7 +180,9 @@ class MediaController extends Controller
     }
 
     public function getApiMedias(Request $request){
-        $query = Media::with('players');
+        $query = Media::with('players')->whereHas('media_assets', function ($q) use ($request){
+            return $q->where('locale', $request->locale);
+        }, '>', 0);
         
         if(!empty($request->camera_type)){
             $query->where('camera_type', $request->camera_type);
