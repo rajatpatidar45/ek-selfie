@@ -14,6 +14,7 @@ import { FilterState } from '../redux/slices/FilterSlice';
 import { Filter } from '../interface/FilterServiceInterface';
 import { Utils } from '../utils/Utils';
 import { useWindowSize } from '../hooks/useWidnowSize';
+import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 const ChooseFilter = ({
 	filterState,
@@ -86,15 +87,13 @@ const ChooseFilter = ({
 									}
 								}}
 							>
-								<img
+								<LazyLoadImage
 									src={Utils.getImagePath(selectedFilter?.id == a?.id ? (a.background_thumbnail ?? a.thumbnail) : a.thumbnail)}
+									placeholderSrc={'/images/user_placeholder.png'}
+									className="player-img"
+									effect="blur"
 									alt=""
-									className={`player-img`}
-									onError={(e) => {
-										e.target.src = '/images/user_placeholder.png'
-									}}
 								/>
-
 								<CheckPlayer />
 								<div className="head-div">
 									<p className="player-head">{ a.name }</p>
