@@ -688,6 +688,11 @@ i.fa.fa-close {
     height: 80vh;
     width: 100% !important;
 }
-.video-preview-ifrem video{
-    min-width: 100% !important;
+iframe video{
+    min-width: 0 !important;
+    width: 100% !important;
 }
+
+/* .video-preview-ifrem video{
+    min-width: 100% !important;
+} */
