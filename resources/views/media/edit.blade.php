@@ -86,8 +86,11 @@
                         <input type="file" class="form-control @error('asset.{{$lang}}.webm') is-invalid @enderror" value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}" name="asset[{{ $lang }}][webm]" accept="video/webm" id="asset_{{ $lang }}" />
                        
                         @if(!empty($media_assets[$lang]['asset_webm']))
-                            <span class="m-0 videoPreview" data-asset="{{ url($media_assets[$lang]['asset_webm']) }}">
-                                {{  str_replace( "/storage/medias/", " ",$media_assets[$lang]['asset_webm'] ?? '') }}
+                            <span class="mt-2">
+                                {{  str_replace( "/storage/medias/", " ",$media_assets[$lang]['asset_webm'] ?? '') }} 
+                                <button type="button" class="btn btn-info btn-sm videoPreview" data-asset="{{ url($media_assets[$lang]['asset_webm']) }}">
+                                    <i class="fa fa-eye"></i>
+                                </button>
                             </span>
                         @endif
                         <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
@@ -100,8 +103,11 @@
                         <input type="file" class="form-control @error('asset.{{$lang}}.mp4') is-invalid @enderror" value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}" name="asset[{{ $lang }}][mp4]" accept="video/mp4" id="asset_ios_{{ $lang }}" />
                         
                         @if(!empty($media_assets[$lang]['asset_webm']))
-                            <span class="m-0 videoPreview" data-asset="{{ url($media_assets[$lang]['asset_mp4']) }}">
-                                {{ str_replace("/storage/medias/", " ",$media_assets[$lang]['asset_mp4'] ?? '') }}
+                            <span class="mt-2">
+                                {{ str_replace("/storage/medias/", " ",$media_assets[$lang]['asset_mp4'] ?? '') }} 
+                                <button type="button" class="btn btn-info btn-sm videoPreview" data-asset="{{ url($media_assets[$lang]['asset_mp4']) }}">
+                                    <i class="fa fa-eye"></i>
+                                </button>
                             </span>
                         @endif
                         <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
