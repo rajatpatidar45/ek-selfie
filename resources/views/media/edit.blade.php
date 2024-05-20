@@ -124,7 +124,7 @@
         <div class="modal fade" id="videoPreviewModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-dialog-lg">
               <div class="modal-content">
-                <div class="modal-body" style="background: #000">
+                <div class="modal-body preview-video-wapper">
                   <video class="video-preview-ifrem" autoplay controls muted src=''>
                   </video>
                 </div>

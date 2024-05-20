@@ -688,3 +688,6 @@ i.fa.fa-close {
     height: 80vh;
     width: 100% !important;
 }
+.preview-video-wapper{
+    background: var(--secondary-color);
+}
