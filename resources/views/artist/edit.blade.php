@@ -223,7 +223,7 @@ label.mb-2.mt-2.facingmode{
             html+= '<label class="mb-2 mt-2 facingmode">Language</label>'; 
             html+= '<select class="form-control facingmode m-auto" name="{{ \App\Utils\Constants::LANGUAGES_SELECT }}[]">'
             html+= '@foreach (\App\Utils\Constants::LANGUAGES as $key=>$language )'
-            html+= '<option value="{{$key}}">{{$language}}</option>'
+            html+= '<option value="{{$key}}">{{$language["name"]}}</option>'
             html+= '@endforeach'
             html+= '</select>'
             html+= '</div></div></div>'
