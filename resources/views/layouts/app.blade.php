@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" />
 
     @vite(['resources/css/app.css'])
-    <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v=17052024') }}" />
+    <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v=20052024') }}" />
 </head>
 
 <body class="hold-transition sidebar-mini layout-fixed layout-footer-fixed">
