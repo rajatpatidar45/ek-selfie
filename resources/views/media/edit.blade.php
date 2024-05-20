@@ -64,7 +64,7 @@
 
                 @php
                     $lang_keys = array_keys($media_assets);
-                    $lang = $lang_keys[0]
+                    $lang = $lang_keys[0] ?? 'en'
                 @endphp
 
                 <div class="col-2 text-center form-group">
