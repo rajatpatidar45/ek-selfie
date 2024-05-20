@@ -41,7 +41,7 @@ class MediaController extends Controller
         $response['teams'] = Team::all();
         $response['artists'] = Artist::all();
         $languages = AppSettings::where(['key' => 'app_locale'])->first();
-        $languages = explode(',', $languages->value);
+        $languages = explode(',', $languages->value) ?? '';
         $response['languages'] = $languages;
 
         return view('media.create', $response);
@@ -108,7 +108,7 @@ class MediaController extends Controller
 
         $response['media_assets'] = $mediaAssetsMapped;
         $languages = AppSettings::where(['key' => 'app_locale'])->first();
-        $languages = explode(',', $languages->value);
+        $languages = explode(',', $languages->value) ?? '';
         $response['languages'] = $languages;
 
         return view('media.edit', $response);
