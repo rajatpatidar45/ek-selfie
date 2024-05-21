@@ -72,8 +72,9 @@ class ArtistController extends Controller
        
         if($request->hasFile('thumbnail')){
             $data['thumbnail'] = $this->_imageUploadService->uploadFile($request->file('thumbnail'), 'public/artists/thumbnail')->getPath();
+        }else{
+            $data['thumbnail'] = '/images/user_placeholder.png';
         }
-        $data['thumbnail'] = '/images/user_placeholder.png';
 
         if($request->hasFile('background_thumbnail')){
             $data['background_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('background_thumbnail'), 'public/artists/thumbnail')->getPath();
