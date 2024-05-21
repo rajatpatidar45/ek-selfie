@@ -45,7 +45,7 @@ class Constants
     const LANGUAGES = [
           'en'=> ['name' => 'English', 'locale' => 'en'],
           'fr'=> ['name' => 'Français', 'locale' => 'fr'],
-          'nl'=> ['name' => 'Netherlands', 'locale' => 'nl'],
+          'nl'=> ['name' => 'Nederlands', 'locale' => 'nl'],
           'de'=> ['name' => 'German', 'locale' => 'de']
     ];
     const LANGUAGES_SELECT = "locale";

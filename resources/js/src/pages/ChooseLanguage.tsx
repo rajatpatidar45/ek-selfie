@@ -32,17 +32,16 @@ const ChooseLanguage = () => {
             <div className="container">
                 <LogoHeader />
                 <div className="content-div text-center">
-                    <h3 className="heading after-line">
-                        {t('language.title', {lng: 'nl' })}
-                    </h3>
-                    <h3 className="heading text-align-center">
-                        {t('language.title', {lng: 'fr' })}
-                    </h3>
+                    {appSettings?.languages?.map(language => {
+                        return <h3 className="heading after-line">
+                            {t('language.title', {lng: language?.locale ?? 'en' })}
+                        </h3>
+                    })}
                 </div>
                 <div className="proximus-btn-section">
                     {appSettings?.languages?.map(language => {
                         return <button type="button"
-                            onClick={() => HandlePressOnLanguage(language?.locale)}
+                            onClick={() => HandlePressOnLanguage(language?.locale ?? 'en')}
                             className="main-btn width-btn secondary-btn"
                         >
                             {language?.name}

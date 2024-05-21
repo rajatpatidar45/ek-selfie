@@ -220,6 +220,9 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
       <Modal centered show={showNewsletterModal} onHide={() => setShowNewletterModal(false)}>
         <Modal.Body>
           {t('general.newsletter_content')}
+          <br />
+          <br />
+          {t('general.if_not_accept_newsletter')}          
 
           <div className="text-center mt-3">
             <a style={{textDecoration: 'underline'}} href="#" onClick={(e) => {
