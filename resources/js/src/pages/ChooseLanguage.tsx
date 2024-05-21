@@ -32,8 +32,8 @@ const ChooseLanguage = () => {
             <div className="container">
                 <LogoHeader />
                 <div className="content-div text-center">
-                    {appSettings?.languages?.map(language => {
-                        return <h3 className="heading after-line">
+                    {appSettings?.languages?.map((language, index) => {
+                        return <h3 className={`heading ${appSettings?.languages?.length !== (index + 1) ? 'after-line': ''}`}>
                             {t('language.title', {lng: language?.locale ?? 'en' })}
                         </h3>
                     })}
