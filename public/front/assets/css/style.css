@@ -175,6 +175,10 @@ a:hover {
         bottom: 30px;
     }
 
+    .filters-page .check-player{
+        bottom: 30% !important;
+    }
+
     .content-div {
         padding: 25px 0;
         margin: 10px 0;
