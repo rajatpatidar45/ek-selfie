@@ -230,7 +230,11 @@ const LiveViewVideoPage = () => {
 						capture(() => { }, () => { })
 					}
 				}}
-                   preload="auto">
+                preload="auto"
+				onLoadedData={() => {
+                    console.log('Data is loaded!')
+                }}
+			>
 
 				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
 				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} /> }
