@@ -111,7 +111,7 @@ class FilterController extends Controller
     }
 
     public function getApiFilters(Request $request){
-        $filters = Filter::all();
+        $filters = Filter::where('active', 1)->get();
         return response()->json($filters);
     }
 }
