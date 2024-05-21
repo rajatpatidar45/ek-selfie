@@ -42,7 +42,7 @@
   },
   "registration": {
     "loading" : "Bezig met laden...",
-    "title": "Vul je gegevens in en Ontvang je foto per mail en whatsapp",
+    "title": "Registreer voor een unieke beleving en ontvang je foto via mail en whatsapp",
     "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab atque cupiditate",
     "fields_name_label": "Naam",
     "fields_name_placeholder": "Naam",
@@ -90,7 +90,8 @@
   "general" : {
     "more_info" : "Meer informatie",
     "close" : "sluiten",
-    "newsletter_content" : "Als verwerkingsverantwoordelijke mag Proximus mijn persoonsgegevens (de gegevens in dit formulier en de context waarin ze werden verzameld) opslaan in zijn bestanden met de bedoeling de communicatie te personaliseren op basis van mijn interesses (die worden afgeleid uit de evenementen en de wedstrijden waaraan ik heb deelgenomen) en telefonisch en via digitale kanalen (e-mail en/of sms) contact met me opnemen. Ik weet dat ik het recht heb om mijn toestemming op elk moment in te trekken en dat mijn gegevens worden verwerkt in overeenstemming met het privacybeleid van Proximus, dat mij informeert over hoe ik mijn privacyinstellingen kan aanpassen en hoe ik mijn toestemming kan intrekken. Ziek ook het privacybeleid van Scarlet",
+    "newsletter_content" : "Als verwerkingsverantwoordelijke mag Proximus mijn persoonsgegevens (de gegevens in dit formulier en de context waarin ze werden verzameld) opslaan in zijn bestanden met de bedoeling de communicatie te personaliseren op basis van mijn interesses (die worden afgeleid uit de evenementen en de wedstrijden waaraan ik heb deelgenomen) en telefonisch en via digitale kanalen (e-mail en/of sms) contact met me opnemen. Ik weet dat ik het recht heb om mijn toestemming op elk moment in te trekken en dat mijn gegevens worden verwerkt in overeenstemming met het privacybeleid van Proximus, dat mij informeert over hoe ik mijn privacyinstellingen kan aanpassen en hoe ik mijn toestemming kan intrekken. Ziek ook het privacybeleid van Scarlet.",
+    "if_not_accept_newsletter" : "Indien ik geen toestemming geef worden mijn gegevens niet langer dan één maand bewaard en uitsluitend gebruikt om mijn foto opnieuw naar mij te versturen indien er iets misgelopen is bij de eerste verzending.",
     "satisfied" : "Tevreden?",
     "yes" : "Ja",
     "no_retry" : "Nee (herneem)"

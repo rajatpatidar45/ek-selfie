@@ -42,7 +42,7 @@
   },
   "registration": {
     "loading" : "Chargement...",
-    "title": "Entrez vos coordonnées et recevez votre photo par email et WhatsApp",
+    "title": "Inscrivez-vous pour une expérience unique et recevez votre photo via mail et whatsapp",
     "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab atque cupiditate",
     "fields_name_label": "Nom",
     "fields_name_placeholder": "Nom",
@@ -90,7 +90,8 @@
   "general" : {
     "more_info" : "Plus d'informations",
     "close" : "fermer",
-    "newsletter_content" : "En tant que responsable du traitement, Proximus peut stocker mes données personnelles (les données contenues dans ce formulaire et le contexte dans lequel elles ont été collectées) dans ses fichiers dans le but de personnaliser les communications en fonction de mes intérêts (dérivés des événements et compétitions auxquels j'ai participé). participé ) et contactez-moi par téléphone et via les canaux numériques (e-mail et/ou SMS). Je sais que j'ai le droit de retirer mon consentement à tout moment et que mes données seront traitées conformément à la politique de confidentialité de Proximus, qui m'informe sur la manière d'ajuster mes paramètres de confidentialité et de retirer mon consentement. Voir aussi la politique de confidentialité de Scarlet",
+    "newsletter_content" : "En tant que responsable du traitement, Proximus peut stocker mes données personnelles (les données contenues dans ce formulaire et le contexte dans lequel elles ont été collectées) dans ses fichiers dans le but de personnaliser les communications en fonction de mes intérêts (dérivés des événements et compétitions auxquels j'ai participé). participé ) et contactez-moi par téléphone et via les canaux numériques (e-mail et/ou SMS). Je sais que j'ai le droit de retirer mon consentement à tout moment et que mes données seront traitées conformément à la politique de confidentialité de Proximus, qui m'informe sur la manière d'ajuster mes paramètres de confidentialité et de retirer mon consentement. Voir aussi la politique de confidentialité de Scarlet.",
+    "if_not_accept_newsletter" : "Si je ne donne pas mon consentement, mes données ne seront pas conservées plus d'un mois et ne seront utilisées que pour me renvoyer ma photo en cas de problème lors de l'envoi initial.",
     "satisfied" : "Satisfait?",
     "yes" : "Oui",
     "no_retry" : "Non (reprise)"
