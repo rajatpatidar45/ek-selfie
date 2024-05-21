@@ -47,13 +47,17 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
             handleSelection("", true)
         }else if(teamState?.teams?.length === 1){
             handleSelection(teamState?.teams[0]?.id, true)
+            localStorage.setItem(Locals.TEAM_NAME, teamState?.teams[0]?.name)
         }
     }, [teamState.teams])
 
     const renderTeams = teamState.teams?.map((team, team_index) => {
         return (
             <div className="cate-div" key={`team_${team.id}`}>
-                <a onClick={() => handleSelection(team?.id?.toString() ?? '')} className="cate-img">
+                <a onClick={() => {
+                    handleSelection(team?.id?.toString() ?? '')
+                    localStorage.setItem(Locals.TEAM_NAME, team?.name)
+                }} className="cate-img">
                     <LazyLoadImage 
                         src={team.thumbnail ? Utils.getImagePath(team.thumbnail) : '/images/user_placeholder.png'}
                         alt={team.name ?? ''}
@@ -61,7 +65,10 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
                         effect={'blur'}
                     />
                 </a>
-                <button type='button' onClick={() => handleSelection(team?.id?.toString() ?? '')} className="main-btn secondary-btn">
+                <button type='button' onClick={() => {
+                    handleSelection(team?.id?.toString() ?? '')
+                    localStorage.setItem(Locals.TEAM_NAME, team?.name)
+                }} className="main-btn secondary-btn">
                     {team.name}
                 </button>
             </div>

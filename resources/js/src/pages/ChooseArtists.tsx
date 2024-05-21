@@ -40,6 +40,9 @@ const Page = ({
 	const handType = localStorage.getItem(Locals.HAND_TYPE);
 	const [selectedHandType, setHandType] = useState(handType ?? 'left');
 
+	const teamName = localStorage.getItem(Locals.TEAM_NAME);
+	const [selectedTeamName, setTeamname] = useState(teamName ? teamName.replace(" ", "_").toLowerCase() : 'red_devils');
+
 	useEffect(() => {
 		setLoading(artistState?.loading ?? false)
 	}, [artistState])
@@ -156,12 +159,12 @@ const Page = ({
 			<span className="tshirt" key={`tshirt_${number}`}>
 				{selectedArtists[number] ? 
 					<LazyLoadImage 
-						src={selectedArtists[number].tshirt_thumbnail ?? '/front/assets/img/shirt_placeholder.png'}
+						src={selectedArtists[number].tshirt_thumbnail ?? '/front/assets/img/'+selectedTeamName+'_placeholder.png'}
 						//className="player-img selected"
 						effect="blur"
 					/>
 					:
-					<img src="/front/assets/img/shirt_placeholder.png" alt="" />
+					<img src={`/front/assets/img/${selectedTeamName}_placeholder.png`} alt="" />
 				}
 			</span>
 		)

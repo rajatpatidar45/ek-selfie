@@ -101,7 +101,7 @@
                         </label>
                         <input type="file" class="form-control @error('asset.{{$lang}}.mp4') is-invalid @enderror" value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}" name="asset[{{ $lang }}][mp4]" accept="video/mp4" id="asset_ios_{{ $lang }}" />
                         
-                        @if(!empty($media_assets[$lang]['asset_webm']))
+                        @if(!empty($media_assets[$lang]['asset_mp4']))
                             <span class="mt-2">
                                 {{ str_replace("/storage/medias/", " ",$media_assets[$lang]['asset_mp4'] ?? '') }} 
                                 <button type="button" class="btn btn-info btn-sm videoPreview" data-asset="{{ url($media_assets[$lang]['asset_mp4']) }}">

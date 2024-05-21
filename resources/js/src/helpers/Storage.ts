@@ -2,6 +2,7 @@ export enum Locals {
   ARTIST = 'Artist',
   FUN_FACTOR = 'FunFactor',
   TEAM_ID = 'TeamId',
+  TEAM_NAME = 'TeamName',
   CAMERA_TYPE ='CameraType',
   HAND_TYPE ='HandType',
   REGISTRATION_DATA ='RegistrationData',
