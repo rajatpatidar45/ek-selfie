@@ -17,6 +17,8 @@
                         <tr>
                             <th width="30px">ID</th>
                             <th>Thumbnail</th>
+                            <th>Background Thumbnail</th>
+                            <th>Tshirt Thumbnail</th>
                             <th>Name</th>
                             <th>Team</th>
                             <th width="100px">Action</th>
@@ -43,6 +45,14 @@
                     {
                         data: 'thumbnail',
                         name: 'thumbnail'
+                    },
+                    {
+                        data: 'background_thumbnail',
+                        name: 'Background thumbnail'
+                    },
+                    {
+                        data: 'tshirt_thumbnail',
+                        name: 'tshirt thumbnail'
                     },
                     {
                         data: 'name',

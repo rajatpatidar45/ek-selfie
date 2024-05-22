@@ -30,7 +30,7 @@ class ArtistController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Artist::latest()->select('id','name', 'thumbnail','team_id')->get();
+            $data = Artist::latest()->select('id','name', 'thumbnail','team_id','background_thumbnail','tshirt_thumbnail')->get();
             
             return Datatables::of($data)->addIndexColumn()
                 ->addColumn('action', function($row){
@@ -42,7 +42,13 @@ class ArtistController extends Controller
                     return $btn;
                 })
                 ->addColumn('thumbnail', function ($row){
-                    return "<a data-fancybox=gallery href=$row->thumbnail><img width='50' height='50' src=$row->thumbnail /></a>";
+                    return "<a data-fancybox='gallery' href='".$row->thumbnail."'><img width='50' height='50' src='".$row->thumbnail."' onError='this.src=`/images/user_placeholder.png`' /></a>";
+                })
+                ->addColumn('background_thumbnail', function ($row){
+                    return "<a data-fancybox='gallery' href='".$row->background_thumbnail."'><img width='50' height='50' src='".$row->background_thumbnail."' onError='this.src=`/images/user_placeholder.png`' /></a>";
+                })
+                ->addColumn('tshirt_thumbnail', function ($row){
+                    return "<a data-fancybox='gallery' href='".$row->tshirt_thumbnail."'><img width='50' height='50' src='".$row->tshirt_thumbnail."' onError='this.src=`/images/user_placeholder.png`' /></a>";
                 })
                 ->addColumn('asset', function ($row){
                     return ArtistAsset::where('artist_id',$row->id)->count();
@@ -51,7 +57,7 @@ class ArtistController extends Controller
                     return $row->team ? $row->team->name : '';
                 })
                 
-                ->rawColumns(['thumbnail','team','action', 'assest'])
+                ->rawColumns(['thumbnail','background_thumbnail','tshirt_thumbnail','team','action', 'assest'])
                 ->make(true);
         }
 
