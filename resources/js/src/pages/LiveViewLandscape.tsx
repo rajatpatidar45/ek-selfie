@@ -50,6 +50,7 @@ const LiveViewLandscape = () => {
 	// handleRoute({ getSelectedArtist })
 
 	const selectedRef = useRef<HTMLVideoElement>(null)
+	const staticRef = useRef<HTMLImageElement>(null)
 	
 	const { t } 			= useTranslation();
 	const navigate 			= useNavigate()
@@ -140,7 +141,7 @@ const LiveViewLandscape = () => {
 
 		try{
 			const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
-			const resizedSelectedImage = await resizeImage(selectedRef!.current!, {
+			const resizedSelectedImage = await resizeImage(staticRef!.current!, {
 				width: originalWidth, //selectedRef!.current!.clientWidth,
 				height: originalWidth * 2 / 3, //selectedRef!.current!.clientHeight,
 				originalWidth,
@@ -219,25 +220,27 @@ const LiveViewLandscape = () => {
 
 	const MainViewLandscape = (
         <>
-		<video width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
-			style={{position: 'absolute', zIndex: 1, left: 0}}
-			ref={selectedRef}
-			// onEnded={() => capture(() => { }, () => { })}
-			onTimeUpdate={(res) => {
-				const currentTime = res.target.currentTime;
-				if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
-					capture(() => { }, () => { })
+			<img src="/front/assets/img/landscape_static.png?v=1" ref={staticRef} style={{zIndex: -1, position: 'absolute', top: 0, left: 0, height: frameHeight, width: frameWidth}}/>
+			<video width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
+				style={{position: 'absolute', zIndex: 1, left: 0}}
+				ref={selectedRef}
+				// onEnded={() => capture(() => { }, () => { })}
+				onTimeUpdate={(res) => {
+					const currentTime = res.target.currentTime;
+					if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
+						capture(() => { }, () => { })
+					}
+				}}
+				preload="auto"
+			>
+				{isIOS ? 
+					<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
+					:
+					<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/h_500,w_750/v1716383888/Selfie-Meunier-Right_In_lq61az.webm`} type={`video/webm`} />
+					//<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
 				}
-			}}
-			preload="auto"
-		>
-			{isIOS ? 
-				<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
-				:
-				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
-			}
-				Your browser does not support the video tag.
-		</video>
+					Your browser does not support the video tag.
+			</video>
 
         {capturedUrl.length > 0 &&
             <div className="captured-img-wrapper">
