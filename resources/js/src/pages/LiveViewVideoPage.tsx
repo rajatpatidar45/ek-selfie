@@ -221,7 +221,7 @@ const LiveViewVideoPage = () => {
 
 	const MainViewPortrait = (
 		<>
-			<img src="/front/assets/img/footer.png" ref={staticRef} />
+			<img src="/front/assets/img/Footer.png" ref={staticRef} />
 			<video width={frameWidth} height={frameHeight} playsInline autoPlay muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
