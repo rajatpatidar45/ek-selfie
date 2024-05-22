@@ -55,6 +55,7 @@ const LiveViewVideoPage = () => {
 	const navigate 			= useNavigate()
 	const { isIOS } 	  	= deviceOsType()
 	const selectedRef 		= useRef<HTMLVideoElement>(null)
+	const staticRef 		= useRef<HTMLImageElement>(null)
 	const { cameraState } 	= useCamera()
 
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize();
@@ -141,7 +142,7 @@ const LiveViewVideoPage = () => {
 
 		try{
 			const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
-			const resizedSelectedImage = await resizeImage(selectedRef!.current!, {
+			const resizedSelectedImage = await resizeImage(staticRef!.current!, {
 				width: originalWidth, //selectedRef!.current!.clientWidth,
 				height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
 				originalWidth,
@@ -220,6 +221,7 @@ const LiveViewVideoPage = () => {
 
 	const MainViewPortrait = (
 		<>
+			<img src="/front/assets/img/footer.png" ref={staticRef} />
 			<video width={frameWidth} height={frameHeight} playsInline autoPlay muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
@@ -237,7 +239,8 @@ const LiveViewVideoPage = () => {
 			>
 
 				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
-				<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} /> }
+				//<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} /> }
+				<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/v1716359366/Doku-NL_mpvzvv.webm`} type={`video/webm`} /> }
 				Your browser does not support the video tag.
 			</video>
 
