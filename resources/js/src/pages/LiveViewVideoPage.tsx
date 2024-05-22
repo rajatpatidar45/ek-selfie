@@ -240,7 +240,7 @@ const LiveViewVideoPage = () => {
 
 				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
 				//<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} /> }
-				<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/v1716359366/Doku-NL_mpvzvv.webm`} type={`video/webm`} /> }
+				<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/w_500,h_750/v1716359366/Doku-NL_mpvzvv.webm`} type={`video/webm`} /> }
 				Your browser does not support the video tag.
 			</video>
 
