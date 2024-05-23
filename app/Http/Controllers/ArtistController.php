@@ -127,7 +127,7 @@ class ArtistController extends Controller
         $data['thumbnail'] = $artist->thumbnail;
         $removable_photos = [];
         if($request->hasFile('thumbnail')){
-            if(!empty($artist->thumbnail)){
+            if(!empty($artist->thumbnail) && ($artist->thumbnail !== '/images/user_placeholder.png')){
                 array_push($removable_photos, $artist->thumbnail);
             }
             $data['thumbnail'] = $this->_imageUploadService->uploadFile($request->file('thumbnail'), 'public/artists/thumbnail')->getPath();
@@ -192,7 +192,7 @@ class ArtistController extends Controller
     }
 
     public function delete(Artist $artist){
-        if(!empty($artist->thumbnail)){
+        if(!empty($artist->thumbnail) && ($artist->thumbnail !== '/images/user_placeholder.png')){
             $this->_imageUploadService->removeFile($artist->thumbnail);
         }
 

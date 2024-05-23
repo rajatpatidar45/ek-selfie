@@ -29,7 +29,7 @@ class TeamController extends Controller
         $validated = $request->validated();
         
         if($request->hasFile('thumbnail')){
-            $validated['thumbnail'] = $this->_imageUploadService->uploadFile($request->file('thumbnail'), 'public/filters/thumbnail')->getPath();
+            $validated['thumbnail'] = $this->_imageUploadService->uploadFile($request->file('thumbnail'), 'public/teams/thumbnail')->getPath();
         }
 
         try{
@@ -51,7 +51,7 @@ class TeamController extends Controller
 
         $validated['thumbnail'] = $team->thumbnail;
         if($request->hasFile('thumbnail')){
-            $validated['thumbnail'] = $this->_imageUploadService->uploadFile($request->file('thumbnail'), 'public/filters/thumbnail')->getPath();
+            $validated['thumbnail'] = $this->_imageUploadService->uploadFile($request->file('thumbnail'), 'public/teams/thumbnail')->getPath();
         }
 
         try{
@@ -71,6 +71,9 @@ class TeamController extends Controller
 
     public function deleteAction(Team $team){
         try{
+            if(!empty($team->thumbnail)){
+                $this->_imageUploadService->removeFile($team->thumbnail);
+            }
             $team->delete();
             return response()->json(['message' => 'Team has been deleted successfully']);
         }catch(Exception $e){
