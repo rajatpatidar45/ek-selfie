@@ -691,3 +691,7 @@ i.fa.fa-close {
 .preview-video-wapper{
     background: var(--secondary-color);
 }
+
+.artist_datatable img{
+    border-radius: 50%;
+}
