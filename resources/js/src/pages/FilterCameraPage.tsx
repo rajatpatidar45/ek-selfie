@@ -35,8 +35,8 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const { height, width, originalHeight, originalWidth, frameWidth,frameHeight } = useWindowSize()
   const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight })
   
-  const [capturedUrl, setCapturedUrl] = useState<string>('')
-  const [selectedMediaType, setMediaType] = useState<string>('photo')
+  const [capturedUrl, setCapturedUrl] = useState<string>('https://res.cloudinary.com/dsbuwa2mo/video/upload/v1716373371/Batshuayi-Doku-Bakayoko-ENG_mp4.mp4')
+  const [selectedMediaType, setMediaType] = useState<string>('video')
   const [isRecording, setRecording] = useState<boolean>(false)
   const [uploadResponse, setUploadResponse] = useState<any>(null)
   const [recordTime, setRecordTime] = useState<number>(10)
