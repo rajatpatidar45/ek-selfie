@@ -27,7 +27,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             const typeArray = blob.type.split("/");
             console.log(typeArray)
             const filename = "captured." + (typeArray[1] ?? 'png')
-            const newFile = new File([blob], filename)
+            const newFile = new File([blob], filename,{ type: typeArray })
             console.info({ data: localStorage.getItem(Locals.REGISTRATION_DATA)})
             const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA));
             console.info(registration_data)
