@@ -51,7 +51,8 @@ class MediaController extends Controller
 
         $data = $request->validated();
         $data['asset_type'] = 'video';
-
+        
+        $data['overlay_image'] = $this->_imageUploadService->uploadFile($request->file('overlay_image'), 'public/media/overlay_image')->getPath();
         $media = Media::create($data);
         if ($media){
             $asset_locales = $request->asset_locale;
@@ -108,40 +109,34 @@ class MediaController extends Controller
 
     /**update media */
     public function updateAction(MediaUpdateRequest $request, Media $media){
-
         $data = $request->validated();
-
         $data['asset_type'] = $media->asset_type ?? 'video';
 
-        $locale = $request->asset_locale;
-        // $asset_lang = (array_keys($request->asset));
-
-        if ($media && $request->asset){
-                
-            $file_data = $request->asset[$locale];
-
-            $match['media_id'] = $media->id;
-            $match['locale']   = $locale;
-            $assetData = $match;
-
-            if(isset($file_data['webm']) and $file_data['webm'] instanceof UploadedFile){
-                $name = $file_data['webm']->getClientOriginalName();
-                $name = str_replace(' ', '_', $name);
-                $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($file_data['webm'], 'public/medias', $name)->getPath();
-            }
-
-            if(isset($file_data['mp4']) and $file_data['mp4'] instanceof UploadedFile){
-                $name = $file_data['mp4']->getClientOriginalName();
-                $name = str_replace(' ', '_', $name);
-                $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($file_data['mp4'], 'public/medias', $name)->getPath();
-            }
-            MediaAsset::UpdateOrCreate($match, $assetData);
+        $data['overlay_image'] = $media->overlay_image;
+        if($request->hasFile('overlay_image')){
+            $data['overlay_image'] = $this->_imageUploadService->uploadFile($request->file('overlay_image'), 'public/media/overlay_image')->getPath();
         }
-       
+        
+        if($media->overlay_image !== $data['overlay_image']){
+            $this->_imageUploadService->removeFile($media->overlay_image);
+        }
+
         $media->update($data);
 
-        $players = $request->players ?? [];
+        if ($media){
+            $asset_locales = $request->asset_locale;
+            $assets_webm = $request->assets_webm;
+            $asset_mp4 = $request->assets_mp4;
+            foreach ($asset_locales as $key => $locale) {
+                $match = ['media_id' => $media->id, 'locale' => $locale];
+                $asset_data = $match;
+                $asset_data['asset_webm']     = $assets_webm[$locale] ?? null;
+                $asset_data['asset_mp4']      = $asset_mp4[$locale] ?? null;
+                MediaAsset::updateOrCreate($match, $asset_data);
+            }
+        }
 
+        $players = $request->players ?? [];
         ModelMeta::where(['model_id' => $media->id, 'model_type' => get_class($media), 'key' => 'players'])->delete();
 
         foreach($players as $key => $player_id){
