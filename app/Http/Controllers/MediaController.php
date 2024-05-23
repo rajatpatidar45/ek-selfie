@@ -117,7 +117,7 @@ class MediaController extends Controller
             $data['overlay_image'] = $this->_imageUploadService->uploadFile($request->file('overlay_image'), 'public/media/overlay_image')->getPath();
         }
         
-        if($media->overlay_image !== $data['overlay_image']){
+        if(!empty($media->overlay_image) && $media->overlay_image !== $data['overlay_image']){
             $this->_imageUploadService->removeFile($media->overlay_image);
         }
 
