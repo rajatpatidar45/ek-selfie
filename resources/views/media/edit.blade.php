@@ -92,23 +92,33 @@
                         <div class="col-2 text-center form-group">
                             <input type="text" name="asset_locale[]" class="form-control" value="{{ $lang  }}" readonly />
                         </div>
-                        <div class="col-5 text-center form-group asset_media" id="asset_{{$lang}}_webm">
+                        <div class="col-5 text-center form-group input-group asset_media" id="asset_{{$lang}}_webm">
                             <input type="text" class="form-control @error('asset.{{$lang}}.webm') is-invalid @enderror"
                                 value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}"
                                 name="assets_webm[{{ $lang }}]"
                                 placeholder="Webm Cloudinary URL for Android"
                                 required
                             />
+                            @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_webm']))
+                                <div class="input-group-text videoPreview" data-asset="{{ $media_assets[$lang]['asset_webm'] }}">
+                                    <i class="fa fa-eye"></i>
+                                </div>
+                            @endif
                             <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
-                        </div>
+                        </div>                        
 
-                        <div class="col-5 text-center form-group asset_media_ios" id="asset_{{$lang}}_mp4">
+                        <div class="col-5 text-center form-group input-group asset_media_ios" id="asset_{{$lang}}_mp4">
                             <input type="text" class="form-control @error('asset.{{$lang}}.mp4') is-invalid @enderror" 
                                 value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}"
                                 name="assets_mp4[{{ $lang }}]"
                                 placeholder="Mp4 Cloudinary URL for IOS" 
                                 required
                             />
+                            @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_mp4']))
+                                <div class="input-group-text videoPreview" data-asset="{{ $media_assets[$lang]['asset_mp4'] }}">
+                                    <i class="fa fa-eye"></i>
+                                </div>
+                            @endif
                             <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
                         </div>
                     </div>
