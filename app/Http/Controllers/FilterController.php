@@ -102,6 +102,14 @@ class FilterController extends Controller
 
     public function deleteAction(Filter $filter){
         try{
+            if(!empty($filter->thumbnail)){
+                $this->_imageUploadService->removeFile($filter->thumbnail);
+            }
+    
+            if(!empty($filter->background_thumbnail)){
+                $this->_imageUploadService->removeFile($filter->background_thumbnail);
+            }
+
             $filter->delete();
             return response()->json(['message' => 'Filter has been deleted successfully']);
         }catch(Exception $e){
