@@ -28,9 +28,17 @@ export class Utils {
     return new Blob([uInt8Array], { type: imageType })
   }
 
-  static getImagePath(path: string | null | undefined): string {
+  static getImagePath(path: string | null | undefined, isIOS: boolean=false): string {
     if (PROFILE == 'mock') {
       return path ?? ''
+    }
+
+    if(path?.startsWith("https://res.cloudinary.com")){
+      var newPath = path;
+      if(!isIOS){
+        newPath = path.replace("video/upload/", 'video/upload/w_500,h_750/');
+      }
+      return newPath
     }
     return IMAGE_STORAGE_PATH + (path ?? '')
   }
