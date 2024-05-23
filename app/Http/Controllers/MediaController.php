@@ -54,24 +54,16 @@ class MediaController extends Controller
 
         $media = Media::create($data);
         if ($media){
-
-            $match['media_id']   = $media->id;
-            $match['locale']     = $request->asset_locale;
-
-            $assetData = $match;
-            if($request->hasFile('asset')){
-
-                $name = $request->file('asset')->getClientOriginalName();
-                $name = str_replace(' ', '_', $name);
-                $assetData['asset_webm'] = $this->_imageUploadService->uploadFile($request->file('asset'), 'public/medias', $name)->getPath();
+            $asset_locales = $request->asset_locale;
+            $assets_webm = $request->assets_webm;
+            $asset_mp4 = $request->assets_mp4;
+            foreach ($asset_locales as $key => $locale) {
+                $data['media_id']   = $media->id;
+                $data['locale']         = $locale;
+                $data['asset_webm']     = $assets_webm[$locale] ?? null;
+                $data['asset_mp4']      = $asset_mp4[$locale] ?? null;
+                MediaAsset::create($data);
             }
-            if($request->hasFile('asset_ios')){
-
-                $name_mp4 = $request->file('asset_ios')->getClientOriginalName();
-                $name_mp4 = str_replace(' ', '_', $name_mp4);
-                $assetData['asset_mp4'] = $this->_imageUploadService->uploadFile($request->file('asset_ios'), 'public/medias', $name_mp4)->getPath();
-            }
-            MediaAsset::UpdateOrCreate($match, $assetData);
         }
         
         $players = $request->players ?? [];

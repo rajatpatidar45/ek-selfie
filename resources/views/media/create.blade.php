@@ -64,33 +64,35 @@
                     <span class="error invalid-feedback">@error('players') {{ $message }} @enderror</span>
                 </div>
 
-                {{-- @php $languages = ['en', 'fr', 'nl'] @endphp --}}
-                <div class="col-2 text-center m-auto form-group">
+                <div class="col-2 form-group text-center">
                     <label> Video  language</label>
-                    <select class="form-select" name="asset_locale" id="">
-                        @foreach ($languages as $lang)
-                            <option value="{{ $lang }}">{{ $lang }}</option>
-                        @endforeach
-                    </select>
                 </div>
-                <div class="col-5 text-center m-auto form-group asset_media">
-                    <div class="@error('asset.{{$lang}}.webm') is-invalid @enderror">
-                        <label class="" for="asset_webm">
-                            Webm Video for Android
-                        </label>
-                        <input type="file" class="form-control" name="asset" accept="video/webm" id="asset_webm" required/>
-                        <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
+                <div class="col-5 form-group text-center">
+                    <label> Webm Video for Android</label>
+                </div>
+                <div class="col-5 form-group text-center">
+                    <label> Mp4 Video for IOS</label>
+                </div>
+
+                @foreach ($languages as $lang)
+                    <div class="row mb-3">
+                        <div class="col-2 text-center form-group">
+                            <input type="text" name="asset_locale[]" class="form-control" value="{{ $lang  }}" readonly />
+                        </div>
+                        <div class="col-5 text-center mb-3 form-group asset_media">
+                            <div class="@error('asset.{{$lang}}.webm') is-invalid @enderror">
+                                <input type="text" class="form-control" name="assets_webm[{{$lang}}]" placeholder="Webm Cloudinary URL for Android" />
+                                <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
+                            </div>
+                        </div>
+                        <div class="col-5 text-center mb-0 form-group asset_media_ios">
+                            <div class="@error('asset.{{$lang}}.mp4') is-invalid @enderror">
+                                <input type="text" class="form-control" name="assets_mp4[{{$lang}}]" placeholder="Mp4 Cloudinary URL for IOS" />
+                                <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div class="col-5 text-center m-auto form-group asset_media_ios">
-                    <div class="@error('asset.{{$lang}}.mp4') is-invalid @enderror">
-                        <label class="" for="asset_ios">
-                            mp4 Video for IOS
-                        </label>
-                        <input type="file" class="form-control" name="asset_ios" accept="video/mp4" id="asset_ios" required/>
-                        <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
-                    </div>
-                </div>
+                @endforeach
                 <div class="form-group text-center mt-3">
                     <button type="submit" class="btn main-btn">
                         <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
