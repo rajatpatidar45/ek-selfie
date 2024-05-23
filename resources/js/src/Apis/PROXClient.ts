@@ -183,7 +183,6 @@ export class CloudinaryClient {
       data.append("folder", folder)
       data.append("resource_type", "raw")
 
-      console.log(file);
       const action = file.type.includes("video") ? "video" : "image";
       let url = `/${action}/upload`;
 
