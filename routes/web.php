@@ -44,7 +44,7 @@ Route::group(['prefix' => 'admin','middleware' => ['auth']], function() {
     Route::get('/artist/{artist}', [ArtistController::class, 'view'])->name('artist.view');
     Route::get('/artist/{artist}/edit', [ArtistController::class, 'edit'])->name('artist.edit');
     Route::post('/artist/{artist_id}/update', [ArtistController::class, 'update'])->name('artist.update');
-    Route::get('/artist/{artist_id}/delete', [ArtistController::class, 'delete'])->name('artist.delete');
+    Route::get('/artist/{artist}/delete', [ArtistController::class, 'delete'])->name('artist.delete');
 
     /**************** Filters routes ********************/
     Route::group(['prefix' => 'filters'], function() {

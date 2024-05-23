@@ -9,10 +9,7 @@ use App\Models\ArtistAsset;
 use App\Models\Team;
 use App\Services\ImageUploadService;
 use App\Utils\Constants;
-use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\URL;
 use Yajra\DataTables\Facades\DataTables;
 
 class ArtistController extends Controller
@@ -83,11 +80,11 @@ class ArtistController extends Controller
         }
 
         if($request->hasFile('background_thumbnail')){
-            $data['background_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('background_thumbnail'), 'public/artists/thumbnail')->getPath();
+            $data['background_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('background_thumbnail'), 'public/artists/background_thumbnail')->getPath();
         }
 
         if($request->hasFile('tshirt_thumbnail')){
-            $data['tshirt_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('tshirt_thumbnail'), 'public/artists/thumbnail')->getPath();
+            $data['tshirt_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('tshirt_thumbnail'), 'public/artists/tshirt_thumbnail')->getPath();
         }
         
         $artist = Artist::create($data);
@@ -141,7 +138,7 @@ class ArtistController extends Controller
             if(!empty($artist->background_thumbnail)){
                 array_push($removable_photos, $artist->background_thumbnail);
             }
-            $data['background_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('background_thumbnail'), 'public/artists/thumbnail')->getPath();
+            $data['background_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('background_thumbnail'), 'public/artists/background_thumbnail')->getPath();
         }
 
         $data['tshirt_thumbnail'] = $artist->tshirt_thumbnail;
@@ -150,7 +147,7 @@ class ArtistController extends Controller
                 array_push($removable_photos, $artist->tshirt_thumbnail);
             }
 
-            $data['tshirt_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('tshirt_thumbnail'), 'public/artists/thumbnail')->getPath();
+            $data['tshirt_thumbnail'] = $this->_imageUploadService->uploadFile($request->file('tshirt_thumbnail'), 'public/artists/tshirt_thumbnail')->getPath();
         }
        
         // $artist_assest = $request->file(Constants::ARTIST_IMAGES);
@@ -163,9 +160,7 @@ class ArtistController extends Controller
         
         if(count($removable_photos) > 0){
             foreach ($removable_photos as $key => $photo_path) {
-                if(File::exists(public_path($photo_path))){
-                    File::delete(public_path($photo_path));
-                }
+                $this->_imageUploadService->removeFile($photo_path);
             }
         }
            
@@ -196,8 +191,21 @@ class ArtistController extends Controller
         return redirect()->route('artists.index')->with('success',"Artist updated successfully!");
     }
 
-    public function delete(Artist $artist_id){
-        $artist_id->delete();
+    public function delete(Artist $artist){
+        if(!empty($artist->thumbnail)){
+            $this->_imageUploadService->removeFile($artist->thumbnail);
+        }
+
+        if(!empty($artist->background_thumbnail)){
+            $this->_imageUploadService->removeFile($artist->background_thumbnail);
+        }
+
+        if(!empty($artist->tshirt_thumbnail)){
+            $this->_imageUploadService->removeFile($artist->tshirt_thumbnail);
+        }
+
+        $artist->delete();
+        
         return redirect()->back()->with('success',"Artist deleted successfully");
     }
 }

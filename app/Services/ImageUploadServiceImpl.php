@@ -54,7 +54,6 @@ class ImageUploadServiceImpl implements ImageUploadService
 
     function removeFile(string $path): void{
         try {
-            Log::info(file_exists( public_path($path)));
             if(file_exists( public_path($path))){
                 unlink(public_path($path));
             }
