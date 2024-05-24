@@ -291,11 +291,13 @@ const LiveViewVideoPage = () => {
 		{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('landscape')) && MainViewLanscape }
 		</>
 	} else if (cameraPermission === CameraState.CHECKING) {
-		component = <div className='no-camera-preview justify-content-center' style={divHeight}>
+		component = <></>
+		{/** component = <div className='no-camera-preview justify-content-center' style={divHeight}>
 			<p className='text-center pl-2 pr-2'>
 				{t('loading.camera_state')}
 			</p>
 		</div>
+		*/}
 	}
 
 	const handleRefresh = () => {
