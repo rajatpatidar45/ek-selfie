@@ -744,7 +744,7 @@ body {
         flex-direction: row-reverse;
     }
 
-    .photo-video-section.right .back-arrow-wrapper{
+    .photo-video-section .back-arrow-wrapper{
         position: absolute;
         left: 0;
         z-index: 2;
