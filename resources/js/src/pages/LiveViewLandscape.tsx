@@ -204,7 +204,7 @@ const LiveViewLandscape = () => {
 					{error ? " " + error.message : null}
 				</span>
 			</p>
-			<button style={{ zIndex: 100 }}
+			<button style={{ zIndex: 1 }}
 				onClick={() => { window.location.reload() }}
 				className='btn btn_submit'
 			>

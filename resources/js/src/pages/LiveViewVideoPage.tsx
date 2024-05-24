@@ -205,9 +205,9 @@ const LiveViewVideoPage = () => {
 					{error ? " " + error.message : null}
 				</span>
 			</p>
-			<button style={{ zIndex: 100 }}
+			<button style={{ zIndex: 1 }}
 				onClick={() => { window.location.reload() }}
-				className='btn btn_submit'
+				className='btn main-btn mt-3'
 			>
 				{t('loading.refresh')}
 			</button>

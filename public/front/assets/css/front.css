@@ -433,6 +433,10 @@ body {
     justify-content: center;
     align-items: center;
     flex-direction: column;
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--color-white)
 }
 
 .bottom-user {
@@ -685,6 +689,7 @@ body {
         align-items: center;
         flex-direction: column;
         justify-content: center;
+        z-index: 9;
     }
 }
 
