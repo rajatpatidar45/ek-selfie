@@ -234,8 +234,23 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
             modules={[Pagination]}
             className="photo-video-wrapper w-50"
           >
-            <SwiperSlide><div onClick={() => { setMediaType('photo'); swiperRef?.current?.swiper?.slideTo(0) }} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div></SwiperSlide>
-            <SwiperSlide><div onClick={() => { setMediaType('video'); swiperRef?.current?.swiper?.slideTo(1) }} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div></SwiperSlide>
+            <SwiperSlide>
+              <div onClick={() => { 
+                if(isRecording){
+                  return;
+                }
+                setMediaType('photo'); swiperRef?.current?.swiper?.slideTo(0)
+              }} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo
+              </div>
+            </SwiperSlide>
+            <SwiperSlide>
+              <div onClick={() => { 
+                if(isRecording){
+                  return;
+                }
+                setMediaType('video'); swiperRef?.current?.swiper?.slideTo(1) }} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video
+              </div>
+            </SwiperSlide>
             {/* {selectedMediaType === 'photo' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Photo</div>}
             
             
