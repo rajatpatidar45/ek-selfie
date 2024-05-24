@@ -293,7 +293,7 @@ const LiveViewLandscape = () => {
 			</div>}
 
             {orientation.includes('landscape') && <div className={`photo-video-section ${selectedHandType}`}>
-				<div className="position-absolute left-0">
+				<div className="back-arrow-wrapper">
                     <BackArrow onClick={() => navigate(-1)} />
                 </div>
 				<div className="ph-vd-div position-relative" style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>

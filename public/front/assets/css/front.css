@@ -728,6 +728,7 @@ body {
         padding: 0.15rem .75rem;
         margin-top: 1rem;
         font-size: 16px;
+        min-width: 150px;
     }
 
     #landscape-screen {
@@ -741,6 +742,12 @@ body {
     .photo-video-section.left {
         display: flex;
         flex-direction: row-reverse;
+    }
+
+    .photo-video-section.right .back-arrow-wrapper{
+        position: absolute;
+        left: 0;
+        z-index: 2;
     }
 
     .proximus-photo-section {
