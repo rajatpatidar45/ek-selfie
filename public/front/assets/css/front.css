@@ -716,6 +716,7 @@ body {
         padding: 0;
         flex-direction: column;
         color: white;
+        height: unset;
     }
 
     .live-view-page .bottom-actions .photo-tool-btn-wrapper{
