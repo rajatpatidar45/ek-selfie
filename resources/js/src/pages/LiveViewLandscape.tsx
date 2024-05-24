@@ -237,7 +237,7 @@ const LiveViewLandscape = () => {
 					<source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4;codecs=hvc1`} />
 					:
 					//<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/h_500,w_750/v1716383888/Selfie-Meunier-Right_In_lq61az.webm`} type={`video/webm`} />
-					<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
+					<source src={Utils.getImagePath(selectedMedia?.asset_path, false, true)} type={`video/webm`} />
 				}
 					Your browser does not support the video tag.
 			</video>
