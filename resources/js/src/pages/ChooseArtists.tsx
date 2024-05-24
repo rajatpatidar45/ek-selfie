@@ -171,7 +171,7 @@ const Page = ({
 	})
 
 	return (
-		<section className="proximus-form-section">
+		<section className="proximus-form-section artist-screen">
 			<div className="arrow">
 				<BackArrow onClick={() => navigate(-1)} />
 			</div>

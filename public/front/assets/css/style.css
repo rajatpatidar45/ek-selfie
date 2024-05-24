@@ -341,6 +341,11 @@ a:hover {
         display: none;
     }
 
+    .artist-screen .players-div.selected .check-player{
+        bottom: 20% !important;
+        left: 21% !important;
+    }
+
     .question-section {
         text-align: center;
         padding-bottom: 15px;
