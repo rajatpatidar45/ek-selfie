@@ -50,4 +50,6 @@ export interface AppSettings {
 
     /** Will be in hours */
     registration_expire_after?: string | undefined
+
+    button_text_color?: string | undefined
 }

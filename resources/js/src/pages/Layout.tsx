@@ -75,7 +75,7 @@ const Layout = ({
 		<SplashPage
 			isAnimating={true}
 			label={label}
-			color={cameraStatus === CameraStatus.HAS_NO_CAMERA ? 'red' : ''}
+			color={cameraStatus === CameraStatus.HAS_NO_CAMERA ? 'red' : appSettings?.button_text_color ?? "#fff"}
 			logo={appSettings?.main_logo}
 		/>
 	)
