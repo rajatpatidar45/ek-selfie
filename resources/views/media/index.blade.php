@@ -17,6 +17,7 @@
                         <tr>
                             <th>ID</th>
                             <th>Name</th>
+                            <th>Overlay Image</th>
                             <th>Players</th>
                             <th>Camera type</th>
                             <th>Actions</th>
@@ -27,6 +28,11 @@
                             <tr>
                                 <td>{{ $key + 1 }}</td>
                                 <td>{{ $media->name }}</td>
+                                <td>
+                                    <a data-fancybox='gallery' href="{{ $media->overlay_image }}">
+                                        <img width='50' src="{{ $media->overlay_image }}" onError="this.src='/images/user_placeholder.png'" />
+                                    </a>
+                                </td>
                                 <td>
                                     {{ implode(', ', $media->players()->pluck('name')->toArray()) }}
                                 </td>
