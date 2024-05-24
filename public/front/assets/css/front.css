@@ -710,6 +710,7 @@ body {
         flex-direction: column;
         justify-content: space-evenly;
         background: #000;
+        align-items: center;
     }
 
     .live-view-page .bottom-actions .photo-tool-section{
@@ -748,7 +749,7 @@ body {
     .photo-video-section .back-arrow-wrapper{
         position: absolute;
         left: 0;
-        z-index: 2;
+        z-index: 3;
     }
 
     .proximus-photo-section {
