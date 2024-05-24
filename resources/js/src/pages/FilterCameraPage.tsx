@@ -205,19 +205,17 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			</div>
       {capturedUrl.length === 0 ?
         <div className="photo-tool-section flex-column">
-          {!isRecording &&
-            <span className="sutter-div">
-              <button className="btn p-0" type='button' id="shutter-btn" onClick={() => {
-                capture(() => {}, () => {})
-              }}>
-                <img
-                  className="sutter-img"
-                  src="/front/assets/img/shutter-button.svg"
-                  alt=""
-                />
-              </button>
-            </span>
-          }
+          <span className="sutter-div">
+            <button className="btn p-0" type='button' id="shutter-btn" disabled={isRecording} onClick={() => {
+              capture(() => {}, () => {})
+            }}>
+              <img
+                className="sutter-img"
+                src="/front/assets/img/shutter-button.svg"
+                alt=""
+              />
+            </button>
+          </span>
           <Swiper
             slidesPerView={3}
             spaceBetween={2}
