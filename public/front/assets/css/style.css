@@ -303,10 +303,10 @@ a:hover {
         margin: 30px 0;
     }
 
-    .camera-link svg {
+    /* .camera-link svg {
         width: 52%;
         height: 16vh;
-    }
+    } */
 
     .light {
         font-family: var(--primary-light);
