@@ -6,8 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Locals } from '../helpers/Storage'
 import { useWindowSize } from '../hooks/useWidnowSize'
-import { LazyLoadImage } from 'react-lazy-load-image-component';
-import PortraitIcon from '../components/icons/portraitIcon'
+import PortraitIcon from '../components/icons/PortraitIcon'
 import SelfieIcon from '../components/icons/SelfieIcon'
 
 const ChooseCameraType = () => {
