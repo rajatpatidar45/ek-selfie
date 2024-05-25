@@ -241,7 +241,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
               {selectedMediaType === 'photo' && <img src={capturedUrl} className="captured-img"/> }
 
               {selectedMediaType === 'video' &&
-                <video  controls loop className="captured-img" playsInline controlsList="nodownload">
+                <video style={{ width: '100%' }} controls loop className="captured-img" playsInline controlsList="nodownload">
                   <source src={capturedUrl} type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
