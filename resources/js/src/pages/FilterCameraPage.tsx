@@ -91,11 +91,17 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
       start && start()
 
       if(selectedMediaType === 'photo'){
-        const imageSrc = await window.deepARVar.takeScreenshot()
-        const overlayUrl = window.URL.createObjectURL(overlayRef?.current)
-			  const processedImage = await mergeImages([imageSrc, overlayUrl])
-        const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage!))
-        setCapturedUrl(capturedUrl);
+        fetch("/front/assets/img/filter_overlay.png")
+        .then(response => response.blob())
+        .then(async blob => {
+          const overlayUrl = window.URL.createObjectURL(blob)
+          const imageSrc = await window.deepARVar.takeScreenshot()
+          const processedImage = await mergeImages([imageSrc, overlayUrl])
+          const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage!))
+          setCapturedUrl(capturedUrl);
+        }).catch(err => {
+          console.error(err)
+        })
       }else if(selectedMediaType === 'video'){
           timerRef.current = 10
           setRecording(true);
@@ -188,7 +194,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
 				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
-          <img ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} />
+          {/* <img ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} /> */}
           <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>
 					{ FaceEffect() }
