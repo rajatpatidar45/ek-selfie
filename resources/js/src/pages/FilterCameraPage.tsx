@@ -27,6 +27,34 @@ import { toast } from 'react-toastify'
 import { Locals } from '../helpers/Storage'
 import { DEEPAR_LICENCE_KEY } from '../Apis/ApiConstants'
 
+export const resizeImage = async (file: any, frame: FrameSize) => {
+	const canvas = document.createElement('canvas')
+	const ctx = canvas.getContext('2d')
+
+	canvas.width = frame.width
+	canvas.height = frame.height
+
+	const bitmap = await createImageBitmap(file)
+	const { width, height } = bitmap
+
+	const ratio = Math.max(frame.width / width, frame.height / height)
+
+	const x = (frame.width - width * ratio) / 2
+	const y = (frame.height - height * ratio) / 2
+
+	ctx?.drawImage(bitmap, 0, 0, width, height, x, y, width * ratio, height * ratio)
+
+	return new Promise<Blob>((resolve) => {
+		canvas.toBlob(
+			(blob) => {
+				resolve(blob!)
+			},
+			'image/jpg',
+			1,
+		)
+	})
+}
+
 const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
   const { cameraState } = useCamera()
@@ -94,7 +122,19 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
         fetch("/front/assets/img/filter_overlay.png")
         .then(response => response.blob())
         .then(async blob => {
-          const overlayUrl = window.URL.createObjectURL(blob)
+          //const overlayUrl = window.URL.createObjectURL(blob)
+          
+          const resizedOverlayImage = await resizeImage(overlayRef!.current!, {
+            width, //selectedRef!.current!.clientWidth,
+            height, //selectedRef!.current!.clientHeight,
+            originalWidth,
+            originalHeight,
+            frameWidth,
+            frameHeight
+          })
+    
+          const overlayUrl = window.URL.createObjectURL(resizedOverlayImage)
+          setCapturedUrl(overlayUrl);
           const imageSrc = await window.deepARVar.takeScreenshot()
           const processedImage = await mergeImages([imageSrc, overlayUrl])
           const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage!))
@@ -194,7 +234,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
 				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
-          {/* <img ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} /> */}
+          <img ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} />
           <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>
 					{ FaceEffect() }
