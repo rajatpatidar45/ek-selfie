@@ -119,29 +119,21 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
       start && start()
 
       if(selectedMediaType === 'photo'){
-        fetch("/front/assets/img/filter_overlay.png")
-        .then(response => response.blob())
-        .then(async blob => {
-          //const overlayUrl = window.URL.createObjectURL(blob)
-          
-          const resizedOverlayImage = await resizeImage(overlayRef!.current!, {
-            width, //selectedRef!.current!.clientWidth,
-            height, //selectedRef!.current!.clientHeight,
-            originalWidth,
-            originalHeight,
-            frameWidth,
-            frameHeight
-          })
-    
-          const overlayUrl = window.URL.createObjectURL(resizedOverlayImage)
-          setCapturedUrl(overlayUrl);
-          const imageSrc = await window.deepARVar.takeScreenshot()
-          const processedImage = await mergeImages([imageSrc, overlayUrl])
-          const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage!))
-          setCapturedUrl(capturedUrl);
-        }).catch(err => {
-          console.error(err)
+        const resizedOverlayImage = await resizeImage(overlayRef!.current!, {
+          width:originalWidth, //selectedRef!.current!.clientWidth,
+          height:originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
+          originalWidth,
+          originalHeight,
+          frameWidth,
+          frameHeight
         })
+  
+        const overlayUrl = window.URL.createObjectURL(resizedOverlayImage)
+        setCapturedUrl(overlayUrl);
+        const imageSrc = await window.deepARVar.takeScreenshot()
+        const processedImage = await mergeImages([imageSrc, overlayUrl])
+        const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage!))
+        setCapturedUrl(capturedUrl);
       }else if(selectedMediaType === 'video'){
           timerRef.current = 10
           setRecording(true);
