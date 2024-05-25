@@ -3,6 +3,7 @@ import _ from 'lodash'
 import React, { useEffect, useState } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';
+import mergeImages from 'merge-images'
 
 import 'swiper/css';
 import { useNavigate } from 'react-router-dom'
@@ -42,6 +43,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [recordTime, setRecordTime] = useState<number>(10)
   const timerRef = React.useRef(recordTime);
   const swiperRef = React.useRef(null);
+  const overlayRef = React.useRef<HTMLImageElement>(null)
 
   const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
     CameraState.INACTIVE,
@@ -90,8 +92,9 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
       if(selectedMediaType === 'photo'){
         const imageSrc = await window.deepARVar.takeScreenshot()
-
-        const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
+        const overlayUrl = window.URL.createObjectURL(overlayRef?.current)
+			  const processedImage = await mergeImages([imageSrc, overlayUrl])
+        const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage!))
         setCapturedUrl(capturedUrl);
       }else if(selectedMediaType === 'video'){
           timerRef.current = 10
@@ -185,6 +188,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
 				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
+          <img ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} />
           <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>
 					{ FaceEffect() }
