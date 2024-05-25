@@ -119,20 +119,25 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
       start && start()
 
       if(selectedMediaType === 'photo'){
-        const resizedOverlayImage = await resizeImage(overlayRef!.current!, {
-          width:originalWidth, //selectedRef!.current!.clientWidth,
-          height:originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
-          originalWidth,
-          originalHeight,
-          frameWidth,
-          frameHeight
-        })
+        // const resizedOverlayImage = await resizeImage(overlayRef!.current!, {
+        //   width:originalWidth, //selectedRef!.current!.clientWidth,
+        //   height:originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
+        //   originalWidth,
+        //   originalHeight,
+        //   frameWidth,
+        //   frameHeight
+        // })
   
-        const overlayUrl = window.URL.createObjectURL(resizedOverlayImage)
-        setCapturedUrl(overlayUrl);
+        // const overlayUrl = window.URL.createObjectURL(resizedOverlayImage)
+        // setCapturedUrl(overlayUrl);
+        // const imageSrc = await window.deepARVar.takeScreenshot()
+        // const processedImage = await mergeImages([imageSrc, overlayUrl])
+        // const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage!))
+        // setCapturedUrl(capturedUrl);
+
         const imageSrc = await window.deepARVar.takeScreenshot()
-        const processedImage = await mergeImages([imageSrc, overlayUrl])
-        const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage!))
+
+        const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
         setCapturedUrl(capturedUrl);
       }else if(selectedMediaType === 'video'){
           timerRef.current = 10
