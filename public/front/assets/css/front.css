@@ -86,6 +86,7 @@ body {
     flex-direction: column;
     background-color: #ffffff;
     color: #000;
+    text-align: center;
 }
 
 .circle {
@@ -738,7 +739,7 @@ body {
         min-width: 150px;
     }
 
-    #landscape-screen {
+    #landscape-screen:not(.inactive) {
         display: flex;
     }
 

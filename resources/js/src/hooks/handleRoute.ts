@@ -11,7 +11,6 @@ export function handleRoute({ getSelectedArtist }: ArtistModel) {
     const artist = getSelectedArtist && getSelectedArtist()
     if (!artist?.id) {
         navigate(PageRoutes.Root.replace(':locale', i18n.resolvedLanguage))
-
     }
   })
 }

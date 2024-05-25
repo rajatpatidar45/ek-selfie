@@ -152,12 +152,16 @@ a:hover {
         width: 87%;
     }
 
+    .language-page .content-div {
+        overflow-y: auto;
+    }
+
     .proximus-btn-section {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 20px;
-        margin-top: 80px;
+        margin-top: 8vh;
     }
 
     .fixed-bottom-container{
@@ -675,6 +679,11 @@ a:hover {
 }
 
 @media only screen and (min-width: 769px) and (max-width: 1024px) {
+
+    #landscape-screen.active{
+        display: flex;
+    }
+
     .photo-content-div {
         position: absolute;
         top: 38%;
@@ -792,5 +801,22 @@ a:hover {
 @media only screen and (min-width:769px) {
     .proximus-section {
         background-color: var(--color-black)
+    }
+}
+
+@media only screen and (min-width:1025px) {
+    #landscape-screen{
+        display: flex;
+    }
+}
+
+@media only screen and (max-width:380px) {
+    .players-section{
+        padding: 0 1.5vw;
+    }
+
+    .players-section .player-img{
+        width: 35vw;
+        height: 35vw;
     }
 }
