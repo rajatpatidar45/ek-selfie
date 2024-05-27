@@ -26,6 +26,7 @@ import { getSendImageDataMethod } from '../redux/action/Action'
 import { toast } from 'react-toastify'
 import { Locals } from '../helpers/Storage'
 import { DEEPAR_LICENCE_KEY } from '../Apis/ApiConstants'
+import { Spinner } from '../components/common/Spinner';
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -67,6 +68,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [capturedUrl, setCapturedUrl] = useState<string>('')
   const [selectedMediaType, setMediaType] = useState<string>('photo')
   const [isRecording, setRecording] = useState<boolean>(false)
+  const [previewLoading, setPreviewLoading] = useState<boolean>(false)
   const [uploadResponse, setUploadResponse] = useState<any>(null)
   const [recordTime, setRecordTime] = useState<number>(10)
   const timerRef = React.useRef(recordTime);
@@ -119,6 +121,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
       start && start()
 
       if(selectedMediaType === 'photo'){
+        setPreviewLoading(true)
         const resizedOverlayImage = await resizeImage(overlayRef!.current!, {
           width:frameWidth * window.devicePixelRatio, //selectedRef!.current!.clientWidth,
           height:frameHeight * window.devicePixelRatio, //selectedRef!.current!.clientHeight,
@@ -139,6 +142,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
         //const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
         setCapturedUrl(capturedUrl);
+        setPreviewLoading(false)
       }else if(selectedMediaType === 'video'){
           timerRef.current = 10
           setRecording(true);
@@ -236,16 +240,29 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           </div>
 					{ FaceEffect() }
           {isRecording && <div className="captured-img-wrapper">{recordTime}</div> }
-					{capturedUrl.length > 0 &&
-						<div className="captured-img-wrapper">
-              {selectedMediaType === 'photo' && <img src={capturedUrl} className="captured-img"/> }
 
-              {selectedMediaType === 'video' &&
+          {capturedUrl.length > 0 && selectedMediaType === 'photo' &&
+            <div className="captured-img-wrapper">
+              {previewLoading ? 
+                <>
+                  <h4 className='' style={{ color: '#fff' }}>
+                    {t('general.please_wait')}
+                  </h4>
+                  <br />&nbsp;
+                  <Spinner animating={true} height='.5em'  /> 
+                </>
+                :
+                <img src={capturedUrl} className="captured-img"/> 
+              }
+            </div>
+          }
+
+					{capturedUrl.length > 0 && selectedMediaType === 'video' &&
+						<div className="captured-img-wrapper">
                 <video style={{ width: '100%' }} controls loop className="captured-img" playsInline controlsList="nodownload">
                   <source src={capturedUrl} type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
-              }  
             </div>
 					}
 				</div>

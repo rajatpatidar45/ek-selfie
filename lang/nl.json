@@ -94,7 +94,8 @@
     "if_not_accept_newsletter" : "Indien ik geen toestemming geef worden mijn gegevens niet langer dan één maand bewaard en uitsluitend gebruikt om mijn foto opnieuw naar mij te versturen indien er iets misgelopen is bij de eerste verzending.",
     "satisfied" : "Tevreden?",
     "yes" : "Ja",
-    "no_retry" : "Nee (herneem)"
+    "no_retry" : "Nee (herneem)",
+    "please_wait" : "Even geduld aub"
   }
 }
 

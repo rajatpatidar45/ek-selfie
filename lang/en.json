@@ -92,6 +92,7 @@
     "if_not_accept_newsletter" : "If I do not give my consent, my data will not be kept for more than one month and will only be used to resend my photo to me if something went wrong in the initial sending.",
     "satisfied" : "Satisfied?",
     "yes" : "Yes",
-    "no_retry" : "No (retry)"
+    "no_retry" : "No (retry)",
+    "please_wait" : "Please wait"
   }
 }

@@ -94,6 +94,7 @@
     "if_not_accept_newsletter" : "Si je ne donne pas mon consentement, mes données ne seront pas conservées plus d'un mois et ne seront utilisées que pour me renvoyer ma photo en cas de problème lors de l'envoi initial.",
     "satisfied" : "Satisfait?",
     "yes" : "Oui",
-    "no_retry" : "Non (reprise)"
+    "no_retry" : "Non (reprise)",
+    "please_wait" : "S'il vous plaît, attendez"
   }
 }
