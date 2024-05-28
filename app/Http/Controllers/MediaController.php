@@ -33,7 +33,12 @@ class MediaController extends Controller
      */
     public function indexAction(Request $request)
     {
-        $response['medias'] = Media::paginate();
+        $query = Media::query();
+
+        if(!empty($request->search)){
+            $query->where('name', 'like', '%'.$request->search.'%');
+        }
+        $response['medias'] = $query->orderBy('name', 'ASC')->paginate();
         return view('media.index', $response);
     }
 
