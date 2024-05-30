@@ -6,19 +6,13 @@
             <div class="card-header">
                 <div class="card-title">Media's</div>
                 <div class="card-tools">
-                    <form>
-                        <div class="input-group mb-3">
-                            <input type="text" name="search" value="{{ app('request')->input('search') }}" class="form-control" placeholder="Search">
-                            <button class="btn btn-outline-secondary" type="submit">Search</button>
-                        </div>
-                    </form>
                     <a href="{{ route('media.create') }}" class="btn theme-color">
                         Create new media
                     </a>
                 </div>
             </div>
             <div class="card-body">
-                <table class="table table-bordered">
+                <table class="table table-bordered datatable">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -62,11 +56,6 @@
                             </tr>
                         @endif
                     </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="4">{{ $medias->links() }}</td>
-                        </tr>
-                    </tfoot>
                 </table>
             </div>
         </div>
@@ -101,5 +90,7 @@
                 }
             });
         }
+
+        $('.datatable').DataTable();
     </script>
 @endpush

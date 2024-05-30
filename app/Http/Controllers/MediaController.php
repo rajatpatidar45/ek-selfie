@@ -38,7 +38,7 @@ class MediaController extends Controller
         if(!empty($request->search)){
             $query->where('name', 'like', '%'.$request->search.'%');
         }
-        $response['medias'] = $query->orderBy('name', 'ASC')->paginate();
+        $response['medias'] = $query->orderBy('name', 'ASC')->get();
         return view('media.index', $response);
     }
 
