@@ -53,41 +53,39 @@ const Layout = ({
 		}
 	}, [location]);
 
-	if (!isMobile && translation) {
-		return (
-			<>
-				{ showLandscapePrevented &&
-					<div id="landscape-screen">
-						<h3>Please rotate your device</h3>
-						<p>We don't support landscape mode yet. Please go back to portrait mode for the best experience.</p>
-					</div>
-				}
-				<MobileSupportOnly
-					color={'white'}
-					logo={appSettings?.main_logo}
-					text={translation?.launch?.desktop_not_support_msg}
-				/>
-			</>
-		)
-	}
+	// if (!isMobile && translation) {
+	// 	return (
+	// 		<>
+	// 			{ showLandscapePrevented &&
+	// 				<div id="landscape-screen">
+	// 					<h3>Please rotate your device</h3>
+	// 					<p>We don't support landscape mode yet. Please go back to portrait mode for the best experience.</p>
+	// 				</div>
+	// 			}
+	// 			<MobileSupportOnly
+	// 				color={'white'}
+	// 				logo={appSettings?.main_logo}
+	// 				text={translation?.launch?.desktop_not_support_msg}
+	// 			/>
+	// 		</>
+	// 	)
+	// }
 
 	const NoCameraComponent = (
 		<SplashPage
 			isAnimating={true}
 			label={label}
-			color={cameraStatus === CameraStatus.HAS_NO_CAMERA ? 'red' : ''}
+			color={cameraStatus === CameraStatus.HAS_NO_CAMERA ? 'red' : appSettings?.button_text_color ?? "#fff"}
 			logo={appSettings?.main_logo}
 		/>
 	)
 
 	return (
 		<>
-			{ showLandscapePrevented &&
-				<div id="landscape-screen">
-					<h3>Please rotate your device</h3>
-					<p>We don't support landscape mode yet. Please go back to portrait mode for the best experience.</p>
-				</div>
-			}
+			<div id={`landscape-screen`}className={`${showLandscapePrevented ? 'active' : 'inactive'} `}>
+				<h3>Please rotate your device</h3>
+				<p>Please go back to portrait mode for the best experience.</p>
+			</div>
 
 			{loading ? (
 				NoCameraComponent

@@ -6,11 +6,13 @@ import LogoHeader from '../components/common/LogoHeader'
 import { PageRoutes } from '../models/RootEnum'
 import { Locals } from '../helpers/Storage';
 import { useAppSelector } from '../redux/store';
+import { useWindowSize } from '../hooks/useWidnowSize';
 
 const ChooseLanguage = () => {
     
     const navigate = useNavigate()
     const { t, i18n } = useTranslation();
+    const windowSizes = useWindowSize()
 
     const { appSettings } = useAppSelector((state) => state.appSettingsReducer)
 
@@ -28,26 +30,27 @@ const ChooseLanguage = () => {
     },[])
 
     return (
-        <section className="proximus-section">
+        <section className="proximus-section language-page">
             <div className="container">
                 <LogoHeader />
-                <div className="content-div text-center">
+                <div className="content-div text-center" style={{ maxHeight: (windowSizes.height - 110)+'px' }}>
                     {appSettings?.languages?.map((language, index) => {
                         return <h3 key={'title_'+language?.locale} className={`heading ${appSettings?.languages?.length !== (index + 1) ? 'after-line': ''}`}>
                             {t('language.title', {lng: language?.locale ?? 'en' })}
                         </h3>
                     })}
-                </div>
-                <div className="proximus-btn-section">
-                    {appSettings?.languages?.map(language => {
-                        return <button type="button"
-                            key={language?.locale}
-                            onClick={() => HandlePressOnLanguage(language?.locale ?? 'en')}
-                            className="main-btn width-btn secondary-btn"
-                        >
-                            {language?.name}
-                        </button>
-                    })}
+
+                    <div className="proximus-btn-section">
+                        {appSettings?.languages?.map(language => {
+                            return <button type="button"
+                                key={language?.locale}
+                                onClick={() => HandlePressOnLanguage(language?.locale ?? 'en')}
+                                className="main-btn width-btn secondary-btn"
+                            >
+                                {language?.name}
+                            </button>
+                        })}
+                    </div>
                 </div>
             </div>
         </section>

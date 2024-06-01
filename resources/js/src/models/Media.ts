@@ -10,5 +10,6 @@ export interface Media {
     hand_type?: string | null,
     camera_type?: string | null,
     team_id?: string | null,
-    players_ids?: Array<number> | null
+    players_ids?: Array<number> | null,
+    overlay_image?: string | null,
 }

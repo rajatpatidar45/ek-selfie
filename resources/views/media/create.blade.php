@@ -6,40 +6,49 @@
         <div class="card-body">
             <form method="post" action="{{ route('media.store') }}" enctype="multipart/form-data" class="row" id="media_form">
                 @csrf
-                <div class="col-lg-6 col-md-6 col-12 form-group">
-                    <label>Media name</label>
-                    <input type="text" value="{{ old('name') }}" class="form-control @error('name') is-invalid @enderror" name="name" placeholder="Enter Media name" />
-                    <span class="error invalid-feedback">@error('name') {{ $message }} @enderror</span>
+                <div class="col-8">
+                    <div class="row">
+                        <div class="col-lg-6 col-md-6 col-12 form-group">
+                            <label>Media name</label>
+                            <input type="text" value="{{ old('name') }}" class="form-control @error('name') is-invalid @enderror" name="name" placeholder="Enter Media name" />
+                            <span class="error invalid-feedback">@error('name') {{ $message }} @enderror</span>
+                        </div> 
 
-                </div> 
+                        <div class="col-lg-6 col-md-6 col-12 form-group">
+                            <label>Capture from second</label>
+                            <input type="number" value="{{ old('capture_second') }}" class="form-control @error('capture_second') is-invalid @enderror" name="capture_second" placeholder="Enter seconds" />
+                            <span class="error invalid-feedback">@error('capture_second') {{ $message }} @enderror</span>
 
-                <div class="col-lg-6 col-md-6 col-12 form-group">
-                    <label>Capture from second</label>
-                    <input type="number" value="{{ old('capture_second') }}" class="form-control @error('capture_second') is-invalid @enderror" name="capture_second" placeholder="Enter seconds" />
-                    <span class="error invalid-feedback">@error('capture_second') {{ $message }} @enderror</span>
+                        </div>
 
+                        <div class="col-lg-6 col-md-6 col-12 form-group">
+                            <label>Camera type</label>
+                            <select class="form-select @error('camera_type') is-invalid @enderror" name="camera_type" required>
+                                <option value="" disabled>Select camera type</option>
+                                <option value="portrait">Portrait</option>
+                                <option value="selfie">Selfie</option>
+                            </select>
+                            <span class="error invalid-feedback">@error('camera_type') {{ $message }} @enderror</span>
+
+                        </div>
+
+                        <div class="col-lg-6 col-md-6 col-12 form-group hand-type-col d-none">
+                            <label>Hand type</label>
+                            <select class="form-select @error('hand_type') is-invalid @enderror" name="hand_type">
+                                <option value="">Select hand type</option>
+                                <option value="left">Left hand</option>
+                                <option value="right">Right hand</option>
+                            </select>
+                            <span class="error invalid-feedback">@error('hand_type') {{ $message }} @enderror</span>                    
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4 text-center">
+                    <x-select-image-component name="overlay_image" url="https://dummyimage.com/200x300/cecece/000000&text=2:3+Ratio">
+                        Overlay image
+                    </x-select-image-component>
                 </div>
 
-                <div class="col-lg-6 col-md-6 col-12 form-group">
-                    <label>Camera type</label>
-                    <select class="form-select @error('camera_type') is-invalid @enderror" name="camera_type" required>
-                        <option value="" disabled>Select camera type</option>
-                        <option value="portrait">Portrait</option>
-                        <option value="selfie">Selfie</option>
-                    </select>
-                    <span class="error invalid-feedback">@error('camera_type') {{ $message }} @enderror</span>
-
-                </div>
-
-                <div class="col-lg-6 col-md-6 col-12 form-group hand-type-col d-none">
-                    <label>Hand type</label>
-                    <select class="form-select @error('hand_type') is-invalid @enderror" name="hand_type">
-                        <option value="">Select hand type</option>
-                        <option value="left">Left hand</option>
-                        <option value="right">Right hand</option>
-                    </select>
-                    <span class="error invalid-feedback">@error('hand_type') {{ $message }} @enderror</span>                    
-                </div>
 
                 {{-- <div class="col-lg-6 col-md-6 col-12 form-group">
                     <label>Team</label>
@@ -64,33 +73,35 @@
                     <span class="error invalid-feedback">@error('players') {{ $message }} @enderror</span>
                 </div>
 
-                {{-- @php $languages = ['en', 'fr', 'nl'] @endphp --}}
-                <div class="col-2 text-center m-auto form-group">
+                <div class="col-2 form-group text-center">
                     <label> Video  language</label>
-                    <select class="form-select" name="asset_locale" id="">
-                        @foreach ($languages as $lang)
-                            <option value="{{ $lang }}">{{ $lang }}</option>
-                        @endforeach
-                    </select>
                 </div>
-                <div class="col-5 text-center m-auto form-group asset_media">
-                    <div class="@error('asset.{{$lang}}.webm') is-invalid @enderror">
-                        <label class="" for="asset_webm">
-                            Webm Video for Android
-                        </label>
-                        <input type="file" class="form-control" name="asset" accept="video/webm" id="asset_webm" required/>
-                        <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
+                <div class="col-5 form-group text-center">
+                    <label> Webm Video for Android</label>
+                </div>
+                <div class="col-5 form-group text-center">
+                    <label> Mp4 Video for IOS</label>
+                </div>
+
+                @foreach ($languages as $lang)
+                    <div class="row mb-3">
+                        <div class="col-2 text-center form-group">
+                            <input type="text" name="asset_locale[]" class="form-control" value="{{ $lang  }}" readonly />
+                        </div>
+                        <div class="col-5 text-center mb-3 form-group asset_media">
+                            <div class="@error('asset.{{$lang}}.webm') is-invalid @enderror">
+                                <input required type="text" class="form-control" name="assets_webm[{{$lang}}]" placeholder="Webm Cloudinary URL for Android" />
+                                <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
+                            </div>
+                        </div>
+                        <div class="col-5 text-center mb-0 form-group asset_media_ios">
+                            <div class="@error('asset.{{$lang}}.mp4') is-invalid @enderror">
+                                <input required type="text" class="form-control" name="assets_mp4[{{$lang}}]" placeholder="Mp4 Cloudinary URL for IOS" />
+                                <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div class="col-5 text-center m-auto form-group asset_media_ios">
-                    <div class="@error('asset.{{$lang}}.mp4') is-invalid @enderror">
-                        <label class="" for="asset_ios">
-                            mp4 Video for IOS
-                        </label>
-                        <input type="file" class="form-control" name="asset_ios" accept="video/mp4" id="asset_ios" required/>
-                        <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
-                    </div>
-                </div>
+                @endforeach
                 <div class="form-group text-center mt-3">
                     <button type="submit" class="btn main-btn">
                         <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
@@ -152,11 +163,11 @@
                             if(response.errors){
                                 const errors = response.errors
                                 for (const [key, value] of Object.entries(errors)) {
-                                    if(key.startsWith("asset")){
-                                        const div_id = '#'+key.replaceAll('.', '_') 
-                                        $(div_id).children('.select-image-wrapper').first().addClass('is-invalid');
-                                        $(div_id).find('.invalid-feedback').first().text(value[0]);
-                                        $(div_id).find('.invalid-feedback').first().css('display','block');
+                                    if(key.startsWith("overlay_")){
+                                        const div_id = '#'+key
+                                        $('.select-image-wrapper '+ div_id).first().addClass('is-invalid');
+                                        $('.select-image-wrapper').find('.invalid-feedback').first().text(value[0]);
+                                        $('.select-image-wrapper').find('.invalid-feedback').first().css('display','block');
                                     }else{
                                         // console.log(`${key}: ${value}`);
                                         $('[name="'+key+'"]').addClass('is-invalid');
