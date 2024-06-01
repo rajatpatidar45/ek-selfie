@@ -194,20 +194,13 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
               {selectedMediaType === 'photo' && <img src={capturedUrl} className="captured-img"/> }
 
               {selectedMediaType === 'video' &&
-                <video  controls loop className="captured-img" playsInline muted={true}>
+                <video  muted={true} autoPlay loop className="captured-img" playsInline>
                   <source src={capturedUrl} type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
               }
             </div>
 					}
-
-                    <div className="captured-img-wrapper">
-                        <video  muted={true} autoPlay loop className="captured-img" playsInline>
-                            <source src="https://res.cloudinary.com/guestcam/video/upload/v1717059755/proximus/ek2024/static/Arnaud_Bodart/Arnaud_Bodart-ENG_my4icu.mp4" type="video/mp4" />
-                            Your browser does not support the video tag.
-                        </video>
-                    </div>
 				</div>
 			</div>
       {capturedUrl.length === 0 ?
