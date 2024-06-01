@@ -184,6 +184,11 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
     <section className="proximus-photo-section live-view-page filter-page">
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
+          {isRecording && 
+            <div className="float-start record-icon">
+              <img src="/front/assets/img/Red_record_circle.gif" alt="" />
+            </div>
+          }
 				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
           <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>

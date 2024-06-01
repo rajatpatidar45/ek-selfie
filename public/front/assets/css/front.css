@@ -833,3 +833,11 @@ body {
     padding: 10px 10px;
     font-size: large;
 }
+
+.record-icon {
+    padding-left: 20px;
+}
+.record-icon img{
+    width: 25px;
+    height: 25px;
+}
