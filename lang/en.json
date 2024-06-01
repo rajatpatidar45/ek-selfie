@@ -16,8 +16,8 @@
   },
   "funfactor": {
     "title": "Choose your fun factor",
-    "with_photo" : "In the photo with...",
-    "with_filter" : "Supporter Filter"
+    "with_photo" : "In the photo with",
+    "with_filter" : "Supporter filter"
   },
   "team": {
     "title": "Choose your team"
@@ -28,8 +28,8 @@
   },
   "choose_artist": {
     "loading" : "Loading players...",
-    "portrait_title": "Who do you want to take a photo with? Select 1 to 4 players",
-    "selfie_title": "Who do you want to take a photo with?",
+    "portrait_title": "Who are you taking a photo with? Select 1 to 4 players",
+    "selfie_title": "Who are you taking a photo with?",
     "artist_loading": "Fetching artist",
     "confirm" : "Confirm",
     "take_photo": "Take photo",
@@ -42,7 +42,7 @@
   },
   "registration": {
     "loading" : "Loading...",
-    "title": "Register for a unique experience and receive your photo by mail and whatsapp",
+    "title": "Register for a unique experience and receive your photo by mail and WhatsApp",
     "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab atque cupiditate",
     "fields_name_label": "Name",
     "fields_name_placeholder": "Name",
@@ -67,7 +67,9 @@
     "title" : "Choose your camera"
   },
   "hand_type": {
-    "title" : "Left or right handed?"
+    "title" : "Left or right handed?",
+    "left" : "Left",
+    "right" : "Right"
   },
   "preview": {
     "title": "Are you satisfied with your photo?",

@@ -9,18 +9,19 @@
     "refresh": "Rafraîchir"
   },
   "language": {
-    "title": "Veuillez sélectionner votre langue.",
+    "title": "Sélectionner votre langue",
     "lang_nl": "Nederlands",
     "lang_fr": "Français",
     "lang_en": "English"
   },
   "funfactor": {
-    "title": "Choisissez votre facteur de plaisir",
-    "with_photo" : "Sur la photo avec...",
-    "with_filter" : "Filtre des supporters"
+    "title": "Sélectionnez ce qui vous fait plaisir.",
+    "with_photo" : "Sur la photo avec",
+    "with_filter" : "Filtre supporter"
   },
   "team": {
-    "title": "Choisissez votre équipe"
+    "title": "Choisissez votre équipe",
+    "name": "Diables Rouges"
   },
   "launch": {
     "title": "proximus",
@@ -42,7 +43,7 @@
   },
   "registration": {
     "loading" : "Chargement...",
-    "title": "Inscrivez-vous pour une expérience unique et recevez votre photo via mail et whatsapp",
+    "title": "Inscrivez-vous pour une expérience unique et recevez votre photo via mail et WhatsApp",
     "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab atque cupiditate",
     "fields_name_label": "Nom",
     "fields_name_placeholder": "Nom",
@@ -79,7 +80,7 @@
       "downloading": "téléchargement d'images"
   },
   "thankyou": {
-    "title": "Vous recevrez votre photo par email et WhatsApp. Vous pouvez ensuite le sauvegarder et n'hésitez pas à le partager en ligne !",
+    "title": "Vous recevrez votre photo par email et WhatsApp. Vous pouvez ensuite la sauvegarder et n’hésitez pas à la partager en ligne",
     "back_button": "Faire une autre photo",
     "share":"Partager",
     "share_it_online": "Partagez-le en ligne"

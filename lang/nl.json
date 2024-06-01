@@ -9,7 +9,7 @@
     "refresh": "Vernieuwen"
   },
   "language": {
-      "title": "Selecteer uw taal.",
+      "title": "Selecteer uw taal",
       "lang_nl": "Nederlands",
       "lang_fr": "Français",
       "lang_en": "English"
@@ -17,10 +17,11 @@
   "funfactor": {
     "title": "Kies je funfactor",
     "with_photo" : "Op de foto met",
-    "with_filter" : "Supporter Filter"
+    "with_filter" : "Supporter filter"
   },
   "team": {
-    "title": "Kies je team"
+    "title": "Kies je team",
+    "name": "Rode Duivels"
   },
   "launch": {
     "title": "proximus",
@@ -42,7 +43,7 @@
   },
   "registration": {
     "loading" : "Bezig met laden...",
-    "title": "Registreer voor een unieke beleving en ontvang je foto via mail en whatsapp",
+    "title": "Registreer voor een unieke beleving en ontvang je foto via mail en WhatsApp",
     "description": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab atque cupiditate",
     "fields_name_label": "Naam",
     "fields_name_placeholder": "Naam",
@@ -79,7 +80,7 @@
       "downloading": "downloaden"
   },
   "thankyou": {
-    "title": "Je ontvangt je foto per mail en whatsapp. Je kan deze dan opslaan en gerust online delen!",
+    "title": "Je ontvangt je foto per mail en WhatsApp. Je kan deze dan opslaan en gerust online delen!",
     "back_button": "Nog een foto maken",
     "share":"Deel",
     "share_it_online": "Deel hem online"
