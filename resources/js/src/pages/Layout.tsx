@@ -84,7 +84,7 @@ const Layout = ({
 		<>
 			<div id={`landscape-screen`}className={`${showLandscapePrevented ? 'active' : 'inactive'} `}>
 				<h3>Please rotate your device</h3>
-				<p>We don't support landscape mode yet. Please go back to portrait mode for the best experience.</p>
+				<p>Please go back to portrait mode for the best experience.</p>
 			</div>
 
 			{loading ? (
