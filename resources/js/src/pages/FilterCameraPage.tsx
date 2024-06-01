@@ -3,6 +3,7 @@ import _ from 'lodash'
 import React, { useEffect, useState } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';
+import mergeImages from 'merge-images'
 
 import 'swiper/css';
 import { useNavigate } from 'react-router-dom'
@@ -25,6 +26,35 @@ import { getSendImageDataMethod } from '../redux/action/Action'
 import { toast } from 'react-toastify'
 import { Locals } from '../helpers/Storage'
 import { DEEPAR_LICENCE_KEY } from '../Apis/ApiConstants'
+import { Spinner } from '../components/common/Spinner';
+
+export const resizeImage = async (file: any, frame: FrameSize) => {
+	const canvas = document.createElement('canvas')
+	const ctx = canvas.getContext('2d')
+
+	canvas.width = frame.width
+	canvas.height = frame.height
+
+	const bitmap = await createImageBitmap(file)
+	const { width, height } = bitmap
+
+	const ratio = Math.max(frame.width / width, frame.height / height)
+
+	const x = (frame.width - width * ratio) / 2
+	const y = (frame.height - height * ratio) / 2
+
+	ctx?.drawImage(bitmap, 0, 0, width, height, x, y, width * ratio, height * ratio)
+
+	return new Promise<Blob>((resolve) => {
+		canvas.toBlob(
+			(blob) => {
+				resolve(blob!)
+			},
+			'image/jpg',
+			1,
+		)
+	})
+}
 
 const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
@@ -38,10 +68,12 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [capturedUrl, setCapturedUrl] = useState<string>('')
   const [selectedMediaType, setMediaType] = useState<string>('photo')
   const [isRecording, setRecording] = useState<boolean>(false)
+  const [previewLoading, setPreviewLoading] = useState<boolean>(false)
   const [uploadResponse, setUploadResponse] = useState<any>(null)
   const [recordTime, setRecordTime] = useState<number>(10)
   const timerRef = React.useRef(recordTime);
   const swiperRef = React.useRef(null);
+  const overlayRef = React.useRef<HTMLImageElement>(null)
 
   const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
     CameraState.INACTIVE,
@@ -89,10 +121,28 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
       start && start()
 
       if(selectedMediaType === 'photo'){
+        setPreviewLoading(true)
+        const resizedOverlayImage = await resizeImage(overlayRef!.current!, {
+          width:frameWidth * window.devicePixelRatio, //selectedRef!.current!.clientWidth,
+          height:frameHeight * window.devicePixelRatio, //selectedRef!.current!.clientHeight,
+          originalWidth,
+          originalHeight,
+          frameWidth,
+          frameHeight
+        })
+  
+        const overlayUrl = window.URL.createObjectURL(resizedOverlayImage)
+        setCapturedUrl(overlayUrl);
         const imageSrc = await window.deepARVar.takeScreenshot()
+        const processedImage = await mergeImages([imageSrc, overlayUrl])
+        const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage!))
+        // setCapturedUrl(capturedUrl);
 
-        const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
+        //const imageSrc = await window.deepARVar.takeScreenshot()
+
+        //const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
         setCapturedUrl(capturedUrl);
+        setPreviewLoading(false)
       }else if(selectedMediaType === 'video'){
           timerRef.current = 10
           setRecording(true);
@@ -185,39 +235,51 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
 				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
+          <img ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} />
           <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>
 					{ FaceEffect() }
           {isRecording && <div className="captured-img-wrapper">{recordTime}</div> }
-					{capturedUrl.length > 0 &&
-						<div className="captured-img-wrapper">
-              {selectedMediaType === 'photo' && <img src={capturedUrl} className="captured-img"/> }
 
-              {selectedMediaType === 'video' &&
-                <video  controls loop className="captured-img" playsInline>
+          {capturedUrl.length > 0 && selectedMediaType === 'photo' &&
+            <div className="captured-img-wrapper">
+              {previewLoading ? 
+                <>
+                  <h4 className='' style={{ color: '#fff' }}>
+                    {t('general.please_wait')}
+                  </h4>
+                  <br />&nbsp;
+                  <Spinner animating={true} height='.5em'  /> 
+                </>
+                :
+                <img src={capturedUrl} className="captured-img"/> 
+              }
+            </div>
+          }
+
+					{capturedUrl.length > 0 && selectedMediaType === 'video' &&
+						<div className="captured-img-wrapper">
+                <video style={{ width: '100%' }} controls loop className="captured-img" playsInline controlsList="nodownload">
                   <source src={capturedUrl} type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
-              }  
             </div>
 					}
 				</div>
 			</div>
       {capturedUrl.length === 0 ?
         <div className="photo-tool-section flex-column">
-          {!isRecording &&
-            <span className="sutter-div">
-              <button className="btn p-0" type='button' id="shutter-btn" onClick={() => {
-                capture(() => {}, () => {})
-              }}>
-                <img
-                  className="sutter-img"
-                  src="/front/assets/img/shutter-button.svg"
-                  alt=""
-                />
-              </button>
-            </span>
-          }
+          <span className="sutter-div">
+            <button className="btn p-0" type='button' id="shutter-btn" disabled={isRecording} onClick={() => {
+              capture(() => {}, () => {})
+            }}>
+              <img
+                className="sutter-img"
+                src="/front/assets/img/shutter-button.svg"
+                alt=""
+              />
+            </button>
+          </span>
           <Swiper
             slidesPerView={3}
             spaceBetween={2}
@@ -236,8 +298,23 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
             modules={[Pagination]}
             className="photo-video-wrapper w-50"
           >
-            <SwiperSlide><div onClick={() => { setMediaType('photo'); swiperRef?.current?.swiper?.slideTo(0) }} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div></SwiperSlide>
-            <SwiperSlide><div onClick={() => { setMediaType('video'); swiperRef?.current?.swiper?.slideTo(1) }} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div></SwiperSlide>
+            <SwiperSlide>
+              <div onClick={() => { 
+                if(isRecording){
+                  return;
+                }
+                setMediaType('photo'); swiperRef?.current?.swiper?.slideTo(0)
+              }} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo
+              </div>
+            </SwiperSlide>
+            <SwiperSlide>
+              <div onClick={() => { 
+                if(isRecording){
+                  return;
+                }
+                setMediaType('video'); swiperRef?.current?.swiper?.slideTo(1) }} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video
+              </div>
+            </SwiperSlide>
             {/* {selectedMediaType === 'photo' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Photo</div>}
             
             

@@ -204,7 +204,7 @@ const LiveViewLandscape = () => {
 					{error ? " " + error.message : null}
 				</span>
 			</p>
-			<button style={{ zIndex: 100 }}
+			<button style={{ zIndex: 1 }}
 				onClick={() => { window.location.reload() }}
 				className='btn btn_submit'
 			>
@@ -220,7 +220,7 @@ const LiveViewLandscape = () => {
 
 	const MainViewLandscape = (
         <>
-			<img src="/front/assets/img/landscape_static.png?v=1" ref={staticRef} style={{zIndex: -1, position: 'absolute', top: 0, left: 0, height: frameHeight, width: frameWidth}}/>
+			<img src={selectedMedia?.overlay_image ? selectedMedia?.overlay_image : "/front/assets/img/landscape_static.png?v=1"} ref={staticRef} style={{zIndex: -1, position: 'absolute', top: 0, left: 0, height: frameHeight, width: frameWidth}}/>
 			<video width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
 				style={{position: 'absolute', zIndex: 1, left: 0}}
 				ref={selectedRef}
@@ -234,10 +234,10 @@ const LiveViewLandscape = () => {
 				preload="auto"
 			>
 				{isIOS ? 
-					<source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} />
+					<source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4;codecs=hvc1`} />
 					:
-					<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/h_500,w_750/v1716383888/Selfie-Meunier-Right_In_lq61az.webm`} type={`video/webm`} />
-					//<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} />
+					//<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/h_500,w_750/v1716383888/Selfie-Meunier-Right_In_lq61az.webm`} type={`video/webm`} />
+					<source src={Utils.getImagePath(selectedMedia?.asset_path, false, true)} type={`video/webm`} />
 				}
 					Your browser does not support the video tag.
 			</video>
@@ -263,11 +263,12 @@ const LiveViewLandscape = () => {
 		component = <>{(orientation.includes('landscape')) && MainViewLandscape }
 		</>
 	} else if (cameraPermission === CameraState.CHECKING) {
-		component = <div className='no-camera-preview justify-content-center' style={divHeight}>
+		component = <></>
+		{/**component = <div className='no-camera-preview justify-content-center' style={divHeight}>
 			<p className='text-center pl-2 pr-2'>
 				{t('loading.camera_state')}
 			</p>
-		</div>
+			</div> */}
 	}
 
 	const handleRefresh = () => {
@@ -293,7 +294,7 @@ const LiveViewLandscape = () => {
 			</div>}
 
             {orientation.includes('landscape') && <div className={`photo-video-section ${selectedHandType}`}>
-				<div className="position-absolute left-0">
+				<div className="back-arrow-wrapper">
                     <BackArrow onClick={() => navigate(-1)} />
                 </div>
 				<div className="ph-vd-div position-relative" style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>

@@ -22,9 +22,9 @@ export const ThankYouPage = () => {
     const handleFunFactor = (factor: string) => {
         localStorage.setItem(Locals.FUN_FACTOR, factor);
         if(factor === FunFactors.PHOTO && appSettings?.app_team_enabled == "1"){
-            navigate(PageRoutes.TEAM)
+            navigate(PageRoutes.TEAM, { replace: true })
         }else{
-            navigate(PageRoutes.Registration)
+            navigate(PageRoutes.Registration, { replace: true })
         }
     }
 

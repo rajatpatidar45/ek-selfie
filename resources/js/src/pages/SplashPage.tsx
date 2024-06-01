@@ -12,10 +12,10 @@ export const SplashPage = ({ isAnimating, label, color, logo }: AnimatedLogo) =>
   <div className='main-wrapper bg_overlay'>
     <div className='wrapper-inner'>
       <div className='text-center'>
-        {/* <div className='logo_box'>
-          <img src={logo} alt='' className='loading_img' width={'80%'} height={'auto'} />
-          <Spinner animating={isAnimating} />
-        </div> */}
+        <div className='logo_box'>
+          {/* <img src={logo} alt='' className='loading_img' width={'80%'} height={'auto'} /> */}
+          <Spinner animating={isAnimating} color={color} />
+        </div>
         <h4 className='h2_title' style={color ? { color: color } : {}}>
           {label}
         </h4>

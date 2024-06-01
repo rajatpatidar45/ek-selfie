@@ -52,7 +52,7 @@ const Page = ({
 		const query = 'camera_type='+selectedCameraType + '&locale='+i18n.language;
 		MediaApi.getMedias(query).then((m) => {
 			const resMedias: Array<Media> = m.data ?? [];
-			console.log("resMedias", resMedias);
+			//console.log("resMedias", resMedias);
 			const availablemediaItemsAfterFilter = resMedias.filter((c) => {
 				if(selectedCameraType === CameraTypes.SELFIE){
 					return selectedCameraType === c.camera_type && selectedHandType === c.hand_type;
@@ -61,9 +61,9 @@ const Page = ({
 				return selectedCameraType === c.camera_type;
 			})
 
-			console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
+			//console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
 			const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
-			console.log("canBeSelectIds", canBeSelectIds);
+			//console.log("canBeSelectIds", canBeSelectIds);
 			setCanBeSelect(canBeSelectIds ?? []);
 
 			setMedias(resMedias ?? [])
@@ -171,7 +171,7 @@ const Page = ({
 	})
 
 	return (
-		<section className="proximus-form-section">
+		<section className="proximus-form-section artist-screen">
 			<div className="arrow">
 				<BackArrow onClick={() => navigate(-1)} />
 			</div>
