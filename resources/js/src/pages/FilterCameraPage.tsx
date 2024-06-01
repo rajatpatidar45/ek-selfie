@@ -34,7 +34,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
   const { height, width, originalHeight, originalWidth, frameWidth,frameHeight } = useWindowSize()
   const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight })
-  
+
   const [capturedUrl, setCapturedUrl] = useState<string>('')
   const [selectedMediaType, setMediaType] = useState<string>('photo')
   const [isRecording, setRecording] = useState<boolean>(false)
@@ -46,7 +46,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
     CameraState.INACTIVE,
   )
-  
+
   const { t, i18n } = useTranslation();
   const [error, setError] = useState<Error | undefined>(undefined)
 
@@ -101,13 +101,13 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           await window.deepARVar.startVideoRecording();
           startTimer()
       }
-      
+
   }, [navigate, frame, selectedMediaType, isRecording, recordTime])
 
   const divHeight: React.CSSProperties = {
     height: window.innerHeight,
   }
-  
+
   const NoPermissionView = (
     <div className='no-camera-preview justify-content-center' style={divHeight}>
       <p className='text-center pl-2 pr-2'>
@@ -159,7 +159,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           }
         }
     },[])
-    
+
     return null;
   }
 
@@ -174,7 +174,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
     //   }} />
 
     component = <div></div>
-    
+
   } else if (cameraPermission === CameraState.CHECKING) {
     component = <SplashPage isAnimating={true} label={t('loading.camera_state')} color={'white'} logo={appSettingsState.appSettings?.main_logo} />
   } else {
@@ -194,11 +194,11 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
               {selectedMediaType === 'photo' && <img src={capturedUrl} className="captured-img"/> }
 
               {selectedMediaType === 'video' &&
-                <video  controls loop className="captured-img" playsInline>
+                <video  autoplay={true} controls loop className="captured-img" playsInline>
                   <source src={capturedUrl} type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
-              }  
+              }
             </div>
 					}
 				</div>
@@ -239,8 +239,8 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
             <SwiperSlide><div onClick={() => { setMediaType('photo'); swiperRef?.current?.swiper?.slideTo(0) }} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div></SwiperSlide>
             <SwiperSlide><div onClick={() => { setMediaType('video'); swiperRef?.current?.swiper?.slideTo(1) }} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div></SwiperSlide>
             {/* {selectedMediaType === 'photo' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Photo</div>}
-            
-            
+
+
             {selectedMediaType === 'video' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Video</div>} */}
             </Swiper>
         </div>
