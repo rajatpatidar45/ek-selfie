@@ -827,8 +827,9 @@ body {
 .record-time-button{
     width: 42px;
     height: 42px;
-    color: #000;
+    color: #fff;
     background-color: #fa0000;
     border-radius: 50%;
     padding: 10px 10px;
+    font-size: large;
 }

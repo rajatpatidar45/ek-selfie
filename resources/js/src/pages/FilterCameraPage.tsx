@@ -206,7 +206,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
       {capturedUrl.length === 0 ?
         <div className="photo-tool-section flex-column">
             <span className="sutter-div">
-              <button className="btn p-0" type='button' id="shutter-btn" onClick={() => {
+              <button className="btn p-0" type='button' id="shutter-btn" disabled={isRecording} onClick={() => {
                 capture(() => {}, () => {})
               }}>
                 {isRecording ?
