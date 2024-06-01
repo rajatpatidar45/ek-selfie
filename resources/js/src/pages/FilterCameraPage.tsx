@@ -188,7 +188,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>
 					{ FaceEffect() }
-          {isRecording && <div className="captured-img-wrapper">{recordTime}</div> }
+          {/* {isRecording && <div className="captured-img-wrapper">{recordTime}</div> } */}
 					{capturedUrl.length > 0 &&
 						<div className="captured-img-wrapper">
               {selectedMediaType === 'photo' && <img src={capturedUrl} className="captured-img"/> }
@@ -205,19 +205,21 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			</div>
       {capturedUrl.length === 0 ?
         <div className="photo-tool-section flex-column">
-          {!isRecording &&
             <span className="sutter-div">
               <button className="btn p-0" type='button' id="shutter-btn" onClick={() => {
                 capture(() => {}, () => {})
               }}>
-                <img
-                  className="sutter-img"
-                  src="/front/assets/img/shutter-button.svg"
-                  alt=""
-                />
+                {isRecording ?
+                  <div className='record-time-button'>{recordTime}</div> : 
+
+                  <img
+                    className="sutter-img"
+                    src="/front/assets/img/shutter-button.svg"
+                    alt=""
+                  />
+                }
               </button>
             </span>
-          }
           <Swiper
             slidesPerView={3}
             spaceBetween={2}

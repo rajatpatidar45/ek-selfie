@@ -33,7 +33,7 @@
     font-family: 'proximus-light';
     src: url('../fonts/Proximus-Light.ttf');
     font-weight: 300;
-}
+} 
 
 @font-face {
     font-family: 'BrusselineBol';
@@ -86,6 +86,7 @@ body {
     flex-direction: column;
     background-color: #ffffff;
     color: #000;
+    text-align: center;
 }
 
 .circle {
@@ -175,10 +176,10 @@ body {
     text-align: center;
     color: var(--light-color);
     font-weight: bold;
-
+   
 }
 
-
+  
 .title-background{
     background-color: white;
     padding-left: 24px;
@@ -433,6 +434,10 @@ body {
     justify-content: center;
     align-items: center;
     flex-direction: column;
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--color-white)
 }
 
 .bottom-user {
@@ -685,6 +690,7 @@ body {
         align-items: center;
         flex-direction: column;
         justify-content: center;
+        z-index: 9;
     }
 }
 
@@ -710,12 +716,14 @@ body {
         flex-direction: column;
         justify-content: space-evenly;
         background: #000;
+        align-items: center;
     }
 
     .live-view-page .bottom-actions .photo-tool-section{
         padding: 0;
         flex-direction: column;
         color: white;
+        height: unset;
     }
 
     .live-view-page .bottom-actions .photo-tool-btn-wrapper{
@@ -728,9 +736,10 @@ body {
         padding: 0.15rem .75rem;
         margin-top: 1rem;
         font-size: 16px;
+        min-width: 150px;
     }
 
-    #landscape-screen {
+    #landscape-screen:not(.inactive) {
         display: flex;
     }
 
@@ -741,6 +750,12 @@ body {
     .photo-video-section.left {
         display: flex;
         flex-direction: row-reverse;
+    }
+
+    .photo-video-section .back-arrow-wrapper{
+        position: absolute;
+        left: 0;
+        z-index: 3;
     }
 
     .proximus-photo-section {
@@ -807,4 +822,13 @@ body {
 .mask-wrapper .mask-switch-item.active{
     background: #fff;
     color: #000;
+}
+
+.record-time-button{
+    width: 42px;
+    height: 42px;
+    color: #000;
+    background-color: #fa0000;
+    border-radius: 50%;
+    padding: 10px 10px;
 }
