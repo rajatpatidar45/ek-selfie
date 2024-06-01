@@ -627,7 +627,7 @@ body {
 }
 
 .captured-img-wrapper .captured-img{
-    /*transform: rotate(352deg);*/
+    transform: rotate(352deg);
     width: 75%;
     position: absolute;
     border: 2px solid white;
