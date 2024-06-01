@@ -27,6 +27,7 @@ import { toast } from 'react-toastify'
 import { Locals } from '../helpers/Storage'
 import { DEEPAR_LICENCE_KEY } from '../Apis/ApiConstants'
 import { Spinner } from '../components/common/Spinner';
+import RecordIcon from "../components/common/RecordIcon";
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -130,7 +131,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           frameWidth,
           frameHeight
         })
-  
+
         const overlayUrl = window.URL.createObjectURL(resizedOverlayImage)
         setCapturedUrl(overlayUrl);
         const imageSrc = await window.deepARVar.takeScreenshot()
@@ -261,7 +262,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
                 capture(() => {}, () => {})
               }}>
                 {isRecording ?
-                  <div className='record-time-button'>{recordTime}</div> : 
+                  <div className='record-time-button'>{recordTime}</div> :
 
                   <img
                     className="sutter-img"
@@ -290,7 +291,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
             className="photo-video-wrapper w-50"
           >
             <SwiperSlide>
-              <div onClick={() => { 
+              <div onClick={() => {
                 if(isRecording){
                   return;
                 }
@@ -299,7 +300,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
               </div>
             </SwiperSlide>
             <SwiperSlide>
-              <div onClick={() => { 
+              <div onClick={() => {
                 if(isRecording){
                   return;
                 }
@@ -309,7 +310,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
             {/* {selectedMediaType === 'photo' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Photo</div>}
             <SwiperSlide><div onClick={() => { setMediaType('photo'); swiperRef?.current?.swiper?.slideTo(0) }} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div></SwiperSlide>
             <SwiperSlide><div onClick={() => { setMediaType('video'); swiperRef?.current?.swiper?.slideTo(1) }} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div></SwiperSlide>
-            
+
 
 
             {selectedMediaType === 'video' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Video</div>} */}
