@@ -835,7 +835,10 @@ body {
 }
 
 .record-icon {
-    padding-left: 20px;
+    padding-top: 10px;
+    padding-left: 45px;
+    position: absolute;
+    z-index: 9;
 }
 .record-icon img{
     width: 25px;
