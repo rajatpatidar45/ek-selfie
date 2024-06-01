@@ -27,6 +27,7 @@ import { toast } from 'react-toastify'
 import { Locals } from '../helpers/Storage'
 import { DEEPAR_LICENCE_KEY } from '../Apis/ApiConstants'
 import { Spinner } from '../components/common/Spinner';
+import RecordIcon from "../components/common/RecordIcon";
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -64,7 +65,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
   const { height, width, originalHeight, originalWidth, frameWidth,frameHeight } = useWindowSize()
   const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight })
-  
+
   const [capturedUrl, setCapturedUrl] = useState<string>('')
   const [selectedMediaType, setMediaType] = useState<string>('photo')
   const [isRecording, setRecording] = useState<boolean>(false)
@@ -78,7 +79,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(
     CameraState.INACTIVE,
   )
-  
+
   const { t, i18n } = useTranslation();
   const [error, setError] = useState<Error | undefined>(undefined)
 
@@ -130,7 +131,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           frameWidth,
           frameHeight
         })
-  
+
         const overlayUrl = window.URL.createObjectURL(resizedOverlayImage)
         setCapturedUrl(overlayUrl);
         const imageSrc = await window.deepARVar.takeScreenshot()
@@ -151,13 +152,13 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           await window.deepARVar.startVideoRecording();
           startTimer()
       }
-      
+
   }, [navigate, frame, selectedMediaType, isRecording, recordTime])
 
   const divHeight: React.CSSProperties = {
     height: window.innerHeight,
   }
-  
+
   const NoPermissionView = (
     <div className='no-camera-preview justify-content-center' style={divHeight}>
       <p className='text-center pl-2 pr-2'>
@@ -209,7 +210,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           }
         }
     },[])
-    
+
     return null;
   }
 
@@ -224,7 +225,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
     //   }} />
 
     component = <div></div>
-    
+
   } else if (cameraPermission === CameraState.CHECKING) {
     component = <SplashPage isAnimating={true} label={t('loading.camera_state')} color={'white'} logo={appSettingsState.appSettings?.main_logo} />
   } else {
@@ -234,52 +235,43 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
     <section className="proximus-photo-section live-view-page filter-page">
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
+          {isRecording &&  <RecordIcon />  }
 				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
           <img ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} />
           <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>
 					{ FaceEffect() }
-          {isRecording && <div className="captured-img-wrapper">{recordTime}</div> }
-
-          {capturedUrl.length > 0 && selectedMediaType === 'photo' &&
-            <div className="captured-img-wrapper">
-              {previewLoading ? 
-                <>
-                  <h4 className='' style={{ color: '#fff' }}>
-                    {t('general.please_wait')}
-                  </h4>
-                  <br />&nbsp;
-                  <Spinner animating={true} height='.5em'  /> 
-                </>
-                :
-                <img src={capturedUrl} className="captured-img"/> 
-              }
-            </div>
-          }
-
-					{capturedUrl.length > 0 && selectedMediaType === 'video' &&
+					{capturedUrl.length > 0 &&
 						<div className="captured-img-wrapper">
-                <video style={{ width: '100%' }} controls loop className="captured-img" playsInline controlsList="nodownload">
+              {selectedMediaType === 'photo' && <img src={capturedUrl} className="captured-img"/> }
+
+              {selectedMediaType === 'video' &&
+                <video  muted={true} autoPlay loop className="captured-img" playsInline>
                   <source src={capturedUrl} type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
+              }
             </div>
 					}
 				</div>
 			</div>
       {capturedUrl.length === 0 ?
         <div className="photo-tool-section flex-column">
-          <span className="sutter-div">
-            <button className="btn p-0" type='button' id="shutter-btn" disabled={isRecording} onClick={() => {
-              capture(() => {}, () => {})
-            }}>
-              <img
-                className="sutter-img"
-                src="/front/assets/img/shutter-button.svg"
-                alt=""
-              />
-            </button>
-          </span>
+            <span className="sutter-div">
+              <button className="btn p-0" type='button' id="shutter-btn" disabled={isRecording} onClick={() => {
+                capture(() => {}, () => {})
+              }}>
+                {isRecording ?
+                  <div className='record-time-button'>{recordTime}</div> :
+
+                  <img
+                    className="sutter-img"
+                    src="/front/assets/img/shutter-button.svg"
+                    alt=""
+                  />
+                }
+              </button>
+            </span>
           <Swiper
             slidesPerView={3}
             spaceBetween={2}
@@ -299,7 +291,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
             className="photo-video-wrapper w-50"
           >
             <SwiperSlide>
-              <div onClick={() => { 
+              <div onClick={() => {
                 if(isRecording){
                   return;
                 }
@@ -308,7 +300,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
               </div>
             </SwiperSlide>
             <SwiperSlide>
-              <div onClick={() => { 
+              <div onClick={() => {
                 if(isRecording){
                   return;
                 }
@@ -316,8 +308,11 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
               </div>
             </SwiperSlide>
             {/* {selectedMediaType === 'photo' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Photo</div>}
-            
-            
+            <SwiperSlide><div onClick={() => { setMediaType('photo'); swiperRef?.current?.swiper?.slideTo(0) }} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div></SwiperSlide>
+            <SwiperSlide><div onClick={() => { setMediaType('video'); swiperRef?.current?.swiper?.slideTo(1) }} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div></SwiperSlide>
+
+
+
             {selectedMediaType === 'video' && <div style={{visibility: 'hidden'}} className={`item-btn photo-btn`}>Video</div>} */}
             </Swiper>
         </div>
