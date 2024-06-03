@@ -20,7 +20,13 @@
                             @error('capture_second')<span class="error invalid-feedback"> {{ $message }} @enderror</span>
                         </div>
 
-                        <div class="col-lg-6 col-md-6 col-12 form-group">
+                        <div class="col-lg-3 col-md-3 col-12 form-group">
+                            <x-checkbox-component name="is_active" checked="{{ $media->is_active }}">
+                                Active
+                            </x-checkbox-component>
+                        </div>
+
+                        <div class="col-lg-3 col-md-3 col-12 form-group">
                             <label>Camera type</label>
                             <select class="form-select @error('camera_type') is-invalid @enderror" name="camera_type" required>
                                 <option value="" disabled>Select camera type</option>

@@ -20,6 +20,7 @@
                             <th>Overlay Image</th>
                             <th>Players</th>
                             <th>Camera type</th>
+                            <th>Active</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -37,6 +38,13 @@
                                     {{ implode(', ', $media->players()->pluck('name')->toArray()) }}
                                 </td>
                                 <td>{{ $media->camera_type}} {{ $media->camera_type == 'selfie' ? ': '.$media->hand_type : '' }}</td>
+                                <td>
+                                    @if ($media->is_active)
+                                        <span class="badge badge-success">Yes</span>
+                                    @else
+                                        <span class="badge badge-danger">No</span>
+                                    @endif
+                                </td>
 
                                 <td>
                                     <a href="{{ route('media.edit', ['media' => $media->id]) }}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="Edit">
