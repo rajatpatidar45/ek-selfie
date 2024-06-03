@@ -33,7 +33,7 @@
     font-family: 'proximus-light';
     src: url('../fonts/Proximus-Light.ttf');
     font-weight: 300;
-} 
+}
 
 @font-face {
     font-family: 'BrusselineBol';
@@ -176,10 +176,10 @@ body {
     text-align: center;
     color: var(--light-color);
     font-weight: bold;
-   
+
 }
 
-  
+
 .title-background{
     background-color: white;
     padding-left: 24px;
@@ -711,7 +711,7 @@ body {
         display: none;
     }
     .live-view-page .bottom-actions{
-        height: 100vh;
+        /*height: 100vh;*/
         display: flex;
         flex-direction: column;
         justify-content: space-evenly;
