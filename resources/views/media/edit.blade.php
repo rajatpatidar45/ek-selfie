@@ -92,37 +92,61 @@
                         <div class="col-2 text-center form-group">
                             <input type="text" name="asset_locale[]" class="form-control" value="{{ $lang  }}" readonly />
                         </div>
-                        <div class="col-5 text-center form-group input-group asset_media" id="asset_{{$lang}}_webm">
-                            <input type="text" class="form-control @error('asset.{{$lang}}.webm') is-invalid @enderror"
-                                value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}"
-                                name="assets_webm[{{ $lang }}]"
-                                placeholder="Webm Cloudinary URL for Android"
-                                required
-                            />
+                        <div class="col-5 text-center asset_media" id="asset_{{$lang}}_webm">
+                            <div class="form-group input-group">
+                                <input type="text" class="video-input form-control @error('asset.{{$lang}}.webm') is-invalid @enderror"
+                                    value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}"
+                                    name="assets_webm[{{ $lang }}]"
+                                    placeholder="Webm Cloudinary URL for Android"
+                                    required
+                                />
+                                @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_webm']))
+                                    @php 
+                                        $transformation = $media->camera_type == 'selfie' ? 'w_750,h_500' :'w_500,h_750';
+                                    @endphp 
+                                    <div class="input-group-text videoPreview" data-asset="{{ str_replace('/video/upload/','/video/upload/'.$transformation.'/',$media_assets[$lang]['asset_webm']) }}">
+                                        <i class="fa fa-eye"></i>
+                                    </div>
+                                @endif
+                                <div class="input-group-text upload-widget" data-video-type="webm">
+                                    Upload
+                                </div>
+                                <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
+                            </div>
                             @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_webm']))
                                 @php 
-                                    $transformation = $media->camera_type == 'selfie' ? 'w_750,h_500' :'w_500,h_750';
-                                @endphp 
-                                <div class="input-group-text videoPreview" data-asset="{{ str_replace('/video/upload/','/video/upload/'.$transformation.'/',$media_assets[$lang]['asset_webm']) }}">
-                                    <i class="fa fa-eye"></i>
-                                </div>
+                                    $path = $media_assets[$lang]['asset_webm'];
+                                    $fileName = basename($path);
+                                @endphp
+                                <span class="">{{ $fileName }}</span>
                             @endif
-                            <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
                         </div>                        
 
-                        <div class="col-5 text-center form-group input-group asset_media_ios" id="asset_{{$lang}}_mp4">
-                            <input type="text" class="form-control @error('asset.{{$lang}}.mp4') is-invalid @enderror" 
-                                value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}"
-                                name="assets_mp4[{{ $lang }}]"
-                                placeholder="Mp4 Cloudinary URL for IOS" 
-                                required
-                            />
-                            @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_mp4']))
-                                <div class="input-group-text videoPreview" data-asset="{{ $media_assets[$lang]['asset_mp4'] }}">
-                                    <i class="fa fa-eye"></i>
+                        <div class="col-5 text-center  asset_media_ios" id="asset_{{$lang}}_mp4">
+                            <div class="form-group input-group">
+                                <input type="text" class="video-input form-control @error('asset.{{$lang}}.mp4') is-invalid @enderror" 
+                                    value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}"
+                                    name="assets_mp4[{{ $lang }}]"
+                                    placeholder="Mp4 Cloudinary URL for IOS" 
+                                    required
+                                />
+                                @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_mp4']))
+                                    <div class="input-group-text videoPreview" data-asset="{{ $media_assets[$lang]['asset_mp4'] }}">
+                                        <i class="fa fa-eye"></i>
+                                    </div>
+                                @endif
+                                <div class="input-group-text upload-widget" data-video-type="mp4">
+                                    Upload
                                 </div>
+                                <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
+                            </div>
+                            @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_mp4']))
+                                @php 
+                                    $path = $media_assets[$lang]['asset_mp4'];
+                                    $fileName = basename($path);
+                                @endphp
+                                <span class="file_name">{{ $fileName }}</span>
                             @endif
-                            <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
                         </div>
                     </div>
                 @endforeach
