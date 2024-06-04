@@ -20,7 +20,8 @@
                             <th>Background Thumbnail</th>
                             <th>Tshirt Thumbnail</th>
                             <th>Name</th>
-                            <th>Team</th>
+                            <th>Team</th>  
+                            <th>Active</th>  
                             <th width="100px">Action</th>
                         </tr>
                     </thead>
@@ -61,6 +62,10 @@
                     {
                         data: 'team',
                         name: 'Team'
+                    },
+                    {
+                        data: 'is_active',
+                        name: 'active'
                     },
                     {
                         data: 'action',
