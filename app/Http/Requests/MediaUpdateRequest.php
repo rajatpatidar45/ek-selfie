@@ -34,7 +34,8 @@ class MediaUpdateRequest extends FormRequest
             // 'team_id' => 'nullable|exists:teams,id',
             'capture_second' => 'nullable|numeric',
             'camera_type' => 'nullable|in:portrait,selfie',
-            'hand_type' => "required_if:camera_type,==,selfie"
+            'hand_type' => "required_if:camera_type,==,selfie",
+            'is_active' => 'boolean',
         ];
     }
 }

@@ -21,7 +21,13 @@
 
                         </div>
 
-                        <div class="col-lg-6 col-md-6 col-12 form-group">
+                        <div class="col-lg-3 col-md-3 col-12 form-group">
+                            <x-checkbox-component name="is_active" checked="{{ true }}">
+                                Active
+                            </x-checkbox-component>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-3 col-12 form-group">
                             <label>Camera type</label>
                             <select class="form-select @error('camera_type') is-invalid @enderror" name="camera_type" required>
                                 <option value="" disabled>Select camera type</option>
@@ -89,14 +95,20 @@
                             <input type="text" name="asset_locale[]" class="form-control" value="{{ $lang  }}" readonly />
                         </div>
                         <div class="col-5 text-center mb-3 form-group asset_media">
-                            <div class="@error('asset.{{$lang}}.webm') is-invalid @enderror">
-                                <input required type="text" class="form-control" name="assets_webm[{{$lang}}]" placeholder="Webm Cloudinary URL for Android" />
+                            <div class="input-group @error('asset.{{$lang}}.webm') is-invalid @enderror">
+                                <input required type="text" class="video-input form-control" name="assets_webm[{{$lang}}]" placeholder="Webm Cloudinary URL for Android" />
+                                <div class="input-group-text upload-widget" data-video-type="webm">
+                                    Upload
+                                </div>
                                 <span class="error invalid-feedback">@error('asset.{{$lang}}.webm') {{ $message }} @enderror</span>
                             </div>
                         </div>
                         <div class="col-5 text-center mb-0 form-group asset_media_ios">
-                            <div class="@error('asset.{{$lang}}.mp4') is-invalid @enderror">
-                                <input required type="text" class="form-control" name="assets_mp4[{{$lang}}]" placeholder="Mp4 Cloudinary URL for IOS" />
+                            <div class="input-group @error('asset.{{$lang}}.mp4') is-invalid @enderror">
+                                <input required type="text" class="video-input form-control" name="assets_mp4[{{$lang}}]" placeholder="Mp4 Cloudinary URL for IOS" />
+                                <div class="input-group-text upload-widget" data-video-type="mp4">
+                                    Upload
+                                </div>
                                 <span class="error invalid-feedback">@error('asset.{{$lang}}.mp4') {{ $message }} @enderror</span>
                             </div>
                         </div>

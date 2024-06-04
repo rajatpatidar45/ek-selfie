@@ -27,7 +27,7 @@ class ArtistController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Artist::latest()->select('id','name', 'thumbnail','team_id','background_thumbnail','tshirt_thumbnail')->get();
+            $data = Artist::latest()->select('id','name', 'thumbnail','team_id','background_thumbnail','tshirt_thumbnail', 'is_active')->get();
             
             return Datatables::of($data)->addIndexColumn()
                 ->addColumn('action', function($row){
@@ -53,8 +53,11 @@ class ArtistController extends Controller
                 ->addColumn('team', function ($row){
                     return $row->team ? $row->team->name : '';
                 })
+                ->addColumn('is_active', function ($row){
+                    return $row->is_active == true ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-danger">No</span>';
+                })
                 
-                ->rawColumns(['thumbnail','background_thumbnail','tshirt_thumbnail','team','action', 'assest'])
+                ->rawColumns(['thumbnail','background_thumbnail','tshirt_thumbnail','team','action', 'assest', 'is_active'])
                 ->make(true);
         }
 

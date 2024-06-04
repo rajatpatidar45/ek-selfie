@@ -695,3 +695,6 @@ i.fa.fa-close {
 .artist_datatable img{
     border-radius: 50%;
 }
+.upload-widget{
+    cursor: pointer;
+}

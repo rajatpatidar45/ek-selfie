@@ -34,6 +34,7 @@ class MediaStoreRequest extends FormRequest
             // 'team_id' => 'nullable|exists:teams,id',
             'capture_second' => 'required|numeric',
             'camera_type' => 'nullable|in:portrait,selfie',
+            'is_active' => 'boolean',
             'hand_type' => "required_if:camera_type,==,selfie"
         ];
     }

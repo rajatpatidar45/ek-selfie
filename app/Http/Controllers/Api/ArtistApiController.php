@@ -19,7 +19,7 @@ class ArtistApiController extends Controller
         $query = Artist::query()->with('assets');
 
         if($request->has('team_id') && !empty($request->team_id)){
-            $query->where('team_id', $request->team_id);
+            $query->where(['team_id' => $request->team_id, 'is_active' => true]);
         }
 
         $response = $query->get();

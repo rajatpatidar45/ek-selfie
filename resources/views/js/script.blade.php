@@ -22,44 +22,30 @@
 
 
         //**************** SCRIPT TO UPLOAD MEDIA ASSET ON CLOUDINARY *********************/
-        // console.log({{ env('VITE_CLOUDINARY_CLOUD_NAME') }});
-        // console.log({{ env('VITE_CLOUDINARY_CLOUD_PRESET') }});
-        
-        var myWidgetWebM = cloudinary.createUploadWidget({
-            cloudName: "{{ env('VITE_CLOUDINARY_CLOUD_NAME') }}", 
-            uploadPreset: "{{ env('VITE_CLOUDINARY_CLOUD_PRESET') }}",
-            folder : 'proximus/ek2024/static',
-            maxFiles: 1,
-            clientAllowedFormats: ["webm"]
-        }, (error, result) => {
-            if (!error && result && result.event === "success") {
-                $(window.selectedElement).closest('.upload-widget-webm').children('.thumbnail-img').first().attr("src", result.info.thumbnail_url)
-                $(window.selectedElement).closest('.upload-widget-webm').children('.thumbnail-file').val(result.info.secure_url)
-                console.log('Done! Here is the image info: ', result.info);
+        $(".fa-upload").off('click');
+        $('body').on('click', 'div.upload-widget', function(e) {
+            e.preventDefault();
+            var target = $(e.target);
+            const videoType = target.data('video-type');
+            var cloudinaryWidget = cloudinary.createUploadWidget({
+                cloudName: "{{ env('VITE_CLOUDINARY_CLOUD_NAME') }}", 
+                uploadPreset: "{{ env('VITE_CLOUDINARY_CLOUD_PRESET') }}",
+                folder : 'proximus/ek2024/static',
+                maxFiles: 1,
+                clientAllowedFormats: [videoType]
+            }, (error, result) => {
+                if (!error && result && result.event === "success") {
+                    const input = target.siblings("input");
+                    const url = result.info.secure_url;
+                    $(input).val(result.info.secure_url);
+                    $(input).parent().append('<span class="file_name">' + url.replace(/^.*[\\/]/, '') +'</span>')
+                console.log('target element', target);
+                console.log("vodeo tag", $(input));
             }
-        })
-        $('body').on('click', '.upload-widget-webm', function(e) {
-            window.selectedElement = e.target
-            myWidgetWebM.open();
+            });
+            cloudinaryWidget.open();
         });
 
-        var myWidgetMp4 = cloudinary.createUploadWidget({
-            cloudName: "{{ env('VITE_CLOUDINARY_CLOUD_NAME') }}", 
-            uploadPreset: "{{ env('VITE_CLOUDINARY_CLOUD_PRESET') }}",
-            folder : 'proximus/ek2024/static',
-            maxFiles: 1,
-            clientAllowedFormats: ["mp4"]
-        }, (error, result) => {
-            if (!error && result && result.event === "success") {
-                $(window.selectedElement).closest('.upload-widget-mp4').children('.thumbnail-img').attr("src", result.info.thumbnail_url)
-                $(window.selectedElement).closest('.upload-widget-mp4').children('.thumbnail-file').val(result.info.secure_url)
-                console.log('Done! Here is the image info: ', result.info);
-            }
-        })
-        $('body').on('click', '.upload-widget-mp4', function(e) {
-            window.selectedElement = e.target
-            myWidgetMp4.open();
-        });
         //**************** END SCRIPT TO UPLOAD MEDIA ASSET ON CLOUDINARY *********************/
     });
 </script>
