@@ -32,6 +32,7 @@
                 uploadPreset: "{{ env('VITE_CLOUDINARY_CLOUD_PRESET') }}",
                 folder : 'proximus/ek2024/static',
                 maxFiles: 1,
+                maxVideoFileSize: 200000000,
                 clientAllowedFormats: [videoType]
             }, (error, result) => {
                 if (!error && result && result.event === "success") {
