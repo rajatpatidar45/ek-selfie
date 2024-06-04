@@ -239,9 +239,9 @@ const LiveViewVideoPage = () => {
 			>
 
 				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4`} /> :
-					<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} /> 
+					<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} />
 				}
-			
+
 				{/*isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :*/}
 				{/** isIOS === true ? <source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/v1716373371/Batshuayi-Doku-Bakayoko-ENG_mp4.mp4`} type={`video/mp4`} /> :
 				//<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} /> }
@@ -269,9 +269,9 @@ const LiveViewVideoPage = () => {
 				}
 			}}
                preload="auto">
-			
-			{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> : 
-			<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} /> }
+
+			{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
+			<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} /> }
 				Your browser does not support the video tag.
 		</video>
 	)
