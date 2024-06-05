@@ -110,7 +110,7 @@
                                     @php 
                                         $transformation = $media->camera_type == 'selfie' ? 'w_750,h_500' :'w_500,h_750';
                                     @endphp 
-                                    <div class="input-group-text videoPreview" data-asset="{{ str_replace('/video/upload/','/video/upload/'.$transformation.'/',$media_assets[$lang]['asset_webm']) }}">
+                                    <div class="input-group-text videoPreview" data-asset="{{ str_replace('/video/upload/','/video/upload/q_auto:good/'.$transformation.'/',$media_assets[$lang]['asset_webm']) }}">
                                         <i class="fa fa-eye"></i>
                                     </div>
                                 @endif
