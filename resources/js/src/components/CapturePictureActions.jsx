@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Spinner } from './common/Spinner'
 import { Locals } from '../helpers/Storage'
 import { CloudinaryClient, GuestcamApi } from '../Apis/PROXClient'
+import {CLOUDINARY_OVERRLAY_PATH} from "../Apis/ApiConstants";
 
 const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, handleSharePhoto = () => {}}) => {
 
@@ -23,7 +24,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
         try{
             const data = await fetch(capturedUrl ?? '')
             const blob = await data.blob()
-            
+
             const typeArray = blob.type.split("/");
             const filename = "captured." + (typeArray[1] ?? 'png')
             const newFile = new File([blob], filename,{ type: blob.type })
@@ -32,15 +33,21 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             console.info(registration_data)
             const event_id = registration_data.event_id ?? "";
             const mail_recipient_id = registration_data.id ?? "";
-          
+
             GuestcamApi.getNameAndFolderForNewMedia().then((res) => {
                 const folder = res.data.folder
                 const name = res.data.name
 
+
                 const metadata = "mail_recipient_id="+mail_recipient_id + "|event_id="+event_id
                 CloudinaryClient.uploadfile(newFile, folder, {public_id: name}, metadata)
                 .then((res) => {
-                    let mediaObjectPayload = {...res, mail_recipient_id, name }
+                    console.info({ res })
+                    let mediaObjectPayload = {...res, mail_recipient_id, name, test_url:  CLOUDINARY_OVERRLAY_PATH+name}
+                    if (res.resource_type === 'video'){
+                        mediaObjectPayload['secure_url'] = CLOUDINARY_OVERRLAY_PATH + res.public_id;
+                    }
+                    console.info({ mediaObjectPayload })
                     GuestcamApi.storeMediaObjectData(mediaObjectPayload).then((mediaObjectRes) => {
                         setUploading(false);
                         navigate(PageRoutes.ThankYou, {replace : true});
