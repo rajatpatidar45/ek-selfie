@@ -19,12 +19,12 @@
         <link rel="apple-touch-icon" href="/logo192.png" />
         
         <title>Selfie 2.0 - PXS REDFAN</title>
-        {{-- <meta name="description" content="Take a Selfie with the Santa Claus" /> --}}
+        <meta name="description" content="Photo-experience for Redfans" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
 
         <!--- Facebook Meta tags for seo -->
         <meta property="og:title" content="Selfie 2.0 - EK 2024" />
-        {{-- <meta property="og:description" content="Take a Selfie with the Santa Claus"> --}}
+        <meta property="og:description" content="Photo-experience for Redfans">
         <meta property="og:url" content="{{ Request::url() }}" />
         <meta property="og:image" content="{{url('/images/logo-mivb.png')}}">
 

@@ -20,8 +20,17 @@
     "with_filter" : "Supporter filter"
   },
   "team": {
-    "title": "Choose your team"
+    "title": "Choose your team",
+
+    "devils": {
+      "name" : "Red Devils"
+    },
+
+    "flames": {
+      "name" : "Red Flames"
+    }
   },
+
   "launch": {
     "title": "proximus",
     "desktop_not_support_msg": "Mobile only"
