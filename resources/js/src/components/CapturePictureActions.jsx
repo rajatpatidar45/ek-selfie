@@ -45,7 +45,9 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
                     console.info({ res })
                     let mediaObjectPayload = {...res, mail_recipient_id, name, test_url:  CLOUDINARY_OVERRLAY_PATH+name}
                     if (res.format === 'video'){
-                        mediaObjectPayload['test_url'] = CLOUDINARY_OVERRLAY_PATH + res.public_id;
+                        mediaObjectPayload['video_test_url'] = CLOUDINARY_OVERRLAY_PATH + res.public_id;
+                    }else {
+                        mediaObjectPayload['png_test_url'] = CLOUDINARY_OVERRLAY_PATH + res.public_id;
                     }
                     console.info({ mediaObjectPayload })
                     GuestcamApi.storeMediaObjectData(mediaObjectPayload).then((mediaObjectRes) => {
