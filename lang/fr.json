@@ -9,7 +9,7 @@
     "refresh": "Rafraîchir"
   },
   "language": {
-    "title": "Sélectionner votre langue",
+    "title": "Sélectionnez votre langue",
     "lang_nl": "Nederlands",
     "lang_fr": "Français",
     "lang_en": "English"
@@ -21,7 +21,13 @@
   },
   "team": {
     "title": "Choisissez votre équipe",
-    "name": "Diables Rouges"
+    "devils": {
+      "name" : "Diables Rouges"
+    },
+
+    "flames": {
+      "name" : "Red Flames"
+    }
   },
   "launch": {
     "title": "proximus",

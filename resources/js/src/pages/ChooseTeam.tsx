@@ -69,7 +69,7 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
                     handleSelection(team?.id?.toString() ?? '')
                     localStorage.setItem(Locals.TEAM_NAME, team?.name)
                 }} className="main-btn secondary-btn">
-                    {team.name}
+                    {team.name === "Red Devils" ? t('team.devils.name') : t('team.flames.name')}
                 </button>
             </div>
         )
