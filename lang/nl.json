@@ -21,7 +21,14 @@
   },
   "team": {
     "title": "Kies je team",
-    "name": "Rode Duivels"
+
+    "devils": {
+      "name" : "Rode Duivels"
+    },
+
+    "flames": {
+      "name" : "Red Flames"
+    }
   },
   "launch": {
     "title": "proximus",
