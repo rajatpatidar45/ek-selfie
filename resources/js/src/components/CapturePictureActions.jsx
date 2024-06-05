@@ -41,9 +41,8 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
                 const metadata = "mail_recipient_id="+mail_recipient_id + "|event_id="+event_id
                 CloudinaryClient.uploadfile(newFile, folder, {public_id: name}, metadata)
                 .then((res) => {
-                    let mediaObjectPayload = {...res, mail_recipient_id, name }
-                    mediaObjectPayload["test_url"] = CLOUDINARY_OVERRLAY_PATH+name;
-
+                    let mediaObjectPayload = {...res, mail_recipient_id, name, test_url:  CLOUDINARY_OVERRLAY_PATH+name}
+                    console.info({ mediaObjectPayload })
                     GuestcamApi.storeMediaObjectData(mediaObjectPayload).then((mediaObjectRes) => {
                         setUploading(false);
                         navigate(PageRoutes.ThankYou, {replace : true});
