@@ -38,7 +38,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
                 const folder = res.data.folder
                 const name = res.data.name
                 console.info({ res })
-                console.info({ mediaObjectPayload })
+
                 const metadata = "mail_recipient_id="+mail_recipient_id + "|event_id="+event_id
                 CloudinaryClient.uploadfile(newFile, folder, {public_id: name}, metadata)
                 .then((res) => {
