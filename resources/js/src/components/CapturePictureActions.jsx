@@ -44,7 +44,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
                 .then((res) => {
                     console.info({ res })
                     let mediaObjectPayload = {...res, mail_recipient_id, name, test_url:  CLOUDINARY_OVERRLAY_PATH+name}
-                    if (res.format === 'video'){
+                    if (res.resource_type === 'video'){
                         mediaObjectPayload['secure_url'] = CLOUDINARY_OVERRLAY_PATH + res.public_id;
                     }
                     console.info({ mediaObjectPayload })
