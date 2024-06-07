@@ -15,7 +15,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: Staging
+    environment: PRODUCTION
     steps:
       - uses: actions/checkout@v2
       - name: Deploy to server
