@@ -16,6 +16,7 @@ import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
 import BackArrow from '../components/common/BackArrow'
 import { deviceOsType } from '../hooks/useDeviceType'
+import BackArrowLight from '../components/common/BackArrowLight'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -295,7 +296,7 @@ const LiveViewLandscape = () => {
 
             {orientation.includes('landscape') && <div className={`photo-video-section ${selectedHandType}`}>
 				<div className="back-arrow-wrapper">
-                    <BackArrow onClick={() => navigate(-1)} />
+                    <BackArrowLight onClick={() => navigate(-1)} />
                 </div>
 				<div className="ph-vd-div position-relative" style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
 					{RenderWebcam}
