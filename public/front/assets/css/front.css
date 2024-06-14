@@ -732,7 +732,7 @@ body {
     }
 
     .live-view-page .bottom-actions .main-btn{
-        background: #fff;
+        /* background: #fff; */
         padding: 0.15rem .75rem;
         margin-top: 1rem;
         font-size: 16px;

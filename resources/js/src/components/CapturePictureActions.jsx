@@ -78,11 +78,11 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             <h3 className={`title ${!capturedUrl.length ? 'text-muted' : ''} `}>{t('general.satisfied')}</h3>
 
             <div className="photo-tool-btn-wrapper">
-                <button type="button" disabled={!capturedUrl.length || isUploading} className="btn main-btn secondary-btn" onClick={handleUploadPhoto}>
+                <button type="button" disabled={!capturedUrl.length || isUploading} className="btn main-btn upload-btn secondary-btn" onClick={handleUploadPhoto}>
                     {isUploading ? <Spinner animating color={`#515151`} /> : t('general.yes')}
                 </button>
 
-                <button type="button" disabled={!capturedUrl.length || isUploading} className="btn main-btn secondary-btn" onClick={handleRefresh}>
+                <button type="button" disabled={!capturedUrl.length || isUploading} className="btn main-btn upload-btn primary-btn" onClick={handleRefresh}>
                     {t('general.no_retry')}
                 </button>
                 {/**<span className={`controle-item ${capturedUrl.length > 0 ? 'active' : ''} `} onClick={handleDownloadPhoto}>

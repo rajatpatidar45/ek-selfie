@@ -147,6 +147,12 @@ a:hover {
         background-color: var(--color-white);
         border-color: var(--color-white);
     }
+    .photo-tool-btn-wrapper .upload-btn.secondary-btn {
+        color: var(--color-primary);
+        font-family: var(--primary-regular);
+        background-color: var(--color-white);
+        border-color: var(--color-primary);
+    }
 
     .width-btn {
         width: 87%;
@@ -465,6 +471,9 @@ a:hover {
         color: var(--color-white);
     }
 
+    .photo-tool-btn-wrapper .main-btn.primary-btn{
+        border-radius: 2px 2px 2px 2px;
+    }
     .photo-tool-btn-wrapper .main-btn{
         width: 100px;
         font-size: 12px;
