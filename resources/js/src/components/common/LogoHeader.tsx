@@ -2,6 +2,7 @@ import React from 'react'
 import BackArrow from './BackArrow';
 import { useNavigate, useNavigationType } from 'react-router-dom';
 import { PageRoutes } from '../../models/RootEnum';
+import BackArrowLight from './BackArrowLight';
 
 const LogoHeader = ({showBackIcon = false}) => {
     const navigate = useNavigate()
@@ -19,7 +20,7 @@ const LogoHeader = ({showBackIcon = false}) => {
         <div className="main-header">
             {showBackIcon && 
                 <div className="position-absolute">
-                    <BackArrow onClick={handleGoBack} />
+                    <BackArrowLight onClick={handleGoBack} />
                 </div>
             }
 

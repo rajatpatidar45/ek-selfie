@@ -666,6 +666,14 @@ body {
 .back-svg path {
     fill: var(--color-primary);
 }
+.back-svg {
+    rotate: 180deg;
+}
+
+.back-svg.back-arrow-light,
+.back-svg.back-arrow-light path {
+    stroke: var(--color-white);
+}
 
 .back-svg #Rectangle_255 {
     stroke: var(--color-primary);
