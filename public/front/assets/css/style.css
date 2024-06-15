@@ -830,3 +830,6 @@ a:hover {
         height: 35vw;
     }
 }
+.photo-video-section.right .rotate-screen-wrapper img{
+    transform: scaleX(-1);
+}
