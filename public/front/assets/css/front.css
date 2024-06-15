@@ -680,7 +680,7 @@ body {
 }
 
 .live-view-page .back-svg path, .team-page .back-svg path {
-    /* fill: var(--color-white); */
+    fill: var(--color-white);
 }
 
 .live-view-page .back-svg #Rectangle_255, .team-page .back-svg #Rectangle_255 {
