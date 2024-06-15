@@ -680,7 +680,7 @@ body {
 }
 
 .live-view-page .back-svg path, .team-page .back-svg path {
-    fill: var(--color-white);
+    /* fill: var(--color-white); */
 }
 
 .live-view-page .back-svg #Rectangle_255, .team-page .back-svg #Rectangle_255 {
@@ -740,7 +740,7 @@ body {
     }
 
     .live-view-page .bottom-actions .main-btn{
-        /* background: #fff; */
+        background: #fff;
         padding: 0.15rem .75rem;
         margin-top: 1rem;
         font-size: 16px;

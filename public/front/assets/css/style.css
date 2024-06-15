@@ -473,6 +473,8 @@ a:hover {
 
     .photo-tool-btn-wrapper .main-btn.primary-btn{
         border-radius: 2px 2px 2px 2px;
+        color: var(--color-white) !important;
+        background-color: var(--color-primary) !important;
     }
     .photo-tool-btn-wrapper .main-btn{
         width: 100px;
