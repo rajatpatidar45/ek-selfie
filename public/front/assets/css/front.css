@@ -854,7 +854,7 @@ body {
 }
 
 .btn.main-btn.upload-btn.primary-btn {
-    border-radius: 2px 2px 2px 2px;
+    border-radius: 2px 2px 18px 2px;
     color: var(--color-white) !important;
     background-color: var(--color-primary) !important;
 }
@@ -864,5 +864,5 @@ body {
     font-family: var(--primary-regular);
     background-color: var(--color-white);
     border-color: var(--color-primary);
-    border-radius: 2px 2px 18px 2px;
+    border-radius: 2px 2px 2px 2px;
 }
