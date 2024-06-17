@@ -664,7 +664,7 @@ body {
 }
 
 .back-svg path {
-    fill: var(--color-primary);
+    stroke: var(--color-primary);
 }
 .back-svg {
     rotate: 180deg;
@@ -679,9 +679,9 @@ body {
     stroke: var(--color-primary);
 }
 
-.live-view-page .back-svg path, .team-page .back-svg path {
+/* .live-view-page .back-svg path, .team-page .back-svg path {
     fill: var(--color-white);
-}
+} */
 
 .live-view-page .back-svg #Rectangle_255, .team-page .back-svg #Rectangle_255 {
     stroke: var(--color-white);
@@ -851,4 +851,18 @@ body {
 .record-icon img{
     width: 25px;
     height: 25px;
+}
+
+.btn.main-btn.upload-btn.primary-btn {
+    border-radius: 2px 2px 2px 2px;
+    color: var(--color-white) !important;
+    background-color: var(--color-primary) !important;
+}
+
+.photo-tool-btn-wrapper .upload-btn.secondary-btn {
+    color: var(--color-primary);
+    font-family: var(--primary-regular);
+    background-color: var(--color-white);
+    border-color: var(--color-primary);
+    border-radius: 2px 2px 18px 2px;
 }
