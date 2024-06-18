@@ -72,7 +72,7 @@ const ChooseFilter = ({
 			</div>
 			<div className="container">
 				<div className="question-section">
-					<h3 className="question">Selecteer je filter</h3>
+					<h3 className="question">{t('choose_filter.title')}</h3>
 				</div>
 				{isLoading ? Loading :
 					<div className="players-section" style={{maxHeight: maxListheight}}>
