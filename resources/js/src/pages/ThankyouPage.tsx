@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import LogoHeader from '../components/common/LogoHeader';
 import { Locals } from '../helpers/Storage';
 import { useAppSettings } from '../hooks/useAppSettings';
+import DownloadIcon from '../components/icons/DownloadIcon';
+import ShareLinks from '../components/icons/ShareLinks';
 
 export const ThankYouPage = () => {
     const navigate = useNavigate()
@@ -44,6 +46,17 @@ export const ThankYouPage = () => {
                     <div className="upload-content-div">
                         <p className="upload-content text-center">{t('thankyou.share_it_online')}</p>
                     </div> */}
+                    <div className="share-icon-div">
+                        <div className="icon-wrapper text-center">
+                            <DownloadIcon />
+                            <p className="share-text"> Download </p>
+                        </div>
+                        <div className="icon-wrapper text-center">
+                            {/* <img src="/front/assets/img/icon-share.png" alt="Share icon" className="img-fluid" />
+                            <p className="share-text"> Share </p> */}
+                             <ShareLinks /> 
+                        </div>
+                    </div>
                 </div>
             </div>
             <div className="category-section mt-0 upload-category">
