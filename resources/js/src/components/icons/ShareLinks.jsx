@@ -1,7 +1,7 @@
 import React from 'react'
 import { InlineShareButtons } from 'sharethis-reactjs';
 
-const ShareLinks = ( mediaUrl )  => {
+const ShareLinks = ( {mediaUrl} )  => {
     return (
         <InlineShareButtons 
        
