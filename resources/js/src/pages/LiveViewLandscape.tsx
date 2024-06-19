@@ -222,7 +222,7 @@ const LiveViewLandscape = () => {
 	const MainViewLandscape = (
         <>
 			<img src={selectedMedia?.overlay_image ? selectedMedia?.overlay_image : "/front/assets/img/landscape_static.png?v=1"} ref={staticRef} style={{zIndex: -1, position: 'absolute', top: 0, left: 0, height: frameHeight, width: frameWidth}}/>
-			<video poster={'/front/assets/img/loader-v1.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
+			<video poster={'/front/assets/img/loader-4.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
 				style={{position: 'absolute', zIndex: 1, left: 0}}
 				ref={selectedRef}
 				// onEnded={() => capture(() => { }, () => { })}
