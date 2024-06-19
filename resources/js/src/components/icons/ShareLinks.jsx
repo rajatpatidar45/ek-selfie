@@ -14,8 +14,6 @@ const ShareLinks = ( {mediaUrl} )  => {
             language: 'en',       // which language to use (see LANGUAGES)
             networks: [           // which networks to include (see SHARING NETWORKS)
                 'whatsapp',
-                'linkedin',
-                'messenger',
                 'facebook',
                 'twitter'
             ],
@@ -25,12 +23,12 @@ const ShareLinks = ( {mediaUrl} )  => {
 
             // OPTIONAL PARAMETERS
             url: mediaUrl, // (defaults to current url)
-            image: mediaUrl,  // (defaults to og:image or twitter:image)
-            description: 'custom text',       // (defaults to og:description or twitter:description)
-            title: 'custom title',            // (defaults to og:title or twitter:title)
-            message: 'custom email text',     // (only for email sharing)
-            subject: 'custom email subject',  // (only for email sharing)
-            username: 'custom twitter handle' // (only for twitter sharing)
+            image: mediaUrl,
+            description: 'Thanks for participating',       // (defaults to og:description or twitter:description)
+            title: 'Selfie APP - Proximus',            // (defaults to og:title or twitter:title)
+            message: 'Thanks for participating',     // (only for email sharing)
+            subject: 'Selfie APP - Proximus',  // (only for email sharing)
+            // username: 'custom twitter handle' // (only for twitter sharing)
           }}
         />
     )
