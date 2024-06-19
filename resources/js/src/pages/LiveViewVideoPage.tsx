@@ -258,7 +258,7 @@ const LiveViewVideoPage = () => {
 	);
 
 	const MainViewLanscape = (
-		<video poster={'/front/assets/img/loader-4.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay muted
+		<video poster={'/front/assets/img/loader-5.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay muted
 			style={{position: 'absolute', zIndex: 1}}
 			ref={selectedRef}
 			// onEnded={() => capture(() => { }, () => { })}
