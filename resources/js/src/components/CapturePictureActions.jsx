@@ -48,9 +48,11 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
                         mediaObjectPayload['secure_url'] = CLOUDINARY_OVERRLAY_PATH + res.public_id;
                     }
                     console.info({ mediaObjectPayload })
+                    console.log("media url: " + mediaObjectPayload?.url)
+
                     GuestcamApi.storeMediaObjectData(mediaObjectPayload).then((mediaObjectRes) => {
                         setUploading(false);
-                        navigate(PageRoutes.ThankYou, {replace : true});
+                        navigate(PageRoutes.ThankYou, {replace : true, state: { mediaObjectPayload}});
                     }).catch((e) => {
                         console.error(e)
                         setUploading(false);
