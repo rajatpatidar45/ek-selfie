@@ -868,3 +868,12 @@ body {
     border-color: var(--color-primary);
     border-radius: 2px 2px 2px 2px;
 }
+
+.share-icon-div{
+    display: flex;
+    justify-content: space-evenly;
+    /* gap: 20px; */
+}
+.share-text{
+    color: #fff;
+}
