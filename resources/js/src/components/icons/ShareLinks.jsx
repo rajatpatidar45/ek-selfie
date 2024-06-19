@@ -3,8 +3,8 @@ import { InlineShareButtons } from 'sharethis-reactjs';
 
 const ShareLinks = ( {mediaUrl} )  => {
     return (
-        <InlineShareButtons 
-       
+        <InlineShareButtons
+
         config={{
             alignment: 'center',  // alignment of buttons (left, center, right)
             color: 'social',      // set the color of buttons (social, white)
@@ -20,10 +20,10 @@ const ShareLinks = ( {mediaUrl} )  => {
             padding: 12,          // padding within buttons (INTEGER)
             radius: 4,            // the corner radius on each button (INTEGER)
             size: 40,             // the size of each button (INTEGER)
- 
+
             // OPTIONAL PARAMETERS
-            url: { mediaUrl }, // (defaults to current url)
-            image: { mediaUrl },  // (defaults to og:image or twitter:image)
+            url: mediaUrl, // (defaults to current url)
+            image: mediaUrl,
             description: 'Thanks for participating',       // (defaults to og:description or twitter:description)
             title: 'Selfie APP - Proximus',            // (defaults to og:title or twitter:title)
             message: 'Thanks for participating',     // (only for email sharing)
