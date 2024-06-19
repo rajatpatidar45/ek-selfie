@@ -60,7 +60,7 @@ export const ThankYouPage = () => {
                         <div className="icon-wrapper text-center">
                             {/* <img src="/front/assets/img/icon-share.png" alt="Share icon" className="img-fluid" />
                             <p className="share-text"> Share </p> */}
-                             <ShareLinks mediaUrl={state.mediaObjectPayload?.secure_url} /> 
+                            <ShareLinks mediaUrl={state.mediaObjectPayload?.secure_url} /> 
                         </div>
                     </div>
                 </div>
