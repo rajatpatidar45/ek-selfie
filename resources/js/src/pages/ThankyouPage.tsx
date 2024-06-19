@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { FunFactors, PageRoutes } from "../models/RootEnum";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { deviceOsType } from '../hooks/useDeviceType';
 import { useTranslation } from 'react-i18next';
 import LogoHeader from '../components/common/LogoHeader';
@@ -11,11 +11,15 @@ import ShareLinks from '../components/icons/ShareLinks';
 
 export const ThankYouPage = () => {
     const navigate = useNavigate()
+    const { state } = useLocation();
+
     const { t, i18n } = useTranslation();
     const { appSettings } = useAppSettings();
 
     const { isIOS } = deviceOsType()
     const [image, setImage] = useState<string>("/images/folder-ios.png")
+
+    
 
     useEffect(() => {
         setImage(isIOS ? '/front/assets/img/folder-ios.png' : '/front/assets/img/folder.png')
@@ -47,14 +51,16 @@ export const ThankYouPage = () => {
                         <p className="upload-content text-center">{t('thankyou.share_it_online')}</p>
                     </div> */}
                     <div className="share-icon-div">
-                        <div className="icon-wrapper text-center">
-                            <DownloadIcon />
-                            <p className="share-text"> Download </p>
+                        <div className="icon-wrapper text-center mb-3">
+                            <a href={state.mediaObjectPayload?.secure_url} download  target='_blank'>
+                                <DownloadIcon />
+                                <p className="share-text">Download</p>
+                            </a>
                         </div>
                         <div className="icon-wrapper text-center">
                             {/* <img src="/front/assets/img/icon-share.png" alt="Share icon" className="img-fluid" />
                             <p className="share-text"> Share </p> */}
-                             <ShareLinks /> 
+                             <ShareLinks mediaUrl={state.mediaObjectPayload?.secure_url} /> 
                         </div>
                     </div>
                 </div>
