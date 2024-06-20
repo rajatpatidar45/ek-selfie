@@ -869,11 +869,10 @@ body {
     border-radius: 2px 2px 2px 2px;
 }
 
-/* .share-icon-div{
+.share-icon-div{
     display: flex;
     justify-content: space-evenly;
-    
-} */
+}
 .share-text{
     color: #fff;
 }
