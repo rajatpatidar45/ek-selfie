@@ -7,8 +7,7 @@ import LogoHeader from '../components/common/LogoHeader';
 import { Locals } from '../helpers/Storage';
 import { useAppSettings } from '../hooks/useAppSettings';
 import DownloadIcon from '../components/icons/DownloadIcon';
-import ShareIcon from '../components/icons/ShareIcon';
-import * as ApiContants from './../Apis/ApiConstants'
+import ShareLinks from '../components/icons/ShareLinks';
 
 export const ThankYouPage = () => {
     const navigate = useNavigate()
@@ -19,18 +18,12 @@ export const ThankYouPage = () => {
 
     const { isIOS } = deviceOsType()
     const [image, setImage] = useState<string>("/images/folder-ios.png")
-    const [sharePageUrl, setSharePageUrl] = useState('')
+
+    
 
     useEffect(() => {
         setImage(isIOS ? '/front/assets/img/folder-ios.png' : '/front/assets/img/folder.png')
     }, [isIOS])
-
-    useEffect(() => {
-        if(state.mediaObjectPayload?.name){
-            const sharePageUrl = ApiContants.GUESTCAM_SHARE_PAGE_URL+'/share/'+state.mediaObjectPayload?.name;
-            setSharePageUrl(sharePageUrl);
-        }
-    }, [state.mediaObjectPayload])
 
     const handleFunFactor = (factor: string) => {
         localStorage.setItem(Locals.FUN_FACTOR, factor);
@@ -57,7 +50,7 @@ export const ThankYouPage = () => {
                     <div className="upload-content-div">
                         <p className="upload-content text-center">{t('thankyou.share_it_online')}</p>
                     </div> */}
-                    {sharePageUrl && <div className="share-icon-div">
+                    <div className="share-icon-div">
                         <div className="icon-wrapper text-center mb-3">
                             <a href={state.mediaObjectPayload?.secure_url} download  target='_blank'>
                                 <DownloadIcon />
@@ -65,12 +58,11 @@ export const ThankYouPage = () => {
                             </a>
                         </div>
                         <div className="icon-wrapper text-center">
-                            <a href={sharePageUrl} target='_blank'>
-                                <ShareIcon />
-                                <p className="share-text">Share</p>
-                            </a>
+                            {/* <img src="/front/assets/img/icon-share.png" alt="Share icon" className="img-fluid" />
+                            <p className="share-text"> Share </p> */}
+                            <ShareLinks mediaUrl={state.mediaObjectPayload?.secure_url} /> 
                         </div>
-                    </div>}
+                    </div>
                 </div>
             </div>
             <div className="category-section mt-0 upload-category">
