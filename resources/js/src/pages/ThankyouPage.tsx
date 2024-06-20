@@ -63,13 +63,13 @@ export const ThankYouPage = () => {
                         <div className="icon-wrapper text-center">
                             <a href={state.mediaObjectPayload?.secure_url} download  target='_blank'>
                                 <DownloadIcon />
-                                <p className="share-text">Download</p>
+                                <p className="share-text">{t('thankyou.download')}</p>
                             </a>
                         </div>
                         <div className="icon-wrapper text-center">
                             <a href={sharePageUrl} target='_blank'>
                                 <ShareIcon />
-                                <p className="share-text">Share</p>
+                                <p className="share-text">{t('thankyou.share')}</p>
                             </a>
                         </div>
                     </div>}
