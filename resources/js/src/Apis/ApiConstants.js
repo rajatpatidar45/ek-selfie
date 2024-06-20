@@ -1,5 +1,6 @@
 /* eslint-disable */
 export const BASE_URL = import.meta.env.VITE_APP_BASE_API
+export const GUESTCAM_SHARE_PAGE_URL = import.meta.env.VITE_GUESTCAM_SHARE_PAGE_URL
 export const GUESTCAM_CLIENT_NAME = import.meta.env.VITE_GUESTCAM_CLIENT_NAME
 export const GUESTCAM_EVENT_NAME = import.meta.env.VITE_GUESTCAM_EVENT_NAME
 // Auth end point for api requests
