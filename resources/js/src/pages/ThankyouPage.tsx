@@ -7,7 +7,6 @@ import LogoHeader from '../components/common/LogoHeader';
 import { Locals } from '../helpers/Storage';
 import { useAppSettings } from '../hooks/useAppSettings';
 import DownloadIcon from '../components/icons/DownloadIcon';
-import ShareLinks from '../components/icons/ShareLinks';
 import ShareIcon from '../components/icons/ShareIcon';
 import * as ApiContants from './../Apis/ApiConstants'
 
@@ -21,12 +20,17 @@ export const ThankYouPage = () => {
     const { isIOS } = deviceOsType()
     const [image, setImage] = useState<string>("/images/folder-ios.png")
     const [sharePageUrl, setSharePageUrl] = useState('')
+    const [mediaUrl, setMediaUrl] = useState('')
 
     useEffect(() => {
         if(state.mediaObjectPayload?.name){
-            const sharePageUrl = ApiContants.GUESTCAM_SHARE_PAGE_URL+'/share/'+state.mediaObjectPayload?.name;
+            // const sharePageUrl = ApiContants.GUESTCAM_SHARE_PAGE_URL+'/share/'+state.mediaObjectPayload?.name;
+            const sharePageUrl = ApiContants.GUESTCAM_SHARE_PAGE_URL+'/'+ApiContants.GUESTCAM_CLIENT_NAME+'/'+ApiContants.GUESTCAM_EVENT_NAME+'/'+state.mediaObjectPayload?.name;
             setSharePageUrl(sharePageUrl);
         }
+        const mediaSecureUrl = state.mediaObjectPayload?.secure_url.replace('/upload', '/upload/fl_attachment:'+state.mediaObjectPayload?.name);
+        setMediaUrl(mediaSecureUrl);
+
     }, [state.mediaObjectPayload])
     
 
@@ -61,13 +65,13 @@ export const ThankYouPage = () => {
                     </div> */}
                     {sharePageUrl && <div className="share-icon-div">
                         <div className="icon-wrapper text-center">
-                            <a href={state.mediaObjectPayload?.secure_url} download  target='_blank'>
+                            <a href={mediaUrl} download={state.mediaObjectPayload?.name} target="_blank">
                                 <DownloadIcon />
                                 <p className="share-text">{t('thankyou.download')}</p>
                             </a>
                         </div>
                         <div className="icon-wrapper text-center">
-                            <a href={sharePageUrl} target='_blank'>
+                            <a href={sharePageUrl} target="_blank">
                                 <ShareIcon />
                                 <p className="share-text">{t('thankyou.share')}</p>
                             </a>
