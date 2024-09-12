@@ -101,7 +101,7 @@
     "more_info" : "More info",
     "close" : "Close",
     "newsletter_content" : "As controller, Proximus may store my personal data (the data contained in this form and the context in which it was collected) in its files with the aim of personalizing communications based on my interests (derived from the events and competitions in which I have participated ) and contact me by telephone and via digital channels (e-mail and/or text message). I know that I have the right to withdraw my consent at any time and that my data will be processed in accordance with Proximus' privacy policy, which informs me on how to adjust my privacy settings and how to withdraw my consent. See also Scarlet's privacy policy.",
-    "if_not_accept_newsletter" : "If I do not give my consent, my data will not be kept for more than one month and will only be used to resend my photo to me if something went wrong in the initial sending.",
+    "if_not_accept_newsletter" : "Your email-address, telephone number and photo are needed to send to your photo by email or WhatsApp, as requested by you. In case you don’t give your consent, this data will be processed by Guestcam (as data processor) according to the instructions of Proximus (controller). Your data will only be used for sending the photo/video and will be deleted after a maximum of 30 days.",
     "satisfied" : "Satisfied?",
     "yes" : "Yes",
     "no_retry" : "No (retry)",
