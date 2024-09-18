@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\DeeparFile;
 use Illuminate\Foundation\Http\FormRequest;
 
 class FilterUpdateFormRequest extends FormRequest
@@ -25,7 +26,7 @@ class FilterUpdateFormRequest extends FormRequest
     {
         return [
             'name' => 'required',
-            'deepar_file' => 'nullable|file',
+            'deepar_file' => ['nullable', 'file', new DeeparFile],
             'active' => 'boolean'
         ];
     }
