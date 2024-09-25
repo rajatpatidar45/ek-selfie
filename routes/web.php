@@ -94,6 +94,6 @@ Route::group(['prefix' => 'admin','middleware' => ['auth']], function() {
 
 
 // Route::fallback(function () {
-
+Route::middleware(['header-policy'])->group(function () {
     Route::any('{any?}', [HomeController::class, 'index'])->where('any', '.*')->name('home');
-// });
+});
