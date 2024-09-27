@@ -1,4 +1,4 @@
-import React, { FormHTMLAttributes, useState } from 'react'
+import React, { FormHTMLAttributes, useRef, useState } from 'react'
 import { Field } from '../../interface/FieldServiceInterface';
 import { Utils } from '../../utils/Utils';
 import { useTranslation } from 'react-i18next';
@@ -87,10 +87,26 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
       return 'col-4 pe-0'
     }else if(field_slug === 'mobile_number'){
       return 'col-8'
+    }else if(field_slug === 'postal_code'){
+      return 'col-6'
+    }else if(field_slug === 'birthdate'){
+      return 'col-6'
     }else{
       return 'col-12'
     }
   }
+
+  const inputRef = useRef(null);
+  const changeType = () => {
+    if (inputRef.current) {
+      inputRef.current.type = 'date';
+    }
+  }
+  const handledateBlur = () => {
+    if (inputRef.current) {
+      inputRef.current.type = 'text';
+    }
+  };
 
   const renderFields = fields.map((field: Field) => {
       return <div className={`field-item ${getColNumber(field.slug)}`} key={`field_${field?.id}`}>
@@ -113,7 +129,11 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
         {field.field_type === 'date' && 
           <div className="form-group">
-            <input type={`date`}
+            <input
+              ref={inputRef}
+              type="text"
+              onFocus={changeType}
+              onBlur={handledateBlur}
               className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `}
               placeholder={Utils.getFieldName(field?.name ?? '', currentLocale)}
               name={field?.slug?.toString()}
