@@ -12,7 +12,8 @@
           integrity="sha512-1PKOgIY59xJ8Co8+NE6FZ+LOAZKjy+KY8iq0G4B3CyeY6wYHN3yt9PW0XpSriVlkMXe40PTKnXrLnZ9+fkDaog=="
           crossorigin="anonymous"/>
 
-    <link href="{{ mix('css/app.css') }}" rel="stylesheet">
+    {{-- <link href="{{ mix('css/app.css') }}" rel="stylesheet"> --}}
+    @vite(['resources/css/app.css'])
 
 </head>
 <body class="hold-transition login-page">
@@ -59,9 +60,9 @@
             <p class="mt-3 mb-1">
                 <a href="{{ route("login") }}">Login</a>
             </p>
-            <p class="mb-0">
+            {{-- <p class="mb-0">
                 <a href="{{ route("register") }}" class="text-center">Register a new membership</a>
-            </p>
+            </p> --}}
         </div>
         <!-- /.login-card-body -->
     </div>
