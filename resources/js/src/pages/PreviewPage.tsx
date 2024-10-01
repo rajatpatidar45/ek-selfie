@@ -41,15 +41,16 @@ const PreviewPage = ({
     formdata.append('event_id', event_id ?? "")
 
     setDownloading(true)
-    dispatch(getSendImageDataMethod(formdata))
-      .then((_response: any) => {
-        downloadImage()
-      })
-      .catch((error: Error) => {
-          setDownloading(false)
-          console.error(error)
-          toast(t('preview.uploading') + " " + (_.first(error?.response?.data?.data?.image) ?? 'Something went wrong please try again'))
-      })
+    console.log('Upload media code is commented out, if you want to upload enabled the code first.');
+    // dispatch(getSendImageDataMethod(formdata))
+    //   .then((_response: any) => {
+    //     downloadImage()
+    //   })
+    //   .catch((error: Error) => {
+    //       setDownloading(false)
+    //       console.error(error)
+    //       toast(t('preview.uploading') + " " + (_.first(error?.response?.data?.data?.image) ?? 'Something went wrong please try again'))
+    //   })
   }
     const downloadImage = async () => {
         if (url) {

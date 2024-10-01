@@ -127,15 +127,17 @@ export class TeamApi {
   }
 }
 
-export class PostImageApi {
-  static sendImage(payload: any): Promise<AxiosResponse<any>> {
-    return PROXClient.guestcamClient().post(ApiContants.MEDIA_OBJECT_END_POINT, payload, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    })
-  }
-}
+// API to create media objects directlly
+
+// export class PostImageApi {
+//   static sendImage(payload: any): Promise<AxiosResponse<any>> {
+//     return PROXClient.guestcamClient().post(ApiContants.MEDIA_OBJECT_END_POINT, payload, {
+//       headers: {
+//         'Content-Type': 'multipart/form-data',
+//       },
+//     })
+//   }
+// }
 export class GetImageApi {
   static getImage(payload: any): Promise<AxiosResponse<any>> {
     return PROXClient.client().get(ApiContants.GET_END_POINT, payload)
