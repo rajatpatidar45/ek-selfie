@@ -25,7 +25,8 @@ class HeaderPolicyMiddleware
              . "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*; "
              . "style-src 'self' https://*;"
              . "img-src 'self' data: https://*;"
-             . "font-src 'self' https://*;";
+             . "connect-src 'self' https://*;"
+             . "font-src 'self' data: https://*;";
 
         $response->header('Permissions-Policy', 'geolocation=(self), microphone=(), camera=(self)');
         $response->header('Content-Security-Policy', $csp);
