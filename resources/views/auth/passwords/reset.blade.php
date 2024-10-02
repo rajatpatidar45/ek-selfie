@@ -12,9 +12,9 @@
           integrity="sha512-1PKOgIY59xJ8Co8+NE6FZ+LOAZKjy+KY8iq0G4B3CyeY6wYHN3yt9PW0XpSriVlkMXe40PTKnXrLnZ9+fkDaog=="
           crossorigin="anonymous"/>
 
-    <link href="{{ mix('css/app.css') }}" rel="stylesheet">
-
-</head>
+    {{-- <link href="{{ mix('css/app.css') }}" rel="stylesheet"> --}}
+    @vite(['resources/css/app.css'])
+</head>.
 <body class="hold-transition login-page">
 <div class="login-box">
     <div class="login-logo">

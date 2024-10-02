@@ -30,7 +30,7 @@ const API_HEADER = {
   'Content-Transfer-Encoding': 'base64',
 }
 
-const GUESTCAM_API_HEADER = {...API_HEADER, 'api-token' : ApiContants.GUESTCAM_API_TOKEN}
+const GUESTCAM_API_HEADER = {...API_HEADER, 'api-token' : import.meta.env.VITE_GUESTCAM_API_TOKEN}
 class PROXClient {
   private static instance: PROXClient
   private static guestcamInstance: PROXClient
@@ -127,15 +127,17 @@ export class TeamApi {
   }
 }
 
-export class PostImageApi {
-  static sendImage(payload: any): Promise<AxiosResponse<any>> {
-    return PROXClient.guestcamClient().post(ApiContants.MEDIA_OBJECT_END_POINT, payload, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    })
-  }
-}
+// API to create media objects directlly
+
+// export class PostImageApi {
+//   static sendImage(payload: any): Promise<AxiosResponse<any>> {
+//     return PROXClient.guestcamClient().post(ApiContants.MEDIA_OBJECT_END_POINT, payload, {
+//       headers: {
+//         'Content-Type': 'multipart/form-data',
+//       },
+//     })
+//   }
+// }
 export class GetImageApi {
   static getImage(payload: any): Promise<AxiosResponse<any>> {
     return PROXClient.client().get(ApiContants.GET_END_POINT, payload)

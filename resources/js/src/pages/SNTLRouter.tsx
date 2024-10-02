@@ -45,7 +45,7 @@ export default function SNTLRouter() {
 					<Route path={PageRoutes.SelfieCamera} element={<LiveViewLandscape />} />
 					<Route path={PageRoutes.LiveviewTest} element={<LiveViewVideoPageTest />} />
 					{/* <Route path={PageRoutes.Liveview} element={<LiveViewPage />} /> */}
-					<Route path={PageRoutes.Preview} element={<PreviewPage />} />
+					{/* <Route path={PageRoutes.Preview} element={<PreviewPage />} /> */}
 					<Route path={PageRoutes.ThankYou} element={<ThankYouPage />} />
 				</Route>
 			</Routes>

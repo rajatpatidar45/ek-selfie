@@ -28,6 +28,7 @@ import { Locals } from '../helpers/Storage'
 import { DEEPAR_LICENCE_KEY } from '../Apis/ApiConstants'
 import { Spinner } from '../components/common/Spinner';
 import RecordIcon from "../components/common/RecordIcon";
+import { log } from 'console';
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -191,7 +192,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
     if(!window.deepARVar){
       window.deepARVar = await deepar.initialize({
-        licenseKey: DEEPAR_LICENCE_KEY,
+        licenseKey: import.meta.env.VITE_DEEPAR_LICENCE_KEY,
         previewElement: document.querySelector('#deepar-div'),
         //effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
         effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
