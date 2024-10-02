@@ -21,11 +21,12 @@ class HeaderPolicyMiddleware
   
         $response = $next($request);
 
-        $csp = "default-src 'self';"
+        $csp = "default-src 'self' https://*;"
              . "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*; "
              . "style-src 'self' https://*;"
-             . "img-src 'self' data: https://*;"
-             . "connect-src 'self' https://*;"
+             . "img-src 'self' data: blob: https://*;"
+             . "media-src 'self' https://*;"
+             . "connect-src 'self' blob: https://*;"
              . "font-src 'self' data: https://*;";
 
         $response->header('Permissions-Policy', 'geolocation=(self), microphone=(), camera=(self)');
