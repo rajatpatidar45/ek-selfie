@@ -31,7 +31,7 @@
             <div class="card-body login-card-body">     
                 @if (session('resent'))
                     <div class="alert alert-success" role="alert">
-                        <p class="alert-message mb-0">{{ __('New code has been sent to your email address.') }}</p>
+                        <p class="alert-message mb-0">{{ __('New code has been sent to your email.') }}</p>
                     </div>
                 @endif
                 <p>Your account is protected with two-factor authentication. We've sent you an email with code. Please enter the code below.</p>
