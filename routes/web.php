@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppSettingController;
 use App\Http\Controllers\ArtistController;
+use App\Http\Controllers\Auth\OtpController;
 use App\Http\Controllers\CombinationController;
 use App\Http\Controllers\FilterController;
 use App\Http\Controllers\HomeController;
@@ -24,7 +25,12 @@ use Illuminate\Support\Facades\Route;
 
 
 Auth::routes(['register' => false]);
-Route::group(['prefix' => 'admin','middleware' => ['auth']], function() {
+
+Route::get('/validate_2fa', [OtpController::class, 'indexAction'])->name('2fa');
+Route::post('/validate_2fa', [OtpController::class, 'verifyAction'])->name('2fa.verify');
+Route::post('/validate_2fa/resend', [OtpController::class, 'resendAction'])->name('2fa.resend');
+
+Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa']], function() {
     Route::get('/', function(){
         return redirect()->route('artists.index');
     })->name('admin');
