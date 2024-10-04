@@ -3,10 +3,15 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
+use App\Mail\SendOtpMail;
+use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -23,7 +28,8 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
-        'opt_in'
+        'opt_in',
+        'otp'
     ];
 
     /**
@@ -44,4 +50,17 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    public function sendLoginOtp(){
+        $user = auth()->user();
+        $otp = random_int(100000, 999999);
+        $user->update(['otp' => $otp]);
+
+        try{
+            Log::info('send OTP ['.$otp.'] mail to user ['.$user->email.']');
+            Mail::to($user->email)->send(new SendOtpMail($otp));
+        }catch(Exception $e){
+            Log::error($e);
+        }
+    }
 }
