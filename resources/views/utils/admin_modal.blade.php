@@ -15,22 +15,12 @@
                         <div class="input-group input-group-lg input_search">
                             <input type="text" class="form-control form-control-lg" placeholder="Name"
                                 name="{{ \App\Utils\Constants::USER_NAME }}">
-                            <div class="input-group-append">
-                                <button class="btn btn-lg btn-default">
-                                    <img src="/assests/edit.svg" alt="" width="17">
-                                </button>
-                            </div>
                         </div>
                     </div>
                     <div class="form-group">
                         <div class="input-group input-group-lg input_search">
                             <input type="email" class="form-control form-control-lg" placeholder="E-mail"
                                 value="" name="{{ \App\Utils\Constants::USER_EMAIL }}">
-                            <div class="input-group-append">
-                                <button class="btn btn-lg btn-default">
-                                    <img src="/assests/edit.svg" alt="" width="17">
-                                </button>
-                            </div>
                         </div>
                     </div>
 
@@ -38,11 +28,6 @@
                         <div class="input-group input-group-lg input_search">
                             <input type="password" class="form-control form-control-lg" placeholder="Password"
                                 value="" name="{{ \App\Utils\Constants::USER_PASSWORD }}">
-                            <div class="input-group-append">
-                                <button class="btn btn-lg btn-default">
-                                    <img src="/assests/edit.svg" alt="" width="17">
-                                </button>
-                            </div>
                         </div>
                     </div>
                     <div class="form-group">
@@ -50,11 +35,6 @@
                             <input type="password" class="form-control form-control-lg"
                                 placeholder="Repeat Password" value=""
                                 name="{{ \App\Utils\Constants::USER_REPEAT_PASSWORD }}">
-                            <div class="input-group-append">
-                                <button class="btn btn-lg btn-default">
-                                    <img src="/assests/edit.svg" alt="" width="17">
-                                </button>
-                            </div>
                         </div>
                     </div>
 
