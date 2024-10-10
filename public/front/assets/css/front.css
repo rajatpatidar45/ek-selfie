@@ -876,3 +876,10 @@ body {
 .share-text{
     color: #fff;
 }
+
+.birthdate-field{
+    width: 20px;
+    float: right;
+    background: none;
+    border: none;
+}
