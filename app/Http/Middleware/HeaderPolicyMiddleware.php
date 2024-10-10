@@ -21,8 +21,8 @@ class HeaderPolicyMiddleware
   
         $response = $next($request);
 
-        $csp = "default-src 'self' https://*;"
-             . "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*; "
+        $csp = "default-src 'self'"
+             . "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
              . "style-src 'self' https://*;"
              . "img-src 'self' data: blob: https://*;"
              . "media-src 'self' https://*;"
