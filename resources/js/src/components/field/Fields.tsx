@@ -96,7 +96,17 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
     }
   }
 
-
+  const inputRef = useRef(null);
+  const changeType = () => {
+    if (inputRef.current) {
+      inputRef.current.type = 'date';
+    }
+  }
+  const handledateBlur = () => {
+    if (inputRef.current) {
+      inputRef.current.type = 'text';
+    }
+  };
 
   const renderFields = fields.map((field: Field) => {
       return <div className={`field-item ${getColNumber(field.slug)}`} key={`field_${field?.id}`}>
@@ -119,18 +129,18 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
         {field.field_type === 'date' && 
           <div className="form-group">
-            <label htmlFor={'date_'+field?.id} className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `}>
-              {fieldValues?.[field?.slug?.toString()] ?? Utils.getFieldName(field?.name ?? '', currentLocale) + (field.required ? '*' : '')}
-              <input
-                type={field.field_type}
-                id={'date_'+field?.id}
-                name={field?.slug?.toString()}
-                required={field.required ?? false}
-                onChange={handleChange}
-                className="birthdate-field"
-                value={fieldValues?.[field?.slug?.toString()] ?? ""}
-              />
-            </label>
+            <input
+              ref={inputRef}
+              type="text"
+              onFocus={changeType}
+              onBlur={handledateBlur}
+              className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `}
+              placeholder={Utils.getFieldName(field?.name ?? '', currentLocale) + (field.required ? '*' : '')}
+              name={field?.slug?.toString()}
+              required={field.required ?? false}
+              onChange={handleChange}
+              value={fieldValues?.[field?.slug?.toString()] ?? ""}
+            />
             { (errors?.[field.slug] && fieldValues?.[field?.slug?.toString()]?.length > 0) ? <p className="text-danger pt-0">{errors?.[field.slug]}</p> : ''}
           </div>
         }
