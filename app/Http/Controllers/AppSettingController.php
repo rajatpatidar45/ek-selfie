@@ -27,6 +27,7 @@ class AppSettingController extends Controller
     public function update(Request $request){
         $this->validate($request, [
             Constants::APP_SETTINGS_APP_BACKGROUND_IMAGE => ['mimes:jpeg,png,jpg'],
+            Constants::APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_MAIN_LOGO => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_SECOND_LOGO => ['mimes:jpeg,png,jpg'],
         ]);
