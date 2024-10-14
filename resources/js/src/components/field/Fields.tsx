@@ -93,7 +93,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
   const handleSubmit = (e: any) => {
     e.preventDefault()
-    if ( Object.keys(errors).length > 0) return;
+    if (errors && Object.keys(errors).length > 0) return;
     setSaving(true)
     const payload = { locale: currentLocale, fields: fieldValues, email : fieldValues?.email }
     // console.info({ payload })
