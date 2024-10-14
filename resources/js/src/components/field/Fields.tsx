@@ -27,7 +27,54 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
   const handleChange = (e: any) => {
     const {name, value, type} = e.target;
+    let _value = value;
+      console.info({name, value, type})
+    if (name === 'birthdate'){
+        let input = e.target.value.replace(/\D/g, '');  // Remove non-numeric characters
+        let formattedDate = 'dd/mm/yyyy';  // Placeholder format
+        let cursorPosition = e.target.selectionStart;  // Capture the cursor position
 
+        // Handle backspace when user deletes first component
+        if (input.length === 0) {
+            e.target.value = formattedDate;
+            return;
+        }
+
+        // Replace day (first two digits)
+        if (input.length >= 1) {
+            formattedDate = formattedDate.replace('dd', input.slice(0, 2));
+        } else {
+            formattedDate = formattedDate.replace('dd', 'dd');  // Reset to 'dd' if cleared
+        }
+
+        // Replace month (next two digits after day)
+        if (input.length >= 3) {
+            formattedDate = formattedDate.replace('mm', input.slice(2, 4));
+        } else {
+            formattedDate = formattedDate.replace('mm', 'mm');  // Reset to 'mm' if cleared
+        }
+
+        // Replace year (next four digits after month)
+        if (input.length >= 5) {
+            formattedDate = formattedDate.replace('yyyy', input.slice(4, 8));
+        } else {
+            formattedDate = formattedDate.replace('yyyy', 'yyyy');  // Reset to 'yyyy' if cleared
+        }
+
+        // Update the input value to show the formatted date
+        e.target.value = formattedDate;
+
+        // Restore cursor position appropriately, ensuring it skips over '/'
+        let newCursorPos = cursorPosition;
+
+        if (cursorPosition === 3 || cursorPosition === 6) {
+            newCursorPos++;  // Skip over the '/' when typing or deleting
+        }
+
+        e.target.setSelectionRange(newCursorPos, newCursorPos);  // Set cursor
+        // Limit to 10 characters (dd/mm/yyyy)
+        _value = formattedDate
+    }
     if(errors?.[name]){
       setErrors(prev => {
         delete prev[name];
@@ -38,7 +85,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
     setFieldValues(prev => {
       return {
         ...prev,
-        [name] : type === 'checkbox' ? e.target.checked : value
+        [name] : type === 'checkbox' ? e.target.checked : _value
       }
     })
   }
@@ -47,7 +94,8 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
     e.preventDefault()
     setSaving(true)
     const payload = { locale: currentLocale, fields: fieldValues, email : fieldValues?.email }
-
+      console.info({ payload })
+      return;
     RegisterApi.register(payload).then((res) => {
       const mail_recipient = res.data;
       let registration_expire_after = Number(app_settings.appSettings?.registration_expire_after) ?? 48;
@@ -98,19 +146,19 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
   const inputRef = useRef(null);
   const changeType = () => {
-    if (inputRef.current) {
-      inputRef.current.type = 'date';
-    }
+    // if (inputRef.current) {
+    //   inputRef.current.type = 'date';
+    // }
   }
   const handledateBlur = () => {
-    if (inputRef.current) {
-      inputRef.current.type = 'text';
-    }
+    // if (inputRef.current) {
+    //   inputRef.current.type = 'text';
+    // }
   };
 
   const renderFields = fields.map((field: Field) => {
       return <div className={`field-item ${getColNumber(field.slug)}`} key={`field_${field?.id}`}>
-        {['text', 'email', 'number'].includes(field.field_type ?? '') && 
+        {['text', 'email', 'number'].includes(field.field_type ?? '') &&
           <div className="form-group">
             <input type={field.field_type}
               className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''}`}
@@ -127,7 +175,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
           </div>
         }
 
-        {field.field_type === 'date' && 
+        {field.field_type === 'date' &&
           <div className="form-group">
             <input
               ref={inputRef}
@@ -137,7 +185,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
               className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `}
               placeholder={Utils.getFieldName(field?.name ?? '', currentLocale) + (field.required ? '*' : '')}
               name={field?.slug?.toString()}
-              required={field.required ?? false}
+              required={field.required ?? false}x
               onChange={handleChange}
               value={fieldValues?.[field?.slug?.toString()] ?? ""}
             />
@@ -183,7 +231,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
               {Utils.getFieldName(field?.name ?? '', currentLocale)}
             </label>
 
-            {field.slug === 'accept_mail_newsletter' && 
+            {field.slug === 'accept_mail_newsletter' &&
               <a href="#" style={{textDecoration: 'underline'}} onClick={(e) => {
                 e.preventDefault();
                 setShowNewletterModal(true);
@@ -192,7 +240,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
           </div>
         }
 
-        {(field.field_type === 'dropdown' && (field?.field_options?.length ?? 0) > 0 ) && 
+        {(field.field_type === 'dropdown' && (field?.field_options?.length ?? 0) > 0 ) &&
           <div className="form-group position-relative">
             <select className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `} defaultValue={"+32"} onChange={handleChange} required={field.required ?? false} name={field?.slug?.toString()}>
               {/* <option value="" disabled>{Utils.getFieldName(field?.name ?? '', currentLocale)}</option> */}
@@ -207,7 +255,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
               })}
             </select>
             { (errors?.[field.slug] && fieldValues?.[field?.slug?.toString()]?.length > 0) ? <p className="text-danger pt-0">{errors?.[field.slug]}</p> : ''}
-            
+
             {/* <span className="select-arrow">
               <svg fill="none" strokeWidth="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" className="stroke-000000"></path>
@@ -228,7 +276,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
           <div className="form-group">
             <button type="submit" className="main-btn" style={{width: '60%'}} disabled={saving}>
-              {!saving ? t('registration.submit_button') : 
+              {!saving ? t('registration.submit_button') :
                 <Spinner animating color="#fff" />
               }
             </button>
@@ -242,7 +290,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
           {t('general.newsletter_content')}
           <br />
           <br />
-          {t('general.if_not_accept_newsletter')}          
+          {t('general.if_not_accept_newsletter')}
 
           <div className="text-center mt-3">
             <a style={{textDecoration: 'underline'}} href="#" onClick={(e) => {
@@ -255,7 +303,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
         </Modal.Body>
         </Modal>
     </div>
-    
+
   )
 }
 
