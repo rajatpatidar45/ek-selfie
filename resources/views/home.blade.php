@@ -34,10 +34,8 @@
         href="https://cdn.jsdelivr.net/npm/remixicon@2.2.0/fonts/remixicon.css"
         rel="stylesheet"
         />
-        <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-        />
+        {{-- <link  rel="stylesheet"  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" /> --}}
+        <link rel="stylesheet" href="{{ asset('front/assets/css/font-awesome.min.css') }}" />
 
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.20.0/jquery.validate.min.js"></script>
@@ -54,6 +52,7 @@
         <div id="root"></div>        
     </body>
 
+    {{-- <script src="{{ asset('front/assets/js/front.main.js') }}"></script> --}}
     <script>
         const _PROFILE = '{{ env('VITE_APP_PROFILE') }}' ?? 'mock'
         const _APP_IMAGE_PATH = '{{ env('VITE_APP_IMAGE_PATH') }}' ?? 'http://127.0.0.1:8000'
@@ -102,5 +101,6 @@
     </script>
 
     <script src="{{ asset('front/assets/js/bootstrap.min.js') }}"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/regular.min.js"></script>
+    <script src="{{ asset('front/assets/js/font-awesome.min.js') }}"></script>
+    {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/regular.min.js"></script> --}}
 </html>
