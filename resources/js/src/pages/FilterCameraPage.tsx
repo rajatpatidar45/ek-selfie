@@ -25,10 +25,8 @@ import { useDispatch } from 'react-redux'
 import { getSendImageDataMethod } from '../redux/action/Action'
 import { toast } from 'react-toastify'
 import { Locals } from '../helpers/Storage'
-import { DEEPAR_LICENCE_KEY } from '../Apis/ApiConstants'
 import { Spinner } from '../components/common/Spinner';
 import RecordIcon from "../components/common/RecordIcon";
-import { log } from 'console';
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
