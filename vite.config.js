@@ -7,6 +7,7 @@ export default defineConfig({
     // },
     build: {
         assetsInlineLimit: 0,
+        sourcemap: true,
     },
     plugins: [
         // add css and js file
