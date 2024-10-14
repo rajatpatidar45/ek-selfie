@@ -26,7 +26,7 @@ class MediaStoreRequest extends FormRequest
         return [
             'name' => 'required',
             'players' => 'required|array',
-            'overlay_image' => 'required|file',
+            'overlay_image' => 'required|file|mimes:png,jpg,jpeg,gif',
             // 'asset' => 'required|file',
             // 'asset.*.mp4' => 'required',
             // 'asset.*.webm' => 'required',
