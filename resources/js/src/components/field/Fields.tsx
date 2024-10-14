@@ -293,7 +293,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
   return (
     <div className="fields-wrapper">
       {fields.length > 0 &&
-        <form onSubmit={handleSubmit} id="registration_form">
+        <form onSubmit={handleSubmit} id="registration_form" autoComplete="off">
           <div className="row">
           {renderFields}
 
