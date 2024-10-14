@@ -1,4 +1,4 @@
-import React, { FormHTMLAttributes, useRef, useState } from 'react'
+import React, { ChangeEvent, FormHTMLAttributes, useRef, useState } from 'react'
 import { Field } from '../../interface/FieldServiceInterface';
 import { Utils } from '../../utils/Utils';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import Modal from 'react-bootstrap/Modal';
 import { RegisterApi } from '../../Apis/PROXClient';
 import { Spinner } from '../common/Spinner';
 import countries from '../../mock-data/countries.json'
+import { isValid, parse } from 'date-fns';
 
 const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmitForm: () => void }) => {
 
@@ -28,7 +29,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
   const handleChange = (e: any) => {
     const {name, value, type} = e.target;
     let _value = value;
-      console.info({name, value, type})
+      // console.info({name, value, type})
     if (name === 'birthdate'){
         let input = e.target.value.replace(/\D/g, '');  // Remove non-numeric characters
         let formattedDate = 'dd/mm/yyyy';  // Placeholder format
@@ -92,10 +93,10 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
   const handleSubmit = (e: any) => {
     e.preventDefault()
+    if (errors) return;
     setSaving(true)
     const payload = { locale: currentLocale, fields: fieldValues, email : fieldValues?.email }
-      console.info({ payload })
-      return;
+    // console.info({ payload })
     RegisterApi.register(payload).then((res) => {
       const mail_recipient = res.data;
       let registration_expire_after = Number(app_settings.appSettings?.registration_expire_after) ?? 48;
@@ -150,10 +151,32 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
     //   inputRef.current.type = 'date';
     // }
   }
-  const handledateBlur = () => {
-    // if (inputRef.current) {
-    //   inputRef.current.type = 'text';
-    // }
+  
+  const handledateBlur = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+  
+    const dobDate = parse(value, 'dd/MM/yyyy', new Date());
+    const currentDate = new Date();
+    const minAgeDate = new Date(currentDate.getFullYear() - 18, currentDate.getMonth(), currentDate.getDate());
+  
+    const isValidDate = isValid(dobDate);
+    console.log('Is valid date: ' + isValidDate);
+  
+    if (isValidDate) {
+      if (dobDate > minAgeDate) {
+        console.log('Age must be 18+ only');
+        // setErrors((prev) => {
+        //   return { ...prev, 'birthdate': 'You must be at least 18 years old.' };
+        // });
+      } else {
+        console.log('You can capture images');
+      }
+    } else {
+      console.log('Invalid date, please check format.');
+      setErrors((prev) => {
+        return { ...prev, 'birthdate': 'Invalid date, please check format.' };
+      });
+    }
   };
 
   const renderFields = fields.map((field: Field) => {
@@ -185,7 +208,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
               className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `}
               placeholder={Utils.getFieldName(field?.name ?? '', currentLocale) + (field.required ? '*' : '')}
               name={field?.slug?.toString()}
-              required={field.required ?? false}x
+              required={field.required ?? false}
               onChange={handleChange}
               value={fieldValues?.[field?.slug?.toString()] ?? ""}
             />
