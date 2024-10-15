@@ -27,7 +27,9 @@ class FilterUpdateFormRequest extends FormRequest
         return [
             'name' => 'required',
             'deepar_file' => ['nullable', 'file', new DeeparFile],
-            'active' => 'boolean'
+            'active' => 'boolean',
+            'thumbnail' => 'mimes:png,jpg,jpeg,gif',
+            'background_thumbnail' => 'mimes:png,jpg,jpeg,gif'
         ];
     }
 }

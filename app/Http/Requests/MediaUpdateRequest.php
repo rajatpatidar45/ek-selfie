@@ -26,7 +26,7 @@ class MediaUpdateRequest extends FormRequest
         return [
             'name' => 'required',
             'players' => 'required|array',
-            'overlay_image' => 'nullable|file',
+            'overlay_image' => 'nullable|file|mimes:png,jpg,jpeg,gif',
             // 'asset' => 'required|array',
             // 'asset.*.mp4' => 'required',
             // 'asset.*.webm' => 'required',
