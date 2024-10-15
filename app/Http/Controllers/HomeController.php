@@ -29,6 +29,8 @@ class HomeController extends Controller
 
         $response['app_settings'] = AppSettings::get()->pluck('value', 'key')->toArray();
         $response['fields'] = $fields;
+        $nonce = request()->get('nonce');
+        $response['nonce'] = $nonce;
         return view('home', $response);
     }
 }

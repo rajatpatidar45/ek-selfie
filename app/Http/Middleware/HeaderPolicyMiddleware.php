@@ -19,23 +19,30 @@ class HeaderPolicyMiddleware
     {
         // return $next($request);
   
-        $response = $next($request);
 
+        // view()->share('nonce', $nonce);
+
+        
+        // if (!$request->secure() && App::environment('production')) {
+        //     return redirect()->secure($request->getRequestUri(), 301);
+        // }
+                
+
+        $nonce = base64_encode(random_bytes(16));
         $csp = "default-src 'self' https://*;"
-             . "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*;"
+             . "script-src 'self'  'nonce-{$nonce}' https://*;"
              . "style-src 'self' https://*;"
              . "img-src 'self' data: blob: https://*;"
              . "media-src 'self' https://*;"
              . "connect-src 'self' blob: https://*;"
              . "font-src 'self' data: https://*;";
 
+ 
+        $request->attributes->set('nonce', $nonce);
+        $response = $next($request);
         $response->header('Permissions-Policy', 'geolocation=(self), microphone=(), camera=(self)');
         $response->header('Content-Security-Policy', $csp);
         $response->header('Strict-Transport-Security', 'max-age=31536000; includeSubdomains');
-
-        // if (!$request->secure() && App::environment('production')) {
-        //     return redirect()->secure($request->getRequestUri(), 301);
-        // }
         return $response;
     }
 }

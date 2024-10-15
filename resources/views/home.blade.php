@@ -50,7 +50,7 @@
     </body>
 
     {{-- <script src="{{ asset('front/assets/js/front.main.js') }}"></script> --}}
-    <script>
+    <script nonce="{{ $nonce}}">
         const _PROFILE = '{{ env('VITE_APP_PROFILE') }}' ?? 'mock'
         const _APP_IMAGE_PATH = '{{ env('VITE_APP_IMAGE_PATH') }}' ?? 'http://127.0.0.1:8000'
         const appSettings = {!! json_encode($app_settings) !!};
