@@ -29,8 +29,8 @@ class HeaderPolicyMiddleware
                 
 
         $nonce = base64_encode(random_bytes(16));
-        $csp = "default-src 'self'"
-             . "script-src 'self'  'nonce-{$nonce}' "
+        $csp = "default-src 'self';"
+             . "script-src 'self'  'nonce-{$nonce}';"
              . "style-src 'self' https://*;"
              . "img-src 'self' data: blob: https://*;"
              . "media-src 'self' https://*;"
