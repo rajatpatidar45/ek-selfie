@@ -221,11 +221,6 @@ body {
     color: #acacac;
 }
 
-select.input-box,
-.input-box::placeholder{
-    font-size: 3.8vw !important;
-}
-
 .form-box .inputs {
     padding: 11px 13px 11px 13px;
     border-radius: 5px;
@@ -430,6 +425,11 @@ select.input-box,
     .user_img img {
         height: 140px;
         width: 140px;
+    }
+
+    select.input-box,
+    .input-box::placeholder{
+        font-size: 4vw !important;
     }
 }
 
