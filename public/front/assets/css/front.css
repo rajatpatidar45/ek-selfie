@@ -221,6 +221,11 @@ body {
     color: #acacac;
 }
 
+select.input-box,
+.input-box::placeholder{
+    font-size: 3.8vw !important;
+}
+
 .form-box .inputs {
     padding: 11px 13px 11px 13px;
     border-radius: 5px;
