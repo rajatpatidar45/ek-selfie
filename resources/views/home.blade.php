@@ -18,7 +18,7 @@
         <!-- <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests"> -->
         <link rel="apple-touch-icon" href="/logo192.png" />
         
-        <title>Selfie 2.0 - PXS REDFAN</title>
+        <title>SelfieFan-PXS</title>
         <meta name="description" content="Photo-experience for Redfans" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
 
