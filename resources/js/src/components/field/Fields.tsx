@@ -137,9 +137,9 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
     }else if(field_slug === 'mobile_number'){
       return 'col-8'
     }else if(field_slug === 'postal_code'){
-      return 'col-6'
+      return 'col-5 pe-0'
     }else if(field_slug === 'birthdate'){
-      return 'col-6'
+      return 'col-7'
     }else{
       return 'col-12'
     }
