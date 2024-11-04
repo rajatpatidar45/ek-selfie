@@ -3,6 +3,7 @@
 namespace App\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
+use Illuminate\Support\Facades\Log;
 
 class DeeparFile implements Rule
 {
@@ -25,7 +26,9 @@ class DeeparFile implements Rule
      */
     public function passes($attribute, $value)
     {
-        return $value->getClientOriginalExtension() === 'deepar';
+        // Log::info($value->getMimeType());
+        // Log::info($value->getClientOriginalExtension());
+        return $value->getMimeType() === 'application/octet-stream' && $value->getClientOriginalExtension() === 'deepar';
     }
 
     /**
