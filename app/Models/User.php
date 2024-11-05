@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use App\Mail\SendOtpMail;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -29,7 +30,8 @@ class User extends Authenticatable
         'password',
         'role',
         'opt_in',
-        'otp'
+        'otp',
+        'otp_expires_time',
     ];
 
     /**
@@ -54,7 +56,10 @@ class User extends Authenticatable
     public function sendLoginOtp(){
         $user = auth()->user();
         $otp = random_int(100000, 999999);
-        $user->update(['otp' => $otp]);
+        
+        $durationInMinutes = env('SET_OTP_EXPIRE_TIME',2);
+        $otp_expires_time = Carbon::now()->addMinutes($durationInMinutes);
+        $user->update(['otp' => $otp, 'otp_expires_time'=>$otp_expires_time]);
 
         try{
             Log::info('send OTP ['.$otp.'] mail to user ['.$user->email.']');
