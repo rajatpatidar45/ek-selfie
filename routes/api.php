@@ -3,6 +3,7 @@
 
 use App\Http\Controllers\Api\AppSettingsController;
 use App\Http\Controllers\Api\ArtistApiController;
+use App\Http\Controllers\Api\GuestcamClientController;
 use App\Http\Controllers\Api\ImageUploadController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\CombinationController;
@@ -25,6 +26,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('upload', [ImageUploadController::class, "upload"]);
 Route::get('app_settings', [AppSettingsController::class, "index"]);
+Route::get('get-fields', [GuestcamClientController::class, "getFields"]);
+Route::post('user-register', [GuestcamClientController::class, "register"]);
 
 Route::get('artists', [ArtistApiController::class, "index"]);
 
