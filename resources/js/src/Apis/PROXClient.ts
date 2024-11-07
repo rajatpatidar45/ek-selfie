@@ -129,15 +129,15 @@ export class TeamApi {
 
 // API to create media objects directlly
 
-// export class PostImageApi {
-//   static sendImage(payload: any): Promise<AxiosResponse<any>> {
-//     return PROXClient.guestcamClient().post(ApiContants.MEDIA_OBJECT_END_POINT, payload, {
-//       headers: {
-//         'Content-Type': 'multipart/form-data',
-//       },
-//     })
-//   }
-// }
+export class PostImageApi {
+  static sendImage(payload: any): Promise<AxiosResponse<any>> {
+    return PROXClient.client().post(ApiContants.MEDIA_OBJECT_END_POINT, payload, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+  }
+}
 export class GetImageApi {
   static getImage(payload: any): Promise<AxiosResponse<any>> {
     return PROXClient.client().get(ApiContants.GET_END_POINT, payload)
@@ -145,15 +145,15 @@ export class GetImageApi {
 }
 export class RegisterApi {
   static register(payload: Register): Promise<AxiosResponse<any>> {
-    return PROXClient.guestcamClient().post(ApiContants.MAIL_RECIPIENT_END_POINT, payload)
+    return PROXClient.client().post('/user-register', payload)
   }
 }
 
 export class FieldApi {
   static getFields(): Promise<Array<Field>> {
-    return PROXClient.guestcamClient()
-      .get<Array<Field>>('/fields')
-      .then((r) => Promise.resolve(r.data))
+    return PROXClient.client()
+      .get<Array<Field>>('/get-fields')
+      .then((r) => Promise.resolve(r.data?.data))
   }
 }
 

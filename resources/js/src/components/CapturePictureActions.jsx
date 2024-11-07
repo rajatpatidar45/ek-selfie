@@ -7,11 +7,14 @@ import { Spinner } from './common/Spinner'
 import { Locals } from '../helpers/Storage'
 import { CloudinaryClient, GuestcamApi } from '../Apis/PROXClient'
 import {CLOUDINARY_OVERRLAY_PATH} from "../Apis/ApiConstants";
+import { useDispatch } from 'react-redux'
+import { getSendImageDataMethod } from '../redux/action/Action'
 
 const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, handleSharePhoto = () => {}}) => {
 
     const navigate = useNavigate()
     const { t } = useTranslation();
+    const dispatch = useDispatch();
     const [isUploading, setUploading] = useState(false)
 
     const handleUploadPhoto = async () => {
@@ -28,45 +31,26 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             const typeArray = blob.type.split("/");
             const filename = "captured." + (typeArray[1] ?? 'png')
             const newFile = new File([blob], filename,{ type: blob.type })
-            console.info({ data: localStorage.getItem(Locals.REGISTRATION_DATA)})
             const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA));
-            console.info(registration_data)
+            // console.info({ data: localStorage.getItem(Locals.REGISTRATION_DATA)})
+            // console.info(registration_data)
             const event_id = registration_data.event_id ?? "";
             const mail_recipient_id = registration_data.id ?? "";
 
-            GuestcamApi.getNameAndFolderForNewMedia().then((res) => {
-                const folder = res.data.folder
-                const name = res.data.name
-
-
-                const metadata = "mail_recipient_id="+mail_recipient_id + "|event_id="+event_id
-                CloudinaryClient.uploadfile(newFile, folder, {public_id: name}, metadata)
-                .then((res) => {
-                    console.info({ res })
-                    let mediaObjectPayload = {...res, mail_recipient_id, name, test_url:  CLOUDINARY_OVERRLAY_PATH+name}
-                    if (res.resource_type === 'video'){
-                        mediaObjectPayload['secure_url'] = CLOUDINARY_OVERRLAY_PATH + res.public_id;
-                    }
-                    // console.info({ mediaObjectPayload })
-                    // console.log("media url: " + mediaObjectPayload?.url)
-
-                    GuestcamApi.storeMediaObjectData(mediaObjectPayload).then((mediaObjectRes) => {
-                        setUploading(false);
-                        navigate(PageRoutes.ThankYou, {replace : true, state: { mediaObjectPayload}});
-                    }).catch((e) => {
-                        console.error(e)
-                        setUploading(false);
-                        toast('Something went wrong please try again')
-                    });
-                }).catch((e) => {
-                    console.error(e)
-                    setUploading(false);
-                    toast('Something went wrong please try again')
-                })
-            }).catch((e) => {
-                console.error(e)
+            const formdata = new FormData()
+            formdata.append('file', newFile)
+            formdata.append('mail_recipient_id', mail_recipient_id ?? "")
+            formdata.append('event_id', event_id ?? "")
+            dispatch(getSendImageDataMethod(formdata)).then((_response) => {
                 setUploading(false);
-                toast('Something went wrong please try again')
+                const mediaObjectPayload = _response?.data;
+                console.log(mediaObjectPayload);
+                navigate(PageRoutes.ThankYou, {replace : true, state: { mediaObjectPayload }});
+            })
+            .catch((error) => {
+                console.error(error)
+                setUploading(false);
+                toast(t('preview.uploading') + " " + (_.first(error?.response?.data?.data?.image) ?? 'Something went wrong please try again'))
             })
         }catch(e){
             console.error(e)

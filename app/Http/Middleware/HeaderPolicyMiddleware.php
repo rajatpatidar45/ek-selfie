@@ -33,7 +33,7 @@ class HeaderPolicyMiddleware
              . "script-src 'self' 'unsafe-eval' 'nonce-{$nonce}';"
              . "style-src 'self' https://*;"
              . "img-src 'self' data: blob: https://*;"
-             . "media-src 'self' https://*;"
+             . "media-src 'self' blob: https://*;"
              . "base-uri 'self';"
              . "connect-src 'self' blob: https://*;"
              . "font-src 'self' data: https://*;";

@@ -28,7 +28,7 @@ export const ThankYouPage = () => {
             const sharePageUrl = ApiContants.GUESTCAM_SHARE_PAGE_URL+'/'+ApiContants.GUESTCAM_CLIENT_NAME+'/'+ApiContants.GUESTCAM_EVENT_NAME+'/'+state.mediaObjectPayload?.name;
             setSharePageUrl(sharePageUrl);
         }
-        const mediaSecureUrl = state.mediaObjectPayload?.secure_url.replace('/upload', '/upload/fl_attachment:'+state.mediaObjectPayload?.name);
+        const mediaSecureUrl = state.mediaObjectPayload?.content_url.replace('/upload', '/upload/fl_attachment:'+state.mediaObjectPayload?.name);
         setMediaUrl(mediaSecureUrl);
 
     }, [state.mediaObjectPayload])

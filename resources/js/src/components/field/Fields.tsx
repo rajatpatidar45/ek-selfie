@@ -102,7 +102,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
       let registration_expire_after = Number(app_settings.appSettings?.registration_expire_after) ?? 48;
       let expire_at = new Date().getTime()+(registration_expire_after*60*60*1000);
 
-      const stringifyForm = JSON.stringify(mail_recipient);
+      const stringifyForm = JSON.stringify(mail_recipient?.data);
       localStorage.setItem(Locals.MAIL_RECIPIENT_ID, mail_recipient?.id);
       localStorage.setItem(Locals.REGISTRATION_DATA, stringifyForm);
       localStorage.setItem(Locals.REGISTRATION_DATA_EXPIRE_AT, expire_at.toString());
