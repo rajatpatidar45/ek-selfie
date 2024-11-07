@@ -1,51 +1,37 @@
 <?php
 namespace App\Services;
-
-use Exception;
-use GuzzleHttp\Client as GuzzleClient;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Config;
-
+use Exception;
 class GuestcamClientService {
 
     private $client;
     private $baseUrl;
-    private $token;
 
-public function __construct()
+public function __construct($baseUrl,$client)
     {
-        $this->baseUrl = config('guestcamclient.base_url');
-        $this->token = config('guestcamclient.api_token');
+        $this->baseUrl = $baseUrl;
 
-        if (!$this->baseUrl || !$this->token) {
-            Log::error('Base URL or API token is missing in configuration.');
+        if (!$this->baseUrl) {
+            Log::error('Base URL is missing in configuration.');
         }
-        $this->client = new GuzzleClient([
-            'base_uri ' =>$this->baseUrl,
-        ]);
+        $this->client = $client;
     }
 
    
       function fetchRegistrationFields()
     {
         try {
-            Log::info('fetchRegistrationFields called');
-            Log::info('baseurl '.$this->baseUrl);
+            // Log::info('fetchRegistrationFields called');
+            // Log::info('baseurl '.$this->baseUrl);
 
-            $response = Http::withHeaders([
-                'api-token' => $this->token,  // Use the class property
-                'Content-Type' => 'application/json'
-            ])->get("{$this->baseUrl}/fields");
-
-            
-            if ($response->successful()) {
-                return response()->json($response->json());
+            $response = $this->client->get("{$this->baseUrl}/fields");
+              if ($response->getStatusCode() == 200) {
+                return response()->json(json_decode($response->getBody()->getContents(), true));
             } else {
                 return response()->json([
                     'error' => 'API call failed',
-                    'message' => $response->json()
-                ], $response->status());
+                     'message' => json_decode($response->getBody()->getContents(), true)
+                ], $response->getStatusCode());
             }
         } catch (\Exception $e) {
             Log::error('API request failed: ' . $e->getMessage());
@@ -61,21 +47,18 @@ public function __construct()
      function do_registration($data)
     {
         try{
-            $response = Http::withHeaders([
-                'api-token' => $this->token,
-                'Content-Type' =>  'application/json'
-            ])->post("{$this->baseUrl}/mail-recipient",json_decode($data));
-            Log::info('response '.$response);
-            if ($response->successful()) {
-                // return response()->json($response->json());
-                $field_detail =  $response->toPsrResponse()->getBody();
-                $registration = json_decode($field_detail);
+            $data = json_decode($data, true); 
+            $response = $this->client->post("{$this->baseUrl}/mail-recipient",['json' => $data]);
+    
+            if ($response->getStatusCode() == 200) {
+                $responseBody = $response->getBody()->getContents();
+                $registration = json_decode($responseBody, true); 
                 return $registration;
             } else {
                 return response()->json([
                     'error' => 'API call failed',
-                    'message' => $response->json()
-                ], $response->status());
+                    'message' => json_decode($response->getBody()->getContents(), true)
+                ], $response->getStatusCode());
             }
 
         }catch(Exception $e){
@@ -92,23 +75,22 @@ public function __construct()
     {
         Log::info('Post request for Upload media object');
         try{
-            Log::info($data);
-            $response = Http::withHeaders([
-                'api-token' => $this->token,
-                'Content-Type' =>  'application/json'
-            ])->post("{$this->baseUrl}/media-objects",json_decode($data));;
-            if ($response->successful()) {
-                return response()->json($response->json());
+            $data = json_decode($data); 
+            $response = $this->client->post("{$this->baseUrl}/media-objects/data",['json' => $data]);
+            if ($response->getStatusCode() == 200) {
+                Log::info('media object data api run successfully');
+                return response()->json(json_decode($response->getBody()->getContents(), true));
             } else {
+                Log::error('media object data api faild');
                 return response()->json([
                     'error' => 'API call failed',
-                    'message' => $response->json()
-                ], $response->status());
+                    'message' => json_decode($response->getBody()->getContents(), true)
+                ], $response->getStatusCode());
             }
         }catch(Exception $e){
             Log::error($e);
             return response()->json([
-                'error' => 'An error occurred while registration.',
+                'error' => 'An error occurred while upload media object data.',
                 'message' => $e->getMessage()
             ], 500);
         }
