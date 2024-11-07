@@ -13,7 +13,7 @@ class GuestcamServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $this->validateEnvironmentVariables();
+        // $this->validateEnvironmentVariables();
         $base_url = env('GUESTCAM_WEB_URL') . '/api/' . env('GUESTCAM_CLIENT_NAME') . '/' . env('GUESTCAM_EVENT_NAME');
         $api_token = env('GUESTCAM_API_TOKEN');
         $this->app->singleton(GuestcamClientService::class, function ($app) use($base_url,$api_token) {
