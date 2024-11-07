@@ -51,12 +51,68 @@ class GuestcamClientController extends Controller
 
     public function mediaObjects(Request $request)
     {
-          try {
-            $data = $request->all();
-            Log::info('data '.$data);
-            $response = $this->guestcamClientService->upload_media(json_encode($data));
-            return response()->json($response);
-         } catch (\Exception $e) {
+        $request->validate([
+            'file' => 'required|file',
+            'mail_recipient_id' => 'required',
+            'event_id' => 'required',
+        ]);
+
+        if (!$request->hasFile('file')) {
+            return response()->json([
+                'error' => 'No file uploaded',
+                'message' => 'File is required.'
+            ], 422);
+        }
+       
+        $metadata = "mail_recipient_id=".$request->mail_recipient_id."|event_id=".$request->event_id;
+        $file = $request->file('file'); // Retrieve the uploaded file
+        $mimeType = $file->getMimeType();
+         
+        if (strpos($mimeType, 'video/') === 0) {
+            $fileType = 'video';
+        }else{
+            $fileType = 'image';
+        }
+
+        $cloudinaryUrl = env('VITE_CLOUDINARY_BASE_URL').'/'.$fileType.'/upload';
+        Log::info('cloudinary api url : '.$cloudinaryUrl);
+        
+        $public_id = date('Ymd-His').'_'.$request->event_id.'_'.rand(0, 1000);
+        $folder = env('VITE_GUESTCAM_CLIENT_NAME')."/".env('VITE_GUESTCAM_EVENT_NAME')."/".date("Y-m-d");
+        $upload_preset = env('VITE_CLOUDINARY_CLOUD_PRESET');
+
+        $data = [
+            'upload_preset' => $upload_preset,
+            'folder' => $folder,
+            'public_id' => $public_id,
+            'context' => $metadata
+        ];
+
+        try{
+            Log::info($data);
+            $response = Http::attach(
+                'file',
+                file_get_contents($file->getRealPath()),
+                $file->getClientOriginalName() 
+            )->post($cloudinaryUrl, $data);
+
+            if ($response->successful()) {
+                Log::info('media successfully upload on cloudinary');
+                $data = $response->json();
+                $data['mail_recipient_id'] = $request->mail_recipient_id;
+                $data['name'] = $public_id;
+
+                $response = $this->guestcamClientService->upload_media(json_encode($data));
+                return response()->json($response);
+            } else {
+                return response()->json([
+                    'error' => 'API call failed',
+                    'message' => $response->json()
+                ], $response->status());
+            }
+
+            
+        } catch (\Exception $e) {
             Log::error('Upload media object failed: ' . $e->getMessage());
             return response()->json(['error' => 'Upload media object failed.'], 500);
         }
