@@ -14,7 +14,7 @@ class GuestcamServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->validateEnvironmentVariables();
-        $base_url = env('VITE_GUESTCAM_SHARE_PAGE_URL') . '/api/' . env('VITE_GUESTCAM_CLIENT_NAME') . '/' . env('VITE_GUESTCAM_EVENT_NAME');
+        $base_url = env('VITE_GUESTCAM_WEB_URL') . '/api/' . env('VITE_GUESTCAM_CLIENT_NAME') . '/' . env('VITE_GUESTCAM_EVENT_NAME');
         $api_token = env('VITE_GUESTCAM_API_TOKEN');
         $this->app->singleton(GuestcamClientService::class, function ($app) use($base_url,$api_token) {
             $client = new GuzzleClient([
@@ -48,7 +48,7 @@ class GuestcamServiceProvider extends ServiceProvider
     private function validateEnvironmentVariables()
     {
         $requiredVars = [
-            'VITE_GUESTCAM_SHARE_PAGE_URL',
+            'VITE_GUESTCAM_WEB_URL',
             'VITE_GUESTCAM_CLIENT_NAME',
             'VITE_GUESTCAM_EVENT_NAME',
             'VITE_GUESTCAM_API_TOKEN', //
