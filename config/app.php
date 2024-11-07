@@ -196,6 +196,8 @@ return [
         App\Providers\RouteServiceProvider::class,
 
         App\Providers\ImageServiceProvider::class,
+        App\Providers\GuestcamServiceProvider::class,
+
 
     ],
 
