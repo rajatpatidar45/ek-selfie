@@ -1,6 +1,7 @@
 <?php
 namespace App\Services;
 
+use Exception;
 use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -10,7 +11,7 @@ class GuestcamClientService {
 
     private $client;
     private $baseUrl;
-    private $apiToken;
+    private $token;
 
 public function __construct()
     {
@@ -93,7 +94,7 @@ public function __construct()
         try{
             Log::info($data);
             $response = Http::withHeaders([
-                'api-token' => $token,
+                'api-token' => $this->token,
                 'Content-Type' =>  'application/json'
             ])->post("{$this->baseUrl}/media-objects",json_decode($data));;
             if ($response->successful()) {
