@@ -5,7 +5,11 @@
                 <td id="i5hi" style="box-sizing: border-box; padding: 0; margin: 0; vertical-align: middle;" valign="middle">
                     <div id="icmr" style="box-sizing: border-box; padding: 10px;">Hello!
                     </div>
-                    <div id="iacg" style="box-sizing: border-box; padding: 10px;">Enter this 6 digit code on the sign in page to confirm your identity:  
+                    <div id="iacg" style="box-sizing: border-box; padding: 10px;">Enter this 6 digit code on the sign in page to confirm your identity,
+                        <br>
+                        <br style="box-sizing: border-box;">OTP is valid for 60 seconds only to ensure your account's security.
+                        <br>
+                        <br style="box-sizing: border-box;">If you were unable to use the OTP in time, please click the link below to request a new one:
                         <br style="box-sizing: border-box;">{{$otp}}
                     </div>
                     <div id="ildxz" style="box-sizing: border-box; padding: 10px;">Thanks !
