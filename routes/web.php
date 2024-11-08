@@ -46,19 +46,19 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
     
     /** Artist */
     Route::get('/artists/create', [ArtistController::class, 'create'])->name('artist.create');
-    Route::post('/artists/store', [ArtistController::class, 'store'])->name('artist.store');
+    Route::post('/artists/store', [ArtistController::class, 'store'])->middleware('header-policy')->name('artist.store');
     Route::get('/artist/{artist}', [ArtistController::class, 'view'])->name('artist.view');
     Route::get('/artist/{artist}/edit', [ArtistController::class, 'edit'])->name('artist.edit');
-    Route::post('/artist/{artist_id}/update', [ArtistController::class, 'update'])->name('artist.update');
+    Route::post('/artist/{artist_id}/update', [ArtistController::class, 'update'])->middleware('header-policy')->name('artist.update');
     Route::get('/artist/{artist}/delete', [ArtistController::class, 'delete'])->name('artist.delete');
 
     /**************** Filters routes ********************/
     Route::group(['prefix' => 'filters'], function() {
         Route::get('/', [FilterController::class, 'indexAction'])->name('filters.index');
         Route::get('/create', [FilterController::class, 'createAction'])->name('filter.create');
-        Route::post('/store', [FilterController::class, 'storeAction'])->name('filter.store');
+        Route::post('/store', [FilterController::class, 'storeAction'])->middleware('header-policy')->name('filter.store');
         Route::get('/{filter}/edit', [FilterController::class, 'editAction'])->name('filter.edit');
-        Route::post('/{filter}/update', [FilterController::class, 'updateAction'])->name('filter.update');
+        Route::post('/{filter}/update', [FilterController::class, 'updateAction'])->middleware('header-policy')->name('filter.update');
         Route::post('/{filter}/delete', [FilterController::class, 'deleteAction'])->name('filter.delete');
     });
 
@@ -76,9 +76,9 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
     Route::group(['prefix' => 'media'], function() {
         Route::get('/', [MediaController::class, 'indexAction'])->name('media.index');
         Route::get('/create', [MediaController::class, 'createAction'])->name('media.create');
-        Route::post('/store', [MediaController::class, 'storeAction'])->name('media.store');
+        Route::post('/store', [MediaController::class, 'storeAction'])->middleware('header-policy')->name('media.store');
         Route::get('/{media}/edit', [MediaController::class, 'editAction'])->name('media.edit');
-        Route::post('/{media}/update', [MediaController::class, 'updateAction'])->name('media.update');
+        Route::post('/{media}/update', [MediaController::class, 'updateAction'])->middleware('header-policy')->name('media.update');
         Route::post('/{media}/delete', [MediaController::class, 'deleteAction'])->name('media.delete');
     });
 
