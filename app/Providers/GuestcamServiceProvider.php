@@ -13,7 +13,7 @@ class GuestcamServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // $this->validateEnvironmentVariables();
+        $this->validateEnvironmentVariables();
         $base_url = config('guestcamclient.web_url') . '/api/' . config('guestcamclient.client_name') . '/' . config('guestcamclient.event_name');
         $api_token = config('guestcamclient.api_token');
         $this->app->singleton(GuestcamClientService::class, function ($app) use($base_url, $api_token) {
@@ -47,17 +47,17 @@ class GuestcamServiceProvider extends ServiceProvider
      */
     private function validateEnvironmentVariables()
     {
-        $requiredVars = [
-            'GUESTCAM_WEB_URL',
-            'GUESTCAM_CLIENT_NAME',
-            'GUESTCAM_EVENT_NAME',
-            'GUESTCAM_API_TOKEN',
+        $requiredConfigVars = [
+            'guestcamclient.web_url',
+            'guestcamclient.client_name',
+            'guestcamclient.event_name',
+            'guestcamclient.api_token',
         ];
-        foreach ($requiredVars as $var) {
-            // $value = config('guestcamclient.' . strtolower($var));
-            if (empty(env($var))) {
-                Log::error("Missing environment variable: {$var}");
-                throw new \Exception("Required environment variable {$var} is missing.");
+        foreach ($requiredConfigVars as $configVar) {
+            $configValue = config($configVar);
+            if (empty($configValue)) {
+                Log::error("Missing configuration value: {$configVar}");
+                throw new \Exception("Required configuration value {$configVar} is missing.");
             }
         }
     }
