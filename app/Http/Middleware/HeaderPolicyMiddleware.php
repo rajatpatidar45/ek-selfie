@@ -34,7 +34,7 @@ class HeaderPolicyMiddleware
              . "style-src 'self' https://*;"
              . "img-src 'self' data: blob: https://*;"
              . "media-src 'self' blob: https://*;"
-             . "base-url 'self';"
+             . "base-uri 'self';"
              . "connect-src 'self' blob: https://*;"
              . "font-src 'self' data: https://*;";
 
