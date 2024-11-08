@@ -31,20 +31,26 @@ class GuestcamClientController extends Controller
 
 
         } catch (\Exception $e) {
-            // Handle error
-            return response()->json(['error' => 'Failed to fetch registration fields.'], 500);
+            // Log::error('API request failed: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'An error occurred while fetching fields.',
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 
     public function register(Request $request)
     {
-          try {
+        try {
             $data = $request->all();
             $response = $this->guestcamClientService->do_registration(json_encode($data));
             return response()->json($response);
-         } catch (\Exception $e) {
+        } catch (\Exception $e) {
             Log::error('Registration failed: ' . $e->getMessage());
-            return response()->json(['error' => 'Registartion failed.'], 500);
+            return response()->json([
+                'error' => 'Registartion failed.',
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 
@@ -114,7 +120,10 @@ class GuestcamClientController extends Controller
             
         } catch (\Exception $e) {
             Log::error('Upload media object failed: ' . $e->getMessage());
-            return response()->json(['error' => 'Upload media object failed.'], 500);
+            return response()->json([
+                'error' => 'Upload media object failed.',
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 }
