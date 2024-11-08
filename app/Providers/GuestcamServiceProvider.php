@@ -13,10 +13,10 @@ class GuestcamServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $this->validateEnvironmentVariables();
+        // $this->validateEnvironmentVariables();
         $base_url = config('guestcamclient.web_url') . '/api/' . config('guestcamclient.client_name') . '/' . config('guestcamclient.event_name');
         $api_token = config('guestcamclient.api_token');
-        $this->app->singleton(GuestcamClientService::class, function ($app) use($base_url,$api_token) {
+        $this->app->singleton(GuestcamClientService::class, function ($app) use($base_url, $api_token) {
             $client = new GuzzleClient([
                 'base_uri' => $base_url,
                 'headers' => [
@@ -54,7 +54,7 @@ class GuestcamServiceProvider extends ServiceProvider
             'GUESTCAM_API_TOKEN',
         ];
         foreach ($requiredVars as $var) {
-            $value = config('guestcamclient.' . strtolower($var));
+            // $value = config('guestcamclient.' . strtolower($var));
             if (empty(env($var))) {
                 Log::error("Missing environment variable: {$var}");
                 throw new \Exception("Required environment variable {$var} is missing.");
