@@ -36,7 +36,8 @@ class HeaderPolicyMiddleware
              . "media-src 'self' blob: https://*;"
              . "base-uri 'self';"
              . "connect-src 'self' blob: https://*;"
-             . "font-src 'self' data: https://*;";
+             . "font-src 'self' data: https://*;"
+             . "require-trusted-types-for 'script';";
 
  
         $request->attributes->set('nonce', $nonce);
