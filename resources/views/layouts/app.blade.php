@@ -23,6 +23,10 @@
 
     @vite(['resources/css/app.css'])
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v=20052024.16.10') }}" />
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ETWBVWQVNS"></script>
+    <script>  window.dataLayer = window.dataLayer || [];   function gtag(){dataLayer.push(arguments);}   gtag('js', new Date());   gtag('config', 'G-ETWBVWQVNS'); </script>
 </head>
 
 <body class="hold-transition sidebar-mini layout-fixed layout-footer-fixed">
