@@ -25,7 +25,8 @@
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v=20052024.16.10') }}" />
 
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ETWBVWQVNS"></script>
+    {{-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-ETWBVWQVNS"></script> --}}
+    <script src="{{ asset('front/assets/js/googletagmanager.js') }}"></script>
     <script>  window.dataLayer = window.dataLayer || [];   function gtag(){dataLayer.push(arguments);}   gtag('js', new Date());   gtag('config', 'G-ETWBVWQVNS'); </script>
 </head>
 
