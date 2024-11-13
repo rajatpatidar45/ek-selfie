@@ -23,7 +23,7 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
 
         <!--- Facebook Meta tags for seo -->
-        <meta property="og:title" content="Selfie 2.0 - EK 2024" />
+        <meta property="og:title" content="SelfieFan-PXS" />
         <meta property="og:description" content="Photo-experience for Redfans">
         <meta property="og:url" content="{{ Request::url() }}" />
         <meta property="og:image" content="{{url('/images/logo-mivb.png')}}">
