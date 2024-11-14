@@ -2,6 +2,8 @@
 namespace App\Services;
 use Illuminate\Support\Facades\Log;
 use Exception;
+use App\Models\RegisterUser;
+use App\Models\RegisterUserMeta;
 class GuestcamClientService {
 
     private $client;
@@ -46,7 +48,44 @@ class GuestcamClientService {
 
         if ($response->getStatusCode() == 200) {
             $responseBody = $response->getBody()->getContents();
-            $registration = json_decode($responseBody, true); 
+            $registration = json_decode($responseBody, true);
+          
+            if(!empty($registration)){
+                // Log::info('user registartion started');
+                $register_user = RegisterUser::updateOrCreate(
+                    ['email' => $registration['email']], // Condition to match existing user
+                    [
+                        'mail_recipient_id' => $registration['id'],
+                        'locale' => $registration['locale'],
+                        'mobile_number_country_code' => $registration['mobile_number_country_code'],
+                        'mobile_number' => $registration['mobile_number'],
+                        'first_name' => $registration['first_name'],
+                        'last_name' => $registration['last_name'],
+                        'postal_code' => $registration['postal_code'],
+                        'birthdate' => $registration['birthdate'],
+                        'accept_mail_newsletter' => $registration['accept_mail_newsletter'],
+                    ]
+                );
+                if($register_user && $register_user->id ){
+                    $key_arr = ['email','id','locale','mobile_number_country_code','mobile_number','first_name','last_name','postal_code','birthdate','accept_mail_newsletter','created_at','updated_at','deleted_at'];
+                   foreach($registration as $key =>$value){
+                        if(!in_array($key, $key_arr)){
+                         $register_user_data = RegisterUserMeta::updateOrCreate(
+                                [  'register_users_id' => $register_user->id,'key' => $key],
+                                [
+                                    'value' => $value,
+                                ]
+                            );
+                        }
+                        else{
+                            continue;
+                        }
+                  
+                    }
+                }
+    
+            } 
+
             return $registration;
         } else {
             return response()->json([
