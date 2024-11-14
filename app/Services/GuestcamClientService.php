@@ -67,11 +67,9 @@ class GuestcamClientService {
                     ]
                 );
                 if($register_user && $register_user->id ){
-                    Log::info('Registration user id'.$register_user->id);
                     $key_arr = ['email','id','locale','mobile_number_country_code','mobile_number','first_name','last_name','postal_code','birthdate','accept_mail_newsletter','created_at','updated_at','deleted_at'];
                    foreach($registration as $key =>$value){
                         if(!in_array($key, $key_arr)){
-                         Log::info('key inserted or updated'.$key);
                          $register_user_data = RegisterUserMeta::updateOrCreate(
                                 [  'register_users_id' => $register_user->id,'key' => $key],
                                 [
@@ -84,7 +82,6 @@ class GuestcamClientService {
                         }
                   
                     }
-                  Log::info('Registration meta insert or updated successfully');
                 }
     
             } 
