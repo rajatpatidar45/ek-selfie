@@ -63,7 +63,7 @@ class GuestcamClientService {
                         'last_name' => $registration['last_name'],
                         'postal_code' => $registration['postal_code'],
                         'birthdate' => $registration['birthdate'],
-                        'accept_mail_newsletter' => $registration['accept_mail_newsletter'],
+                        'accept_mail_newsletter' => isset($registration['accept_mail_newsletter']) ? (boolean)$registration['accept_mail_newsletter'] : false,
                     ]
                 );
                 if($register_user && $register_user->id ){
