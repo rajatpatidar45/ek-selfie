@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react';
 import { FunFactors, PageRoutes } from "../models/RootEnum";
 import { useLocation, useNavigate } from "react-router-dom";
 import { deviceOsType } from '../hooks/useDeviceType';
@@ -8,44 +8,119 @@ import { Locals } from '../helpers/Storage';
 import { useAppSettings } from '../hooks/useAppSettings';
 import DownloadIcon from '../components/icons/DownloadIcon';
 import ShareIcon from '../components/icons/ShareIcon';
-import * as ApiContants from './../Apis/ApiConstants'
+import * as ApiContants from './../Apis/ApiConstants';
+import { getSendImageDataMethod } from '../redux/action/Action';
+import { useDispatch } from 'react-redux';
+import { toast } from 'react-toastify';
+import { Spinner } from '../components/common/Spinner';
 
 export const ThankYouPage = () => {
-    const navigate = useNavigate()
+    const navigate = useNavigate();
     const { state } = useLocation();
-
     const { t, i18n } = useTranslation();
     const { appSettings } = useAppSettings();
+    const [isUploading, setUploading] = useState(true);
+    const { isIOS } = deviceOsType();
+    const [image, setImage] = useState<string>("/images/folder-ios.png");
+    const [sharePageUrl, setSharePageUrl] = useState('');
+    const [mediaObject, setMediaObject] = useState('');
+    const [mediaUrl, setMediaUrl] = useState('');
+    const [uploadingIssue, setUploadingIssue] = useState('');
+    const dispatch: any = useDispatch(); 
 
-    const { isIOS } = deviceOsType()
-    const [image, setImage] = useState<string>("/images/folder-ios.png")
-    const [sharePageUrl, setSharePageUrl] = useState('')
-    const [mediaUrl, setMediaUrl] = useState('')
+
 
     useEffect(() => {
-        if(state.mediaObjectPayload?.name){
-            // const sharePageUrl = ApiContants.GUESTCAM_SHARE_PAGE_URL+'/share/'+state.mediaObjectPayload?.name;
-            const sharePageUrl = ApiContants.GUESTCAM_SHARE_PAGE_URL+'/'+ApiContants.GUESTCAM_CLIENT_NAME+'/'+ApiContants.GUESTCAM_EVENT_NAME+'/'+state.mediaObjectPayload?.name;
-            setSharePageUrl(sharePageUrl);
+        if (mediaObject?.name) {
+            const newSharePageUrl = `${ApiContants.GUESTCAM_SHARE_PAGE_URL}/${ApiContants.GUESTCAM_CLIENT_NAME}/${ApiContants.GUESTCAM_EVENT_NAME}/${mediaObject?.name}`;
+            setSharePageUrl(newSharePageUrl);
+            localStorage.setItem('sharePageUrl', newSharePageUrl);  // Store sharePageUrl in localStorage
         }
-        const mediaSecureUrl = state.mediaObjectPayload?.content_url.replace('/upload', '/upload/fl_attachment:'+state.mediaObjectPayload?.name);
-        setMediaUrl(mediaSecureUrl);
 
-    }, [state.mediaObjectPayload])
+        if (mediaObject?.content_url) {
+            const newMediaUrl = mediaObject.content_url.replace('/upload', `/upload/fl_attachment:${mediaObject?.name}`);
+            setMediaUrl(newMediaUrl);
+            localStorage.setItem('mediaUrl', newMediaUrl);  // Store mediaUrl in localStorage
+        } else {
+            setMediaUrl('');
+            setSharePageUrl('');
+        }
+    }, [mediaObject]);
     
 
     useEffect(() => {
-        setImage(isIOS ? '/front/assets/img/folder-ios.png' : '/front/assets/img/folder.png')
-    }, [isIOS])
+        setImage(isIOS ? '/front/assets/img/folder-ios.png' : '/front/assets/img/folder.png');
+    }, [isIOS]);
+
+    useEffect(() => {
+        // Check if the flag exists in localStorage to prevent rerun
+        const hasRunBefore = localStorage.getItem('effectRanOnce');
+ 
+        if (!hasRunBefore && state.blob) {
+            const blob = state.blob;
+
+            try {
+                // Process blob and create new File object
+                const typeArray = blob.type.split("/");
+                const filename = "captured." + (typeArray[1] ?? 'png');
+                const newFile = new File([blob], filename, { type: blob.type || 'image/png' });
+                
+                const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA) || '{}');
+                const event_id = registration_data?.event_id ?? '';
+                const mail_recipient_id = registration_data?.id ?? '';
+
+                const formdata = new FormData();
+                formdata.append('file', newFile);
+                formdata.append('mail_recipient_id', mail_recipient_id);
+                formdata.append('event_id', event_id);
+
+
+                // Dispatch action
+                dispatch(getSendImageDataMethod(formdata)).then((_response) => {
+                    setUploading(false);
+                    const mediaObjectRes = _response?.data;
+                    setMediaObject(mediaObjectRes);
+                }).catch((error) => {
+                    console.error('Error occurred during dispatch:', error);
+                    setUploading(true);
+                    toast(t('preview.uploading') + ' ' + (_.get(error, 'response.data.data.image', 'Something went wrong, please try again')));
+                    setUploadingIssue(error.message);
+                    localStorage.setItem('uploadingIssue', error.message);  
+                });
+
+                // Set flag in localStorage after first run
+                localStorage.setItem('effectRanOnce', 'true');
+
+            } catch (e) {
+                console.error('Error occurred during processing:', e);
+                setUploading(true);
+                toast('Something went wrong, please try again');
+            }
+        }
+        else{
+            //On page refresh set url
+            const sharePageUrl = localStorage.getItem('sharePageUrl') ?? '';
+            const mediaUrl = localStorage.getItem('mediaUrl') ?? '';
+            const uploadingIssue = localStorage.getItem('uploadingIssue') ?? '';
+            if(sharePageUrl != "" && mediaUrl != ""){
+                 setUploading(false);
+            }
+            setSharePageUrl(sharePageUrl);
+            setMediaUrl(mediaUrl);
+            setUploadingIssue(uploadingIssue);
+        }
+
+    }, [state.blob]); // Runs only when state.blob is initially set
+
 
     const handleFunFactor = (factor: string) => {
         localStorage.setItem(Locals.FUN_FACTOR, factor);
-        if(factor === FunFactors.PHOTO && appSettings?.app_team_enabled == "1"){
-            navigate(PageRoutes.TEAM, { replace: true })
-        }else{
-            navigate(PageRoutes.Registration, { replace: true })
+        if (factor === FunFactors.PHOTO && appSettings?.app_team_enabled === "1") {
+            navigate(PageRoutes.TEAM, { replace: true });
+        } else {
+            navigate(PageRoutes.Registration, { replace: true });
         }
-    }
+    };
 
     return (
         <section className="proximus-section bg-overlay">
@@ -57,26 +132,33 @@ export const ThankYouPage = () => {
                             {t('thankyou.title')}
                         </p>
                     </div>
-                    {/* <div className="folder-div">
-                        <img src={image} alt="" className="img-fluid" />
-                    </div>
-                    <div className="upload-content-div">
-                        <p className="upload-content text-center">{t('thankyou.share_it_online')}</p>
-                    </div> */}
-                    {sharePageUrl && <div className="share-icon-div">
-                        <div className="icon-wrapper text-center">
-                            <a href={mediaUrl} download={state.mediaObjectPayload?.name} target="_blank">
-                                <DownloadIcon />
-                                <p className="share-text">{t('thankyou.download')}</p>
-                            </a>
+                    {!isUploading ? (
+                        <div className="share-icon-div">
+                            <div className="icon-wrapper text-center">
+                                <a href={mediaUrl} target="_blank" rel="noopener noreferrer">
+                                    <DownloadIcon />
+                                    <p className="share-text">{t('thankyou.download')}</p>
+                                </a>
+                            </div>
+                            <div className="icon-wrapper text-center">
+                                <a href={sharePageUrl} target="_blank" rel="noopener noreferrer">
+                                    <ShareIcon />
+                                    <p className="share-text">{t('thankyou.share')}</p>
+                                </a>
+                            </div>
                         </div>
-                        <div className="icon-wrapper text-center">
-                            <a href={sharePageUrl} target="_blank">
-                                <ShareIcon />
-                                <p className="share-text">{t('thankyou.share')}</p>
-                            </a>
-                        </div>
-                    </div>}
+                    ) : (
+                        <div className="text-center">
+                        {uploadingIssue ? (
+                            <p className="cate-img text-danger">{uploadingIssue}</p>
+                         ) : (
+                            <>
+                                <Spinner animating color="#fff" height="30" />
+                                <p className="cate-img">{'Uploading...'}</p>
+                            </>
+                        )}
+                      </div>
+                    )}
                 </div>
             </div>
             <div className="category-section mt-0 upload-category">
@@ -88,10 +170,7 @@ export const ThankYouPage = () => {
                             className="img-fluid category-img"
                         />
                     </a>
-                    <a
-                        className="main-btn secondary-btn up-btn"
-                        style={{ minWidth: '150px'}}
-                    >
+                    <a className="main-btn secondary-btn up-btn" style={{ minWidth: '150px' }}>
                         {t('funfactor.with_filter')}
                     </a>
                 </div>
@@ -104,12 +183,11 @@ export const ThankYouPage = () => {
                         />
                     </a>
 
-                    <a
-                        className="main-btn secondary-btn up-btn"
-                        style={{minWidth: '150px'}}
-                    > {t('funfactor.with_photo')}</a>
+                    <a className="main-btn secondary-btn up-btn" style={{ minWidth: '150px' }}>
+                        {t('funfactor.with_photo')}
+                    </a>
                 </div>
             </div>
         </section>
-    )
-}
+    );
+};
