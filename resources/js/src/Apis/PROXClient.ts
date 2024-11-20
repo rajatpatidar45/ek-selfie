@@ -30,11 +30,8 @@ const API_HEADER = {
   'Content-Transfer-Encoding': 'base64',
 }
 
-const GUESTCAM_API_HEADER = {...API_HEADER, 'api-token' : import.meta.env.VITE_GUESTCAM_API_TOKEN}
 class PROXClient {
   private static instance: PROXClient
-  private static guestcamInstance: PROXClient
-  private static cloudinaryInstance: PROXClient
   private apiClient: AxiosInstance
   private constructor(client: AxiosInstance) {
     this.apiClient = client
@@ -45,22 +42,6 @@ class PROXClient {
         CreateClient(ApiContants.BASE_URL, API_HEADER, async (headers: any) => headers),
       )
     return this.instance
-  }
-
-  public static guestcamClient(): PROXClient {
-    if (!this.guestcamInstance)
-      this.guestcamInstance = new PROXClient(
-        CreateClient(ApiContants.GUESTCAM_BASE_URL, GUESTCAM_API_HEADER, async (headers: any) => headers),
-      )
-    return this.guestcamInstance
-  }
-
-  public static cloudinaryClient(): PROXClient {
-    if (!this.cloudinaryInstance)
-      this.cloudinaryInstance = new PROXClient(
-        CreateClient(ApiContants.CLOUDINARY_BASE_URL, {}),
-      )
-    return this.cloudinaryInstance
   }
 
   public get<T>(path: string, params?: any): Promise<AxiosResponse<T>> {
@@ -162,44 +143,5 @@ export class FilterApi {
     return PROXClient.client()
       .get<ResponseWrapper<Array<Filter>>>('/filters')
       .then((r) => Promise.resolve(r.data))
-  }
-}
-
-export class GuestcamApi {
-  static getNameAndFolderForNewMedia(): Promise<AxiosResponse<any>> {
-    return PROXClient.guestcamClient().get(ApiContants.NAME_AND_FOLDER_END_POINT)
-  }
-
-  static storeMediaObjectData(payload: object): Promise<AxiosResponse<any>> {
-    return PROXClient.guestcamClient().post(ApiContants.MEDIA_OBJECT_DATA_END_POINT, payload)
-  }
-}
-
-export class CloudinaryClient {
-  static async uploadfile(file: File, folder: string, payload: object | undefined, metadata: string | undefined): Promise<AxiosResponse<any>> {
-      const data = new FormData()
-      const cloud_name = ApiContants.CLOUDINARY_CLOUD_NAME;
-      data.append('file', file)
-      data.append('upload_preset', ApiContants.CLOUDINARY_CLOUD_PRESET)
-      data.append("cloud_name", cloud_name)
-      data.append("folder", folder)
-      data.append("resource_type", "raw")
-
-      const action = file.type.includes("video") ? "video" : "image";
-      let url = `/${action}/upload`;
-
-      if (typeof metadata === "string") {
-        data.append("context", metadata)
-      }
-
-      if (typeof payload === "object") {
-          Object.keys(payload).forEach(key => {
-              data.append(key, payload[key])
-          });
-      }
-
-      console.log(ApiContants.CLOUDINARY_BASE_URL);
-      return await PROXClient.cloudinaryClient().post(url, data)
-      .then((r) => Promise.resolve(r.data));
   }
 }

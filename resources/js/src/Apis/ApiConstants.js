@@ -18,10 +18,3 @@ export const NAME_AND_FOLDER_END_POINT = 'media-objects/name-folder';
 export const MAIL_RECIPIENT_END_POINT = 'mail-recipient';
 
 export const GUESTCAM_BASE_URL = import.meta.env.VITE_GUESTCAM_BASE_URL
-
-/**** Cloudinary */
-
-export const CLOUDINARY_BASE_URL = import.meta.env.VITE_CLOUDINARY_BASE_URL
-export const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
-export const CLOUDINARY_CLOUD_PRESET = import.meta.env.VITE_CLOUDINARY_CLOUD_PRESET
-export const CLOUDINARY_OVERRLAY_PATH = import.meta.env.VITE_CLOUDINARY_OVERRLAY_PATH
