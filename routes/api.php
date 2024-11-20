@@ -27,8 +27,10 @@ use Illuminate\Support\Facades\Route;
 Route::post('upload', [ImageUploadController::class, "upload"]);
 Route::get('app_settings', [AppSettingsController::class, "index"]);
 Route::get('get-fields', [GuestcamClientController::class, "getFields"]);
-Route::post('user-register', [GuestcamClientController::class, "register"]);
-Route::post('client-media', [GuestcamClientController::class, "mediaObjects"]);
+Route::group(['middleware' => 'XssSanitizer'], function() {
+    Route::post('user-register', [GuestcamClientController::class, "register"]);
+    Route::post('client-media', [GuestcamClientController::class, "mediaObjects"]);
+});
 
 Route::get('artists', [ArtistApiController::class, "index"]);
 
