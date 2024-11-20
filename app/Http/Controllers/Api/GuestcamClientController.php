@@ -41,6 +41,11 @@ class GuestcamClientController extends Controller
 
     public function register(Request $request)
     {
+        $request->validate([
+            'fields' => 'required|array',
+            'locale' => 'required',
+            'email'  => 'required|email'
+        ]);
         try {
             $data = $request->all();
             $response = $this->guestcamClientService->do_registration(json_encode($data));
@@ -58,7 +63,7 @@ class GuestcamClientController extends Controller
     public function mediaObjects(Request $request)
     {
         $request->validate([
-            'file' => 'required|file',
+            'file' => 'required|file|mimes:png,jpg,jped,webp,gif,mp4',
             'mail_recipient_id' => 'required',
             'event_id' => 'required',
         ]);
