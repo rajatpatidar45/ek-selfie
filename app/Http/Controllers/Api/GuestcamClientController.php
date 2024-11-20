@@ -43,7 +43,7 @@ class GuestcamClientController extends Controller
     {
         $request->validate([
             'fields' => 'required|array',
-            'locale' => 'required',
+            'locale' => 'required|string',
             'email'  => 'required|email'
         ]);
         try {
@@ -64,8 +64,8 @@ class GuestcamClientController extends Controller
     {
         $request->validate([
             'file' => 'required|file|mimes:png,jpg,jped,webp,gif,mp4',
-            'mail_recipient_id' => 'required',
-            'event_id' => 'required',
+            'mail_recipient_id' => 'required|numeric',
+            'event_id' => 'required|numeric',
         ]);
 
         if (!$request->hasFile('file')) {
