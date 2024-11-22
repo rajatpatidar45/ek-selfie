@@ -25,11 +25,11 @@ class ArtistUpdateRequest extends FormRequest
     {
         return [
             'name' => 'required',
-            'thumbnail' => 'nullable|file|mimes:png,jpg,jped,webp,gif',
+            'thumbnail' => 'nullable|file|mimes:png,jpg,jpeg,webp,gif',
             'is_active' => 'boolean',
             'team_id' => 'nullable|exists:teams,id',
-            'background_thumbnail' => 'file|mimes:png,jpg,jped,webp,gif',
-            'tshirt_thumbnail' => 'file|mimes:png,jpg,jped,webp,gif',
+            'background_thumbnail' => 'file|mimes:png,jpg,jpeg,webp,gif',
+            'tshirt_thumbnail' => 'file|mimes:png,jpg,jpeg,webp,gif',
         ];
     }
 }

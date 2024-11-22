@@ -8,7 +8,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
-
+use Illuminate\Support\Facades\Validator;
 
 class GuestcamClientController extends Controller
 {
@@ -62,11 +62,6 @@ class GuestcamClientController extends Controller
 
     public function mediaObjects(Request $request)
     {
-        $request->validate([
-            'file' => 'required|file|mimes:png,jpg,jped,webp,gif,mp4',
-            'mail_recipient_id' => 'required|numeric',
-            'event_id' => 'required|numeric',
-        ]);
 
         if (!$request->hasFile('file')) {
             return response()->json([
@@ -74,6 +69,14 @@ class GuestcamClientController extends Controller
                 'message' => 'File is required.'
             ], 422);
         }
+       
+        // dd($request->file());
+        $validator = Validator::make($request->all(), [
+            'file' => 'required|mimes:png,jpg,jpeg,webp,gif',
+            'mail_recipient_id' => 'required|numeric',
+            'event_id' => 'required|numeric',
+        ]);
+        
        
         $metadata = "mail_recipient_id=".$request->mail_recipient_id."|event_id=".$request->event_id;
         $file = $request->file('file'); // Retrieve the uploaded file
