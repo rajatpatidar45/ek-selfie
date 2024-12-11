@@ -21,7 +21,8 @@ class GuestcamServiceProvider extends ServiceProvider
                 'base_uri' => $base_url,
                 'headers' => [
                     'api-token' => $api_token,
-                    'Content-Type' => 'application/json'
+                    'Content-Type' => 'application/json',
+                    'Origin' => $_SERVER['SERVER_ADDR'],
                 ],
                 'timeout' => 30,
             ]);
