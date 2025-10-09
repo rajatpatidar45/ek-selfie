@@ -145,3 +145,26 @@ export class FilterApi {
       .then((r) => Promise.resolve(r.data))
   }
 }
+export class BackgroundApi {
+  static getBackgrounds(bg_type: string): Promise<ResponseWrapper<Array<Filter>>> {
+    return PROXClient.client()
+      .get<ResponseWrapper<Array<Filter>>>('/backgrounds', { params: { bg_type } })
+      .then((r) => Promise.resolve(r.data))
+  }
+}
+
+export interface CloudinarySignatureData {
+  signature: string;
+  timestamp: number;
+  api_key: string;
+  folder: string;
+  public_id: string;
+}
+
+export class CloudinaryApi {
+  static getSignature(event_id: string): Promise<CloudinarySignatureData> {
+    return PROXClient.client()
+      .get<CloudinarySignatureData>('/cloudinary/signature', { params: { event_id } })
+      .then((r) => Promise.resolve(r.data));
+  }
+}

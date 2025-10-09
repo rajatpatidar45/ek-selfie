@@ -18,6 +18,8 @@ import { Media } from '../models/Media'
 import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
 import { deviceOsType } from '../hooks/useDeviceType'
+import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET } from "../helpers/constants";
+import { useCloudinary } from '../context/CloudinaryContext';
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -65,6 +67,7 @@ const LiveViewVideoPage = () => {
 	const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(CameraState.INACTIVE)
 	const [error, setError] = useState<Error | undefined>(undefined)
 	const [capturedUrl, setCapturedUrl] = useState<string>('')
+	const [rawImage, setRawImage] = useState<Blob | null>(null)
 	const [uploadResponse, setUploadResponse] = useState<any>(null)
 	const [selectedMedia, setSelectedMedia] = useState<Media | null>(null)
 	const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
@@ -155,7 +158,8 @@ const LiveViewVideoPage = () => {
 
 			const processedImage = await mergeImages([capturedUrl, selectedUrl])
 			const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
-			setCapturedUrl(url);
+			// setCapturedUrl(url);
+			setRawImage(processedImage);
 		}catch(e) {
 			console.log(e);
 		}
@@ -164,6 +168,56 @@ const LiveViewVideoPage = () => {
 
 		//navigate(PageRoutes.Preview.replace(':locale', i18n.resolvedLanguage), { state: { url } })
 	}, [webcamRef, frame])
+
+	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
+
+	useEffect(() => {
+	let isMounted = true;
+
+	if (!rawImage) return;
+
+	const processImage = async () => {
+		try {
+		// 1️⃣ Upload main image to Cloudinary
+		const uploaded = await uploadImageToCloudinary(rawImage);
+		if (!uploaded || !isMounted) return;
+
+		console.log("Cloudinary upload success:", uploaded);
+
+		// 2️⃣ Extract main image public ID
+		const mainImageUrl = uploaded.secure_url;
+		const mainImagePublicId = mainImageUrl
+			.split("/upload/")[1]
+			.split("/").slice(1).join("/")
+			.split(".")[0];
+		const safeMainImage = mainImagePublicId.replaceAll("/", ":");
+
+		// 3️⃣ Get background public ID from local storage
+		const storedBackground = localStorage.getItem("backgroundImage");
+		if (!storedBackground) return console.log("No background image found");
+
+		const backgroundImage = JSON.parse(storedBackground);
+		const backgroundPublicId = backgroundImage.background_image_public_id;
+		if (!backgroundPublicId) return;
+
+		// 4️⃣ Generate final merged image URL
+		const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},c_scale,w_0.5,h_0.5,g_center/${backgroundPublicId}`;
+
+		// 5️⃣ Save final URL to state for display
+		if (isMounted) {
+			setCapturedUrl(finalUrl);
+		}
+		} catch (err) {
+		console.error("Error uploading or generating final image", err);
+		}
+	};
+
+	processImage();
+
+	return () => {
+		isMounted = false;
+	};
+	}, [rawImage]);
 
 	const divHeight: React.CSSProperties = {
 		height: frameHeight,

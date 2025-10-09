@@ -134,13 +134,18 @@ const Page = ({
 		setSelectedArtists(tmpSelectedArtists);
 	}
 
-	const handleTakePhoto = () => {
+	// const handleTakePhoto = () => {
+	// 	localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
+	// 	if(selectedCameraType === CameraTypes.SELFIE){
+	// 		navigate(PageRoutes.SelfieCamera);
+	// 	}else{
+	// 		navigate(PageRoutes.Liveview);
+	// 	}
+	// }
+
+	const handleTakePhoto2 = () => {
 		localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
-		if(selectedCameraType === CameraTypes.SELFIE){
-			navigate(PageRoutes.SelfieCamera);
-		}else{
-			navigate(PageRoutes.Liveview);
-		}
+		navigate(PageRoutes.Background);
 	}
 
 	useEffect(() => {
@@ -229,10 +234,18 @@ const Page = ({
 			</div>
 
 			<div className="fixed-bottom-container">
-				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia) &&
+				{/* {((artistState?.artists?.length ?? 0) > 0 && selectedMedia) &&
 					<div className="player-btn text-center">
 						<button type="button" onClick={() => handleTakePhoto()} disabled={!selectedMedia} className="main-btn">
 							{!selectedMedia ? t('choose_artist.confirm') : t('choose_artist.take_photo') }
+						</button>
+					</div>
+				} */}
+
+				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia) &&
+					<div className="player-btn text-center">
+						<button type="button" onClick={() => handleTakePhoto2()} disabled={!selectedMedia} className="main-btn">
+							{!selectedMedia ? t('choose_artist.confirm') : 'select Background' }
 						</button>
 					</div>
 				}

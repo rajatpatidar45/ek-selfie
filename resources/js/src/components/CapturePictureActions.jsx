@@ -26,10 +26,11 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
 		if(!capturedUrl.length){
 			return;
 		}
-        const data = await fetch(capturedUrl ?? '')
-        const blob = await data.blob()
+        // const data = await fetch(capturedUrl ?? '')
+        // const blob = await data.blob()
         
-        navigate(PageRoutes.ThankYou, {replace : true, state: { blob }});
+        // navigate(PageRoutes.ThankYou, {replace : true, state: { blob }});
+        navigate(PageRoutes.ThankYou, {replace : true, state: { capturedUrl }});
 
         // setUploading(true);
 
