@@ -1,0 +1,284 @@
+@extends('layouts.app')
+
+@section('content')
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Backgrounds</div>
+                <div class="card-tools">
+                    <button class="btn theme-color mr-2" data-bs-toggle="modal"
+                        data-bs-target="#createBackgroundModal">Create</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered datatable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Background Image</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($response as $key => $background)
+                            <tr>
+                                <td>{{ $key + 1 }}</td>
+                                <td>{{ $background->name }}</td>
+                                <td>
+                                    <a data-fancybox='gallery' href="{{ $background->background_image_url }}">
+                                        <img width='50' src="{{ $background->background_image_url }}"
+                                            onError="this.src='/images/user_placeholder.png'" />
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{{ route('media.edit', ['media' => $background->id]) }}"
+                                        class="btn btn-sm btn-warning ediBackgroundBtn" data-bs-toggle="tooltip"
+                                        title="Edit" data-id={{ $background->id }}>
+                                        <i class="fa fa-edit"></i>
+                                    </a>
+
+                                    {{-- <button class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Delete"
+                                        onclick="ConfirmForDelete('{{ route('media.delete', ['media' => $background->id]) }}')">
+                                        <i class="fa fa-trash"></i>
+                                    </button> --}}
+                                    <form class="d-inline"
+                                        action="{{ route('background.destroy', ['id' => $background->id]) }}"
+                                        method="post">
+                                        @method('DELETE')
+                                        @csrf
+                                        <button type="submit" class="btn btn-danger btn-sm deleteBackgroundBtn"><i
+                                                class="fa fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+
+                        @if (count($response) == 0)
+                            <tr>
+                                <td colspan="6" class="text-center">Data not found</td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </table>
+                <div class="mt-2">
+                    {{ $response->links() }}
+                </div>
+            </div>
+        </div>
+    </div>
+    @include('utils.create_background_modal')
+    @include('utils.edit_background_modal')
+@endsection
+
+@push('page_scripts')
+    <script>
+        $(document).ready(function() {
+            //create background
+            $(document).on('click', '.createBackgroundBtn', function(event) {
+                console.log('clicked createBackgroundBtn');
+                event.preventDefault();
+                let $btn = $(this);
+                $btn.prop('disabled', true);
+                $btn.data('original-text', $btn.html());
+                $btn.html(
+                    `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Loading...`
+                );
+                let form = $('#createBackgroundForm');
+                // let formData = form.serialize();
+                let formData = new FormData(form[0]); // ✅ handles files too
+                formData.set('status', $('#status').is(':checked') ? 1 : 0);
+                console.log(formData);
+                $.ajax({
+                    url: "{{ route('background.store') }}",
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        console.log('Response:', response);
+                        console.log('hidding background modal');
+                        $('#createBackgroundModal').modal('hide');
+                        const delay = 2000;
+                        if (response.status === 'true') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: response.message,
+                                timer: delay,
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timerProgressBar: true,
+                                background: '#6C757D', // Green background for success
+                                color: '#fff', // White text color
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: response.message,
+                                timer: delay,
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timerProgressBar: true,
+                                background: '#6C757D', // Red background for error
+                                color: '#fff', // White text color
+                            }).then(() => {
+                                location.reload();
+                            });
+                        }
+                    },
+                    error: function(error) {
+                        console.log('Error:', error);
+                        var errors = error.responseJSON.errors;
+                        $('#createBackgroundForm').find('.error').text('');
+                        $.each(errors, function(field, messages) {
+                            var inputField = $('#' + field);
+                            console.log('inputField:', inputField);
+                            if (inputField.length) {
+                                inputField.next('.error').text(messages[0]);
+                                // inputField.closest('.error').text(messages[0]);
+                                // inputField.closest('.select-image-wrapper, .form-group').find('.error').first().text(messages[0]);
+                            } else {
+                                console.log('No input field found for ID:', field);
+                            }
+                        });
+                    },
+                    complete: function() {
+                        // ✅ Always restore button no matter success or error
+                        $btn.prop('disabled', false);
+                        $btn.html($btn.data('original-text'));
+                    }
+                });
+            });
+
+            //fetching data of the selected id to show in edit modal
+            $(document).on('click', '.ediBackgroundBtn', function(event) {
+                console.log('ediBackgroundBtn clicked.');
+                event.preventDefault();
+                let id = $(this).attr('data-id');
+                console.log('id', id);
+                $.ajax({
+                    url: "{{ route('background.edit', ['id' => '_id_']) }}".replace('_id_', id),
+                    type: 'GET',
+                    success: function(response) {
+                        console.log('response', response);
+                        if (response.status == 'true') {
+                            $('#editId').val(response.data.id);
+                            $('#editName').val(response.data.name);
+                            $('#editStatus').prop('checked', response.data.is_active == 1);
+                            $('#imagePreview2').attr('src', response.data.background_image_url);
+                            $('select[name="editCameraType"]').val(response.data.camera_type);
+                            $('#editBackgroundModal').modal('show');
+                        } else {
+                            console.log('Error:', response.message);
+                        }
+                    },
+                    error: function(error) {
+                        console.log('Error:', error);
+                    }
+                })
+            });
+
+            //updating the background
+            $(document).on('click', '.updateBackgroundBtn', function(event) {
+                console.log('updateBackgroundBtn clicked.');
+                let $btn = $(this);
+                $btn.prop('disabled', true);
+                $btn.data('original-text', $btn.html());
+                $btn.html(
+                    `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Loading...`
+                );
+                // let formData = $('#editTokenForm').serialize();
+                let form = $('#editBackgroundForm');
+                let formData = new FormData(form[0]); // ✅ handles files too
+                formData.set('editStatus', $('#editStatus').is(':checked') ? 1 : 0);
+                console.log('Data:', formData);
+                $.ajax({
+                    url: "{{ route('background.update') }}",
+                    type: 'POST',
+                    data: formData,
+                    processData: false, // prevent jQuery from transforming FormData into a query string
+                    contentType: false, // let the browser set the correct Content-Type (multipart/form-data)
+                    success: function(response) {
+                        console.log('Response:', response);
+                        const delay = 2000;
+                        $('#editBackgroundModal').modal('hide');
+                        if (response.status === 'true') {
+                            Swal.fire({
+                                    icon: 'success',
+                                    title: response.message,
+                                    timer: delay,
+                                    toast: true,
+                                    position: 'top-end',
+                                    showConfirmButton: false,
+                                    timerProgressBar: true,
+                                    background: '#6C757D',
+                                    color: '#fff',
+                                })
+                                .then(() => {
+                                    location.reload();
+                                });
+                        } else {
+                            Swal.fire({
+                                    icon: 'error',
+                                    title: response.message,
+                                    timer: delay,
+                                    toast: true,
+                                    position: 'top-end',
+                                    showConfirmButton: false,
+                                    timerProgressBar: true,
+                                    background: '#6C757D',
+                                    color: '#fff',
+                                })
+                                .then(() => {
+                                    location.reload();
+                                });
+                        }
+                    },
+                    error: function(error) {
+                        console.log('Error:', error);
+                        var errors = error.responseJSON.errors;
+                        $('#editBackgroundForm').find('.error').text('');
+                        $.each(errors, function(field, messages) {
+                            var inputField = $('#' + field);
+                            if (inputField.length) {
+                                inputField.next('.error').text(messages[0]);
+                            } else {
+                                console.log('No input field found for ID:', field);
+                            }
+                        });
+                    },
+                    complete: function() {
+                        // ✅ Always restore button no matter success or error
+                        $btn.prop('disabled', false);
+                        $btn.html($btn.data('original-text'));
+                    }
+                })
+            })
+
+            //destroy shop
+            $(document).on('click', '.deleteBackgroundBtn', function(event) {
+                console.log('clicked deleteBackgroundBtn');
+                event.preventDefault();
+                let form = $(this).closest('form');
+                swal.fire({
+                    title: 'Are you sure?',
+                    text: "Do you want to delete this background?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, delete Background!'
+                }).then((response) => {
+                    if (response.isConfirmed) {
+                        form.submit();
+                    }
+                })
+            });
+
+        });
+    </script>
+@endpush

@@ -105,7 +105,26 @@
     </script>
     
     @include('js.script')
-    
+
+    {{-- preview image --}}
+    <script>
+        function previewImage(inputId, imgId) {
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(imgId);
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            if (file) {
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = "";
+                preview.style.display = 'none';
+            }
+        }
+    </script>
 
 </body>
 

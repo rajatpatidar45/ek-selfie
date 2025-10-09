@@ -668,6 +668,17 @@ i.fa.fa-close {
     background-color: transparent;
     border: none;
 }
+.create-image-input .select-image-wrapper .edit-thumbnail-wrapper{
+    position: relative;
+    bottom: 15px;
+    left: calc(50% - 78px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: default;
+    background-color: transparent;
+    border: none;
+}
 
 .select-image-wrapper.upload-widget-mp4 .edit-thumbnail-wrapper,
 .select-image-wrapper.upload-widget-webm .edit-thumbnail-wrapper{

@@ -11,6 +11,7 @@ use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BackgroundController;
 
 /*
 |--------------------------------------------------------------------------
@@ -80,6 +81,15 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
         Route::get('/{media}/edit', [MediaController::class, 'editAction'])->name('media.edit');
         Route::post('/{media}/update', [MediaController::class, 'updateAction'])->middleware('header-policy')->name('media.update');
         Route::post('/{media}/delete', [MediaController::class, 'deleteAction'])->name('media.delete');
+    });
+
+     /*************** Background related path ****************/
+    Route::group(['prefix' => 'background'], function() {
+        Route::get('/', [BackgroundController::class, 'indexAction'])->name('background.index');
+        Route::post('/store', [BackgroundController::class, 'storeAction'])->name('background.store');
+        Route::get('/{id}/edit', [BackgroundController::class, 'editAction'])->name('background.edit');
+        Route::post('/update', [BackgroundController::class, 'updateAction'])->name('background.update');
+        Route::delete('/{id}/destroy', [BackgroundController::class, 'destroyAction'])->name('background.destroy');
     });
 
     /** Admins */
