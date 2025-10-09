@@ -2,7 +2,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title">Background</h4>
+                <h4 class="modal-title">Create</h4>
                 <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -29,15 +29,17 @@
                                 <span class="error"></span>
                             </div>
                             <div class="form-group col-6">
-                            <label>Camera type</label>
-                            <select class="form-select @error('camera_type') is-invalid @enderror" name="camera_type" required>
-                                <option value="" disabled>Select camera type</option>
-                                <option value="portrait">Portrait</option>
-                                <option value="selfie">Selfie</option>
-                            </select>
-                            <span class="error"></span>
-                        </div>
-                            <div class="form-check form-switch form-group d-flex justify-content-center col-12 align-items-center">
+                                <label>Camera type</label>
+                                <select class="form-select @error('camera_type') is-invalid @enderror"
+                                    name="camera_type" required>
+                                    <option value="" disabled>Select camera type</option>
+                                    <option value="portrait">Portrait</option>
+                                    <option value="selfie">Selfie</option>
+                                </select>
+                                <span class="error"></span>
+                            </div>
+                            <div
+                                class="form-check form-switch form-group d-flex justify-content-center col-12 align-items-center">
                                 <input class="form-check-input template-status" role="switch" type="checkbox"
                                     id="status" name="status">
                             </div>
