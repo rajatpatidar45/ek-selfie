@@ -2,6 +2,37 @@
 <html lang="en">
 
     <head>
+        <script>
+            (function(w, d, s, l, i) {
+                w[l] = w[l] || [];
+                w[l].push({
+                    'gtm.start':
+
+                        new Date().getTime(),
+                    event: 'gtm.js'
+                });
+                var f = d.getElementsByTagName(s)[0],
+
+                    j = d.createElement(s),
+                    dl = l != 'dataLayer' ? '&l=' + l : '';
+                j.async = true;
+                j.src =
+
+                    'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+                f.parentNode.insertBefore(j, f);
+
+            })(window, document, 'script', 'dataLayer', '{{ env('VITE_APP_GTM_KEY') }}');
+        </script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){ dataLayer.push(arguments); }
+            gtag('js', new Date());
+
+            gtag('config', '{{ env('VITE_APP_GTM_KEY') }}', {
+                page_path: window.location.pathname + window.location.search
+            });
+        </script>
+
         <meta charset="utf-8" />
         <link rel="icon" href="/favicon.ico?version=1.0.1" />
         <link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon.png?version=1.0.1">
@@ -43,15 +74,17 @@
         <link rel="stylesheet" href="{{ asset('front/assets/css/front.css?v='.date('YmdHi')) }}" />
         <link rel="stylesheet" href="{{ asset('front/assets/css/style.css?v='.date('YmdHi')) }}" />
         @vite(['resources/js/app.js'])
-        
-        <!-- Google tag (gtag.js) -->
-        {{-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-ETWBVWQVNS"></script> --}}
-        <script src="{{ asset('front/assets/js/googletagmanager.js') }}"></script>
-        <script nonce="{{ $nonce}}">   window.dataLayer = window.dataLayer || [];   function gtag(){dataLayer.push(arguments);}   gtag('js', new Date());   gtag('config', 'G-ETWBVWQVNS'); </script>
 
     </head>
 
     <body class="welcome-screen layout-screen">
+        <!-- Google Tag Manager (noscript) -->
+        <noscript>
+            <iframe src="https://www.googletagmanager.com/ns.html?id={{ env('VITE_APP_GTM_KEY') }}"
+                    height="0" width="0" style="display:none;visibility:hidden">
+            </iframe>
+        </noscript>
+        <!-- End Google Tag Manager (noscript) -->
         <noscript>You need to enable JavaScript to run this app.</noscript>
         <div id="root"></div>        
     </body>
