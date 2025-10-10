@@ -21,14 +21,14 @@
                     'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
                 f.parentNode.insertBefore(j, f);
 
-            })(window, document, 'script', 'dataLayer', '{{ env('VITE_APP_GTM_KEY') }}');
+            })(window, document, 'script', 'dataLayer', 'GTM-MVZCFLB5');
         </script>
         <script>
             window.dataLayer = window.dataLayer || [];
             function gtag(){ dataLayer.push(arguments); }
             gtag('js', new Date());
 
-            gtag('config', '{{ env('VITE_APP_GTM_KEY') }}', {
+            gtag('config', 'GTM-MVZCFLB5', {
                 page_path: window.location.pathname + window.location.search
             });
         </script>
@@ -80,7 +80,7 @@
     <body class="welcome-screen layout-screen">
         <!-- Google Tag Manager (noscript) -->
         <noscript>
-            <iframe src="https://www.googletagmanager.com/ns.html?id={{ env('VITE_APP_GTM_KEY') }}"
+            <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MVZCFLB5"
                     height="0" width="0" style="display:none;visibility:hidden">
             </iframe>
         </noscript>
