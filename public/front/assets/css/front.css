@@ -709,7 +709,7 @@ body {
     }
 }
 
-@media (orientation: landscape) and (max-width: 850px) {
+@media (orientation: landscape) {
 
     .live-view-page{
         display: flex;
@@ -775,6 +775,7 @@ body {
 
     .proximus-photo-section {
         background-color: var(--color-black);
+        height: 100vh;
     }
 
     .proximus-photo-section.live-view-page .ph-vd-div{
