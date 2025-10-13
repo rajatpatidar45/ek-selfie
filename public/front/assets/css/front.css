@@ -405,7 +405,7 @@ body {
     padding: 36px 36px 0 36px;
 }
 
-@media only screen and (min-width: 678px) {
+@media only screen and (min-width: 980px) {
 
     .team_box,
     .register_header,
@@ -709,7 +709,7 @@ body {
     }
 }
 
-@media (orientation: landscape) {
+@media (orientation: landscape) and (max-width: 850px) {
 
     .live-view-page{
         display: flex;

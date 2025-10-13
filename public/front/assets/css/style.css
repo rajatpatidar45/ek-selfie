@@ -72,7 +72,7 @@ a:hover {
     text-decoration: none;
 }
 
-@media only screen and (max-width:1024px) {
+@media only screen and (max-width:980px) {
 
     .proximus-section {
         height: 100dvh;
@@ -690,7 +690,7 @@ a:hover {
     }
 }
 
-@media only screen and (min-width: 1024px) {
+@media only screen and (min-width: 980px) {
 
     #landscape-screen.active{
         display: flex;
@@ -810,13 +810,13 @@ a:hover {
     }
 }
 
-@media only screen and (min-width:1024px) {
+@media only screen and (min-width:980px) {
     .proximus-section {
         background-color: var(--color-black)
     }
 }
 
-@media only screen and (min-width:1025px) {
+@media only screen and (min-width:980px) {
     #landscape-screen{
         display: flex;
     }
