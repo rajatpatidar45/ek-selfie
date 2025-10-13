@@ -816,7 +816,7 @@ a:hover {
     }
 }
 
-@media only screen and (max-width:678px) and (min-width:980px) {
+@media only screen and (max-width:900px) and (min-width:980px) {
     #landscape-screen{
         display: flex;
     }
