@@ -201,7 +201,8 @@ const LiveViewVideoPage = () => {
 		if (!backgroundPublicId) return;
 
 		// 4️⃣ Generate final merged image URL
-		const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},c_scale,w_0.5,h_0.5,g_center/${backgroundPublicId}`;
+		// const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},c_scale,w_0.5,h_0.5,g_center/${backgroundPublicId}`;
+		const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
 
 		// 5️⃣ Save final URL to state for display
 		if (isMounted) {

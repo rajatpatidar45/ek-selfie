@@ -143,9 +143,9 @@ const BackgroundPage = ({
     }, [windowSizes])
 
     useEffect(() => {
-        BackgroundApi.getBackgrounds('some_bg_type')
+        const camera_type = localStorage.getItem("CameraType") || "";
+        BackgroundApi.getBackgrounds(camera_type)
             .then((res) => {
-                console.log('Fetched backgrounds:', res);
                 setBackgrounds(res.data.data);
                 setLoading(false);
             })
