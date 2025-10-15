@@ -1,5 +1,5 @@
 // src/context/CloudinaryContext.tsx
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, VITE_APP_CLOUDINARY_NAME, VITE_GUESTCAM_EVENT_NAME } from "../helpers/constants";
 import { Locals } from "../helpers/Storage";
 import { CloudinaryApi, type CloudinarySignatureData } from "../Apis/PROXClient";
@@ -58,6 +58,7 @@ export const CloudinaryProvider = ({ children }: { children: React.ReactNode }) 
       formData.append("signature", signatureData.signature);
       formData.append("folder", signatureData.folder);
       formData.append("public_id", signatureData.public_id);
+      formData.append("resource_type", 'image');
 
       const response = await fetch(
         `${CLOUDINARY_URL}/${CLOUDINARY_NAME}/image/upload`,
