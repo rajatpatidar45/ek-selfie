@@ -13,7 +13,7 @@
     --primary-light: "Proximus-Light";
 }
 
-/* font family  */
+/* Font Family */
 @font-face {
     font-family: "Proximus-ExtraBold";
     src: url("../fonts/Proximus-ExtraBold.ttf");
@@ -34,7 +34,7 @@
     src: url("../fonts/Proximus-Light.ttf");
 }
 
-/* -- page layout -- */
+/* Base Styles */
 * {
     margin: 0;
     padding: 0;
@@ -49,14 +49,8 @@ body {
     font-family: var(--primary-regular);
 }
 
-/* --text formting -- */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p {
+/* Text Formatting */
+h1, h2, h3, h4, h5, h6, p {
     margin: 0;
     padding: 0;
 }
@@ -72,32 +66,56 @@ a:hover {
     text-decoration: none;
 }
 
-@media only screen and (max-width:980px) {
+/* Common Classes */
+.hide {
+    display: none;
+}
 
+.selected .hide {
+    display: block;
+}
+
+.black-font {
+    color: #552791;
+}
+
+.light {
+    font-family: var(--primary-light);
+}
+
+.height-auto {
+    height: auto;
+}
+
+
+/* ================================
+   MOBILE & TABLET PORTRAIT (max-width: 1024px)
+   ================================ */
+@media only screen and (max-width: 1024px) {
+    /* Layout */
     .proximus-section {
         height: 100dvh;
         position: relative;
-        /* background: rgb(0, 0, 0); */
-        /* background: linear-gradient(180deg, rgba(0, 0, 0, 1) 22%, rgba(0, 0, 0, 1) 72%, rgb(0 0 0 / 14%) 81%) */
-        /* background-image: url(/assets/img/bg_full.png), linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)); */
         background-position: bottom;
         background-repeat: no-repeat;
         background-size: cover;
     }
 
-    .proximus-section.bg-overlay{
+    .proximus-section.bg-overlay {
         background-blend-mode: overlay;
     }
 
-    .proximus-section .category-section, .camera-page .category-section{
+    .proximus-section .category-section,
+    .camera-page .category-section {
         max-height: 69vh;
         overflow-y: auto;
     }
 
-    .proximus-section .heading-div{
+    .proximus-section .heading-div {
         padding-bottom: 10px;
     }
 
+    /* Logo */
     .logo {
         height: 80px;
         width: auto;
@@ -109,13 +127,15 @@ a:hover {
         align-items: center;
         height: 110px;
     }
-    
-    .live-view-page{
+
+    /* Live View */
+    .live-view-page {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
     }
 
+    /* Typography */
     .heading {
         font-size: 30px;
         color: var(--color-white);
@@ -129,6 +149,20 @@ a:hover {
         font-size: 30px;
     }
 
+    .heading.head-color {
+        color: var(--color-primary);
+    }
+
+    .after-line::after {
+        content: "";
+        border-bottom: 1px solid var(--color-white);
+        position: absolute;
+        width: 64px;
+        left: calc(50% - 32px);
+        bottom: 0;
+    }
+
+    /* Buttons */
     .main-btn {
         font-size: 20px;
         color: var(--color-white);
@@ -148,6 +182,7 @@ a:hover {
         background-color: var(--color-white);
         border-color: var(--color-white);
     }
+
     .photo-tool-btn-wrapper .upload-btn.secondary-btn {
         color: var(--color-primary);
         font-family: var(--primary-regular);
@@ -159,10 +194,13 @@ a:hover {
         width: 87%;
     }
 
-    .language-page .content-div {
-        overflow-y: auto;
+    .up-btn {
+        font-size: 16px;
+        padding: 5px 0;
+        text-align: center;
     }
 
+    /* Button Sections */
     .proximus-btn-section {
         display: flex;
         flex-direction: column;
@@ -171,25 +209,14 @@ a:hover {
         margin-top: 8vh;
     }
 
-    .fixed-bottom-container{
+    .fixed-bottom-container {
         width: 100%;
         position: fixed;
         bottom: 0;
         padding: 10px;
     }
 
-    .filters-page .players-section{
-        padding-bottom: 90px;
-    }
-
-    .filters-page .fixed-bottom-container{
-        bottom: 30px;
-    }
-
-    .filters-page .check-player{
-        bottom: 22% !important;
-    }
-
+    /* Content */
     .content-div {
         padding: 25px 0;
         margin: 10px 0;
@@ -200,15 +227,11 @@ a:hover {
         font-size: 20px;
     }
 
-    .after-line::after {
-        content: "";
-        border-bottom: 1px solid var(--color-white);
-        position: absolute;
-        width: 64px;
-        left: calc(50% - 32px);
-        bottom: 0;
+    .language-page .content-div {
+        overflow-y: auto;
     }
 
+    /* Categories */
     .category-img {
         border-radius: 50%;
         width: 160px;
@@ -233,21 +256,14 @@ a:hover {
     .cate-img:hover {
         color: var(--color-white);
     }
-    
-    /* .btn-purpule {
-        background-color: var(--color-primary);
-        color: var(--color-white);
-        font-family: var(--primary-light);
+
+    .choose-div {
+        display: flex;
+        flex-direction: column;
+        margin: 30px 0;
     }
 
-    .btn-purpule:hover {
-        color: var(--color-white);
-    } */
-
-    .heading.head-color {
-        color: var(--color-primary);
-    }
-
+    /* Forms */
     .form-main-div {
         padding: 10px;
     }
@@ -288,7 +304,6 @@ a:hover {
     .form-check-input:focus {
         box-shadow: none;
         border-color: var(--color-primary);
-        ;
     }
 
     .proximus-form-section {
@@ -304,29 +319,8 @@ a:hover {
         font-size: 15px;
     }
 
-    .choose-div {
-        display: flex;
-        flex-direction: column;
-        margin: 30px 0;
-    }
-
-    /* .camera-link svg {
-        width: 52%;
-        height: 16vh;
-    } */
-
-    .light {
-        font-family: var(--primary-light);
-    }
-
-    .player-img {
-        border-radius: 50%;
-        width: 145px;
-        height: 145px;
-        object-fit: cover;
-    }
-
-    .players-section-wrapper{
+    /* Players Section */
+    .players-section-wrapper {
         overflow: auto;
     }
 
@@ -336,6 +330,13 @@ a:hover {
         gap: 15px;
         padding: 0 25px;
         overflow: auto;
+    }
+
+    .player-img {
+        border-radius: 50%;
+        width: 145px;
+        height: 145px;
+        object-fit: cover;
     }
 
     .head-div {
@@ -350,32 +351,6 @@ a:hover {
     .players-div.disabled:not(.selected) {
         opacity: 0.2;
         display: none;
-    }
-
-    .artist-screen .players-div.selected .check-player{
-        bottom: 20% !important;
-        left: 21% !important;
-    }
-
-    .question-section {
-        text-align: center;
-        padding-bottom: 15px;
-    }
-
-    .question {
-        color: var(--color-primary);
-        font-size: 25px;
-        font-family: var(--primary-extrabold);
-    }
-
-    .player-btn .main-btn {
-        font-size: 20px;
-        letter-spacing: 1px;
-    }
-
-    .player-btn {
-        /* margin-top: 5%; */
-        padding-bottom: 5px;
     }
 
     .check {
@@ -400,6 +375,36 @@ a:hover {
         display: block;
     }
 
+    .check-player #Ellipse_56 {
+        stroke: var(--color-primary);
+    }
+
+    .check-player #Icon_akar-check {
+        stroke: var(--color-primary);
+    }
+
+    /* Questions */
+    .question-section {
+        text-align: center;
+        padding-bottom: 15px;
+    }
+
+    .question {
+        color: var(--color-primary);
+        font-size: 25px;
+        font-family: var(--primary-extrabold);
+    }
+
+    .player-btn .main-btn {
+        font-size: 20px;
+        letter-spacing: 1px;
+    }
+
+    .player-btn {
+        padding-bottom: 5px;
+    }
+
+    /* T-shirt */
     .player-tshirt {
         display: flex;
         width: 100%;
@@ -411,6 +416,17 @@ a:hover {
         width: 100%;
     }
 
+    .tshirt img {
+        width: 120%;
+        height: auto;
+    }
+
+    .tshirt {
+        width: 11vh;
+        height: 13vh;
+    }
+
+    /* Photo Section */
     .proximus-photo-section {
         height: 100dvh;
         background-color: var(--color-black);
@@ -427,6 +443,41 @@ a:hover {
         border: 4px solid var(--color-white);
     }
 
+    /* Photo Tools */
+    .photo-tool-section {
+        height: 90px;
+        padding: 0 40px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+    }
+
+    .photo-tool-btn-wrapper {
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+    }
+
+    .photo-tool-section .title {
+        color: var(--color-white);
+    }
+
+    .photo-tool-btn-wrapper .main-btn.primary-btn {
+        border-radius: 2px 2px 2px 2px;
+        color: var(--color-white) !important;
+        background-color: var(--color-primary) !important;
+    }
+
+    .photo-tool-btn-wrapper .main-btn {
+        width: 100px;
+        font-size: 12px;
+        min-width: unset;
+        padding: 4px;
+        border-radius: 2px 2px 18px 2px;
+    }
+
+    /* Controls */
     .controle-item .fill path {
         fill: var(--color-dark-gray);
     }
@@ -448,49 +499,16 @@ a:hover {
         height: 30px;
     }
 
-    .photo-tool-section {
-        /* display: flex;
-        justify-content: space-evenly;
-        align-items: center; */
-        height: 90px;
-        /* height: calc(((100dvh - 100vw*3/2 - 6px) / 2) - 10px); */
-        padding: 0 40px;
-        text-align: center;
-
-        display: flex;
-        flex-direction: column;
-        justify-content: space-evenly;
+    .controle-item .to-name {
+        color: var(--color-dark-gray);
+        margin: 5px 0;
     }
 
-    .photo-tool-btn-wrapper {
-        display: flex;
-        justify-content: space-evenly;
-        align-items: center;
-    }
-
-    .photo-tool-section .title{
+    .controle-item.active .to-name {
         color: var(--color-white);
     }
 
-    .photo-tool-btn-wrapper .main-btn.primary-btn{
-        border-radius: 2px 2px 2px 2px;
-        color: var(--color-white) !important;
-        background-color: var(--color-primary) !important;
-    }
-    .photo-tool-btn-wrapper .main-btn{
-        width: 100px;
-        font-size: 12px;
-        min-width: unset;
-        padding: 4px;
-        border-radius: 2px 2px 18px 2px;
-    }
-
-    .yellow-content {
-        color: var(--color-yellow);
-        font-size: 65px;
-        margin-bottom: -35px;
-    }
-
+    /* Photo Content */
     .photo-content-div {
         position: absolute;
         top: 38%;
@@ -499,82 +517,31 @@ a:hover {
         text-align: center;
     }
 
+    .yellow-content {
+        color: var(--color-yellow);
+        font-size: 65px;
+        margin-bottom: -35px;
+    }
+
     .red-content {
         color: var(--color-red);
         font-size: 40px;
     }
 
+    /* Shutter */
     .sutter-svg {
         position: absolute;
         bottom: 20px;
         left: 37%;
         right: 37%;
         text-align: center;
+        flex-direction: column;
+        display: flex;
     }
 
     .content-sutter {
         color: var(--light-yellow);
         font-size: 20px;
-    }
-
-    .upload-content {
-        font-size: 30px;
-        color: var(--color-white);
-    }
-
-    .folder-div {
-        text-align: center;
-        margin: 20px 0;
-    }
-
-    .folder-div img{
-       max-height: 100px;
-    }
-
-    .upload-section {
-        height: 63vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 20px;    
-    }
-
-    .upload-category {
-        display: flex;
-        justify-content: space-around;
-        position: fixed;
-        width: 100%;
-        bottom: 0;
-        padding: 0 20px;
-    }
-
-    .upload-category .category-img {
-        width: 110px;
-        height: 110px;
-    }
-
-    .up-btn {
-        font-size: 16px;
-        padding: 5px 0;
-        text-align: center;
-    }
-
-    .upload-category .cate-div {
-        margin: 25px 0;
-    }
-
-    .height-auto {
-        height: auto;
-    }
-
-    .filter-btn {
-        left: 27%;
-        right: 27%;
-    }
-
-    .sutter-svg {
-        flex-direction: column;
-        display: flex;
     }
 
     .cs-fixed {
@@ -594,11 +561,48 @@ a:hover {
         font-size: 2vh;
     }
 
-    .ph-vd-div {
-        width: 100%;
-        text-align: center;
+    /* Upload Section */
+    .upload-content {
+        font-size: 30px;
+        color: var(--color-white);
     }
 
+    .folder-div {
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .folder-div img {
+        max-height: 100px;
+    }
+
+    .upload-section {
+        height: 63vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .upload-category {
+        display: flex;
+        justify-content: space-around;
+        position: fixed;
+        width: 100%;
+        bottom: 0;
+        padding: 0 20px;
+    }
+
+    .upload-category .category-img {
+        width: 110px;
+        height: 110px;
+    }
+
+    .upload-category .cate-div {
+        margin: 25px 0;
+    }
+
+    /* Background Image */
     .bg-img {
         background: url(../img/Image\ 36@3x.png), linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75));
         border: 4px solid var(--color-white);
@@ -622,15 +626,12 @@ a:hover {
         left: 46%;
     }
 
-    .controle-item .to-name {
-        color: var(--color-dark-gray);
-        margin: 5px 0;
+    .ph-vd-div {
+        width: 100%;
+        text-align: center;
     }
 
-    .controle-item.active .to-name{
-        color: var(--color-white);
-    }
-
+    /* Arrows */
     .select-arrow svg {
         width: 35px;
         height: 35px;
@@ -646,28 +647,12 @@ a:hover {
         right: 5px;
     }
 
-    .tshirt img {
-        width: 120%;
-        height: auto;
+    .filter-btn {
+        left: 27%;
+        right: 27%;
     }
 
-    .tshirt {
-        width: 11vh;
-        height: 13vh;
-    }
-
-    .hide {
-        display: none;
-    }
-
-    .selected .hide {
-        display: block;
-    }
-
-    .black-font {
-        color: #552791;
-    }
-
+    /* Draai (Rotate) Section */
     .draai-proximus-section {
         height: 100dvh;
         display: flex;
@@ -678,160 +663,210 @@ a:hover {
         background-repeat: no-repeat;
         background-position: center;
         background-blend-mode: overlay;
-
     }
 
-    .check-player #Ellipse_56{
-        stroke: var(--color-primary);
+    /* Filters Page Specific */
+    .filters-page .players-section {
+        padding-bottom: 90px;
     }
 
-    .check-player #Icon_akar-check{
-        stroke: var(--color-primary);
-    }
-}
-
-@media only screen and (min-width: 980px) {
-
-    #landscape-screen.active{
-        display: flex;
+    .filters-page .fixed-bottom-container {
+        bottom: 30px;
     }
 
-    .photo-content-div {
-        position: absolute;
-        top: 38%;
-        right: 23%;
-        left: 23%;
-        width: 50%;
-        text-align: center;
+    .filters-page .check-player {
+        bottom: 22% !important;
     }
 
-    .red-content {
-        color: red;
-        font-size: 40px;
-    }
-
-    .yellow-content {
-        color: var(--color-yellow);
-        font-size: 65px;
-        margin-bottom: -35px;
-    }
-
-    .draai-row {
-        height: 100dvh;
-        position: relative;
-
-    }
-
-    .draai-col {
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-    }
-
-    .draai-conten {
-        top: 33%;
-        right: 15%;
-        left: 13%;
-    }
-
-    .draai-line {
-        position: absolute;
-        left: 0;
-        height: 100dvh;
-    }
-
-    .draai-line svg {
-        width: 100%;
-        height: 100%;
-    }
-
-    .draai-col-3 {
-        background-color: var(--color-black);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .photo-tool-section {
-        display: flex;
-        justify-content: space-evenly;
-        align-items: center;
-        /* height: 16%; */
-        padding: 0 40px;
-        text-align: center;
-    }
-
-    .controle-item svg {
-        width: 30px;
-        height: 30px;
-    }
-
-    .controle-item .stroke path {
-        stroke: var(--color-dark-gray);
-    }
-
-    .controle-item.active .stroke path {
-        stroke: var(--color-white);
-    }
-
-    .to-name {
-        color: var(--color-dark-gray);
-        margin: 5px 0;
-    }
-
-    .controle-item .fill path {
-        fill: var(--color-dark-gray);
-    }
-
-    .controle-item.active .fill path {
-        fill: var(--color-white);
-    }
-
-    .draai-ph-tool {
-        justify-self: space-between;
-        padding: 0;
-    }
-
-    .foto-click {
-        width: 65%;
-        height: 65%;
-        border: 3px solid var(--color-white);
-        transform: rotate(-20deg);
-    }
-
-    .p-ab {
-        position: absolute;
-        top: 0;
-        left: 0;
-    }
-
-    .mb-8 {
-        margin-bottom: 7rem;
+    /* Artist Screen Specific */
+    .artist-screen .players-div.selected .check-player {
+        bottom: 20% !important;
+        left: 21% !important;
     }
 }
 
-@media only screen and (min-width:980px) {
-    .proximus-section {
-        background-color: var(--color-black)
-    }
-}
-
-@media only screen and (max-width:200px) and (min-width:980px) {
-    #landscape-screen{
-        display: flex;
-    }
-}
-
-@media only screen and (max-width:380px) {
-    .players-section{
+/* ================================
+   SMALL MOBILE (max-width: 380px)
+   ================================ */
+@media only screen and (max-width: 380px) {
+    .players-section {
         padding: 0 1.5vw;
     }
 
-    .players-section .player-img{
+    .players-section .player-img {
         width: 35vw;
         height: 35vw;
     }
 }
-.photo-video-section.right .rotate-screen-wrapper img{
+
+/* ================================
+   MOBILE LANDSCAPE (max-width: 1024px, landscape)
+   ================================ */
+@media only screen and (max-width: 1024px) and (orientation: landscape) {
+    /* Adjust heights for landscape mode */
+    .logo-div {
+        height: 70px;
+    }
+
+    .logo {
+        height: 50px;
+    }
+
+    .heading {
+        font-size: 24px;
+        padding: 8px 0;
+    }
+
+    .proximus-section .category-section,
+    .camera-page .category-section {
+        max-height: 55vh;
+    }
+
+    /* Players grid in landscape - more columns */
+    .players-section {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        max-height: 45vh;
+        padding: 0 15px;
+    }
+
+    .player-img {
+        width: 18vw;
+        height: 18vw;
+        min-width: 80px;
+        min-height: 80px;
+    }
+
+    .check-player {
+        width: 28px;
+        height: 28px;
+        bottom: 10%;
+        left: 15%;
+    }
+
+    .check {
+        width: 26px;
+    }
+
+    /* Buttons in landscape */
+    .proximus-btn-section {
+        margin-top: 3vh;
+        gap: 12px;
+    }
+
+    .main-btn {
+        font-size: 18px;
+        padding: 5px 12px;
+        min-width: 180px;
+    }
+
+    /* Content adjustments */
+    .content-div {
+        padding: 15px 0;
+        margin: 5px 0;
+    }
+
+    .content {
+        font-size: 18px;
+    }
+
+    .question {
+        font-size: 22px;
+    }
+
+    /* Category images */
+    .category-img {
+        width: 120px;
+        height: 120px;
+    }
+
+    .upload-category .category-img {
+        width: 90px;
+        height: 90px;
+    }
+
+    /* Upload section */
+    .upload-section {
+        height: 50vh;
+        gap: 15px;
+    }
+
+    .folder-div img {
+        max-height: 80px;
+    }
+
+    .upload-content {
+        font-size: 24px;
+    }
+
+    /* Photo content */
+    .yellow-content {
+        font-size: 50px;
+        margin-bottom: -25px;
+    }
+
+    .red-content {
+        font-size: 32px;
+    }
+
+    /* Photo tools */
+    .photo-tool-section {
+        height: 70px;
+        padding: 0 30px;
+    }
+
+    .photo-tool-btn-wrapper .main-btn {
+        width: 90px;
+        font-size: 11px;
+    }
+
+    /* T-shirt */
+    .tshirt {
+        width: 9vh;
+        height: 11vh;
+    }
+
+    /* Form adjustments */
+    .input-box {
+        height: 40px;
+    }
+
+    .input-content {
+        font-size: 14px;
+    }
+}
+
+/* ================================
+   TABLET LANDSCAPE (min-width: 768px, max-width: 1024px, landscape)
+   ================================ */
+@media only screen and (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+    /* Increase grid columns for larger tablets */
+    .players-section {
+        grid-template-columns: repeat(5, 1fr);
+    }
+
+    .player-img {
+        width: 15vw;
+        height: 15vw;
+        min-width: 100px;
+        min-height: 100px;
+    }
+
+    .heading {
+        font-size: 28px;
+    }
+
+    .question {
+        font-size: 24px;
+    }
+
+    .main-btn {
+        font-size: 20px;
+        min-width: 200px;
+    }
+}
+
+/* Photo/Video Mirroring */
+.photo-video-section.right .rotate-screen-wrapper img {
     transform: scaleX(-1);
 }
