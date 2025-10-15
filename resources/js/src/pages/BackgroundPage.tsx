@@ -1,0 +1,228 @@
+import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { withArtists } from '../HOC/withArtists'
+import { Loader } from '../components/common/Loader'
+// import { useTranslation } from '../hooks/useTranslation'
+import { CameraTypes, PageRoutes } from '../models/RootEnum'
+import type { ArtistState } from '../redux/slices/ArtistSlice'
+import { useTranslation } from 'react-i18next';
+import BackArrow from '../components/common/BackArrow'
+import CheckPlayer from '../components/common/CheckPlayer'
+import { Artist } from '../models/Artist'
+import { Locals } from '../helpers/Storage'
+import { MediaApi } from '../Apis/PROXClient'
+import { Media } from '../models/Media'
+import { useWindowSize } from '../hooks/useWidnowSize'
+import { LazyLoadImage } from 'react-lazy-load-image-component';
+
+import { BackgroundApi } from '../Apis/PROXClient';
+import { LocalStorage } from '../helpers/LocalStorage'
+// import { Filter } from '../interface/FilterServiceInterface'; 
+
+const BackgroundPage = ({
+    artistState,
+}: { artistState?: ArtistState }) => {
+    // const { translation } = useTranslation()
+    const navigate = useNavigate()
+    const { t, i18n } = useTranslation();
+
+    const windowSizes = useWindowSize()
+
+    const [isLoading, setLoading] = useState(false)
+    const [isLoadingMedia, setLoadingMedia] = useState(false)
+    const [selectedArtists, setSelectedArtists] = useState<Artist[]>([])
+    const [canBeSelect, setCanBeSelect] = useState<number[]>([])
+
+    const [medias, setMedias] = useState<Media[]>([])
+    const [selectedMedia, setSelectedMedia] = useState<Media | null>()
+
+    const [maxListheight, setMaxListHeight] = useState('0px')
+
+    const cameraType = localStorage.getItem(Locals.CAMERA_TYPE);
+    const [selectedCameraType, setCameraType] = useState(cameraType ?? 'portrait');
+
+    const handType = localStorage.getItem(Locals.HAND_TYPE);
+    const [selectedHandType, setHandType] = useState(handType ?? 'left');
+
+    const teamName = localStorage.getItem(Locals.TEAM_NAME);
+    const [selectedTeamName, setTeamname] = useState(teamName ? teamName.replace(" ", "_").toLowerCase() : 'red_devils');
+    const [backgrounds, setBackgrounds] = useState<Filter[]>([]);
+    const [error, setError] = useState<string | null>(null);
+
+    // select bg
+    const [backgroundImage, setBackgroundImage] = useState<Filter>()
+
+    // const backgroundImage2 = localStorage.getItem('backgroundImage');
+    //
+
+    useEffect(() => {
+        setLoading(artistState?.loading ?? false)
+    }, [artistState])
+
+    useEffect(() => {
+        setLoadingMedia(true)
+        const query = 'camera_type=' + selectedCameraType + '&locale=' + i18n.language;
+        MediaApi.getMedias(query).then((m) => {
+            const resMedias: Array<Media> = m.data ?? [];
+            //console.log("resMedias", resMedias);
+            const availablemediaItemsAfterFilter = resMedias.filter((c) => {
+                if (selectedCameraType === CameraTypes.SELFIE) {
+                    return selectedCameraType === c.camera_type && selectedHandType === c.hand_type;
+                }
+
+                return selectedCameraType === c.camera_type;
+            })
+
+            //console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
+            const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
+            //console.log("canBeSelectIds", canBeSelectIds);
+            setCanBeSelect(canBeSelectIds ?? []);
+
+            setMedias(resMedias ?? [])
+            setLoadingMedia(false)
+        }).catch((err) => {
+            console.log(err)
+            setLoadingMedia(false)
+        })
+    }, [])
+
+    const Loading = <Loader text={t('choose_artist.loading')} />
+
+    useEffect(() => {
+
+        /** Getting ids of selected artists */
+        const seletedArtistsIds = selectedArtists.map(sa => sa.id);
+
+        /** Filtering all those medias where all seletedArtistsIds are available. */
+        const availablemediaItemsAfterFilter = medias.filter((c) => {
+            if (selectedCameraType === CameraTypes.SELFIE) {
+                return selectedCameraType === c.camera_type && selectedHandType === c.hand_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
+            }
+
+            return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
+        });
+
+        /** Storing in the state all players ids which is making combinations to selectedArtists */
+        const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
+        setCanBeSelect(canBeSelectIds ?? []);
+
+        /** Finding first media where criteria met. */
+        const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {
+            return av.players_ids?.sort().join(',') === seletedArtistsIds?.sort()?.join(',');
+        });
+
+        if (findFirstMediaOfSelectedPlayers) {
+            setSelectedMedia(findFirstMediaOfSelectedPlayers);
+        } else {
+            setSelectedMedia(null);
+        }
+    }, [selectedArtists])
+
+    const handleTakePhoto = () => {
+        console.log('inside hadleTakePhoto');
+        // ✅ Save selected background to localStorage here
+        if (backgroundImage) {
+            localStorage.setItem('backgroundImage', JSON.stringify(backgroundImage));
+            // LocalStorage.setBackgroundImage(backgroundImage);
+        }
+        if (selectedCameraType === CameraTypes.SELFIE) {
+            navigate(PageRoutes.SelfieCamera);
+        } else {
+            navigate(PageRoutes.Liveview);
+        }
+    }
+
+    useEffect(() => {
+        setTimeout(() => {
+            const HeaderHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
+            const HeadingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
+            const FixedBottomContainer = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
+
+            setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
+        }, 1000)
+    }, [windowSizes])
+
+    useEffect(() => {
+        const camera_type = localStorage.getItem("CameraType") || "";
+        BackgroundApi.getBackgrounds(camera_type)
+            .then((res) => {
+                setBackgrounds(res.data.data);
+                setLoading(false);
+            })
+            .catch((err) => {
+                console.error(err);
+                setError('Failed to fetch backgrounds');
+                setLoading(false);
+            });
+    }, []);
+
+    // if (loading) return <div>Loading...</div>; 
+    if (error) return <div>{error}</div>;
+
+    return (
+        <div>
+            {backgrounds.length === 0 ? (
+                <div className="text-center">data is not available</div>
+            ) : (
+                <section
+                    className="proximus-form-section artist-screen"
+                >
+                    <div className="arrow">
+                        <BackArrow onClick={() => navigate(-1)} />
+                    </div>
+                    <div className="container">
+                        <div className="question-section">
+                            <h3 className="question">Select a background</h3>
+                        </div>
+                        <div className="players-section-wrapper">
+                            <div className="players-section">
+                                {backgrounds.map((bg) => (
+                                    <div className="select text-center players-div" key={bg.id}>
+                                        <LazyLoadImage
+                                            src={bg.background_image_url}   // ✅ use the correct field
+                                            alt={bg.name}                   // ✅ accessibility
+                                            className="player-img selected"
+                                            effect="blur"
+                                            onClick={() => {
+                                                if (backgroundImage?.id == bg?.id) {
+                                                    setBackgroundImage(null)
+                                                } else {
+                                                    setBackgroundImage(bg)
+                                                }
+                                            }}
+                                        />
+                                        <div className="head-div text-center">
+                                            <p className="player-head">{bg.name}</p> {/* show name too */}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                    <div className="fixed-bottom-container">
+                        {(backgroundImage?.id ?? 0) > 0 &&
+                            <div className="player-btn text-center">
+                                <button type="button" onClick={() => handleTakePhoto()} className="main-btn">
+                                    {/* {!selectedMedia ? t('choose_artist.confirm') : t('choose_artist.take_photo')} */}
+                                    {t('choose_artist.confirm')}
+
+                                </button>
+                            </div>
+                        }
+                    </div>
+
+
+                </section>
+            )}
+        </div >
+    );
+}
+
+export default withArtists(BackgroundPage)
+
+
+
+
+
+
+

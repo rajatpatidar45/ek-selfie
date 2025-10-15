@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import i18n from 'i18next';
 import { Provider } from 'react-redux';
 import { I18nextProvider } from 'react-i18next';
+import { CloudinaryProvider } from './context/CloudinaryContext';
 
 import 'react-lazy-load-image-component/src/effects/blur.css';
 
@@ -38,7 +39,9 @@ root.render(
 	<React.StrictMode>
 		<Provider store={store}>
 			<I18nextProvider i18n={i18n}>
-				<App />
+				<CloudinaryProvider>
+					<App />
+				</CloudinaryProvider>
 			</I18nextProvider>
 		</Provider>
 	</React.StrictMode>

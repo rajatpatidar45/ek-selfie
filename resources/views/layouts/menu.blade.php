@@ -50,6 +50,13 @@
     </a>
 </li>
 
+<li class="nav-item">
+    <a href="{{ route('background.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'background') !== false ? 'active' : '' }}">
+        <i class="nav-icon fas fa-images"></i>
+        <p>Backgrounds</p>
+    </a>
+</li>
+
 {{-- <li class="nav-item">
     <a href="{{ route('gallery') }}"
         class="nav-link {{ in_array(Route::currentRouteName(), ['gallery']) ? 'active' : '' }}">

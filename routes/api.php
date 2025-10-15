@@ -12,6 +12,8 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\BackgroundController;
+use App\Http\Controllers\Api\CloudinarySignatureController;
 
 /*
 |--------------------------------------------------------------------------
@@ -50,3 +52,5 @@ Route::middleware('auth:sanctum')->group( function () {
 
 Route::post('register', [UserController::class, "register"]);
 Route::post('login', [UserController::class, "login"]);
+Route::get('/backgrounds', [BackgroundController::class, "indexAction"]);
+Route::get('/cloudinary/signature', [CloudinarySignatureController::class, "generateSignature"]);

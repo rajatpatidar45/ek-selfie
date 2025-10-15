@@ -16,6 +16,7 @@ export enum PageRoutes {
   ThankYou = '/thankyou',
   Language = '/language',
   Root = '/',
+  Background = '/background',
 }
 
 export enum FunFactors {

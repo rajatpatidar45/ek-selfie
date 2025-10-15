@@ -99,19 +99,34 @@ class GuestcamClientService {
 
     public function upload_media($data)
     {
-        Log::info('Post request for Upload media object');
-        
-        $data = json_decode($data); 
-        $response = $this->client->post("{$this->baseUrl}/media-objects/data",['json' => $data]);
-        if ($response->getStatusCode() == 200) {
-            Log::info('media object data api run successfully');
-            return response()->json(json_decode($response->getBody()->getContents(), true));
-        } else {
-            Log::error('media object data api faild');
+        Log::info('inside upload_media in guestcam client service');
+        $data = json_decode($data, true);
+        $payload = [
+            'name' => $data['public_id'],
+            'secure_url' => $data['final_secure_url'],
+            'resource_type' => $data['resource_type'] ?? "image",
+            'public_id' => $data['public_id'],
+            'width' => $data['width'],
+            'height' => $data['height'],
+            'bytes' => $data['bytes'],
+            'mail_recipient_id' => 50014,
+        ];
+
+        // Log::info($payload);
+
+        try {
+            $response = $this->client->post("{$this->baseUrl}/media-objects/data", [
+                'form_params' => $payload,
+            ]);
+            $data = json_decode($response->getBody(), true);
+            return response()->json($data);
+        } catch (\GuzzleHttp\Exception\ClientException $e) {
+            $responseBody = $e->getResponse()->getBody()->getContents();
+            $errors = json_decode($responseBody, true);
             return response()->json([
                 'error' => 'API call failed',
-                'message' => json_decode($response->getBody()->getContents(), true)
-            ], $response->getStatusCode());
+                'message' => $errors['errors']
+            ], $e->getResponse()->getStatusCode());
         }
     }
 }

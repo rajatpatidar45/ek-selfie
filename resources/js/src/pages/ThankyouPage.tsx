@@ -13,6 +13,7 @@ import { getSendImageDataMethod } from '../redux/action/Action';
 import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 import { Spinner } from '../components/common/Spinner';
+import { useCloudinary } from "../context/CloudinaryContext";
 
 export const ThankYouPage = () => {
     const navigate = useNavigate();
@@ -27,6 +28,7 @@ export const ThankYouPage = () => {
     const [mediaUrl, setMediaUrl] = useState('');
     const [uploadingIssue, setUploadingIssue] = useState('');
     const dispatch: any = useDispatch(); 
+    const { uploadResponses } = useCloudinary();
 
 
 
@@ -56,29 +58,44 @@ export const ThankYouPage = () => {
         // Check if the flag exists in localStorage to prevent rerun
         const hasRunBefore = localStorage.getItem('effectRanOnce');
  
-        if (!hasRunBefore && state.blob) {
-            const blob = state.blob;
+        if (!hasRunBefore && state.capturedUrl) {
+            // const blob = state.blob;
+            const capturedUrl = state.capturedUrl;
+            console.log('inside thankyou page', capturedUrl);
+              const latestUpload = uploadResponses.length > 0
+                ? uploadResponses[uploadResponses.length - 1]
+                : null;
 
             try {
                 // Process blob and create new File object
-                const typeArray = blob.type.split("/");
-                const filename = "captured." + (typeArray[1] ?? 'png');
-                const newFile = new File([blob], filename, { type: blob.type || 'image/png' });
+                // const typeArray = blob.type.split("/");
+                // const filename = "captured." + (typeArray[1] ?? 'png');
+                // const newFile = new File([blob], filename, { type: blob.type || 'image/png' });
                 
                 const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA) || '{}');
                 const event_id = registration_data?.event_id ?? '';
                 const mail_recipient_id = registration_data?.id ?? '';
 
                 const formdata = new FormData();
-                formdata.append('file', newFile);
+                // formdata.append('file', newFile);
                 formdata.append('mail_recipient_id', mail_recipient_id);
                 formdata.append('event_id', event_id);
-
+                formdata.append('final_secure_url', capturedUrl);
+                formdata.append('secure_url', latestUpload?.secure_url || '');
+                formdata.append('public_id', latestUpload?.public_id || '');
+                formdata.append('height', latestUpload?.height || '');
+                formdata.append('width', latestUpload?.width || '');
+                formdata.append('bytes', latestUpload?.bytes || '');
+                formdata.append('width', latestUpload?.width || '');
+                console.log('we are sending formdata to backend(mediaObject)', formdata);
 
                 // Dispatch action
+                //here we are calling client-media api 
+                //frontend role finished here and backend will take care of rest of the process
                 dispatch(getSendImageDataMethod(formdata)).then((_response) => {
                     setUploading(false);
                     const mediaObjectRes = _response?.data;
+                    console.log('Response from getSendImageDataMethod:', _response);
                     setMediaObject(mediaObjectRes);
                 }).catch((error) => {
                     console.error('Error occurred during dispatch:', error);
@@ -110,7 +127,7 @@ export const ThankYouPage = () => {
             setUploadingIssue(uploadingIssue);
         }
 
-    }, [state.blob]); // Runs only when state.blob is initially set
+    }, [state.capturedUrl]); // Runs only when state.blob is initially set now capturedUrl
 
 
     const handleFunFactor = (factor: string) => {
