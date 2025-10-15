@@ -56,6 +56,7 @@ class BackgroundController extends Controller
 
                 $public_id = date('Ymd-His') . '_' . $request->event_id . '_' . rand(0, 1000);
                 $folder = env('VITE_GUESTCAM_CLIENT_NAME') . "/" . env('VITE_GUESTCAM_EVENT_NAME') . "/assets/background_images";
+                Log::info('folder: ' . $folder . ' public_id: ' . $public_id);
                 // $upload_preset = env('VITE_CLOUDINARY_CLOUD_PRESET');
 
                 $response = $this->cloudinaryService->uploadImage($request->file('background_image'), $folder, $public_id);
