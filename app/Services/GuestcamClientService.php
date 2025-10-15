@@ -125,7 +125,7 @@ class GuestcamClientService {
             $errors = json_decode($responseBody, true);
             return response()->json([
                 'error' => 'API call failed',
-                'message' => $errors['errors']
+                'message' => $errors
             ], $e->getResponse()->getStatusCode());
         }
     }
