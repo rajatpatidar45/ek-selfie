@@ -7,6 +7,8 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Session;
 
 class HomeController extends Controller
 {
@@ -15,7 +17,7 @@ class HomeController extends Controller
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function index()
+    public function index(Request $request)
     {
         $fields = [];
         try{
@@ -31,6 +33,16 @@ class HomeController extends Controller
         $response['fields'] = $fields;
         $nonce = request()->get('nonce');
         $response['nonce'] = $nonce;
-        return view('home', $response);
+        $is_staging_enabled = AppSettings::where('key', 'is_protected')->where('value', 1)->exists();
+        $is_staging_enabled = $is_staging_enabled ? true : false;
+        $userKey =  Session::getId();
+        if (Cache::get("has_passed_test_gate_{$userKey}", false) == true) {
+            $is_staging_enabled = false;
+        }
+        $app_id_address = AppSettings::where('key', 'ip_address')->pluck('value')->first() ?? '';
+        $ip_address = $request->ip();
+        // $ip_address = $request->header('X-Forwarded-For');
+
+        return view('home', $response, compact(['is_staging_enabled', 'ip_address', 'app_id_address']));
     }
 }
