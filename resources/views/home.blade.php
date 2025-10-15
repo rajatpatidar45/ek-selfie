@@ -86,8 +86,16 @@
         </noscript>
         <!-- End Google Tag Manager (noscript) -->
         <noscript>You need to enable JavaScript to run this app.</noscript>
-        <div id="root"></div>        
-    </body>
+        @if($is_staging_enabled)
+                @include('components.passcode_page')
+        @else
+            @if ($ip_address && $app_id_address && $ip_address == $app_id_address)
+                @include('components.passcode_page')
+            @else
+                <div id="root"></div>
+            @endif
+        @endif
+    </body> 
 
     {{-- <script src="{{ asset('front/assets/js/front.main.js') }}"></script> --}}
     <script nonce="{{ $nonce}}">

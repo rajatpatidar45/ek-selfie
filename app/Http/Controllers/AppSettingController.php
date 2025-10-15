@@ -10,6 +10,8 @@ use Exception;
 use Illuminate\Support\Facades\Log;
 use Image;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Cache;
 
 class AppSettingController extends Controller
 {
@@ -104,5 +106,38 @@ class AppSettingController extends Controller
         $img = Image::make($requeseted_image);
         $path = storage_path().'/app/public/image/'.$image_name;
         $img->save($path, 100);
+    }
+
+    public function verifyPasscode(Request $request) {
+        $request->validate(
+            [
+            'staging_passcode' => 'required|string',
+            ],
+            [
+                'staging_passcode.required' => 'Het veld voor de toegangscode is verplicht',
+            ]
+        );
+
+       try {
+            $passcode = $request->input('staging_passcode');
+            $app_setting = AppSettings::where('key', 'staging_passcode')->pluck('value')->first();
+            Log::info("Passcode: $passcode, App Setting: $app_setting");
+        if ($passcode == $app_setting) {
+            $userKey = Session::getId();
+            Log::info("User Key: $userKey");
+            Cache::put("has_passed_test_gate_{$userKey}", true, now()->addMinute(30));
+            Log::info("Cache Set: " . Cache::get("has_passed_test_gate_{$userKey}", false));
+            return redirect()->back()->with('status', 'ok');
+        } else {
+            Log::info("Invalid Passcode Attempt: $passcode");
+            return redirect()->back()
+                ->withErrors(['staging_passcode' => 'Ongeldige toegangscode'])
+                ->withInput();
+        }
+        return redirect()->back()->with('error', 'Toegangscode');
+       } catch (Exception $e) {
+            Log::error($e);
+            return redirect()->back()->with('error', 'Er is een fout opgetreden. Probeer het opnieuw.');
+       }
     }
 }
