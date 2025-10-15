@@ -405,7 +405,7 @@ body {
     padding: 36px 36px 0 36px;
 }
 
-@media only screen and (min-width: 678px) {
+@media only screen and (min-width: 980px) {
 
     .team_box,
     .register_header,
@@ -638,7 +638,7 @@ body {
 
 .captured-img-wrapper .captured-img{
     transform: rotate(352deg);
-    width: 75%;
+    width: 50%;
     position: absolute;
     border: 2px solid white;
     animation: zoom-in-zoom-out 0.5s ease-in-out;
@@ -775,6 +775,7 @@ body {
 
     .proximus-photo-section {
         background-color: var(--color-black);
+        height: 100vh;
     }
 
     .proximus-photo-section.live-view-page .ph-vd-div{
@@ -880,4 +881,12 @@ body {
 }
 .share-text{
     color: #fff;
+}
+
+@media only screen and (max-width:480px) {
+    
+.captured-img-wrapper .captured-img{
+    width: 65%;
+}
+
 }

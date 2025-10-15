@@ -86,6 +86,10 @@ const LiveViewLandscape = () => {
 	}
 
 	useEffect(() => {
+		console.log({orientation})
+	}, [orientation])
+
+	useEffect(() => {
 		window.addEventListener(
 		  'orientationchange',
 		  updateOrientation

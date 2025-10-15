@@ -8,6 +8,7 @@ import { Locals } from '../helpers/Storage'
 import { useWindowSize } from '../hooks/useWidnowSize'
 import PortraitIcon from '../components/icons/PortraitIcon'
 import SelfieIcon from '../components/icons/SelfieIcon'
+import TagManager from 'react-gtm-module';
 
 const ChooseCameraType = () => {
 
@@ -20,6 +21,12 @@ const ChooseCameraType = () => {
 
     const handleCameraType = (cameraType: string) => {
         localStorage.setItem(Locals.CAMERA_TYPE, cameraType);
+        TagManager.dataLayer({
+            dataLayer: {
+                event: cameraType,
+                label: 'User selected camera type ' + cameraType ,
+            }
+        });
         if(cameraType === CameraTypes.SELFIE){
             navigate(PageRoutes.HandType);
         }else{

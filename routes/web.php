@@ -12,6 +12,8 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BackgroundController;
+use App\Http\Controllers\AppSetting;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -108,6 +110,7 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
 
 });
 
+ Route::post('/verify-passcode', [AppSettingController::class, 'verifyPasscode'])->name('verifypasscode'); 
 
 // Route::fallback(function () {
 Route::middleware(['header-policy'])->group(function () {

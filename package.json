@@ -38,6 +38,7 @@
         "inversify": "^6.0.1",
         "merge-images": "^2.0.0",
         "react-bootstrap": "^2.10.2",
+        "react-gtm-module": "^2.0.11",
         "react-i18next": "^13.0.0",
         "react-lazy-load-image-component": "^1.6.0",
         "react-player": "2.13.0",

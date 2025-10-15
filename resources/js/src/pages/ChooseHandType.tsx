@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Locals } from '../helpers/Storage'
 import { useWindowSize } from '../hooks/useWidnowSize'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
+import TagManager from 'react-gtm-module';
 
 const ChooseHandType = () => {
 
@@ -17,6 +18,12 @@ const ChooseHandType = () => {
     const [maxListheight, setMaxListHeight] = useState('68vh')
 
     const handleHandType = (handType: string) => {
+        TagManager.dataLayer({
+            dataLayer: {
+                event: 'hand_type_' + handType,
+                label: 'User selected hand type ' + handType,
+            }
+        });
         localStorage.setItem(Locals.HAND_TYPE, handType);
         navigate(PageRoutes.Artists);
     }
