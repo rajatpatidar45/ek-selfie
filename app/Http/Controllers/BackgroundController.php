@@ -55,7 +55,7 @@ class BackgroundController extends Controller
                 // Log::info('cloudinary api url : ' . $cloudinaryUrl);
 
                 $public_id = date('Ymd-His') . '_' . $request->event_id . '_' . rand(0, 1000);
-                $folder = env('VITE_GUESTCAM_CLIENT_NAME') . "/" . env('VITE_GUESTCAM_EVENT_NAME') . "/assets/background_images";
+                $folder = env('GUESTCAM_CLIENT_NAME') . "/" . env('GUESTCAM_EVENT_NAME') . "/assets/background_images";
                 Log::info('folder: ' . $folder . ' public_id: ' . $public_id);
                 // $upload_preset = env('VITE_CLOUDINARY_CLOUD_PRESET');
 
@@ -123,7 +123,7 @@ class BackgroundController extends Controller
             $image_path = $background->background_image_url;
             Log::info('image_path: ' . $image_path);
             if ($request->hasFile('editLogo')) {
-                $folder = env('VITE_GUESTCAM_CLIENT_NAME') . "/" . env('VITE_GUESTCAM_EVENT_NAME') . "/assets/background_images";
+                $folder = env('GUESTCAM_CLIENT_NAME') . "/" . env('GUESTCAM_EVENT_NAME') . "/assets/background_images";
                 $publicId = date('Ymd-His') . '_' . $request->event_id . '_' . rand(0, 1000);
                 $response = $this->cloudinaryService->updateImage($request->file('editLogo'), $folder, $publicId, $image_path);
             }
