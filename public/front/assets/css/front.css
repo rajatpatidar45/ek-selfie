@@ -765,6 +765,7 @@ body {
     .photo-video-section.left {
         display: flex;
         flex-direction: row-reverse;
+        background-color: #000;
     }
 
     .photo-video-section .back-arrow-wrapper{
