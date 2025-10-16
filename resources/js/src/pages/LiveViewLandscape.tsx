@@ -82,13 +82,9 @@ const LiveViewLandscape = () => {
 	const getOrientation = () => {
 		if (window.screen?.orientation?.type) {
 			return window.screen.orientation.type;
-		}
-
-		// fallback for older iPads
-		const angle = window?.orientation;
-		if (angle === 90 || angle === -90) {
+		} else if (window?.orientation === 90 || window?.orientation === -90) {
 			return 'landscape-primary';
-		} else {
+		} else{
 			return 'portrait-primary';
 		}
 	};	
