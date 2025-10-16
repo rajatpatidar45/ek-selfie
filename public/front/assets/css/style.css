@@ -87,6 +87,12 @@ a:hover {
     height: auto;
 }
 
+.h-100vh{
+    height: 100dvh !important;
+    display: flex;
+    align-items: center;
+}
+
 
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
@@ -682,6 +688,9 @@ a:hover {
     .artist-screen .players-div.selected .check-player {
         bottom: 20% !important;
         left: 21% !important;
+    }
+    .bottom-actions{
+        height: 100vh;
     }
 }
 
