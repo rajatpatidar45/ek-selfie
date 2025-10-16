@@ -90,33 +90,50 @@ const LiveViewLandscape = () => {
 	};	
 	const [orientation, setOrientation] = useState(getOrientation())
 
-	const updateOrientation = event => {
-		setOrientation(getOrientation())
-	}
+	// const updateOrientation = event => {
+	// 	setOrientation(getOrientation())
+	// }
+	const updateOrientation = () => {
+		setTimeout(() => {
+			const o = getOrientation();
+			console.log("Updated orientation:", o, "window.orientation:", window.orientation);
+			console.log("angle:", window.orientation, "screen:", window.screen.orientation?.type);
+			setOrientation(o);
+		}, 200);
+	};
 
 	useEffect(() => {
 		console.log({orientation})
 	}, [orientation])
 
+	// useEffect(() => {
+	// 	window.addEventListener(
+	// 	  'orientationchange',
+	// 	  updateOrientation
+	// 	)
+
+	// 	const topStyle = selectedCameraType === CameraTypes.PORTRAIT ? 0 : (height - frameHeight ) / 2;
+	// 	const leftStyle = selectedCameraType === CameraTypes.PORTRAIT ? (width - frameWidth ) / 2 : (selectedHandType === HandTypes.LEFT ? 220 : 0);
+	// 	setLayerStyle((prev) => {
+	// 		return {...prev, top: topStyle, left: leftStyle}
+	// 	})
+
+	// 	return () => {
+	// 	  window.removeEventListener(
+	// 		'orientationchange',
+	// 		updateOrientation
+	// 	  )
+	// 	}
+	// }, [orientation, frameHeight, frameWidth])
 	useEffect(() => {
-		window.addEventListener(
-		  'orientationchange',
-		  updateOrientation
-		)
+  window.addEventListener('orientationchange', updateOrientation);
+  window.addEventListener('resize', updateOrientation); // ✅ extra safety for old iPads
 
-		const topStyle = selectedCameraType === CameraTypes.PORTRAIT ? 0 : (height - frameHeight ) / 2;
-		const leftStyle = selectedCameraType === CameraTypes.PORTRAIT ? (width - frameWidth ) / 2 : (selectedHandType === HandTypes.LEFT ? 220 : 0);
-		setLayerStyle((prev) => {
-			return {...prev, top: topStyle, left: leftStyle}
-		})
-
-		return () => {
-		  window.removeEventListener(
-			'orientationchange',
-			updateOrientation
-		  )
-		}
-	}, [orientation, frameHeight, frameWidth])
+  return () => {
+    window.removeEventListener('orientationchange', updateOrientation);
+    window.removeEventListener('resize', updateOrientation);
+  };
+}, []);
 
 	/****** Orientation change event code end */
 
