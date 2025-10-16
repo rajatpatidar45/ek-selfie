@@ -81,13 +81,10 @@ const LiveViewLandscape = () => {
 	// const getOrientation = () => window?.screen?.orientation?.type ?? 'portrait-primary';
 	const getOrientation = () => {
 		if (window?.orientation === 90 || window?.orientation === -90 ) {
-			console.log("Orientation is landscape based on window.orientation:", window.orientation);
 			return 'landscape-primary';
 		} else if (window.screen?.orientation?.type) {
-			console.log("Orientation from screen.orientation.type:", window.screen.orientation.type);
 			return window.screen.orientation.type;
 		} else{
-			console.log("Defaulting to portrait-primary");
 			return 'portrait-primary';
 		}
 	};	
@@ -99,8 +96,6 @@ const LiveViewLandscape = () => {
 	const updateOrientation = () => {
 		setTimeout(() => {
 			const o = getOrientation();
-			console.log("Updated orientation:", o, "window.orientation:", window.orientation);
-			console.log("angle:", window.orientation, "screen:", window.screen.orientation?.type);
 			setOrientation(o);
 		}, 200);
 	};
