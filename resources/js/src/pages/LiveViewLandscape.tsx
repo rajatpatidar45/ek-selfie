@@ -78,7 +78,20 @@ const LiveViewLandscape = () => {
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
 	/****** Orientation change event code start */
-	const getOrientation = () => window?.screen?.orientation?.type ?? 'portrait-primary';
+	// const getOrientation = () => window?.screen?.orientation?.type ?? 'portrait-primary';
+	const getOrientation = () => {
+		if (window.screen?.orientation?.type) {
+			return window.screen.orientation.type;
+		}
+
+		// fallback for older iPads
+		const angle = window?.orientation;
+		if (angle === 90 || angle === -90) {
+			return 'landscape-primary';
+		} else {
+			return 'portrait-primary';
+		}
+	};	
 	const [orientation, setOrientation] = useState(getOrientation())
 
 	const updateOrientation = event => {
