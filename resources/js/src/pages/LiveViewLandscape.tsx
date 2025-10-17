@@ -74,6 +74,7 @@ const LiveViewLandscape = () => {
 	const [selectedCameraType, setCameraType] = useState<string | null>(localCameraType)
 	const [selectedHandType, setHandType] = useState<string | null>(localHandType)
 	const [rawImage, setRawImage] = useState<Blob | null>(null)
+	const [hasCaptured, setHasCaptured] = useState<boolean>(false)
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
@@ -164,12 +165,14 @@ const LiveViewLandscape = () => {
 	const webcamRef = React.useRef<Webcam>(null)
 
 	const capture = React.useCallback(async (start, end) => {
-		start && start()
+		if (hasCaptured) return;
+		setHasCaptured(true);
+		start && start();
 
 		const imageSrc = webcamRef.current?.getScreenshot({
 			width: originalWidth , //selectedRef!.current!.clientWidth,
 			height: originalWidth * 2 / 3
-		})
+		});
 
 		try{
 			const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
@@ -180,22 +183,20 @@ const LiveViewLandscape = () => {
 				originalHeight,
 				frameWidth,
 				frameHeight
-			})
+			});
 
-			const selectedUrl = window.URL.createObjectURL(resizedSelectedImage)
+			const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
 
 			const processedImage = await mergeImages([capturedUrl, selectedUrl])
 			const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
 			// setCapturedUrl(url);
 			setRawImage(processedImage);
-		}catch(e) {
+		} catch(e) {
 			console.log(e);
 		}
 
-		end && end()
-
-		//navigate(PageRoutes.Preview.replace(':locale', i18n.resolvedLanguage), { state: { url } })
-	}, [webcamRef, frame])
+		end && end();
+	}, [webcamRef, frame, hasCaptured]);
 
 	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
 
@@ -311,8 +312,8 @@ const LiveViewLandscape = () => {
 				// onEnded={() => capture(() => { }, () => { })}
 				onTimeUpdate={(res) => {
 					const currentTime = res.target.currentTime;
-					if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
-						capture(() => { }, () => { })
+					if (!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)) {
+						capture(() => { }, () => { });
 					}
 				}}
 				preload="auto"
@@ -356,14 +357,13 @@ const LiveViewLandscape = () => {
 	}
 
 	const handleRefresh = () => {
-		// if(!capturedUrl.length){
-		// 	return;
-		// }
-
 		setCapturedUrl("");
 		setUploadResponse(null);
-		selectedRef.current.currentTime = 0;
-		selectedRef.current?.load()
+		setHasCaptured(false);
+		if (selectedRef.current) {
+			selectedRef.current.currentTime = 0;
+			selectedRef.current?.load();
+		}
 	}
 
 	return (

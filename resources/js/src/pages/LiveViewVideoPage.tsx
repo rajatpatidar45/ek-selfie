@@ -74,6 +74,7 @@ const LiveViewVideoPage = () => {
 	const localHandType = localStorage.getItem(Locals.HAND_TYPE) ?? HandTypes.LEFT;
 	const [selectedCameraType, setCameraType] = useState<string | null>(localCameraType)
 	const [selectedHandType, setHandType] = useState<string | null>(localHandType)
+	const [hasCaptured, setHasCaptured] = useState<boolean>(false)
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
@@ -136,12 +137,14 @@ const LiveViewVideoPage = () => {
 	const webcamRef = React.useRef<Webcam>(null)
 
 	const capture = React.useCallback(async (start, end) => {
+		if (hasCaptured) return;
+		setHasCaptured(true);
 		start && start()
 
 		const imageSrc = webcamRef.current?.getScreenshot({
 			width: originalWidth, //selectedRef!.current!.clientWidth,
 			height: originalWidth * 3 / 2
-		})
+		});
 
 		try{
 			const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
@@ -154,7 +157,7 @@ const LiveViewVideoPage = () => {
 				frameHeight
 			})
 
-			const selectedUrl = window.URL.createObjectURL(resizedSelectedImage)
+			const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
 
 			const processedImage = await mergeImages([capturedUrl, selectedUrl])
 			const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
@@ -167,7 +170,7 @@ const LiveViewVideoPage = () => {
 		end && end()
 
 		//navigate(PageRoutes.Preview.replace(':locale', i18n.resolvedLanguage), { state: { url } })
-	}, [webcamRef, frame])
+	}, [webcamRef, frame, hasCaptured])
 
 	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
 
@@ -283,7 +286,7 @@ const LiveViewVideoPage = () => {
 				// onEnded={() => capture(() => { }, () => { })}
 				onTimeUpdate={(res) => {
 					const currentTime = res.target.currentTime;
-					if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
+					if(!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
 						capture(() => { }, () => { })
 					}
 				}}
@@ -362,6 +365,7 @@ const LiveViewVideoPage = () => {
 
 		setCapturedUrl("");
 		setUploadResponse(null);
+		setHasCaptured(false);
 		selectedRef.current.currentTime = 0;
 		selectedRef.current?.load()
 	}
