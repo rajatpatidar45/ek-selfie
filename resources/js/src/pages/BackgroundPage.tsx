@@ -177,11 +177,11 @@ const BackgroundPage = ({
                         <div className="players-section-wrapper">
                             <div className="players-section">
                                 {backgrounds.map((bg) => (
-                                    <div className="select text-center players-div" key={bg.id}>
+                                    <div className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`} key={bg.id}>
                                         <LazyLoadImage
                                             src={bg.background_image_url}   // ✅ use the correct field
                                             alt={bg.name}                   // ✅ accessibility
-                                            className="player-img selected"
+                                            className="player-img"
                                             effect="blur"
                                             onClick={() => {
                                                 if (backgroundImage?.id == bg?.id) {
@@ -191,6 +191,7 @@ const BackgroundPage = ({
                                                 }
                                             }}
                                         />
+                                        <CheckPlayer />
                                         <div className="head-div text-center">
                                             <p className="player-head">{bg.name}</p> {/* show name too */}
                                         </div>
