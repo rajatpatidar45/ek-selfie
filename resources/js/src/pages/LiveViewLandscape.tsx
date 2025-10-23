@@ -19,6 +19,7 @@ import { deviceOsType } from '../hooks/useDeviceType'
 import BackArrowLight from '../components/common/BackArrowLight'
 import { useCloudinary } from '../context/CloudinaryContext';
 import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET } from "../helpers/constants";
+import { Spinner } from '../components/common/Spinner'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -75,6 +76,7 @@ const LiveViewLandscape = () => {
 	const [selectedHandType, setHandType] = useState<string | null>(localHandType)
 	const [rawImage, setRawImage] = useState<Blob | null>(null)
 	const [hasCaptured, setHasCaptured] = useState<boolean>(false)
+	const [showLoader, setShowLoader] = useState(false)
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
@@ -229,14 +231,40 @@ const LiveViewLandscape = () => {
 				const backgroundPublicId = backgroundImage.background_image_public_id;
 				if (!backgroundPublicId) return;
 		
-				// 4️⃣ Generate final merged image URL
-				// const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},c_scale,w_0.5,h_0.5,g_center/${backgroundPublicId}`;
-				const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
-		
-				// 5️⃣ Save final URL to state for display
-				if (isMounted) {
-					setCapturedUrl(finalUrl);
-				}
+				// // 4️⃣ Generate final merged image URL
+				// // const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},c_scale,w_0.5,h_0.5,g_center/${backgroundPublicId}`;
+				// const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
+
+				//  Generate final merged image URL
+				//  Dynamically get main image dimensions
+				const img = new Image();
+				img.src = mainImageUrl;
+				setShowLoader(true);
+				img.onload = () => {
+					const mainWidth = img.width;
+					const mainHeight = img.height;
+					console.log("Main Image Dimensions:", mainWidth, mainHeight);
+
+					const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
+
+					if (isMounted) {
+						const finalImage = new Image();
+						finalImage.src = finalUrl;
+
+						finalImage.onload = () => {
+							if (isMounted) {
+								setCapturedUrl(finalUrl);
+								setShowLoader(false);
+							}
+						};
+
+						finalImage.onerror = () => {
+							console.error("Failed to load final image:", finalUrl);
+							setShowLoader(false);
+						};
+					}
+				};
+
 				} catch (err) {
 				console.error("Error uploading or generating final image", err);
 				}
@@ -316,6 +344,9 @@ const LiveViewLandscape = () => {
 						capture(() => { }, () => { });
 					}
 				}}
+				onEnded={() => {
+					setShowLoader(true);
+  				}}
 				preload="auto"
 			>
 				{isIOS ?
@@ -327,11 +358,16 @@ const LiveViewLandscape = () => {
 					Your browser does not support the video tag.
 			</video>
 
-        {capturedUrl.length > 0 &&
-            <div className="captured-img-wrapper">
-                <img src={capturedUrl} className="captured-img"/>
-            </div>
-        }
+			{showLoader && !capturedUrl && (
+				<div className="captured-img-wrapper">
+					<Spinner animating />
+				</div>
+			)}
+			{!showLoader && capturedUrl.length > 0 && (
+				<div className="captured-img-wrapper">
+					<img src={capturedUrl} className="captured-img" />
+				</div>
+			)}
         </>
 	)
 
