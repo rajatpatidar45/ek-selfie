@@ -183,13 +183,13 @@ const LiveViewVideoPage = () => {
 
 	const processImage = async () => {
 		try {
-		// 1️⃣ Upload main image to Cloudinary
+		//  Upload main image to Cloudinary
 		const uploaded = await uploadImageToCloudinary(rawImage);
 		if (!uploaded || !isMounted) return;
 
 		console.log("Cloudinary upload success:", uploaded);
 
-		// 2️⃣ Extract main image public ID
+		//  Extract main image public ID
 		const mainImageUrl = uploaded.secure_url;
 		const mainImagePublicId = mainImageUrl
 			.split("/upload/")[1]
@@ -197,7 +197,7 @@ const LiveViewVideoPage = () => {
 			.split(".")[0];
 		const safeMainImage = mainImagePublicId.replaceAll("/", ":");
 
-		// 3️⃣ Get background public ID from local storage
+		//  Get background public ID from local storage
 		const storedBackground = localStorage.getItem("backgroundImage");
 		if (!storedBackground) return console.log("No background image found");
 
@@ -205,7 +205,7 @@ const LiveViewVideoPage = () => {
 		const backgroundPublicId = backgroundImage.background_image_public_id;
 		if (!backgroundPublicId) return;
 
-		// // 4️⃣ Generate final merged image URL
+		// //  Generate final merged image URL
 		// // const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},c_scale,w_0.5,h_0.5,g_center/${backgroundPublicId}`;
 		// const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
 
