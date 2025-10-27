@@ -73,6 +73,7 @@ body {
     height: 100dvh;
 }
 
+
 #landscape-screen {
     display: none;
     z-index: 100;
@@ -755,7 +756,7 @@ body {
     }
 
     #landscape-screen:not(.inactive) {
-        display: flex;
+        display: flex !important;
     }
 
     .photo-video-section {
