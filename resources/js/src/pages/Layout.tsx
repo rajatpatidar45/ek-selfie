@@ -48,6 +48,7 @@ const Layout = ({
 	useEffect(() => {
 		if(location.pathname === '/selfie'){
 			setLandscapePrevented(false)
+
 		}else{
 			setLandscapePrevented(true)
 		}
@@ -82,8 +83,9 @@ const Layout = ({
 
 	return (
 		<>
-			<div id={`landscape-screen`}className={`${showLandscapePrevented ? 'active' : 'inactive'} `}>
-				<h3>Please rotate your device</h3>
+			<div id={`landscape-screen`}className={`${showLandscapePrevented ? 'active' : 'inactive'} `} style={{display: !showLandscapePrevented ? 'none' : ''}}>
+				<h5>This app works only on mobile and tablet devices</h5>
+				{!showLandscapePrevented && 'landscape notice'}
 				<p>Please go back to portrait mode for the best experience.</p>
 			</div>
 
