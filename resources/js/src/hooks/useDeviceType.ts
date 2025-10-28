@@ -19,11 +19,11 @@ export function deviceType() {
     };
   }
 
-  export function deviceOsType() {
-    const ua = navigator.userAgent || "";
-    console.log('isIOS:', /(iPad|iPhone|iPod)/i.test(ua))
-    return {
-      isIOS: /(iPad|iPhone|iPod)/i.test(ua),
+export function deviceOsType() {
+  const ua = navigator.userAgent || "";
+  const isIOS =
+    /(iPad|iPhone|iPod)/i.test(ua) ||
+    (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
-    };
-  }
+  return { isIOS };
+}
