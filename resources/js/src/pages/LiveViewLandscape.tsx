@@ -405,7 +405,7 @@ const LiveViewLandscape = () => {
 	return (
 		<section className="proximus-photo-section live-view-page">
 			<LogoHeader showBackIcon />
-			{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
+			{orientation.includes('portrait') && <div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative " style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
 					{RenderWebcam}
 					{component}
@@ -413,7 +413,7 @@ const LiveViewLandscape = () => {
 				</div>
 			</div>}
 
-            {orientation.includes('landscape') && <div className={`photo-video-section ${selectedHandType}`}>
+            {orientation.includes('landscape') && <div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="back-arrow-wrapper">
                     <BackArrowLight onClick={() => navigate(-1)} />
                 </div>
