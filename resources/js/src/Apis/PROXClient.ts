@@ -168,3 +168,8 @@ export class CloudinaryApi {
       .then((r) => Promise.resolve(r.data));
   }
 }
+export class QrApi {
+  static generateQr(id: string): Promise<AxiosResponse<any>> {
+    return PROXClient.client().get(`/generate-qr/${id}`);
+  }   
+}

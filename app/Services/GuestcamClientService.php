@@ -102,7 +102,7 @@ class GuestcamClientService {
         Log::info('inside upload_media in guestcam client service');
         $data = json_decode($data, true);
         $payload = [
-            'name' => $data['public_id'],
+            'name' => $data['name'],
             'secure_url' => $data['final_secure_url'],
             'resource_type' => $data['resource_type'] ?? "image",
             'public_id' => $data['public_id'],

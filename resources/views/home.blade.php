@@ -89,9 +89,18 @@
         @if($is_staging_enabled)
                 @include('components.passcode_page')
         @else
-            @if ($ip_address && $app_id_address && $ip_address == $app_id_address)
+        @php
+            Log::info('is_passcode_validated: ' . ($is_passcode_validated ? 'true' : 'false'));
+        @endphp
+            @if($is_passcode_validated == false)
                 @include('components.passcode_page')
             @else
+                {{-- Inject kiosk mode flag for React --}}
+                <script>
+                    window.APP_CONFIG = {
+                        isKioskMode: @json($is_kiosk_enabled ?? false)
+                    };
+                </script>
                 <div id="root"></div>
             @endif
         @endif

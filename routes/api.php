@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\BackgroundController;
 use App\Http\Controllers\Api\CloudinarySignatureController;
+use App\Http\Controllers\Api\QrController;
 
 /*
 |--------------------------------------------------------------------------
@@ -54,3 +55,4 @@ Route::post('register', [UserController::class, "register"]);
 Route::post('login', [UserController::class, "login"]);
 Route::get('/backgrounds', [BackgroundController::class, "indexAction"]);
 Route::get('/cloudinary/signature', [CloudinarySignatureController::class, "generateSignature"]);
+Route::get('/generate-qr/{id}', [QrController::class, 'generateQr']);

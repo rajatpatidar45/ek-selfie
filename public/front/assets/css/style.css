@@ -692,6 +692,22 @@ a:hover {
         bottom: 20% !important;
         left: 21% !important;
     }
+
+    .thankyou-page .main-btn{
+        display: flex !important;
+        gap: 15px !important;
+        justify-content: center !important;
+    }
+    .thankyou-page{
+        display: unset !important;
+    }
+    .thankyou-page .qr-code{
+        width: 30%;
+        /* width: 256px; */
+        max-width: 100%;
+         /* padding: 8px;
+          image-rendering: pixelated; */
+    }
     /* .bottom-actions{
         height: 100vh;
     } */

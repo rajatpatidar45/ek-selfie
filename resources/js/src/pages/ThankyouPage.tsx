@@ -14,6 +14,7 @@ import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 import { Spinner } from '../components/common/Spinner';
 import { useCloudinary } from "../context/CloudinaryContext";
+import { QrApi } from '../Apis/PROXClient';
 
 export const ThankYouPage = () => {
     const navigate = useNavigate();
@@ -29,6 +30,9 @@ export const ThankYouPage = () => {
     const [uploadingIssue, setUploadingIssue] = useState('');
     const dispatch: any = useDispatch(); 
     const { uploadResponses } = useCloudinary();
+    const [qrUrl, setQrUrl] = useState(null);
+    const [showQr, setShowQr] = useState(false);
+    const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
 
 
 
@@ -139,30 +143,96 @@ export const ThankYouPage = () => {
         }
     };
 
+     const handleClick = async (idOrName) => {
+        console.log("inside handleClick");
+        if (!idOrName) return console.error("Missing ID for QR generation");
+        try {
+            const res = await QrApi.generateQr(idOrName);
+            console.log("QR generation response:", res);
+            const data = res.data; // Axios wraps response in `.data`
+
+            if (data.data.success && data.data.qr_url) {
+                setQrUrl(data.data.qr_url);
+                setShowQr(true); // open modal popup
+            } else {
+                console.error("QR generation failed:", data);
+            }
+        } catch (error) {
+            console.error("QR generation error:", error);
+        }
+    };
     return (
         <section className="proximus-section bg-overlay">
             <div className="container">
                 <LogoHeader />
                 <div className="upload-section">
                     <div className="upload-content-div">
-                        <p className="upload-content text-center">
-                            {t('thankyou.title')}
-                        </p>
+                       
+                            {isKioskMode ? (
+                                 <p className="upload-content text-center">
+                                    Please scan the QR code to download or share your photo.
+                                  </p>
+                            ) : (
+                                <p className="upload-content text-center">
+                                    {t('thankyou.title')}
+                                </p>
+                            )}
+                      
                     </div>
                     {!isUploading ? (
-                        <div className="share-icon-div">
-                            <div className="icon-wrapper text-center">
-                                <a href={mediaUrl} target="_blank" rel="noopener noreferrer">
-                                    <DownloadIcon />
-                                    <p className="share-text">{t('thankyou.download')}</p>
-                                </a>
-                            </div>
-                            <div className="icon-wrapper text-center">
-                                <a href={sharePageUrl} target="_blank" rel="noopener noreferrer">
-                                    <ShareIcon />
-                                    <p className="share-text">{t('thankyou.share')}</p>
-                                </a>
-                            </div>
+                        <div className="share-icon-div thankyou-page">
+
+                        {isKioskMode ? (
+                            <>
+                                <div className="icon-wrapper d-flex justify-content-center  text-center">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleClick(state?.imageName || "")} // pass unique id/name
+                                        className="main-btn"
+                                    >
+                                        <DownloadIcon />
+                                        <p className="share-text">QR</p>
+                                    </button>
+                                </div>
+                                {showQr && (
+                                    <div
+                                        className="fixed inset-0 flex items-center justify-center z-50 pt-3"
+                                        onClick={() => setShowQr(false)}
+                                    >
+                                        <div
+                                            className="text-center"
+                                            onClick={(e) => e.stopPropagation()} // prevent closing when clicking inside
+                                        >
+                                            <img src={qrUrl} alt="QR Code" className="mx-auto qr-code" />
+                                            <p className="mt-2 text-sm text-white">Scan to open share link</p>
+                                            <button
+                                                className="mt-3 px-4 py-1 bg-white text-black rounded-md"
+                                                onClick={() => setShowQr(false)}
+                                            >
+                                                Close
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </>
+                        ) : ( 
+                            <>
+                              <div className="share-icon-div">
+                                    <div className="icon-wrapper text-center">
+                                        <a href={mediaUrl} target="_blank" rel="noopener noreferrer">
+                                            <DownloadIcon />
+                                            <p className="share-text">{t('thankyou.download')}</p>
+                                        </a>
+                                    </div>
+                                    <div className="icon-wrapper text-center">
+                                        <a href={sharePageUrl} target="_blank" rel="noopener noreferrer">
+                                            <ShareIcon />
+                                            <p className="share-text">{t('thankyou.share')}</p>
+                                        </a>
+                                    </div>
+                                </div>
+                            </>
+                        )}
                         </div>
                     ) : (
                         <div className="text-center">

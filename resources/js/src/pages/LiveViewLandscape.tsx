@@ -77,6 +77,7 @@ const LiveViewLandscape = () => {
 	const [rawImage, setRawImage] = useState<Blob | null>(null)
 	const [hasCaptured, setHasCaptured] = useState<boolean>(false)
 	const [showLoader, setShowLoader] = useState(false)
+	const [imageName, setImageName] = useState<string>("");
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
@@ -221,6 +222,8 @@ const LiveViewLandscape = () => {
 					.split("/upload/")[1]
 					.split("/").slice(1).join("/")
 					.split(".")[0];
+				const lastPart = mainImagePublicId.split('/').pop();
+				setImageName(lastPart || "");
 				const safeMainImage = mainImagePublicId.replaceAll("/", ":");
 		
 				//  Get background public ID from local storage
@@ -424,11 +427,11 @@ const LiveViewLandscape = () => {
 				</div>
 				<div className="bottom-actions" style={{width: 220}}>
 					<LogoHeader />
-					<CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+					<CapturePictureActions imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 				</div>
 			</div>}
 
-			<CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+			<CapturePictureActions imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 		</section>
 	)
 }
