@@ -893,3 +893,10 @@ body {
 }
 
 }
+@media only screen and (max-width:380px) {
+    
+.captured-img-wrapper .captured-img{
+    width: 60%;
+}
+
+}
