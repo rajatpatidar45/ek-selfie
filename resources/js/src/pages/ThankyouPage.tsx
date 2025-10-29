@@ -32,7 +32,9 @@ export const ThankYouPage = () => {
     const { uploadResponses } = useCloudinary();
     const [qrUrl, setQrUrl] = useState(null);
     const [showQr, setShowQr] = useState(false);
-    const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
+    // const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
+    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
 
 
 
@@ -170,7 +172,7 @@ export const ThankYouPage = () => {
                        
                             {isKioskMode ? (
                                  <p className="upload-content text-center">
-                                    Please scan the QR code to download or share your photo.
+                                    Please tap the button below and scan the QR code to download and share your photo.
                                   </p>
                             ) : (
                                 <p className="upload-content text-center">
@@ -190,7 +192,7 @@ export const ThankYouPage = () => {
                                         onClick={() => handleClick(state?.imageName || "")} // pass unique id/name
                                         className="main-btn"
                                     >
-                                        <DownloadIcon />
+                                        {/* <DownloadIcon /> */}
                                         <p className="share-text">QR</p>
                                     </button>
                                 </div>
@@ -203,8 +205,8 @@ export const ThankYouPage = () => {
                                             className="text-center"
                                             onClick={(e) => e.stopPropagation()} // prevent closing when clicking inside
                                         >
-                                            <img src={qrUrl} alt="QR Code" className="mx-auto qr-code" />
-                                            <p className="mt-2 text-sm text-white">Scan to open share link</p>
+                                            <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
+                                            {/* <p className="mt-2 text-sm text-white">Scan to open share link</p> */}
                                             <button
                                                 className="mt-3 px-4 py-1 bg-white text-black rounded-md"
                                                 onClick={() => setShowQr(false)}
