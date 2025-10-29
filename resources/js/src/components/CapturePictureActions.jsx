@@ -5,7 +5,7 @@ import { toast } from 'react-toastify'
 import { useTranslation } from 'react-i18next'
 import { Spinner } from './common/Spinner'
 import { useDispatch } from 'react-redux'
-const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, handleSharePhoto = () => {}}) => {
+const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, handleSharePhoto = () => {}, imageName="" }) => {
 
     const navigate = useNavigate()
     const { t } = useTranslation();
@@ -30,7 +30,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
         // const blob = await data.blob()
         
         // navigate(PageRoutes.ThankYou, {replace : true, state: { blob }});
-        navigate(PageRoutes.ThankYou, {replace : true, state: { capturedUrl }});
+        navigate(PageRoutes.ThankYou, {replace : true, state: { capturedUrl, imageName}});
 
         // setUploading(true);
 

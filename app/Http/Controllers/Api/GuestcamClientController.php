@@ -73,6 +73,11 @@ class GuestcamClientController extends Controller
             $data['width'] = $request->width;
             $data['bytes'] = $request->bytes;
             $data['resource_type'] = $request->resource_type;
+
+            // ✅ Extract name from public_id
+            $publicId = $request->public_id;
+            $data['name'] = basename($publicId);
+
             Log::info('Data to be sent to upload_media');
             $response = $this->guestcamClientService->upload_media(json_encode($data));
             return response()->json($response);

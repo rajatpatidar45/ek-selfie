@@ -36,13 +36,42 @@ class HomeController extends Controller
         $is_staging_enabled = AppSettings::where('key', 'is_protected')->where('value', 1)->exists();
         $is_staging_enabled = $is_staging_enabled ? true : false;
         $userKey =  Session::getId();
+        
+        $host = $request->getHost();
+        $is_kiosk_enabled = false;
+        $is_passcode_validated = true;
+
+        $is_kiosk_enabled = str_starts_with($host, 'kiosk.') ? true : false;
+        $is_passcode_validated = $is_kiosk_enabled ? false : true;
+
+        // $host = $request->getRequestUri();
+        // Log::info("Request Host: " . $host);
+       
+
+        // if (strpos($host, '?') !== false) {
+        //     $afterQuestionMark = substr($host, strpos($host, '?') + 1);
+        //     if (stripos($afterQuestionMark, 'kiosk') !== false) {
+        //         $is_passcode_validated = false;
+        //     }
+        // }
+
+        // Temporary kiosk detection using query string
+        // if ($request->has('kiosk')) {
+        //     $is_kiosk_enabled = true;
+        //     $is_passcode_validated = false;
+        // }
+
         if (Cache::get("has_passed_test_gate_{$userKey}", false) == true) {
             $is_staging_enabled = false;
+            $is_passcode_validated = true;
         }
-        $app_id_address = AppSettings::where('key', 'ip_address')->pluck('value')->first() ?? '';
-        $ip_address = $request->ip();
+
+        Log::info('is_passcode_validated: ' . ($is_passcode_validated ? 'true' : 'false'));
+        Log::info('is_staging_enabled: ' . ($is_staging_enabled ? 'true' : 'false'));
+        Log::info('is_kiosk_enabled: ' . ($is_kiosk_enabled ? 'true' : 'false'));
+
         // $ip_address = $request->header('X-Forwarded-For');
 
-        return view('home', $response, compact(['is_staging_enabled', 'ip_address', 'app_id_address']));
+        return view('home', $response, compact(['is_staging_enabled', 'is_kiosk_enabled', 'is_passcode_validated']));
     }
 }
