@@ -32,7 +32,9 @@ export const ThankYouPage = () => {
     const { uploadResponses } = useCloudinary();
     const [qrUrl, setQrUrl] = useState(null);
     const [showQr, setShowQr] = useState(false);
-    const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
+    // const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
+    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
 
 
 
