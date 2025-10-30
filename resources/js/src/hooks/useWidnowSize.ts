@@ -74,11 +74,12 @@ export function useWindowSize() {
       const vw = candidatesW.length ? Math.min(...candidatesW) : window.innerWidth
       const vh = candidatesH.length ? Math.min(...candidatesH) : window.innerHeight
 
-      return { vw, vh }
+      // also return the raw candidate arrays for debugging
+      return { vw, vh, candidatesW, candidatesH, vv }
     }
 
     const computeAndSet = () => {
-      const { vw: curWidth, vh: curHeight } = getViewportSize()
+      const { vw: curWidth, vh: curHeight, candidatesW, candidatesH, vv } = getViewportSize()
       const isFilterMode = localStorage.getItem(Locals.FUN_FACTOR) === 'filter'
 
       const ratio = window.devicePixelRatio || 1
@@ -112,6 +113,33 @@ export function useWindowSize() {
         frameWidth: Math.round(frameWidth),
         frameHeight: Math.round(frameHeight),
       })
+      // Debug output when running on iPad or when debug flag is set
+      try {
+        const ua = navigator && navigator.userAgent ? navigator.userAgent : ''
+        const debugFlag = localStorage.getItem('VIEWPORT_DEBUG') === '1'
+        const debugObj = {
+          curWidth,
+          curHeight,
+          devicePixelRatio: window.devicePixelRatio,
+          candidatesW,
+          candidatesH,
+          visualViewport: vv || null,
+          frameWidth: Math.round(frameWidth),
+          frameHeight: Math.round(frameHeight),
+          timestamp: Date.now(),
+        }
+        // expose globally for in-page capture and remote inspection
+        try {
+          ;(window as any).__USE_WINDOW_SIZE_DEBUG = debugObj
+        } catch (e) {
+          // ignore
+        }
+        if (ua.includes('iPad') || ua.includes('Macintosh') || debugFlag) {
+          console.info('[useWindowSize] viewport debug', debugObj)
+        }
+      } catch (e) {
+        // ignore
+      }
     }
 
     const schedule = (delay = 120) => {
