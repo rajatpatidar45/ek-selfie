@@ -82,18 +82,32 @@ const LiveViewVideoPage = () => {
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
 	/****** Orientation change event code start */
-	const getOrientation = () => window?.screen?.orientation?.type ?? 'portrait-primary';
+	// Use matchMedia for reliable orientation detection across Safari/iPad and Android
+	const getOrientation = () => {
+		if (typeof window === 'undefined') return 'portrait'
+		try {
+			if (window.matchMedia) {
+				return window.matchMedia('(orientation: portrait)').matches ? 'portrait' : 'landscape'
+			}
+		} catch (e) {
+			// ignore
+		}
+		// fallback
+		return (window.innerHeight >= window.innerWidth) ? 'portrait' : 'landscape'
+	}
 	const [orientation, setOrientation] = useState(getOrientation())
 
-	const updateOrientation = event => {
+	const updateOrientation = () => {
 		setOrientation(getOrientation())
 	}
 
 	useEffect(() => {
-		window.addEventListener(
-		  'orientationchange',
-		  updateOrientation
-		)
+		window.addEventListener('orientationchange', updateOrientation)
+		window.addEventListener('resize', updateOrientation)
+		const vv = (window as any).visualViewport
+		if (vv && typeof vv.addEventListener === 'function') {
+			vv.addEventListener('resize', updateOrientation)
+		}
 
 		const topStyle = selectedCameraType === CameraTypes.PORTRAIT ? 0 : (height - frameHeight ) / 2;
 		const leftStyle = selectedCameraType === CameraTypes.PORTRAIT ? (width - frameWidth ) / 2 : (selectedHandType === HandTypes.LEFT ? 220 : 0);
@@ -102,10 +116,11 @@ const LiveViewVideoPage = () => {
 		})
 
 		return () => {
-		  window.removeEventListener(
-			'orientationchange',
-			updateOrientation
-		  )
+			window.removeEventListener('orientationchange', updateOrientation)
+			window.removeEventListener('resize', updateOrientation)
+			if (vv && typeof vv.removeEventListener === 'function') {
+				vv.removeEventListener('resize', updateOrientation)
+			}
 		}
 	}, [])
 
@@ -420,7 +435,7 @@ const LiveViewVideoPage = () => {
 		<section className="proximus-photo-section live-view-page">
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section ${selectedHandType}`}>
-				<div className="ph-vd-div position-relative" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+				<div className="ph-vd-div position-relative" style={selectedCameraType === CameraTypes.PORTRAIT ? { height: frameHeight } : { }}>
 					{RenderWebcam}
 					{/* <input type="file" onChange={(e) => {
 						const fl = e.target.files[0]
