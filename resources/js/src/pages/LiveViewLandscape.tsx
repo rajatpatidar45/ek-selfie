@@ -19,7 +19,7 @@ import { deviceOsType } from '../hooks/useDeviceType'
 import BackArrowLight from '../components/common/BackArrowLight'
 import { useCloudinary } from '../context/CloudinaryContext';
 import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET } from "../helpers/constants";
-import { Spinner } from '../components/common/Spinner'
+import { Spinner } from '../components/common/SelfieSpinner'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')

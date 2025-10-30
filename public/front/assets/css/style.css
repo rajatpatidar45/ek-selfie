@@ -95,9 +95,9 @@ a:hover {
 
 
 /* ================================
-   MOBILE & TABLET PORTRAIT (max-width: 1024px)
+   MOBILE & TABLET PORTRAIT (max-width: 980px)
    ================================ */
-@media only screen and (max-width: 1024px) {
+@media only screen and (max-width: 980px) {
     /* Layout */
     .proximus-section {
         height: 100dvh;
@@ -731,9 +731,9 @@ a:hover {
 }
 
 /* ================================
-   MOBILE LANDSCAPE (max-width: 1024px, landscape)
+   MOBILE LANDSCAPE (max-width: 980px, landscape)
    ================================ */
-@media only screen and (max-width: 1024px) and (orientation: landscape) {
+@media only screen and (max-width: 980px) and (orientation: landscape) {
     /* Adjust heights for landscape mode */
     .logo-div {
         height: 70px;
@@ -868,9 +868,9 @@ a:hover {
 }
 
 /* ================================
-   TABLET LANDSCAPE (min-width: 768px, max-width: 1024px, landscape)
+   TABLET LANDSCAPE (min-width: 768px, max-width: 980px, landscape)
    ================================ */
-@media only screen and (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+@media only screen and (min-width: 768px) and (max-width: 980px) and (orientation: landscape) {
     /* Increase grid columns for larger tablets */
     .players-section {
         grid-template-columns: repeat(5, 1fr);
@@ -902,7 +902,7 @@ a:hover {
    ================================ */
 
 /* Tall Portrait Screens (height > 900px) */
-@media only screen and (max-width: 1024px) and (min-height: 900px) and (orientation: portrait) {
+@media only screen and (max-width: 980px) and (min-height: 900px) and (orientation: portrait) {
     .logo-div {
         height: 130px;
     }
@@ -993,7 +993,7 @@ a:hover {
 }
 
 /* Extra Tall Portrait Screens (height > 1100px) - iPads, large tablets */
-@media only screen and (max-width: 1024px) and (min-height: 1024px) and (orientation: portrait) {
+@media only screen and (max-width: 980px) and (min-height: 1024px) and (orientation: portrait) {
     .logo-div {
         height: 150px;
     }
@@ -1053,7 +1053,7 @@ a:hover {
 }
 
 /* Tall Landscape Screens (height > 700px, landscape) */
-@media only screen and (max-width: 1024px) and (min-height: 700px) and (orientation: landscape) {
+@media only screen and (max-width: 980px) and (min-height: 700px) and (orientation: landscape) {
     .logo-div {
         height: 90px;
     }
@@ -1112,7 +1112,7 @@ a:hover {
 }
 
 /* Very Tall Landscape (height > 850px, landscape) - Large tablets landscape */
-@media only screen and (max-width: 1024px) and (min-height: 850px) and (orientation: landscape) {
+@media only screen and (max-width: 980px) and (min-height: 850px) and (orientation: landscape) {
     .logo-div {
         height: 110px;
     }
@@ -1299,7 +1299,7 @@ a:hover {
             }
         }
         /* iPad and tablet optimization */
-        @media (min-width: 481px) and (max-width: 1024px) {
+        @media (min-width: 481px) and (max-width: 980px) {
              .staging-body .staging-container {
                 max-width: 500px;
                 padding: 50px 40px;
@@ -1318,7 +1318,7 @@ a:hover {
         }
         
         /* Staging body height adjustments for tall screens */
-        @media (min-width: 481px) and (max-width: 1024px) and (min-height: 900px) {
+        @media (min-width: 481px) and (max-width: 980px) and (min-height: 900px) {
              .staging-body .staging-container {
                 max-width: 550px;
                 padding: 60px 50px;
@@ -1347,13 +1347,143 @@ a:hover {
                 gap: 25px;
             }
         }
+    @media (min-width: 981px) {
+    .proximus-form-section {
+        display: none !important;
+    }
+    #landscape-screen {
+        display: flex;
+    }
+    }
 
 
-@media (min-width: 1025px) {
-  .proximus-form-section {
-    display: none !important;
-  }
-  #landscape-screen {
+@media (max-width: 980px) {
+
+  .spin .loader-wrapper {
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
   }
+
+  .spin .loader-main {
+    position: relative;
+    width: 90px;
+    height: 90px;
+  }
+
+  .spin .circle {
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .spin .circle-1 {
+    inset: 0;
+    border: 4px solid transparent;
+    border-top-color: rgba(255, 255, 255, 0.9);
+    border-right-color: rgba(255, 255, 255, 0.9);
+    animation: rotate 1.5s linear infinite;
+  }
+
+  .spin .circle-2 {
+    inset: 12px;
+    border: 4px solid transparent;
+    border-bottom-color: rgba(255, 255, 255, 0.7);
+    border-left-color: rgba(255, 255, 255, 0.7);
+    animation: rotate-reverse 2s linear infinite;
+  }
+
+  .spin .circle-3 {
+    inset: 24px;
+    border: 3px solid transparent;
+    border-top-color: rgba(255, 255, 255, 0.5);
+    animation: rotate 2.5s linear infinite;
+  }
+
+  .spin .center-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .spin .icon-background {
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    backdrop-filter: blur(10px);
+    animation: pulse-soft 2s ease-in-out infinite;
+    position: absolute;
+  }
+
+  .spin .camera-svg {
+    width: 20px;
+    height: 20px;
+    z-index: 2;
+  }
+
+  .spin .dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .spin .dot {
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+    animation: dot-bounce 1.4s ease-in-out infinite;
+  }
+
+  .spin .dot:nth-child(2) { animation-delay: 0.2s; }
+  .spin .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  .spin .text {
+    font-size: 16px;
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .spin .sparkles {
+    position: absolute;
+    inset: 8px;
+  }
+
+  .spin .sparkle {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0;
+    animation: sparkle-float 3s ease-in-out infinite;
+  }
+
+  .spin .sparkle:nth-child(1) { top: 10%; left: 20%; animation-delay: 0s; }
+  .spin .sparkle:nth-child(2) { top: 80%; left: 10%; animation-delay: 1s; }
+  .spin .sparkle:nth-child(3) { top: 20%; right: 15%; animation-delay: 1.5s; }
+  .spin .sparkle:nth-child(4) { bottom: 15%; right: 20%; animation-delay: 2s; }
+  .spin .sparkle:nth-child(5) { top: 50%; left: 5%; animation-delay: 2.5s; }
+}
+
+/* Animations */
+@keyframes rotate { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes rotate-reverse { from { transform: rotate(360deg); } to { transform: rotate(0); } }
+
+@keyframes pulse-soft {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+@keyframes dot-bounce {
+  0%,80%,100% { transform: translateY(0); opacity: 0.8; }
+  40% { transform: translateY(-10px); opacity: 1; }
+}
+
+@keyframes sparkle-float {
+  0% { opacity: 0; transform: translateY(0) scale(0); }
+  50% { opacity: 1; transform: translateY(-25px) scale(1); }
+  100% { opacity: 0; transform: translateY(-50px) scale(0); }
 }

@@ -20,7 +20,7 @@ import { useNavigate } from 'react-router-dom'
 import { deviceOsType } from '../hooks/useDeviceType'
 import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET } from "../helpers/constants";
 import { useCloudinary } from '../context/CloudinaryContext';
-import { Spinner } from '../components/common/Spinner'
+import { Spinner } from '../components/common/SelfieSpinner'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
