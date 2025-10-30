@@ -1356,9 +1356,7 @@ a:hover {
     }
     }
 
-
 /* ===== Spinner for Mobile + Tablet (Portrait & Landscape) ===== */
-@media screen and (max-width: 980px) {
   .spin .loader-wrapper {
     display: flex;
     flex-direction: column;
@@ -1466,7 +1464,6 @@ a:hover {
   .spin .sparkle:nth-child(3) { top: 20%; right: 15%; animation-delay: 1.5s; }
   .spin .sparkle:nth-child(4) { bottom: 15%; right: 20%; animation-delay: 2s; }
   .spin .sparkle:nth-child(5) { top: 50%; left: 5%; animation-delay: 2.5s; }
-}
 
 
 /* ===== Animations ===== */
