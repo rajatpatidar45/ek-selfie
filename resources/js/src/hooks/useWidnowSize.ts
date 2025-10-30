@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Locals } from '../helpers/Storage';
 import { CameraTypes } from '../models/RootEnum';
 export type FrameSize = {
@@ -50,6 +50,9 @@ export function useWindowSize() {
       originalWidth,
       originalHeight, frameWidth, frameHeight })
 
+  const prevHeightRef = useRef<number | null>(null)
+  const prevWidthRef = useRef<number | null>(null)
+
   useEffect(() => {
     // Stabilized handler to compute viewport and frame sizes.
     // Use visualViewport when available (more accurate on mobile), and debounce updates
@@ -74,11 +77,11 @@ export function useWindowSize() {
       const vw = candidatesW.length ? Math.min(...candidatesW) : window.innerWidth
       const vh = candidatesH.length ? Math.min(...candidatesH) : window.innerHeight
 
-      return { vw, vh }
+      return { vw, vh, candidatesW, candidatesH, vv }
     }
 
     const computeAndSet = () => {
-      const { vw: curWidth, vh: curHeight } = getViewportSize()
+      const { vw: curWidth, vh: curHeight, candidatesW, candidatesH, vv } = getViewportSize()
       const isFilterMode = localStorage.getItem(Locals.FUN_FACTOR) === 'filter'
 
       const ratio = window.devicePixelRatio || 1
@@ -104,13 +107,49 @@ export function useWindowSize() {
         }
       }
 
+      // Clamp to smallest sensible viewport to avoid inflated values from slow/late updates
+      const screenAvail = (window.screen && typeof (window.screen as any).availHeight === 'number') ? (window.screen as any).availHeight : Infinity
+      const clampedHeight = Math.min(Math.round(curHeight), Math.round(window.innerHeight || Infinity), Math.round((document && document.documentElement && document.documentElement.clientHeight) || Infinity), screenAvail)
+      const clampedWidth = Math.min(Math.round(curWidth), Math.round(window.innerWidth || Infinity), Math.round((document && document.documentElement && document.documentElement.clientWidth) || Infinity))
+
+      // spike detection: ignore sudden large increases (likely transient) and recheck after a delay
+      try {
+        const ua = navigator && navigator.userAgent ? navigator.userAgent : ''
+        const isIPad = ua.includes('iPad') || (ua.includes('Macintosh') && (navigator as any).maxTouchPoints > 1)
+        const prev = prevHeightRef.current
+        const newH = clampedHeight
+        const newW = clampedWidth
+        const spikeThreshold = 1.20 // 20% increase
+        const absThreshold = 120 // px
+        if (prev && newH > prev * spikeThreshold && (newH - prev) > absThreshold) {
+          const delay = isIPad ? 600 : 300
+          if (timeoutId) {
+            clearTimeout(timeoutId)
+            timeoutId = null
+          }
+          timeoutId = window.setTimeout(() => {
+            computeAndSet()
+            timeoutId = null
+          }, delay)
+          return
+        }
+        prevHeightRef.current = newH
+        prevWidthRef.current = newW
+      } catch (e) {
+        // ignore
+      }
+
+      // Also ensure frame dimensions do not exceed clamped viewport
+      const finalFrameHeight = Math.min(Math.round(frameHeight), clampedHeight)
+      const finalFrameWidth = Math.min(Math.round(frameWidth), clampedWidth)
+
       setWindowSize({
-        width: Math.round(curWidth),
-        height: Math.round(curHeight),
+        width: clampedWidth,
+        height: clampedHeight,
         originalWidth,
         originalHeight,
-        frameWidth: Math.round(frameWidth),
-        frameHeight: Math.round(frameHeight),
+        frameWidth: finalFrameWidth,
+        frameHeight: finalFrameHeight,
       })
     }
 
