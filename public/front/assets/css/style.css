@@ -1425,6 +1425,7 @@ a:hover {
   .spin .dots {
     display: flex;
     gap: 6px;
+    display: none;
   }
 
   .spin .dot {
