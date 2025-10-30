@@ -80,35 +80,20 @@ const LiveViewVideoPage = () => {
 	const [imageName, setImageName] = useState<string>("");
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
-    const [viewportDebug, setViewportDebug] = useState<any | null>(null)
 
 	/****** Orientation change event code start */
-	// Use matchMedia for reliable orientation detection across Safari/iPad and Android
-	const getOrientation = () => {
-		if (typeof window === 'undefined') return 'portrait'
-		try {
-			if (window.matchMedia) {
-				return window.matchMedia('(orientation: portrait)').matches ? 'portrait' : 'landscape'
-			}
-		} catch (e) {
-			// ignore
-		}
-		// fallback
-		return (window.innerHeight >= window.innerWidth) ? 'portrait' : 'landscape'
-	}
+	const getOrientation = () => window?.screen?.orientation?.type ?? 'portrait-primary';
 	const [orientation, setOrientation] = useState(getOrientation())
 
-	const updateOrientation = () => {
+	const updateOrientation = event => {
 		setOrientation(getOrientation())
 	}
 
 	useEffect(() => {
-		window.addEventListener('orientationchange', updateOrientation)
-		window.addEventListener('resize', updateOrientation)
-		const vv = (window as any).visualViewport
-		if (vv && typeof vv.addEventListener === 'function') {
-			vv.addEventListener('resize', updateOrientation)
-		}
+		window.addEventListener(
+		  'orientationchange',
+		  updateOrientation
+		)
 
 		const topStyle = selectedCameraType === CameraTypes.PORTRAIT ? 0 : (height - frameHeight ) / 2;
 		const leftStyle = selectedCameraType === CameraTypes.PORTRAIT ? (width - frameWidth ) / 2 : (selectedHandType === HandTypes.LEFT ? 220 : 0);
@@ -117,28 +102,10 @@ const LiveViewVideoPage = () => {
 		})
 
 		return () => {
-			window.removeEventListener('orientationchange', updateOrientation)
-			window.removeEventListener('resize', updateOrientation)
-			if (vv && typeof vv.removeEventListener === 'function') {
-				vv.removeEventListener('resize', updateOrientation)
-			}
-		}
-	}, [])
-
-	// Poll for debug info exposed by useWidnowSize (useful on-device when remote inspector is not available)
-	useEffect(() => {
-		let intervalId: number | null = null
-		try {
-			intervalId = window.setInterval(() => {
-				const dbg = (window as any).__USE_WINDOW_SIZE_DEBUG ?? null
-				if (dbg) setViewportDebug(dbg)
-			}, 300)
-		} catch (e) {
-			// ignore
-		}
-
-		return () => {
-			if (intervalId) clearInterval(intervalId)
+		  window.removeEventListener(
+			'orientationchange',
+			updateOrientation
+		  )
 		}
 	}, [])
 
@@ -453,7 +420,7 @@ const LiveViewVideoPage = () => {
 		<section className="proximus-photo-section live-view-page">
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section ${selectedHandType}`}>
-				<div className="ph-vd-div position-relative" style={selectedCameraType === CameraTypes.PORTRAIT ? { height: frameHeight } : { }}>
+				<div className="ph-vd-div position-relative" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
 					{RenderWebcam}
 					{/* <input type="file" onChange={(e) => {
 						const fl = e.target.files[0]
@@ -465,14 +432,6 @@ const LiveViewVideoPage = () => {
 					{component}
 					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
 				</div>
-
-				{/* Debug overlay (visible when hook exposes debug info) */}
-				{viewportDebug && (
-					<div style={{ position: 'fixed', right: 8, top: 80, zIndex: 9999, background: 'rgba(0,0,0,0.7)', color: '#fff', padding: 8, borderRadius: 6, maxWidth: 360, maxHeight: '60vh', overflow: 'auto', fontSize: 12 }}>
-						<div style={{ fontWeight: 'bold', marginBottom: 6 }}>Viewport debug</div>
-						<pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{JSON.stringify(viewportDebug, null, 2)}</pre>
-					</div>
-				)}
 				<div className="bottom-actions" style={{width: 220}}>
 					<LogoHeader />
 					<CapturePictureActions imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
