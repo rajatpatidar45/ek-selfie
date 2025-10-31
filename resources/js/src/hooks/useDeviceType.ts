@@ -12,10 +12,24 @@
 //   }
 // }
 
+import Bowser from "bowser";
+
+const browser = Bowser.getParser(window.navigator.userAgent);
+const isMobile = browser.getPlatform().type === "mobile";
+
+// Check Tablet (iPad falls here)
+const isTablet = browser.getPlatform().type === "tablet";
+
+// Specific check for iPad (handles iPadOS Safari also reporting as macOS)
+const isIpad = browser.getPlatform().type === "tablet" &&
+               (navigator.userAgent.includes("iPad") ||
+                navigator.maxTouchPoints > 1);
+
 export function deviceType() {
+
     const PRO = import.meta.env.VITE_APP_PROFILE;
     return {
-      isMobile: PRO == 'mock' ? true : /(iPad|iPhone|iPod|android|webOS)/i.test(navigator.userAgent),
+      isMobile: PRO == 'mock' ? true : isIpad || isMobile || isTablet,
     };
   }
 
