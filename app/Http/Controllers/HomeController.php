@@ -66,9 +66,9 @@ class HomeController extends Controller
             $is_passcode_validated = true;
         }
 
-        Log::info('is_passcode_validated: ' . ($is_passcode_validated ? 'true' : 'false'));
-        Log::info('is_staging_enabled: ' . ($is_staging_enabled ? 'true' : 'false'));
-        Log::info('is_kiosk_enabled: ' . ($is_kiosk_enabled ? 'true' : 'false'));
+        // Log::info('is_passcode_validated: ' . ($is_passcode_validated ? 'true' : 'false'));
+        // Log::info('is_staging_enabled: ' . ($is_staging_enabled ? 'true' : 'false'));
+        // Log::info('is_kiosk_enabled: ' . ($is_kiosk_enabled ? 'true' : 'false'));
 
         // $ip_address = $request->header('X-Forwarded-For');
 

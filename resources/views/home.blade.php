@@ -90,16 +90,16 @@
                 @include('components.passcode_page')
         @else
         @php
-            Log::info('is_passcode_validated: ' . ($is_passcode_validated ? 'true' : 'false'));
+            // Log::info('is_passcode_validated: ' . ($is_passcode_validated ? 'true' : 'false'));
         @endphp
             @if($is_passcode_validated == false)
                 @include('components.passcode_page')
             @else
                 {{-- Inject kiosk mode flag for React --}}
-                <script>
+                {{-- <script>
                     window.APP_CONFIG = {
                         isKioskMode: @json($is_kiosk_enabled ?? false)
-                    };
+                    }; --}}
                 </script>
                 <div id="root"></div>
             @endif

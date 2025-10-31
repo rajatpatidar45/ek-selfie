@@ -62,7 +62,8 @@ const Page = ({
 			})
 
 			//console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
-			const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
+			// const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
+			const canBeSelectIds = availablemediaItemsAfterFilter.filter(c=> c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
 			//console.log("canBeSelectIds", canBeSelectIds);
 			setCanBeSelect(canBeSelectIds ?? []);
 
@@ -91,7 +92,8 @@ const Page = ({
 		});
 
 		/** Storing in the state all players ids which is making combinations to selectedArtists */
-		const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
+		// const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
+		const canBeSelectIds = availablemediaItemsAfterFilter.filter(c => c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
 		setCanBeSelect(canBeSelectIds ?? []);
 
 		/** Finding first media where criteria met. */
