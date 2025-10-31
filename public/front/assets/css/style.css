@@ -95,9 +95,9 @@ a:hover {
 
 
 /* ================================
-   MOBILE & TABLET PORTRAIT (max-width: 980px)
+   MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */
-@media only screen and (max-width: 980px) {
+@media only screen and (max-width: 1024px) {
     /* Layout */
     .proximus-section {
         height: 100dvh;
@@ -731,9 +731,9 @@ a:hover {
 }
 
 /* ================================
-   MOBILE LANDSCAPE (max-width: 980px, landscape)
+   MOBILE LANDSCAPE (max-width: 1024px, landscape)
    ================================ */
-@media only screen and (max-width: 980px) and (orientation: landscape) {
+@media only screen and (max-width: 1024px) and (orientation: landscape) {
     /* Adjust heights for landscape mode */
     .logo-div {
         height: 70px;
@@ -868,9 +868,9 @@ a:hover {
 }
 
 /* ================================
-   TABLET LANDSCAPE (min-width: 768px, max-width: 980px, landscape)
+   TABLET LANDSCAPE (min-width: 768px, max-width: 1024px, landscape)
    ================================ */
-@media only screen and (min-width: 768px) and (max-width: 980px) and (orientation: landscape) {
+@media only screen and (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
     /* Increase grid columns for larger tablets */
     .players-section {
         grid-template-columns: repeat(5, 1fr);
@@ -902,7 +902,7 @@ a:hover {
    ================================ */
 
 /* Tall Portrait Screens (height > 900px) */
-@media only screen and (max-width: 980px) and (min-height: 900px) and (orientation: portrait) {
+@media only screen and (max-width: 1024px) and (min-height: 900px) and (orientation: portrait) {
     .logo-div {
         height: 130px;
     }
@@ -993,7 +993,7 @@ a:hover {
 }
 
 /* Extra Tall Portrait Screens (height > 1100px) - iPads, large tablets */
-@media only screen and (max-width: 980px) and (min-height: 1024px) and (orientation: portrait) {
+@media only screen and (max-width: 1024px) and (min-height: 1024px) and (orientation: portrait) {
     .logo-div {
         height: 150px;
     }
@@ -1053,7 +1053,7 @@ a:hover {
 }
 
 /* Tall Landscape Screens (height > 700px, landscape) */
-@media only screen and (max-width: 980px) and (min-height: 700px) and (orientation: landscape) {
+@media only screen and (max-width: 1024px) and (min-height: 700px) and (orientation: landscape) {
     .logo-div {
         height: 90px;
     }
@@ -1112,7 +1112,7 @@ a:hover {
 }
 
 /* Very Tall Landscape (height > 850px, landscape) - Large tablets landscape */
-@media only screen and (max-width: 980px) and (min-height: 850px) and (orientation: landscape) {
+@media only screen and (max-width: 1024px) and (min-height: 850px) and (orientation: landscape) {
     .logo-div {
         height: 110px;
     }
@@ -1299,7 +1299,7 @@ a:hover {
             }
         }
         /* iPad and tablet optimization */
-        @media (min-width: 481px) and (max-width: 980px) {
+        @media (min-width: 481px) and (max-width: 1024px) {
              .staging-body .staging-container {
                 max-width: 500px;
                 padding: 50px 40px;
@@ -1318,7 +1318,7 @@ a:hover {
         }
         
         /* Staging body height adjustments for tall screens */
-        @media (min-width: 481px) and (max-width: 980px) and (min-height: 900px) {
+        @media (min-width: 481px) and (max-width: 1024px) and (min-height: 900px) {
              .staging-body .staging-container {
                 max-width: 550px;
                 padding: 60px 50px;
@@ -1347,7 +1347,7 @@ a:hover {
                 gap: 25px;
             }
         }
-    @media (min-width: 981px) {
+    @media (min-width: 1025px) {
     .proximus-form-section {
         display: none !important;
     }
