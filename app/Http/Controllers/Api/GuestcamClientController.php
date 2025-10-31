@@ -9,17 +9,20 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
-
+use Illuminate\Support\Facades\Storage;
+use App\Services\CloudinaryService;
 class GuestcamClientController extends Controller
 {
 
 
     protected $guestcamClientService;
+    protected $cloudinaryService;
 
     // Inject GuestcamClientService using Dependency Injection
-    public function __construct(GuestcamClientService $guestcamClientService)
+    public function __construct(GuestcamClientService $guestcamClientService, CloudinaryService $cloudinaryService)
     {
         $this->guestcamClientService = $guestcamClientService;
+        $this->cloudinaryService = $cloudinaryService;
     }
     
     public function getFields(Request $request)
@@ -63,8 +66,16 @@ class GuestcamClientController extends Controller
     public function mediaObjects(Request $request)
     {
         try{
+            $fullUrl = null;
+            if ($request->hasFile('final_secure_url')) {
+                $public_id = date('Ymd-His') . '_' . $request->event_id . '_' . rand(0, 1000);
+                $folder = env('GUESTCAM_CLIENT_NAME') . "/" . env('GUESTCAM_EVENT_NAME') . "/assets/merged_images";
+                $response = $this->cloudinaryService->uploadImage($request->file('final_secure_url'), $folder, $public_id);
+                $fullUrl = $response['secure_url'];
+            }
+
             $data = [];
-            $data['final_secure_url'] = $request->final_secure_url;
+            $data['final_secure_url'] = $fullUrl ?? $request->final_secure_url;
             $data['mail_recipient_id'] = $request->mail_recipient_id;
             $data['event_id'] = $request->event_id;
             $data['secure_url'] = $request->secure_url;

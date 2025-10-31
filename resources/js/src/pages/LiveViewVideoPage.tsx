@@ -68,7 +68,8 @@ const LiveViewVideoPage = () => {
 	const [cameraPermission, setCameraPermission] = useState<CameraState | undefined>(CameraState.INACTIVE)
 	const [error, setError] = useState<Error | undefined>(undefined)
 	const [capturedUrl, setCapturedUrl] = useState<string>('')
-	const [rawImage, setRawImage] = useState<Blob | null>(null)
+	const [rawImage, setRawImage] = useState<Blob | string | null>(null)
+	const [sendImage, setSendImage] = useState<Blob | null>(null)
 	const [uploadResponse, setUploadResponse] = useState<any>(null)
 	const [selectedMedia, setSelectedMedia] = useState<Media | null>(null)
 	const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
@@ -150,22 +151,22 @@ const LiveViewVideoPage = () => {
 		});
 
 		try{
-			const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
-			const resizedSelectedImage = await resizeImage(staticRef!.current!, {
-				width: originalWidth, //selectedRef!.current!.clientWidth,
-				height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
-				originalWidth,
-				originalHeight,
-				frameWidth,
-				frameHeight
-			})
+			// const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
+			// const resizedSelectedImage = await resizeImage(staticRef!.current!, {
+			// 	width: originalWidth, //selectedRef!.current!.clientWidth,
+			// 	height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
+			// 	originalWidth,
+			// 	originalHeight,
+			// 	frameWidth,
+			// 	frameHeight
+			// })
 
-			const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
+			// const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
 
-			const processedImage = await mergeImages([capturedUrl, selectedUrl])
-			const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
+			// const processedImage = await mergeImages([capturedUrl, selectedUrl])
+			// const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
 			// setCapturedUrl(url);
-			setRawImage(processedImage);
+			setRawImage(imageSrc);
 		}catch(e) {
 			console.log(e);
 		}
@@ -228,13 +229,62 @@ const LiveViewVideoPage = () => {
 			//  Generate final merged image URL
 			const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
 
+			// if (isMounted) {
+			// 	const finalImage = new Image();
+			// 	finalImage.src = finalUrl;
+
+			// 	finalImage.onload = () => {
+			// 		if (isMounted) {
+			// 			setCapturedUrl(finalUrl);
+			// 			setShowLoader(false);
+			// 		}
+			// 	};
+
+			// 	finalImage.onerror = () => {
+			// 		console.error("Failed to load final image:", finalUrl);
+			// 		setShowLoader(false);
+			// 	};
+			// }
+			
+
+
+
 			if (isMounted) {
 				const finalImage = new Image();
 				finalImage.src = finalUrl;
 
-				finalImage.onload = () => {
+				const toBlobUrl = async (url) => {
+					const response = await fetch(url, { mode: 'cors' });
+					const blob = await response.blob();
+					return window.URL.createObjectURL(blob);
+					};
+
+				finalImage.onload = async () => {
 					if (isMounted) {
-						setCapturedUrl(finalUrl);
+						
+						// const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
+						// const finalImageBlob = await Utils.fetchImageAsBlob(finalUrl);
+						const resizedSelectedImage = await resizeImage(staticRef!.current!, {
+							width: originalWidth, //selectedRef!.current!.clientWidth,
+							height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
+							originalWidth,
+							originalHeight,
+							frameWidth,
+							frameHeight
+						})
+						const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
+
+						// ✅ convert Cloudinary URL into blob URL
+						const cloudBlobUrl = await toBlobUrl(finalImage.src);
+
+						const processedImage = await mergeImages([cloudBlobUrl, selectedUrl])
+						console.log("Processed Image Blob:", processedImage);
+
+						// convert merged base64 to blob
+						const blob = Utils.convertBase64ToBlob(processedImage);
+
+						setCapturedUrl(processedImage);
+						setSendImage(blob);
 						setShowLoader(false);
 					}
 				};
@@ -434,11 +484,11 @@ const LiveViewVideoPage = () => {
 				</div>
 				<div className="bottom-actions" style={{width: 220}}>
 					<LogoHeader />
-					<CapturePictureActions imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+					<CapturePictureActions sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 				</div>
 			</div>
 
-			<CapturePictureActions imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+			<CapturePictureActions sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 		</section>
 	)
 }

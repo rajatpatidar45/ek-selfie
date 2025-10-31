@@ -67,6 +67,7 @@ export const ThankYouPage = () => {
         if (!hasRunBefore && state.capturedUrl) {
             // const blob = state.blob;
             const capturedUrl = state.capturedUrl;
+            const sendImage = state.sendImage;
             console.log('inside thankyou page', capturedUrl);
               const latestUpload = uploadResponses.length > 0
                 ? uploadResponses[uploadResponses.length - 1]
@@ -86,14 +87,19 @@ export const ThankYouPage = () => {
                 // formdata.append('file', newFile);
                 formdata.append('mail_recipient_id', mail_recipient_id);
                 formdata.append('event_id', event_id);
-                formdata.append('final_secure_url', capturedUrl);
+                // formdata.append('final_secure_url', sendImage);
+                const file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
+                formdata.append('final_secure_url', file);
                 formdata.append('secure_url', latestUpload?.secure_url || '');
                 formdata.append('public_id', latestUpload?.public_id || '');
                 formdata.append('height', latestUpload?.height || '');
                 formdata.append('width', latestUpload?.width || '');
                 formdata.append('bytes', latestUpload?.bytes || '');
                 formdata.append('width', latestUpload?.width || '');
-                console.log('we are sending formdata to backend(mediaObject)', formdata);
+                // console.log('we are sending formdata to backend(mediaObject)', formdata);
+                for (let [key, value] of formdata.entries()) {
+                    console.log(`${key}:`, value);
+                }
 
                 // Dispatch action
                 //here we are calling client-media api 
