@@ -34,8 +34,12 @@ class BackgroundController extends Controller
             [
                 'status' => 'required|in:0,1',
                 'name' => 'required|string|max:255|unique:backgrounds,name',
-                'background_image' => 'required|image',
+                'background_image' => 'required|image|max:20480|dimensions:min_width=100,min_height=100,max_width=10000,max_height=10000',
                 'camera_type' => 'required|in:portrait,selfie',
+            ],
+            [
+                'background_image.dimensions' => 'The background image must be between 100x100 and 10000x10000 pixels.',
+                'background_image.max' => 'The background image may not be greater than 20MB.',
             ]
         );
 
