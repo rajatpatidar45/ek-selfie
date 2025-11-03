@@ -112,12 +112,13 @@ class GuestcamClientService {
             'mail_recipient_id' => 51583,
         ];
 
-        // Log::info($payload);
+         Log::info($payload);
 
         try {
             $response = $this->client->post("{$this->baseUrl}/media-objects/data", [
                 'form_params' => $payload,
             ]);
+            Log::info('Media uploaded successfully', ['response' => $response]);
             $data = json_decode($response->getBody(), true);
             return response()->json($data);
         } catch (\GuzzleHttp\Exception\ClientException $e) {
