@@ -55,9 +55,9 @@ const BackgroundPage = ({
     // const backgroundImage2 = localStorage.getItem('backgroundImage');
     //
 
-    useEffect(() => {
-        setLoading(artistState?.loading ?? false)
-    }, [artistState])
+    // useEffect(() => {
+    //     setLoading(artistState?.loading ?? false)
+    // }, [artistState])
 
     useEffect(() => {
         setLoadingMedia(true)
@@ -143,6 +143,7 @@ const BackgroundPage = ({
     }, [windowSizes])
 
     useEffect(() => {
+        setLoading(true)
         const camera_type = localStorage.getItem("CameraType") || "";
         BackgroundApi.getBackgrounds(camera_type)
             .then((res) => {
@@ -159,6 +160,10 @@ const BackgroundPage = ({
     // if (loading) return <div>Loading...</div>; 
     if (error) return <div>{error}</div>;
 
+    if (isLoading) {
+        return <Loader text={t('choose_bg.loading')} />;
+    }
+
     return (
         <div>
             {backgrounds.length === 0 ? (
@@ -172,7 +177,7 @@ const BackgroundPage = ({
                     </div>
                     <div className="container">
                         <div className="question-section">
-                            <h3 className="question">Select a background</h3>
+                            <h3 className="question">{t('choose_bg.select_a_background')}</h3>
                         </div>
                         <div className="players-section-wrapper">
                             <div className="players-section">

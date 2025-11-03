@@ -33,11 +33,15 @@ const Registration = ({
             navigate(PageRoutes.CameraType, { replace });
         }
     }
+    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
 
     useEffect(() => {
-        if (app_registration_required == '0') {
+        if (app_registration_required == '0' || isKioskMode) {
+            console.log("Registration not required, redirecting...");
             handleSubmitForm(true)
         }else{
+            console.log("Registration required, staying on registration page.");
             const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
             const registration_data_expire_at = localStorage.getItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
             if (registration_data) {

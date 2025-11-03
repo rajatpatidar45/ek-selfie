@@ -138,7 +138,8 @@
                             var inputField = $('#' + field);
                             console.log('inputField:', inputField);
                             if (inputField.length) {
-                                inputField.next('.error').text(messages[0]);
+                                // inputField.next('.error').text(messages[0]);
+                                inputField.closest('.form-group').find('.error').first().text(messages[0]);
                                 // inputField.closest('.error').text(messages[0]);
                                 // inputField.closest('.select-image-wrapper, .form-group').find('.error').first().text(messages[0]);
                             } else {

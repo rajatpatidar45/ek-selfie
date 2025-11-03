@@ -14,6 +14,7 @@ import { MediaApi } from '../Apis/PROXClient'
 import { Media } from '../models/Media'
 import { useWindowSize } from '../hooks/useWidnowSize'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
+import TagManager from 'react-gtm-module';
 
 const Page = ({
 	artistState,
@@ -146,6 +147,14 @@ const Page = ({
 	// }
 
 	const handleTakePhoto2 = () => {
+		selectedArtists.forEach(player => {
+			TagManager.dataLayer({
+			dataLayer: {
+				event: 'player_selected',
+				player_name: player.name,
+			},
+			});
+		});
 		localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
 		navigate(PageRoutes.Background);
 	}

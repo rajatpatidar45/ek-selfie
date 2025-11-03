@@ -43,6 +43,11 @@
     "take_photo": "Foto nemen",
     "not_available" : "Geen spelers beschikbaar"
   },
+  "choose_bg": {
+    "loading" : "Achtergronden laden...",
+    "select_a_background": "Selecteer een achtergrond",
+    "scan_qr": "Tik op de onderstaande knop en scan de QR-code om je foto te downloaden en te delen"
+  },
   "choose_filter": {
     "title": "Selecteer je filter",
     "take_photo": "Foto nemen",
