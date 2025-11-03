@@ -11,7 +11,7 @@
                 <form id="createBackgroundForm" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="row">
-                        <div class="form-group create-image-input">
+                        <div class="form-group create-image-input text-center">
                             <div class="select-image-wrapper col-12 mt-3 d-flex flex-column align-items-center">
                                 <x-image-input name="background_image" preview="imagePreview1" id="background_image"
                                     src="/images/image_placeholder.png" />

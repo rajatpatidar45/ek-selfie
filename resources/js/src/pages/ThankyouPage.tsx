@@ -178,7 +178,7 @@ export const ThankYouPage = () => {
                        
                             {isKioskMode ? (
                                  <p className="upload-content text-center">
-                                    Please tap the button below and scan the QR code to download and share your photo.
+                                    {t('choose_bg.scan_qr')}
                                   </p>
                             ) : (
                                 <p className="upload-content text-center">
