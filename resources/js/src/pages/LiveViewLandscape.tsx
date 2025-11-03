@@ -219,6 +219,7 @@ const LiveViewLandscape = () => {
 		
 				//  Extract main image public ID
 				const mainImageUrl = uploaded.secure_url;
+				console.log("Main Image URL:", mainImageUrl);
 				const mainImagePublicId = mainImageUrl
 					.split("/upload/")[1]
 					.split("/").slice(1).join("/")
@@ -229,10 +230,12 @@ const LiveViewLandscape = () => {
 		
 				//  Get background public ID from local storage
 				const storedBackground = localStorage.getItem("backgroundImage");
+				console.log("Stored background image:", storedBackground);
 				if (!storedBackground) return console.log("No background image found");
 		
 				const backgroundImage = JSON.parse(storedBackground);
 				const backgroundPublicId = backgroundImage.background_image_public_id;
+				console.log("Background public ID:", backgroundPublicId);
 				if (!backgroundPublicId) return;
 		
 				// //  Generate final merged image URL
@@ -250,12 +253,14 @@ const LiveViewLandscape = () => {
 					console.log("Main Image Dimensions:", mainWidth, mainHeight);
 
 					const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
+					console.log("Final merged image URL:", finalUrl);
 
 					if (isMounted) {
 						const finalImage = new Image();
 						finalImage.src = finalUrl;
 
 						const toBlobUrl = async (url) => {
+						console.log("Fetching image as blob from URL:", url);
 						const response = await fetch(url, { mode: 'cors' });
 						const blob = await response.blob();
 						return window.URL.createObjectURL(blob);
@@ -278,12 +283,15 @@ const LiveViewLandscape = () => {
 
 								// ✅ convert Cloudinary URL into blob URL
 								const cloudBlobUrl = await toBlobUrl(finalImage.src);
+								console.log("Cloud Blob URL:", cloudBlobUrl);
+								console.log("Selected Image URL:", selectedUrl);
 
 								const processedImage = await mergeImages([cloudBlobUrl, selectedUrl])
-								console.log("Processed Image Blob:", processedImage);
+								console.log("Processed Image Blob, which is insid ecapureUrl: ", processedImage);
 
 								// convert merged base64 to blob
 								const blob = Utils.convertBase64ToBlob(processedImage);
+								console.log("Final Blob to send:", blob);
 
 								setCapturedUrl(processedImage);
 								setSendImage(blob);
