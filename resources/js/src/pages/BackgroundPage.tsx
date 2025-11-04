@@ -17,6 +17,7 @@ import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 import { BackgroundApi } from '../Apis/PROXClient';
 import { LocalStorage } from '../helpers/LocalStorage'
+import ImageLoader from '../components/common/ImageLoader'
 // import { Filter } from '../interface/FilterServiceInterface'; 
 
 const BackgroundPage = ({
@@ -48,6 +49,8 @@ const BackgroundPage = ({
     const [selectedTeamName, setTeamname] = useState(teamName ? teamName.replace(" ", "_").toLowerCase() : 'red_devils');
     const [backgrounds, setBackgrounds] = useState<Filter[]>([]);
     const [error, setError] = useState<string | null>(null);
+    const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
+
 
     // select bg
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
@@ -182,23 +185,34 @@ const BackgroundPage = ({
                         <div className="players-section-wrapper">
                             <div className="players-section">
                                 {backgrounds.map((bg) => (
-                                    <div className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`} key={bg.id}>
+                                    <div
+                                        className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`}
+                                        key={bg.id}
+                                        style={{ position: 'relative' }}
+                                    >
+                                        {!imageLoaded[bg.id] && (
+                                            <div className="image-loader-wrapper">
+                                                <ImageLoader />
+                                            </div>
+                                        )}
+
                                         <LazyLoadImage
-                                            src={bg.background_image_url}   // ✅ use the correct field
-                                            alt={bg.name}                   // ✅ accessibility
+                                            src={bg.background_image_url}
+                                            alt={bg.name}
                                             className="player-img"
                                             effect="blur"
+                                            afterLoad={() => setImageLoaded(prev => ({ ...prev, [bg.id]: true }))}
                                             onClick={() => {
-                                                if (backgroundImage?.id == bg?.id) {
-                                                    setBackgroundImage(null)
+                                                if (backgroundImage?.id === bg.id) {
+                                                    setBackgroundImage(null);
                                                 } else {
-                                                    setBackgroundImage(bg)
+                                                    setBackgroundImage(bg);
                                                 }
                                             }}
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">{bg.name}</p> {/* show name too */}
+                                            <p className="player-head">{bg.name}</p>
                                         </div>
                                     </div>
                                 ))}

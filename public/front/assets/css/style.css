@@ -179,7 +179,7 @@ a:hover {
         font-family: var(--primary-light);
         border: 1px solid var(--color-primary);
         min-width: 200px;
-        z-index: 1;
+        z-index: 99;
     }
 
     .secondary-btn {
@@ -240,12 +240,12 @@ a:hover {
     }
 
     /* Categories */
-    .category-img {
+    .category-img,
+    .image-loader{
         border-radius: 50%;
         width: 160px;
         height: 160px;
         object-fit: cover;
-        margin-bottom: -10px;
     }
 
     .cate-div {
@@ -604,7 +604,8 @@ a:hover {
         padding: 0 20px;
     }
 
-    .upload-category .category-img {
+    .upload-category .category-img,
+    .image-loader {
         width: 110px;
         height: 110px;
     }
@@ -806,12 +807,14 @@ a:hover {
     }
 
     /* Category images */
-    .category-img {
+    .category-img,
+    .image-loader {
         width: 120px;
         height: 120px;
     }
 
-    .upload-category .category-img {
+    .upload-category .category-img,
+    .image-loader {
         width: 90px;
         height: 90px;
     }
@@ -936,7 +939,8 @@ a:hover {
         margin: 15px 0;
     }
 
-    .category-img {
+    .category-img,
+    .image-loader{
         width: 200px;
         height: 200px;
     }
@@ -1018,7 +1022,8 @@ a:hover {
         min-width: 280px;
     }
 
-    .category-img {
+    .category-img,
+    .image-loader {
         width: 240px;
         height: 240px;
     }
@@ -1097,7 +1102,8 @@ a:hover {
         min-width: 220px;
     }
 
-    .category-img {
+    .category-img,
+    .image-loader {
         width: 140px;
         height: 140px;
     }
@@ -1150,7 +1156,8 @@ a:hover {
         min-width: 250px;
     }
 
-    .category-img {
+    .category-img,
+    .image-loader {
         width: 160px;
         height: 160px;
     }
@@ -1275,6 +1282,7 @@ a:hover {
             padding-top: 30px;
             border-top: 1px solid #E2E8F0;
         }
+
         /* Mobile optimization */
         @media (max-width: 480px) {
              .staging-body .staging-container{
@@ -1493,11 +1501,19 @@ a:hover {
 
 
 /* imageloader code */
+     .image-loader-wrapper{
+         position: absolute;
+         inset: 0;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         z-index: 2;
+     }
     .image-loader {
       position: relative;
       display: inline-block;
-      width: 120px;
-      height: 120px;
+      width: 160px;
+      height: 160px;
       margin-bottom: 15px;
     }
 
@@ -1575,7 +1591,8 @@ a:hover {
   {
     height: 1046px !important;
   }
-  .upload-category .category-img {
+  .upload-category .category-img,
+  .image-loader {
     width: 150px !important;
     height: 150px !important;
     }
@@ -1591,7 +1608,8 @@ a:hover {
   {
     height: 715px !important;
   }
-  .upload-category .category-img {
+  .upload-category .category-img,
+  .image-loader {
     width: 150px !important;
     height: 150px !important;
   }
@@ -1603,7 +1621,8 @@ a:hover {
   {
     height: 715px !important;
   }
-  .upload-category .category-img {
+  .upload-category .category-img,
+  .image-loader {
     width: 150px !important;
     height: 150px !important;
   }
