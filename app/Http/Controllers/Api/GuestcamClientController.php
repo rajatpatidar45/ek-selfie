@@ -74,6 +74,8 @@ class GuestcamClientController extends Controller
                 $response = $this->cloudinaryService->uploadImage($request->file('final_secure_url'), $folder, $public_id);
                 Log::info('Cloudinary upload response: ', $response);
                 $fullUrl = $response['secure_url'];
+            } else {
+                Log::info('No file found in the request for final_secure_url');
             }
             Log::info('fullUrl: ' . $fullUrl);
             $data = [];
