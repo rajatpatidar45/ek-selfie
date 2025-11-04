@@ -311,7 +311,8 @@ const LiveViewVideoPage = () => {
 	const divHeight: React.CSSProperties = {
 		height: frameHeight,
 	}
-
+	const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+	console.log("Inside LiveViewVideoPage, Is kiosk mode?", isKioskMode); // true for kiosk subdomain
 	const RenderWebcam = React.useMemo(() => {
 		return <Webcam
 				screenshotFormat='image/jpeg'
@@ -322,7 +323,7 @@ const LiveViewVideoPage = () => {
 					// width: {exact: frameWidth} ,
 					// height: {exact: frameHeight} ,
 					aspectRatio:  1.5 ,
-					facingMode : selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment'
+					facingMode : selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment'
 				}}
 				height={frameHeight}
 				width={frameWidth}
