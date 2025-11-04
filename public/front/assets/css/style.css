@@ -1492,7 +1492,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    height: 1132px !important;
+    height: 1046px !important;
   }
 }
 @media (min-width: 768px) and (max-width: 980px) {
@@ -1501,6 +1501,6 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    height: 780px !important;
+    height: 740px !important;
   }
 }
