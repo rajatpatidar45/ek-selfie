@@ -19,6 +19,19 @@ const ChooseCameraType = () => {
 
     const [maxListheight, setMaxListHeight] = useState('68vh')
 
+    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    // const isKioskMode = true;
+
+    useEffect(() => {
+        if (isKioskMode) {
+            navigate(PageRoutes.Artists, { replace: true });
+        }
+    }, [isKioskMode, navigate]);
+
+    if (isKioskMode) {
+        return null;
+    }
+
     const handleCameraType = (cameraType: string) => {
         localStorage.setItem(Locals.CAMERA_TYPE, cameraType);
         TagManager.dataLayer({

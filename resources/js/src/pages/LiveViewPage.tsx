@@ -138,16 +138,30 @@ const LiveViewPage = ({
       navigate(PageRoutes.Preview.replace(':locale', i18n.resolvedLanguage), { state: { url } })
   }, [webcamRef, navigate, frame, tempDeepar])
 
-  useEffect(() => {
-    if (selectedAsset) {
-      setFacingMode(
-        selectedAsset?.facingmode === FacingMode.ENVIRONMENT
-          ? FacingMode.ENVIRONMENT
-          : FacingMode.USER,
-      )
-    }
-  }, [selectedAsset])
+  // useEffect(() => {
+  //   if (selectedAsset) {
+  //     setFacingMode(
+  //       selectedAsset?.facingmode === FacingMode.ENVIRONMENT
+  //         ? FacingMode.ENVIRONMENT
+  //         : FacingMode.USER,
+  //     )
+  //   }
+  // }, [selectedAsset])
 
+  useEffect(() => {
+    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    if (selectedAsset) {
+      if (isKioskMode) {
+        setFacingMode(FacingMode.USER);
+      } else {
+        setFacingMode(
+          selectedAsset?.facingmode === FacingMode.ENVIRONMENT
+            ? FacingMode.ENVIRONMENT
+            : FacingMode.USER,
+        );
+      }
+    }
+  }, [selectedAsset]);
 
   const switchMask = (maskName: string) => {
     setSelectedMask(maskName);
