@@ -53,6 +53,10 @@ const Registration = ({
         }
     }, [app_registration_required, navigate])
 
+    if (isKioskMode) {
+        return null;
+    }
+
     return (
         <section className="proximus-form-section">
             <div className="container">
