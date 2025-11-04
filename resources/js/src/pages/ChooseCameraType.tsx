@@ -24,6 +24,7 @@ const ChooseCameraType = () => {
 
     useEffect(() => {
         if (isKioskMode) {
+            localStorage.setItem(Locals.CAMERA_TYPE, CameraTypes.PORTRAIT);
             navigate(PageRoutes.Artists, { replace: true });
         }
     }, [isKioskMode, navigate]);
