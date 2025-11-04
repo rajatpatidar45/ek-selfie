@@ -1491,6 +1491,83 @@ a:hover {
   100% { opacity: 0; transform: translateY(-50px) scale(0); }
 }
 
+
+/* imageloader code */
+    .image-loader {
+      position: relative;
+      display: inline-block;
+      width: 120px;
+      height: 120px;
+      margin-bottom: 15px;
+    }
+
+    .image-loader .player-img-wrapper {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      position: relative;
+      border: 4px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .image-loader .loader-container {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #e2e8f0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .image-loader .loader-shimmer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg,
+          #e2e8f0 0%,
+          #cbd5e0 20%,
+          #a0aec0 40%,
+          #cbd5e0 60%,
+          #e2e8f0 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    .image-loader .loader-pulse {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0;
+      }
+
+      100% {
+        background-position: 200% 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .image-loader .image-loader {
+        width: 100px;
+        height: 100px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .image-loader .image-loader {
+        width: 90px;
+        height: 90px;
+      }
+    }
+
 @media (min-width: 980px) and (max-width: 1024px) {
   .portrait-video,
   .portrait-video video,
