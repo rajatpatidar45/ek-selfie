@@ -67,6 +67,7 @@ class GuestcamClientController extends Controller
     {
         try{
             $fullUrl = null;
+            Log::info('Upload media object called ', $request->all());
             if ($request->hasFile('final_secure_url')) {
                 Log::info('inside file upload, cloudinary upload');
                 $public_id = date('Ymd-His') . '_' . $request->event_id . '_' . rand(0, 1000);
