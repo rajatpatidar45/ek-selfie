@@ -68,12 +68,14 @@ class GuestcamClientController extends Controller
         try{
             $fullUrl = null;
             if ($request->hasFile('final_secure_url')) {
+                Log::info('inside file upload, cloudinary upload');
                 $public_id = date('Ymd-His') . '_' . $request->event_id . '_' . rand(0, 1000);
                 $folder = env('GUESTCAM_CLIENT_NAME') . "/" . env('GUESTCAM_EVENT_NAME') . "/assets/merged_images";
                 $response = $this->cloudinaryService->uploadImage($request->file('final_secure_url'), $folder, $public_id);
+                Log::info('Cloudinary upload response: ', $response);
                 $fullUrl = $response['secure_url'];
             }
-
+            Log::info('fullUrl: ' . $fullUrl);
             $data = [];
             $data['final_secure_url'] = $fullUrl ?? $request->final_secure_url;
             $data['mail_recipient_id'] = $request->mail_recipient_id;
