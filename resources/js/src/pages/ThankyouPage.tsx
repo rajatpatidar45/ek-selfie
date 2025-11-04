@@ -32,6 +32,8 @@ export const ThankYouPage = () => {
     const { uploadResponses } = useCloudinary();
     const [qrUrl, setQrUrl] = useState(null);
     const [showQr, setShowQr] = useState(false);
+    const [qrLoading, setQrLoading] = useState(false);
+    const [showButton, setShowButton] = useState(true);
     // const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
     const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
@@ -152,6 +154,8 @@ export const ThankYouPage = () => {
     };
 
      const handleClick = async (idOrName) => {
+        setShowButton(false);
+        setQrLoading(true);
         console.log("inside handleClick");
         if (!idOrName) return console.error("Missing ID for QR generation");
         try {
@@ -162,11 +166,14 @@ export const ThankYouPage = () => {
             if (data.data.success && data.data.qr_url) {
                 setQrUrl(data.data.qr_url);
                 setShowQr(true); // open modal popup
+                setQrLoading(false);
             } else {
                 console.error("QR generation failed:", data);
+                setQrLoading(false);
             }
         } catch (error) {
             console.error("QR generation error:", error);
+            setQrLoading(false);
         }
     };
     return (
@@ -192,7 +199,8 @@ export const ThankYouPage = () => {
 
                         {isKioskMode ? (
                             <>
-                                <div className="icon-wrapper d-flex justify-content-center  text-center">
+                               {showButton && (
+                                 <div className="icon-wrapper d-flex justify-content-center text-center">
                                     <button
                                         type="button"
                                         onClick={() => handleClick(state?.imageName || "")} // pass unique id/name
@@ -202,24 +210,18 @@ export const ThankYouPage = () => {
                                         <p className="share-text">QR</p>
                                     </button>
                                 </div>
-                                {showQr && (
-                                    <div
-                                        className="fixed inset-0 flex items-center justify-center z-50 pt-3"
-                                        onClick={() => setShowQr(false)}
-                                    >
+                               )}
+                               {showQr && (
                                         <div
-                                            className="text-center"
+                                            className="text-center pt-3"
                                             onClick={(e) => e.stopPropagation()} // prevent closing when clicking inside
                                         >
                                             <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
-                                            {/* <p className="mt-2 text-sm text-white">Scan to open share link</p> */}
-                                            <button
-                                                className="mt-3 px-4 py-1 bg-white text-black rounded-md"
-                                                onClick={() => setShowQr(false)}
-                                            >
-                                                Close
-                                            </button>
                                         </div>
+                                )}
+                                 {qrLoading && (
+                                    <div className="text-center pt-3">
+                                        <Spinner animating={true} color="#fff" height="30" />
                                     </div>
                                 )}
                             </>
@@ -249,7 +251,7 @@ export const ThankYouPage = () => {
                          ) : (
                             <>
                                 <Spinner animating color="#fff" height="30" />
-                                <p className="cate-img">{'Uploading...'}</p>
+                                {/* <p className="cate-img">{'Uploading...'}</p> */}
                             </>
                         )}
                       </div>

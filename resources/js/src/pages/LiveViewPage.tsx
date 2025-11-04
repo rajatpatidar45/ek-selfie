@@ -138,32 +138,33 @@ const LiveViewPage = ({
       navigate(PageRoutes.Preview.replace(':locale', i18n.resolvedLanguage), { state: { url } })
   }, [webcamRef, navigate, frame, tempDeepar])
 
-  // useEffect(() => {
-  //   if (selectedAsset) {
-  //     setFacingMode(
-  //       selectedAsset?.facingmode === FacingMode.ENVIRONMENT
-  //         ? FacingMode.ENVIRONMENT
-  //         : FacingMode.USER,
-  //     )
-  //   }
-  // }, [selectedAsset])
-
   useEffect(() => {
-    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
-    console.log("Is kiosk mode?", isKioskMode);
     if (selectedAsset) {
-      console.log("Selected Asset Facing Mode:", selectedAsset.facingmode);
-      if (isKioskMode === true) {
-        console.log("Kiosk mode detected, setting facing mode to USER");
-        setFacingMode(FacingMode.USER);
-      } else {
-        console.log("Kiosk mode not detected, setting facing mode based on selected asset");
-        setFacingMode(
-          selectedAsset?.facingmode === FacingMode.ENVIRONMENT ? FacingMode.ENVIRONMENT : FacingMode.USER,
-        );
-      }
+      setFacingMode(
+        selectedAsset?.facingmode === FacingMode.ENVIRONMENT
+          ? FacingMode.ENVIRONMENT
+          : FacingMode.USER,
+      )
     }
-  }, [selectedAsset]);
+  }, [selectedAsset])
+
+  //this was for kisok mode cameraType but we removed it beacuse this was not correct place to manage cameraType()
+  // useEffect(() => {
+  //   const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+  //   console.log("Is kiosk mode?", isKioskMode);
+  //   if (selectedAsset) {
+  //     console.log("Selected Asset Facing Mode:", selectedAsset.facingmode);
+  //     if (isKioskMode === true) {
+  //       console.log("Kiosk mode detected, setting facing mode to USER");
+  //       setFacingMode(FacingMode.USER);
+  //     } else {
+  //       console.log("Kiosk mode not detected, setting facing mode based on selected asset");
+  //       setFacingMode(
+  //         selectedAsset?.facingmode === FacingMode.ENVIRONMENT ? FacingMode.ENVIRONMENT : FacingMode.USER,
+  //       );
+  //     }
+  //   }
+  // }, [selectedAsset]);
 
   const switchMask = (maskName: string) => {
     setSelectedMask(maskName);
