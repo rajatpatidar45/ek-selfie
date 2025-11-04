@@ -150,14 +150,16 @@ const LiveViewPage = ({
 
   useEffect(() => {
     const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    console.log("Is kiosk mode?", isKioskMode);
     if (selectedAsset) {
-      if (isKioskMode) {
+      console.log("Selected Asset Facing Mode:", selectedAsset.facingmode);
+      if (isKioskMode === true) {
+        console.log("Kiosk mode detected, setting facing mode to USER");
         setFacingMode(FacingMode.USER);
       } else {
+        console.log("Kiosk mode not detected, setting facing mode based on selected asset");
         setFacingMode(
-          selectedAsset?.facingmode === FacingMode.ENVIRONMENT
-            ? FacingMode.ENVIRONMENT
-            : FacingMode.USER,
+          selectedAsset?.facingmode === FacingMode.ENVIRONMENT ? FacingMode.ENVIRONMENT : FacingMode.USER,
         );
       }
     }
