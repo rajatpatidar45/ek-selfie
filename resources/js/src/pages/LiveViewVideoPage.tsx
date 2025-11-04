@@ -364,8 +364,8 @@ const LiveViewVideoPage = () => {
 
 	const MainViewPortrait = (
 		<>
-			<img src={selectedMedia?.overlay_image ? selectedMedia?.overlay_image : "/front/assets/img/portrait_static.png?v=1"} ref={staticRef} style={{zIndex: -1, position: 'absolute', top: 0, left: 0, height: frameHeight, width: frameWidth}}/>
-			<video poster='/front/assets/img/loader-5.gif' width={frameWidth} height={frameHeight} playsInline autoPlay muted
+			<img className='image' src={selectedMedia?.overlay_image ? selectedMedia?.overlay_image : "/front/assets/img/portrait_static.png?v=1"} ref={staticRef} style={{zIndex: -1, position: 'absolute', top: 0, left: 0, height: frameHeight, width: frameWidth}}/>
+			<video className='video' poster='/front/assets/img/loader-5.gif' width={frameWidth} height={frameHeight} playsInline autoPlay muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
 				// onEnded={() => capture(() => { }, () => { })}
@@ -409,7 +409,7 @@ const LiveViewVideoPage = () => {
 	);
 
 	const MainViewLanscape = (
-		<video poster={'/front/assets/img/loader-5.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay muted
+		<video className='video-2' poster={'/front/assets/img/loader-5.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay muted
 			style={{position: 'absolute', zIndex: 1}}
 			ref={selectedRef}
 			// onEnded={() => capture(() => { }, () => { })}
@@ -470,7 +470,7 @@ const LiveViewVideoPage = () => {
 		<section className="proximus-photo-section live-view-page">
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section ${selectedHandType}`}>
-				<div className="ph-vd-div position-relative" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
 					{RenderWebcam}
 					{/* <input type="file" onChange={(e) => {
 						const fl = e.target.files[0]

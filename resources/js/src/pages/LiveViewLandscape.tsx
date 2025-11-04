@@ -451,7 +451,7 @@ const LiveViewLandscape = () => {
 			
 			<LogoHeader showBackIcon />
 			{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
-				<div className="ph-vd-div position-relative " style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
 					{RenderWebcam}
 					{component}
 					{ rotateComponent }

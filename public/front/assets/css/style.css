@@ -1486,3 +1486,21 @@ a:hover {
   50% { opacity: 1; transform: translateY(-25px) scale(1); }
   100% { opacity: 0; transform: translateY(-50px) scale(0); }
 }
+
+@media (min-width: 980px) and (max-width: 1024px) {
+  .portrait-video,
+  .portrait-video video,
+  .portrait-video .image
+  {
+    height: 1132px !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 980px) {
+ 
+  .portrait-video,
+  .portrait-video video,
+  .portrait-video .image
+  {
+    height: 780px !important;
+  }
+}
