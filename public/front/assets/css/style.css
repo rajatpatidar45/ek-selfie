@@ -598,7 +598,7 @@ a:hover {
     .upload-category {
         display: flex;
         justify-content: space-around;
-        position: fixed;
+        position: absolute;
         width: 100%;
         bottom: 0;
         padding: 0 20px;
@@ -1297,6 +1297,10 @@ a:hover {
                 padding: 14px 18px;
                 font-size: 15px;
             }
+            .upload-content {
+                font-size: 22px;
+            }
+
         }
         /* iPad and tablet optimization */
         @media (min-width: 481px) and (max-width: 1024px) {
@@ -1494,13 +1498,36 @@ a:hover {
   {
     height: 1046px !important;
   }
+  .upload-category .category-img {
+    width: 150px !important;
+    height: 150px !important;
+    }
+    .cate-div .main-btn {
+        font-size: 22px !important;
+        padding: 10px 25px !important;
+    }
 }
 @media (min-width: 768px) and (max-width: 980px) {
- 
   .portrait-video,
   .portrait-video video,
   .portrait-video .image
   {
-    height: 740px !important;
+    height: 715px !important;
+  }
+  .upload-category .category-img {
+    width: 150px !important;
+    height: 150px !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 980px) {
+  .portrait-video,
+  .portrait-video video,
+  .portrait-video .image
+  {
+    height: 715px !important;
+  }
+  .upload-category .category-img {
+    width: 150px !important;
+    height: 150px !important;
   }
 }
