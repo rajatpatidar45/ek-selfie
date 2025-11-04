@@ -90,8 +90,10 @@ export const ThankYouPage = () => {
                 formdata.append('mail_recipient_id', mail_recipient_id);
                 formdata.append('event_id', event_id);
                 // formdata.append('final_secure_url', sendImage);
+                console.log('sendImage:', sendImage);
                 const file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
                 console.log('final_secure_url file:', file);
+                console.log('file size:', file.size);
                 console.log('file type:', file.type);
                 formdata.append('final_secure_url', file);
                 formdata.append('secure_url', latestUpload?.secure_url || '');
