@@ -400,7 +400,7 @@ const LiveViewVideoPage = () => {
 				Your browser does not support the video tag.
 			</video>
 
-			{showLoader && capturedUrl && (
+			{showLoader && mainImageUrl && (
 				<div className="captured-img-wrapper">
 					{/* <Spinner animating /> */}
 					<ImageAnimationLoader final_image={capturedUrl} captured_image={mainImageUrl} />
