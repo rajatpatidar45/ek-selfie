@@ -12,6 +12,7 @@ import { Loader } from '../components/common/Loader';
 import { withTeams } from '../HOC/withTeams';
 import { useWindowSize } from '../hooks/useWidnowSize';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
+import ImageLoader from '../components/common/ImageLoader';
 
 const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
     const navigate = useNavigate()
@@ -22,6 +23,8 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
 
     const [isLoading, setLoading] = useState(false)
     const [maxListheight, setMaxListHeight] = useState('68vh')
+    const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
+
 
     useEffect(() => {
 		setLoading(teamState?.loading ?? false)
@@ -51,29 +54,47 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
         }
     }, [teamState.teams])
 
-    const renderTeams = teamState.teams?.map((team, team_index) => {
+    const renderTeams = teamState.teams?.map((team) => {
+        const teamKey = `team_${team.id}`;
         return (
-            <div className="cate-div" key={`team_${team.id}`}>
-                <a onClick={() => {
-                    handleSelection(team?.id?.toString() ?? '')
-                    localStorage.setItem(Locals.TEAM_NAME, team?.name)
-                }} className="cate-img">
-                    <LazyLoadImage 
-                        src={team.thumbnail ? Utils.getImagePath(team.thumbnail) : '/images/user_placeholder.png'}
-                        alt={team.name ?? ''}
-                        className="img-fluid category-img"
-                        effect={'blur'}
-                    />
-                </a>
-                <button type='button' onClick={() => {
-                    handleSelection(team?.id?.toString() ?? '')
-                    localStorage.setItem(Locals.TEAM_NAME, team?.name)
-                }} className="main-btn secondary-btn">
-                    {team.name === "Red Devils" ? t('team.devils.name') : t('team.flames.name')}
+            <div className="cate-div" key={teamKey}>
+                <div className="player-image-wrapper" style={{ position: 'relative' }}>
+                    {!imageLoaded[teamKey] && (
+                        <div className="image-loader-wrapper">
+                            <ImageLoader />
+                        </div>
+                    )}
+
+                    <a
+                        onClick={() => {
+                            handleSelection(team?.id?.toString() ?? '');
+                            localStorage.setItem(Locals.TEAM_NAME, team?.name);
+                        }}
+                        className="cate-img"
+                    >
+                        <LazyLoadImage
+                            src={team.thumbnail ? Utils.getImagePath(team.thumbnail) : '/images/user_placeholder.png'}
+                            alt={team.name ?? ''}
+                            className="img-fluid category-img"
+                            effect="blur"
+                            afterLoad={() => setImageLoaded((prev) => ({ ...prev, [teamKey]: true }))}
+                        />
+                    </a>
+                </div>
+
+                <button
+                    type="button"
+                    onClick={() => {
+                        handleSelection(team?.id?.toString() ?? '');
+                        localStorage.setItem(Locals.TEAM_NAME, team?.name);
+                    }}
+                    className="main-btn secondary-btn"
+                >
+                    {team.name === 'Red Devils' ? t('team.devils.name') : t('team.flames.name')}
                 </button>
             </div>
-        )
-    })
+        );
+    });
 
     return (
         <section className="proximus-section bg-overlay team-page">

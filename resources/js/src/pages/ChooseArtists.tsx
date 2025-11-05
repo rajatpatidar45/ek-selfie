@@ -15,6 +15,7 @@ import { Media } from '../models/Media'
 import { useWindowSize } from '../hooks/useWidnowSize'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import TagManager from 'react-gtm-module';
+import ImageLoader from '../components/common/ImageLoader'
 
 const Page = ({
 	artistState,
@@ -43,6 +44,8 @@ const Page = ({
 
 	const teamName = localStorage.getItem(Locals.TEAM_NAME);
 	const [selectedTeamName, setTeamname] = useState(teamName ? teamName.replace(" ", "_").toLowerCase() : 'red_devils');
+	const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
+
 
 	useEffect(() => {
 		setLoading(artistState?.loading ?? false)
@@ -203,12 +206,29 @@ const Page = ({
 									onClick={() => handleChooseArtist(a)}
 								>
 									<div className="select">
+										
 										<LazyLoadImage 
 											src={(selectedArtists.includes(a) && a.background_thumbnail) ? a.background_thumbnail : a.thumbnail}
 											// placeholderSrc={'/images/user_placeholder.png'}
 											className="player-img selected"
 											effect="blur"
+											afterLoad={() => setImageLoaded(prev => ({ ...prev, [a.id]: true }))}
 										/>
+
+										{/* <img
+											src={selectedArtists.includes(a) ? a.background_thumbnail : a.thumbnail}
+											onError={(e) => {
+												e.target.src = '/images/user_placeholder.png'
+											}}
+											alt=""
+											className="player-img selected"
+										/> */}
+										{!imageLoaded[a.id] && (
+											<div className="image-loader-wrapper">
+												<ImageLoader />
+											</div>
+										)}
+
 									</div>
 									<CheckPlayer />
 									<div className="head-div">

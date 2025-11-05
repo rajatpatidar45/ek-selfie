@@ -14,6 +14,7 @@ import { useAppDispatch } from '../redux/store';
 import { Locals } from '../helpers/Storage';
 import { useWindowSize } from '../hooks/useWidnowSize';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
+import ImageLoader from '../components/common/ImageLoader';
 
 const ChooseFunFactor = () => {
     
@@ -25,6 +26,7 @@ const ChooseFunFactor = () => {
     const windowSizes = useWindowSize()
 
     const [maxListheight, setMaxListHeight] = useState('68vh')
+    const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
 
     const handleFunFactor = (factor: string) => {
         localStorage.setItem(Locals.FUN_FACTOR, factor);
@@ -62,12 +64,20 @@ const ChooseFunFactor = () => {
 
                     <div className="cate-div">
                         <a onClick={() => handleFunFactor(FunFactors.PHOTO)} className="cate-img">
-                            <LazyLoadImage 
-                                src={'/front/assets/img/with_photo.png'}
-                                alt={`Filter`}
-                                className="img-fluid category-img"
-                                effect={'blur'}
-                            />
+                            <div style={{ position: 'relative' }}>
+                                {!imageLoaded['with_photo'] && (
+                                    <div className="image-loader-wrapper">
+                                        <ImageLoader />
+                                    </div>
+                                )}
+                                <LazyLoadImage
+                                    src={'/front/assets/img/with_photo.png'}
+                                    alt="With Photo"
+                                    className="img-fluid category-img"
+                                    effect="blur"
+                                    afterLoad={() => setImageLoaded(prev => ({ ...prev, with_photo: true }))}
+                                />
+                            </div>
                         </a>
                         <button type='button' onClick={() => handleFunFactor(FunFactors.PHOTO)} className="main-btn secondary-btn">
                             {t('funfactor.with_photo')}
@@ -76,12 +86,20 @@ const ChooseFunFactor = () => {
 
                     <div className="cate-div">
                         <a onClick={() => handleFunFactor(FunFactors.FILTER)} className="cate-img">
-                            <LazyLoadImage 
-                                src={'/front/assets/img/with_filter.png'}
-                                alt={`Filter`}
-                                className="img-fluid category-img"
-                                effect={'blur'}
-                            />
+                            <div style={{ position: 'relative' }}>
+                                {!imageLoaded['with_filter'] && (
+                                    <div className="image-loader-wrapper">
+                                        <ImageLoader />
+                                    </div>
+                                )}
+                                <LazyLoadImage
+                                    src={'/front/assets/img/with_filter.png'}
+                                    alt="With Filter"
+                                    className="img-fluid category-img"
+                                    effect="blur"
+                                    afterLoad={() => setImageLoaded(prev => ({ ...prev, with_filter: true }))}
+                                />
+                            </div>
                         </a>
                         <button type='button' onClick={() => handleFunFactor(FunFactors.FILTER)} className="main-btn secondary-btn">
                             {t('funfactor.with_filter')}
