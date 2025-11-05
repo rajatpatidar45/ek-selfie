@@ -203,14 +203,27 @@ export const ThankYouPage = () => {
 
                         {isKioskMode ? (
                             <>
-                               {showButton && (
+                                {qrLoading && (
+                                    <div className="text-center pt-3">
+                                        <Spinner animating={true} color="#fff" height="30" />
+                                    </div>
+                                )}
+                                {showQr && (
+                                    <div
+                                        className="text-center pt-3"
+                                        onClick={(e) => e.stopPropagation()} // prevent closing when clicking inside
+                                    >
+                                        <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
+                                    </div>
+                                )}
+
+                               {/* {showButton && (
                                  <div className="icon-wrapper d-flex justify-content-center text-center">
                                     <button
                                         type="button"
                                         onClick={() => handleClick(state?.imageName || "")} // pass unique id/name
                                         className="main-btn"
                                     >
-                                        {/* <DownloadIcon /> */}
                                         <p className="share-text">QR</p>
                                     </button>
                                 </div>
@@ -227,7 +240,7 @@ export const ThankYouPage = () => {
                                     <div className="text-center pt-3">
                                         <Spinner animating={true} color="#fff" height="30" />
                                     </div>
-                                )}
+                                )} */}
                             </>
                         ) : ( 
                             <>
