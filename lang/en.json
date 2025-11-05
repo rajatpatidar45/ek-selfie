@@ -47,7 +47,7 @@
   "choose_bg": {
     "loading" : "Loading backgrounds...",
     "select_a_background": "Select a background",
-    "scan_qr": "Please tap the button below and scan the QR code to download and share your photo"
+    "scan_qr": "Scan the QR code to download and share your photo"
   },
   "choose_filter": {
     "title": "Select your filter",

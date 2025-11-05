@@ -45,7 +45,7 @@
   "choose_bg": {
     "loading" : "Chargement des arrière-plans...",
     "select_a_background": "Sélectionnez un arrière-plan",
-    "scan_qr": "Veuillez appuyer sur le bouton ci-dessous et scanner le code QR pour télécharger et partager votre photo"
+    "scan_qr": "Scannez le code QR pour télécharger et partager votre photo"
   },
   "choose_filter": {
     "title": "Sélectionnez votre filtre",
