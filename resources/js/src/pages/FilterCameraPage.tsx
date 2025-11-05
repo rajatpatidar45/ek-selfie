@@ -72,6 +72,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [uploadResponse, setUploadResponse] = useState<any>(null)
   const [recordTime, setRecordTime] = useState<number>(10)
   const [sendImage, setSendImage] = useState<Blob>()
+  const [imageName, setImageName] = useState<string>('')
   const timerRef = React.useRef(recordTime);
   const swiperRef = React.useRef(null);
   const overlayRef = React.useRef<HTMLImageElement>(null)
@@ -121,7 +122,13 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   }, [height, width, originalWidth, originalHeight])
 
   const capture = React.useCallback(async (start, end) => {
-      start && start()
+      start && start();
+
+      // Set imageName to current time with milliseconds
+      const now = new Date();
+      const ms = now.getMilliseconds().toString().padStart(3, '0');
+      const timeString = `${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}_${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}${now.getSeconds().toString().padStart(2,'0')}_${ms}`;
+      setImageName(timeString);
 
       if(selectedMediaType === 'photo'){
         setPreviewLoading(true)
@@ -329,7 +336,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			  <CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={() => {
           setCapturedUrl("")
           setUploadResponse(null)
-        }} imageName="" sendImage={sendImage} />
+        }} imageName={imageName} sendImage={sendImage} />
       }
 		</section>
   )
