@@ -201,13 +201,16 @@ const LiveViewVideoPage = () => {
 		setImageName(lastPart || "");
 		const safeMainImage = mainImagePublicId.replaceAll("/", ":");
 
-		//  Get background public ID from local storage
-		const storedBackground = localStorage.getItem("backgroundImage");
-		if (!storedBackground) return console.log("No background image found");
+		const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
+		if(!ai_background) {
+			//  Get background public ID from local storage
+			const storedBackground = localStorage.getItem("backgroundImage");
+			if (!storedBackground) return console.log("No background image found");
 
-		const backgroundImage = JSON.parse(storedBackground);
-		const backgroundPublicId = backgroundImage.background_image_public_id;
-		if (!backgroundPublicId) return;
+			const backgroundImage = JSON.parse(storedBackground);
+			const backgroundPublicId = backgroundImage.background_image_public_id;
+			if (!backgroundPublicId) return;
+		}
 
 		// //  Generate final merged image URL
 		// // const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},c_scale,w_0.5,h_0.5,g_center/${backgroundPublicId}`;
@@ -227,7 +230,7 @@ const LiveViewVideoPage = () => {
 			// console.log("Transformed Background URL:", transformedBackground);
 
 			//  Generate final merged image URL
-			const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
+			// const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
 			const prompt = localStorage.getItem('prompt') ?? "modern_office_background_with_warm_light";
 			const encodedPrompt = encodeURIComponent(prompt.trim().replace(/^"|"$/g, ''));
 			console.log(encodedPrompt);

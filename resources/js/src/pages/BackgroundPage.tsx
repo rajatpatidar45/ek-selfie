@@ -270,41 +270,44 @@ const BackgroundPage = ({
                 </section>
             )}
             {showPrompt && (
-                <div style={{
-                    position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
-                    background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex',
-                    alignItems: 'center', justifyContent: 'center'
-                }}>
-                    <div style={{
-                    background: '#fff', padding: 35, borderRadius: 10, minWidth: 350,
-                    boxShadow: '0 2px 16px rgba(0,0,0,0.2)'
-                    }}>
-                    <h4 style={{marginBottom: 30}}>Enter your background prompt</h4>
-                    <input
-                        type="text"
-                        value={promptValue}
-                        onChange={e => setPromptValue(e.target.value)}
-                        style={{width: '100%', padding: 8, marginBottom: 20, borderRadius: 4, border: '1px solid #ccc'}}
-                        autoFocus
-                    />
-                    <div style={{display: 'flex', justifyContent: 'flex-end', gap: 8}}>
-                        <button onClick={() => setShowPrompt(false)} style={{padding: '6px 16px'}}>Cancel</button>
-                        <button
-                        onClick={() => {
-                            
-                            handleTakePromptPhoto();
-                            setShowPrompt(false);
-                        }}
-                        style={{padding: '6px 16px', background: '#007bff', color: '#fff', border: 'none', borderRadius: 4}}
-                        >
-                        Confirm
-                        </button>
-                    </div>
-                    </div>
-                </div>
-            )}
+               <div className="prompt-overlay">
+                            <div className="prompt-modal">
+                                <button 
+                                    className="close-btn"
+                                    onClick={() => setShowPrompt(false)}
+                                >
+                                    ✕
+                                </button>
 
-        </div >
+                                <h4 className="prompt-title">
+                                    Enter your background prompt
+                                </h4>
+
+                                <input
+                                    type="text"
+                                    className="prompt-input"
+                                    value={promptValue}
+                                    onChange={e => setPromptValue(e.target.value)}
+                                    placeholder="Describe your desired background..."
+                                    autoFocus
+                                />
+
+                                <div className="prompt-btn-wrapper">
+                                    <button 
+                                        className="main-btn confirm-btn"
+                                        onClick={() => {
+                                            handleTakePromptPhoto();
+                                            setShowPrompt(false);
+                                        }}
+                                    >
+                                        Confirm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                            )}
+
+                        </div >
     );
 }
 

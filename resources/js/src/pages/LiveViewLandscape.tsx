@@ -227,16 +227,19 @@ const LiveViewLandscape = () => {
 				const lastPart = mainImagePublicId.split('/').pop();
 				setImageName(lastPart || "");
 				const safeMainImage = mainImagePublicId.replaceAll("/", ":");
-		
-				//  Get background public ID from local storage
-				const storedBackground = localStorage.getItem("backgroundImage");
-				console.log("Stored background image:", storedBackground);
-				if (!storedBackground) return console.log("No background image found");
-		
-				const backgroundImage = JSON.parse(storedBackground);
-				const backgroundPublicId = backgroundImage.background_image_public_id;
-				console.log("Background public ID:", backgroundPublicId);
-				if (!backgroundPublicId) return;
+				
+				const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
+				if(!ai_background) {
+					//  Get background public ID from local storage
+					const storedBackground = localStorage.getItem("backgroundImage");
+					console.log("Stored background image:", storedBackground);
+					if (!storedBackground) return console.log("No background image found");
+			
+					const backgroundImage = JSON.parse(storedBackground);
+					const backgroundPublicId = backgroundImage.background_image_public_id;
+					console.log("Background public ID:", backgroundPublicId);
+					if (!backgroundPublicId) return;
+				}
 		
 				// //  Generate final merged image URL
 				// // const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},c_scale,w_0.5,h_0.5,g_center/${backgroundPublicId}`;
@@ -252,7 +255,7 @@ const LiveViewLandscape = () => {
 					const mainHeight = img.height;
 					console.log("Main Image Dimensions:", mainWidth, mainHeight);
 
-					const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
+					// const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
 					const prompt = localStorage.getItem('prompt') ?? "modern_office_background_with_warm_light";
 					const encodedPrompt = encodeURIComponent(prompt.trim().replace(/^"|"$/g, ''));
 					console.log(encodedPrompt);
