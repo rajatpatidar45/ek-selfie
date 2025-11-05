@@ -176,7 +176,7 @@ const BackgroundPage = ({
                     className="proximus-form-section artist-screen"
                 >
                     <div className="arrow">
-                        <BackArrow onClick={() => navigate(-1)} />
+                        <BackArrow onClick={() => navigate(PageRoutes.Artists)} />
                     </div>
                     <div className="container">
                         <div className="question-section">

@@ -59,7 +59,7 @@ const ChooseCameraType = () => {
     return (
         <section className="proximus-form-section choose-section camera-page">
             <div className="arrow">
-                <BackArrow onClick={() => navigate(-1)} />
+                <BackArrow onClick={() => navigate(PageRoutes.TEAM)} />
             </div>
 
             <div className="container text-center">
