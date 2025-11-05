@@ -190,11 +190,11 @@ const BackgroundPage = ({
                                         key={bg.id}
                                         style={{ position: 'relative' }}
                                     >
-                                        {!imageLoaded[bg.id] && (
+                                        {/* {!imageLoaded[bg.id] && (
                                             <div className="image-loader-wrapper">
                                                 <ImageLoader />
                                             </div>
-                                        )}
+                                        )} */}
 
                                         <LazyLoadImage
                                             src={bg.background_image_url}

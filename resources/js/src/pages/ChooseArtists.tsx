@@ -227,11 +227,11 @@ const Page = ({
 											alt=""
 											className="player-img selected"
 										/> */}
-										{!imageLoaded[a.id] && (
+										{/* {!imageLoaded[a.id] && (
 											<div className="image-loader-wrapper">
 												<ImageLoader />
 											</div>
-										)}
+										)} */}
 
 									</div>
 									<CheckPlayer />
