@@ -252,7 +252,23 @@ const LiveViewLandscape = () => {
 					const mainHeight = img.height;
 					console.log("Main Image Dimensions:", mainWidth, mainHeight);
 
-					const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
+					const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
+					const prompt = localStorage.getItem('prompt') ?? "modern_office_background_with_warm_light";
+					const encodedPrompt = encodeURIComponent(prompt.trim().replace(/^"|"$/g, ''));
+					console.log(encodedPrompt);
+					let finalUrl = ''; // declare once, use later
+					if (ai_background) {
+						console.log("AI Background is enabled");
+						const promptText = encodedPrompt;
+						const cloudinaryBase = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload`;
+						const mainImagePath = mainImageUrl.split("/upload/")[1];
+						finalUrl = `${cloudinaryBase}/e_gen_background_replace:prompt_${promptText}/${mainImagePath}`;
+						console.log("Generated AI Background URL:", finalUrl);
+					} else {
+					    finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
+					}
+
+					// const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
 					console.log("Final merged image URL:", finalUrl);
 
 					if (isMounted) {
