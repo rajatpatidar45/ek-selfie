@@ -13,7 +13,7 @@
         <form action="{{ route('verifypasscode') }}" method="POST">
             <div class="input-group">
                 @csrf
-                <input type="text" name="staging_passcode" id="staging_passcode" placeholder="Enter Passcode"
+                <input type="text" class="passcode-text" name="staging_passcode" id="staging_passcode" placeholder="Enter Passcode"
                      autocomplete="off" autofocus value="{{ old('staging_passcode') }}"/>
                 @error('staging_passcode')
                     <span class="text-danger"> <b>{{ $message }}</b> </span>

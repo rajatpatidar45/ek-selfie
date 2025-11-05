@@ -116,11 +116,7 @@ const Page = ({
 		let tmpSelectedArtists = [...selectedArtists];
 		const foundedIndex = tmpSelectedArtists.findIndex((ar) => ar === artist);
 
-		if(foundedIndex === -1){ /** Clicked artist is not available in selectedArtists array */
-			
-			/** If the clicked artist is not available in canBeSelect array then we will not add it.
-			 *  because it is not making any combination with selectedArtists
-			 */			
+		if(foundedIndex === -1){ 
 			if(tmpSelectedArtists.length > 0 && !canBeSelect.includes(artist.id)){
 				return;
 			}
@@ -133,21 +129,11 @@ const Page = ({
 				}
 			}
 		}else{
-			/** Clicked artist is available in selectedArtists array so removing it */
 			tmpSelectedArtists.splice(foundedIndex, 1)
 		}
 
 		setSelectedArtists(tmpSelectedArtists);
 	}
-
-	// const handleTakePhoto = () => {
-	// 	localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
-	// 	if(selectedCameraType === CameraTypes.SELFIE){
-	// 		navigate(PageRoutes.SelfieCamera);
-	// 	}else{
-	// 		navigate(PageRoutes.Liveview);
-	// 	}
-	// }
 
 	const handleTakePhoto2 = () => {
 		selectedArtists.forEach(player => {
@@ -228,6 +214,7 @@ const Page = ({
 											effect="blur"
 											afterLoad={() => setImageLoaded(prev => ({ ...prev, [a.id]: true }))}
 										/>
+
 										{/* <img
 											src={selectedArtists.includes(a) ? a.background_thumbnail : a.thumbnail}
 											onError={(e) => {
@@ -241,6 +228,7 @@ const Page = ({
 												<ImageLoader />
 											</div>
 										)}
+
 									</div>
 									<CheckPlayer />
 									<div className="head-div">
@@ -255,21 +243,18 @@ const Page = ({
 			</div>
 
 			<div className="fixed-bottom-container">
-				{/* {((artistState?.artists?.length ?? 0) > 0 && selectedMedia) &&
-					<div className="player-btn text-center">
-						<button type="button" onClick={() => handleTakePhoto()} disabled={!selectedMedia} className="main-btn">
-							{!selectedMedia ? t('choose_artist.confirm') : t('choose_artist.take_photo') }
-						</button>
-					</div>
-				} */}
-
-				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia) &&
+				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia) && (
 					<div className="player-btn text-center">
 						<button type="button" onClick={() => handleTakePhoto2()} disabled={!selectedMedia} className="main-btn">
 							{!selectedMedia ? t('choose_artist.confirm') : 'select Background' }
 						</button>
 					</div>
-				}
+				)}
+				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia === null && selectedArtists.length > 0) && (
+					<div className="player-btn text-center">
+						<p>Selected players combination video is not available.</p>
+					</div>
+				)}
 
 				{selectedCameraType === 'portrait' && (artistState?.artists?.length ?? 0) > 0 &&
 					<div className="player-tshirt">

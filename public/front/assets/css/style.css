@@ -1195,106 +1195,186 @@ a:hover {
 }
 
 
-  .staging-body {
-           font-family: var(--bs-body-font-family);
-            background: #FFFFFF;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+    .staging-body {
+        font-family: var(--bs-body-font-family);
+        background: #FFFFFF;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .staging-container {
+        background: #FFFFFF;
+        border-radius: 20px;
+        padding: 40px 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #E2E8F0;
+        width: 100%;
+        max-width: 440px;
+    }
+        .staging-body .staging-container .header {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+        .staging-body .staging-container .icon {
+        width: 70px;
+        height: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+    }
+        .staging-body .staging-container .icon svg {
+        width: 35px;
+        height: 35px;
+        fill: #542791;
+    }
+        .staging-body .staging-container h1 {
+        color: #542791;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+        .staging-body .staging-container .subtitle {
+        color: #718096;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    .staging-body .staging-container form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+        .staging-body .staging-container .input-group {
+        position: relative;
+    }
+        .staging-body .staging-container input[type="text"] {
+        width: 100%;
+        padding: 16px 20px;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        background: white;
+        color: #2D3748;
+    }
+        .staging-body .staging-container input[type="text"]:focus {
+        outline: none;
+        border-color: #542791;
+    }
+        .staging-body .staging-container input[type="text"]::placeholder {
+        color: #A0AEC0;
+    }
+        .staging-body .staging-container button[type="submit"] {
+        width: 100%;
+        background-color: #542791;
+        color: white;
+        border: none;
+        border-radius: 2px 2px 23px 2px;
+        padding: 15px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        font-family: var(--bs-body-font-family);
+    }
+        .staging-body .staging-container button[type="submit"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+        .staging-body .staging-container button[type="submit"]:active {
+        transform: translateY(0);
+    }
+        .staging-body .staging-container .info-text {
+        text-align: center;
+        color: #718096;
+        font-size: 13px;
+        margin-top: 20px;
+        padding-top: 30px;
+        border-top: 1px solid #E2E8F0;
+    }
+        .staging-body .passcode-text {
+            -webkit-text-security: disc;
+            text-security: disc;
+            font-family: 'password';
         }
-        .staging-container {
-            background: #FFFFFF;
-            border-radius: 20px;
-            padding: 40px 30px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid #E2E8F0;
-            width: 100%;
-            max-width: 440px;
+
+        /* Placeholder ko normal rakhne ke liye */
+        .staging-body .passcode-text::placeholder {
+            font-family: inherit; /* Ya default font */
+            -webkit-text-security: none;
+            text-security: none;
         }
-         .staging-body .staging-container .header {
-            text-align: center;
-            margin-bottom: 35px;
+    /* Mobile optimization */
+    @media (max-width: 480px) {
+            .staging-body .staging-container{
+            padding: 35px 25px;
+            border-radius: 16px;
         }
-         .staging-body .staging-container .icon {
-            width: 70px;
-            height: 70px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 20px;
+            .staging-body .staging-container h1 {
+            font-size: 22px;
         }
-         .staging-body .staging-container .icon svg {
-            width: 35px;
-            height: 35px;
-            fill: #542791;
+            .staging-body .staging-container .icon {
+            width: 60px;
+            height: 60px;
         }
-         .staging-body .staging-container h1 {
-            color: #542791;
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 8px;
+            .staging-body .staging-container .icon svg {
+            width: 30px;
+            height: 30px;
         }
-         .staging-body .staging-container .subtitle {
-            color: #718096;
-            font-size: 14px;
-            line-height: 1.5;
+            .staging-body .staging-container input[type="text"],
+            .staging-body .staging-container button[type="submit"] {
+            padding: 14px 18px;
+            font-size: 15px;
         }
-        .staging-body .staging-container form {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+        .upload-content {
+            font-size: 22px;
         }
-         .staging-body .staging-container .input-group {
-            position: relative;
+
+    }
+    /* iPad and tablet optimization */
+    @media (min-width: 481px) and (max-width: 1024px) {
+            .staging-body .staging-container {
+            max-width: 500px;
+            padding: 50px 40px;
         }
-         .staging-body .staging-container input[type="text"] {
-            width: 100%;
-            padding: 16px 20px;
-            border: 2px solid #E2E8F0;
-            border-radius: 12px;
+            .staging-body .staging-container h1 {
+            font-size: 26px;
+        }
+            .staging-body .staging-container .icon {
+            width: 80px;
+            height: 80px;
+        }
+            .staging-body .staging-container .icon svg {
+            width: 40px;
+            height: 40px;
+        }
+    }
+    
+    /* Staging body height adjustments for tall screens */
+    @media (min-width: 481px) and (max-width: 1024px) and (min-height: 900px) {
+            .staging-body .staging-container {
+            max-width: 550px;
+            padding: 60px 50px;
+        }
+            .staging-body .staging-container h1 {
+            font-size: 30px;
+        }
+            .staging-body .staging-container .subtitle {
             font-size: 16px;
-            transition: all 0.3s ease;
-            background: white;
-            color: #2D3748;
         }
-         .staging-body .staging-container input[type="text"]:focus {
-            outline: none;
-            border-color: #542791;
+            .staging-body .staging-container .icon {
+            width: 90px;
+            height: 90px;
+            margin-bottom: 25px;
         }
-         .staging-body .staging-container input[type="text"]::placeholder {
-            color: #A0AEC0;
-        }
-         .staging-body .staging-container button[type="submit"] {
-            width: 100%;
-            background-color: #542791;
-            color: white;
-            border: none;
-            border-radius: 2px 2px 23px 2px;
-            padding: 15px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-            font-family: var(--bs-body-font-family);
-        }
-         .staging-body .staging-container button[type="submit"]:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
-        }
-         .staging-body .staging-container button[type="submit"]:active {
-            transform: translateY(0);
-        }
-          .staging-body .staging-container .info-text {
-            text-align: center;
-            color: #718096;
-            font-size: 13px;
-            margin-top: 20px;
-            padding-top: 30px;
-            border-top: 1px solid #E2E8F0;
-        }
+
+            .staging-body .staging-container .icon svg {
+            width: 45px;
+            height: 45px;
+
 
         /* Mobile optimization */
         @media (max-width: 480px) {
@@ -1322,56 +1402,17 @@ a:hover {
                 font-size: 22px;
             }
 
+
         }
-        /* iPad and tablet optimization */
-        @media (min-width: 481px) and (max-width: 1024px) {
-             .staging-body .staging-container {
-                max-width: 500px;
-                padding: 50px 40px;
-            }
-             .staging-body .staging-container h1 {
-                font-size: 26px;
-            }
-             .staging-body .staging-container .icon {
-                width: 80px;
-                height: 80px;
-            }
-             .staging-body .staging-container .icon svg {
-                width: 40px;
-                height: 40px;
-            }
+            .staging-body .staging-container input[type="text"],
+            .staging-body .staging-container button[type="submit"] {
+            padding: 18px 24px;
+            font-size: 18px;
         }
-        
-        /* Staging body height adjustments for tall screens */
-        @media (min-width: 481px) and (max-width: 1024px) and (min-height: 900px) {
-             .staging-body .staging-container {
-                max-width: 550px;
-                padding: 60px 50px;
-            }
-             .staging-body .staging-container h1 {
-                font-size: 30px;
-            }
-             .staging-body .staging-container .subtitle {
-                font-size: 16px;
-            }
-             .staging-body .staging-container .icon {
-                width: 90px;
-                height: 90px;
-                margin-bottom: 25px;
-            }
-             .staging-body .staging-container .icon svg {
-                width: 45px;
-                height: 45px;
-            }
-             .staging-body .staging-container input[type="text"],
-             .staging-body .staging-container button[type="submit"] {
-                padding: 18px 24px;
-                font-size: 18px;
-            }
-             .staging-body .staging-container form {
-                gap: 25px;
-            }
+            .staging-body .staging-container form {
+            gap: 25px;
         }
+    }
     @media (min-width: 1025px) {
     .proximus-form-section {
         display: none !important;
@@ -1618,6 +1659,12 @@ a:hover {
   {
     height: 1046px !important;
   }
+  .filter-video-h,
+  .filter-video-h video,
+  .filter-video-h .image{
+    height: 1040px !important;
+    margin-bottom: 10px !important;
+  }
   .upload-category .category-img {
     width: 150px !important;
     height: 150px !important;
@@ -1639,4 +1686,15 @@ a:hover {
     width: 150px !important;
     height: 150px !important;
   }
+
+  .filter-video-h,
+  .filter-video-h video,
+  .filter-video-h .image{
+    height: 705px !important;
+    margin-bottom: 10px !important;
+  }
+  .filter-page .captured-img-wrapper .captured-img {
+    width: 50%;
+ }
+
 }

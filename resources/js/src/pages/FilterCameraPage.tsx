@@ -84,6 +84,8 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
   const localStorageSelectedFilter = localStorage.getItem('selectedFilter');
   const [selectedFilter, setSelectedFilter] = useState<Filter>(localStorageSelectedFilter ? JSON.parse(localStorageSelectedFilter) : null)
+  const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+  console.log("Is kiosk mode?", isKioskMode);
 
   const appSettingsState = useAppSettings()
   let timeInterval;
@@ -187,10 +189,13 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const FaceEffect= () => {
 
     const initFunction = async function() {
+    
+    const deeparkey = isKioskMode ? import.meta.env.VITE_DEEPAR_KIOSK_LICENCE_KEY : import.meta.env.VITE_DEEPAR_LICENCE_KEY;
 
     if(!window.deepARVar){
       window.deepARVar = await deepar.initialize({
-        licenseKey: import.meta.env.VITE_DEEPAR_LICENCE_KEY,
+        // licenseKey: import.meta.env.VITE_DEEPAR_LICENCE_KEY,
+        licenseKey: deeparkey,
         previewElement: document.querySelector('#deepar-div'),
         //effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
         effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
@@ -235,9 +240,9 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
           {isRecording &&  <RecordIcon />  }
-				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
-          <img ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} />
-          <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
+				<div className="ph-vd-div position-relative filter-video-h" style={{height: frameHeight}}>
+          <img className='image' ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} />
+          <div className='preview_img-user d-flex justify-content-center filter-video-h' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>
 					{ FaceEffect() }
 					{capturedUrl.length > 0 &&
