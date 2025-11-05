@@ -206,13 +206,14 @@ const LiveViewVideoPage = () => {
 		const safeMainImage = mainImagePublicId.replaceAll("/", ":");
 
 		const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
+		let backgroundPublicId = "";
 		if(!ai_background) {
 			//  Get background public ID from local storage
 			const storedBackground = localStorage.getItem("backgroundImage");
 			if (!storedBackground) return console.log("No background image found");
 
 			const backgroundImage = JSON.parse(storedBackground);
-			const backgroundPublicId = backgroundImage.background_image_public_id;
+			backgroundPublicId = backgroundImage.background_image_public_id;
 			if (!backgroundPublicId) return;
 		}
 
