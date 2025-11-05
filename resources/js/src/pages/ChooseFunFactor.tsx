@@ -65,11 +65,11 @@ const ChooseFunFactor = () => {
                     <div className="cate-div">
                         <a onClick={() => handleFunFactor(FunFactors.PHOTO)} className="cate-img">
                             <div style={{ position: 'relative' }}>
-                                {!imageLoaded['with_photo'] && (
+                                {/* {!imageLoaded['with_photo'] && (
                                     <div className="image-loader-wrapper">
                                         <ImageLoader />
                                     </div>
-                                )}
+                                )} */}
                                 <LazyLoadImage
                                     src={'/front/assets/img/with_photo.png'}
                                     alt="With Photo"
@@ -87,11 +87,11 @@ const ChooseFunFactor = () => {
                     <div className="cate-div">
                         <a onClick={() => handleFunFactor(FunFactors.FILTER)} className="cate-img">
                             <div style={{ position: 'relative' }}>
-                                {!imageLoaded['with_filter'] && (
+                                {/* {!imageLoaded['with_filter'] && (
                                     <div className="image-loader-wrapper">
                                         <ImageLoader />
                                     </div>
-                                )}
+                                )} */}
                                 <LazyLoadImage
                                     src={'/front/assets/img/with_filter.png'}
                                     alt="With Filter"

@@ -337,7 +337,7 @@ a:hover {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 15px;
-        padding: 5px 20px;
+        padding: 0px 25px;
         overflow-x: hidden;
 
     }
@@ -730,7 +730,7 @@ a:hover {
    ================================ */
 @media only screen and (max-width: 380px) {
     .players-section {
-        padding: 5px 1.5vw;
+        padding: 0px 1.5vw;
     }
     .players-section .image-loader {
         width: 135px !important;
@@ -965,7 +965,7 @@ a:hover {
 
     .players-section {
         gap: 25px;
-        padding: 5px 25px;
+        padding: 0px 30px;
     }
 
     .question {
@@ -1048,7 +1048,7 @@ a:hover {
 
     .players-section {
         gap: 30px;
-        padding: 5px 35px;
+        padding: 0px 40px;
     }
 
     .question {
@@ -1370,11 +1370,10 @@ a:hover {
             height: 90px;
             margin-bottom: 25px;
         }
-
-            .staging-body .staging-container .icon svg {
+        .staging-body .staging-container .icon svg {
             width: 45px;
             height: 45px;
-
+        }
 
         /* Mobile optimization */
         @media (max-width: 480px) {
@@ -1404,14 +1403,14 @@ a:hover {
 
 
         }
-            .staging-body .staging-container input[type="text"],
-            .staging-body .staging-container button[type="submit"] {
+        .staging-body .staging-container input[type="text"],
+        .staging-body .staging-container button[type="submit"] {
             padding: 18px 24px;
             font-size: 18px;
         }
-            .staging-body .staging-container form {
+        .staging-body .staging-container form {
             gap: 25px;
-        }
+            }
     }
     @media (min-width: 1025px) {
     .proximus-form-section {
@@ -1622,24 +1621,24 @@ a:hover {
     }
 
     @media (max-width: 768px) {
-      .image-loader .image-loader {
+      /* .image-loader .image-loader {
         width: 100px;
         height: 100px;
       }
       .image-loader .player-img-wrapper {
         border: unset;
-      }
+      } */
     }
     @media (max-width: 560px) {
-    .player-img {
+    /* .player-img {
         width: 160px;
         height: 160px;
-    }
-    .players-section .image-loader {
+    } */
+    /* .players-section .image-loader {
         width: 165px;
         height: 165px;
         margin-top: 3px;
-     }
+     } */
     }
 
     @media (max-width: 480px) {
@@ -1698,4 +1697,4 @@ a:hover {
  }
 
 }
-}
+
