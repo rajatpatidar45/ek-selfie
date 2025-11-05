@@ -84,7 +84,7 @@ class GuestcamClientController extends Controller
             $data['mail_recipient_id'] = $request->mail_recipient_id;
             $data['event_id'] = $request->event_id;
             $data['secure_url'] = $request->secure_url;
-            $data['public_id'] = $request->public_id;
+            $data['public_id'] = $request->public_id ?? $response['public_id'];
             $data['height'] = $request->height ?? $response['height'];
             $data['width'] = $request->width ?? $response['width'];
             $data['bytes'] = $request->bytes ?? $response['bytes'];
