@@ -47,6 +47,19 @@ export class Utils {
     return IMAGE_STORAGE_PATH + (path ?? '')
   }
 
+  static getFilterPath(path: string | null | undefined): string {
+    if (PROFILE == 'mock') {
+      return path ?? ''
+    }
+
+    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    if(isKioskMode){
+      const kioskPath = IMAGE_STORAGE_PATH.replace('https://', 'https://kiosk.');
+      return kioskPath + (path ?? '')
+    }
+    return IMAGE_STORAGE_PATH + (path ?? '')
+  }
+
   static getFieldName(name: StringKeyValueContainer | string, locale: string): string{
     if(typeof name === 'string'){
       return name;
