@@ -1758,6 +1758,171 @@ a:hover {
    
     }
 
+/* Image Animations Loader  */
+
+.scan-wrapper {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    /* Image blur reveal */
+    .scan-wrapper .scan-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(0.4px) grayscale(0.4);
+        animation: clear-image infinite;
+        position: absolute;
+        inset: 0;
+    }
+
+    @keyframes clear-image {
+        0%, 70% { filter: blur(2px) grayscale(0.4); }
+        100% { filter: blur(0px) grayscale(0); }
+    }
+
+    /* GIF Loader */
+    .scan-wrapper .gif {
+        width: 80px;
+        height: 80px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 10;
+        animation: gif-fadeout infinite;
+        background: url('../img/Untitled-file.gif') no-repeat center;
+        background-size: cover;
+    }
+
+    .scan-wrapper .gif::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 3px solid rgba(0, 180, 255, 0.6);
+        border-radius: 50%;
+        border-top-color: transparent;
+        border-right-color: transparent;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    @keyframes gif-fadeout {
+        0%, 85% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    /* Main Diagonal Scanner (repeating) */
+    .scan-wrapper .scanner-01 {
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 5000px;
+        /* height: 8px; */
+        /* background: rgba(0,180,255,0.15); */
+        box-shadow: 0 0 1200px rgba(0,180,255,1), 0 0 1200px rgba(0,180,255,0.4);
+        transform: rotate(130deg);
+        animation: scan 1.9s linear infinite;
+        z-index: 5;
+    }
+
+    .scan-wrapper .scanner-01::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 550px;
+        background:rgb(0 200 255 / 21%);;
+        filter: blur(5px) grayscale(0.4);
+        animation: clear-image 3s forwards;
+        transform: translateY(150px);
+    }
+
+    @keyframes scan {
+        0% { transform: translate(-100%, -100%) rotate(130deg); }
+        100% { transform: translate(100%, 100%) rotate(130deg); }
+    }
+
+    /* Half Circle Scanner (one-time drop) */
+      .scan-wrapper .scan-line-2 {
+        position: absolute;
+        top: -2000px;
+        left: 25%;
+        width: 4000px;
+        height: 2000px;
+        border: 3px solid rgba(0, 179, 255, 0.9);
+        border-top: none;
+        border-radius: 0 0 2000px 2000px;
+        transform: translateX(-50%);
+        animation: half-circle-fall 1.5s ease-in-out forwards,
+                   hide-border 0.1s linear forwards;
+        opacity: 0;
+        z-index: 6;
+        box-shadow: inset 0 -18px 45px rgba(0,200,255,0.9), inset 0 -10px 25px rgba(0,200,255,0.75);
+        mask-image: linear-gradient(to bottom, transparent 0%, black 28%);
+    }
+    
+    .scan-wrapper .scan-line-2::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(0,200,255,0.5);
+        filter: blur(50px);
+    }   
+ 
+    @keyframes half-circle-fall {
+        0% { top: -2000px; opacity: 0; }
+        20% { opacity: 1; }
+        80% { opacity: 1; }
+        100% { top: 80%; opacity: 0; }
+    }
+
+    @keyframes hide-border {
+        from { border-color: rgba(0,179,255,0.9); }
+        to { border-color: transparent; }
+    }
+    .scan-line-2{
+        display: none;
+    }
+    .stop-animation .scan-line-2{
+        display: block;
+    }
+    .stop-animation  .scan-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(5px) grayscale(0.4);
+        animation: clear-image  1.5s forwards;
+        position: absolute;
+        inset: 0;
+    }
+
+    @keyframes clear-image {
+        0%, 70% { filter: blur(5px) grayscale(0.8); }
+        100% { filter: blur(0px) grayscale(0); }
+    }
+
+    .stop-animation .gif{
+        display: none;
+    }
+    .stop-animation .scanner-01{
+        display: none;
+    }
+    .stop-animation .scanner-01{
+        display: none;
+    }
+    .stop-animation .scan-img{
+        animation: none;
+        filter: none;
+    }
+
+
 
 @media (min-width: 980px) and (max-width: 1024px) {
   .portrait-video,

@@ -20,6 +20,7 @@ import BackArrowLight from '../components/common/BackArrowLight'
 import { useCloudinary } from '../context/CloudinaryContext';
 import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET } from "../helpers/constants";
 import { Spinner } from '../components/common/SelfieSpinner'
+import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -79,6 +80,7 @@ const LiveViewLandscape = () => {
 	const [hasCaptured, setHasCaptured] = useState<boolean>(false)
 	const [showLoader, setShowLoader] = useState(false)
 	const [imageName, setImageName] = useState<string>("");
+	const [mainImageUrl, setMainImageUrl] = useState<string>("");
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
@@ -220,6 +222,7 @@ const LiveViewLandscape = () => {
 				//  Extract main image public ID
 				const mainImageUrl = uploaded.secure_url;
 				console.log("Main Image URL:", mainImageUrl);
+				setMainImageUrl(mainImageUrl);
 				const mainImagePublicId = mainImageUrl
 					.split("/upload/")[1]
 					.split("/").slice(1).join("/")
@@ -314,7 +317,9 @@ const LiveViewLandscape = () => {
 
 								setCapturedUrl(processedImage);
 								setSendImage(blob);
-								setShowLoader(false);
+								// setTimeout(() => {
+								// 	setShowLoader(false);
+								// }, 2000);
 
 								// setCapturedUrl(finalUrl);
 								// setShowLoader(false);
@@ -421,14 +426,16 @@ const LiveViewLandscape = () => {
 					Your browser does not support the video tag.
 			</video>
 
-			{showLoader && !capturedUrl && (
+			{/* {showLoader && !capturedUrl && (
 				<div className="captured-img-wrapper">
-					<Spinner animating />
+					 <Spinner animating />
+					<ImageAnimationLoader final_image={capturedUrl} captured_image={mainImageUrl} />
 				</div>
-			)}
-			{!showLoader && capturedUrl.length > 0 && (
+			)} */}
+			{ rawImage && rawImage.length > 0 && (
 				<div className="captured-img-wrapper">
-					<img src={capturedUrl} className="captured-img" />
+					{/* <img src={mainImageUrl} className="captured-img" /> */}
+					<ImageAnimationLoader final_image={capturedUrl} captured_image={rawImage} />
 				</div>
 			)}
         </>
@@ -456,6 +463,8 @@ const LiveViewLandscape = () => {
 	}
 
 	const handleRefresh = () => {
+		setRawImage(null);
+		setShowLoader(false);
 		setCapturedUrl("");
 		setUploadResponse(null);
 		setHasCaptured(false);

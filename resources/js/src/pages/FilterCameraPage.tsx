@@ -71,6 +71,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const [previewLoading, setPreviewLoading] = useState<boolean>(false)
   const [uploadResponse, setUploadResponse] = useState<any>(null)
   const [recordTime, setRecordTime] = useState<number>(10)
+  const [sendImage, setSendImage] = useState<Blob>()
   const timerRef = React.useRef(recordTime);
   const swiperRef = React.useRef(null);
   const overlayRef = React.useRef<HTMLImageElement>(null)
@@ -85,7 +86,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const localStorageSelectedFilter = localStorage.getItem('selectedFilter');
   const [selectedFilter, setSelectedFilter] = useState<Filter>(localStorageSelectedFilter ? JSON.parse(localStorageSelectedFilter) : null)
   const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
-  console.log("Is kiosk mode?", isKioskMode);
+  // console.log("Is kiosk mode?", isKioskMode);
 
   const appSettingsState = useAppSettings()
   let timeInterval;
@@ -143,7 +144,10 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
         //const imageSrc = await window.deepARVar.takeScreenshot()
 
         //const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
-        setCapturedUrl(capturedUrl);
+        const blob = Utils.convertBase64ToBlob(processedImage);
+        setSendImage(blob);
+        setCapturedUrl(processedImage);
+        
         setPreviewLoading(false)
       }else if(selectedMediaType === 'video'){
           timerRef.current = 10
@@ -325,7 +329,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			  <CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={() => {
           setCapturedUrl("")
           setUploadResponse(null)
-        }} />
+        }} imageName="" sendImage={sendImage} />
       }
 		</section>
   )

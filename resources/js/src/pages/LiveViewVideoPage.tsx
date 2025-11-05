@@ -21,6 +21,7 @@ import { deviceOsType } from '../hooks/useDeviceType'
 import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET } from "../helpers/constants";
 import { useCloudinary } from '../context/CloudinaryContext';
 import { Spinner } from '../components/common/SelfieSpinner'
+import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -79,6 +80,7 @@ const LiveViewVideoPage = () => {
 	const [hasCaptured, setHasCaptured] = useState<boolean>(false)
 	const [showLoader, setShowLoader] = useState(false)
 	const [imageName, setImageName] = useState<string>("");
+	const [mainImageUrl, setMainImageUrl] = useState<string>("");
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
@@ -167,6 +169,7 @@ const LiveViewVideoPage = () => {
 			// const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
 			// setCapturedUrl(url);
 			setRawImage(imageSrc);
+			console.log("Captured image set",imageSrc );
 		}catch(e) {
 			console.log(e);
 		}
@@ -193,6 +196,7 @@ const LiveViewVideoPage = () => {
 
 		//  Extract main image public ID
 		const mainImageUrl = uploaded.secure_url;
+		setMainImageUrl(mainImageUrl);
 		const mainImagePublicId = mainImageUrl
 			.split("/upload/")[1]
 			.split("/").slice(1).join("/")
@@ -302,7 +306,7 @@ const LiveViewVideoPage = () => {
 
 						setCapturedUrl(processedImage);
 						setSendImage(blob);
-						setShowLoader(false);
+						// setShowLoader(false);
 					}
 				};
 
@@ -413,14 +417,16 @@ const LiveViewVideoPage = () => {
 				Your browser does not support the video tag.
 			</video>
 
-			{showLoader && !capturedUrl && (
+			{/* {showLoader && mainImageUrl && (
 				<div className="captured-img-wrapper">
 					<Spinner animating />
+					<ImageAnimationLoader final_image={capturedUrl} captured_image={mainImageUrl} />
 				</div>
-			)}	
-			{!showLoader && capturedUrl.length > 0 && (
+			)}	 */}
+			{rawImage && rawImage.length > 0  && (
 				<div className="captured-img-wrapper">
-					<img src={capturedUrl} className="captured-img"/>
+					{/* <img src={capturedUrl} className="captured-img"/> */}
+					<ImageAnimationLoader final_image={capturedUrl} captured_image={mainImageUrl} />
 				</div>
 			)}
 		</>
@@ -476,8 +482,9 @@ const LiveViewVideoPage = () => {
 		// if(!capturedUrl.length){
 		// 	return;
 		// }
-
+		setRawImage(null);
 		setCapturedUrl("");
+		setShowLoader(false);
 		setUploadResponse(null);
 		setHasCaptured(false);
 		selectedRef.current.currentTime = 0;

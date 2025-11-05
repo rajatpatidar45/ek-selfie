@@ -80,6 +80,8 @@ class GuestcamClientController extends Controller
                 Log::info('No file found in the request for final_secure_url');
             }
             Log::info('fullUrl: ' . $fullUrl);
+
+            Log::info('Cloudinary upload response: ', $response);
             $data = [];
             $data['final_secure_url'] = $fullUrl ?? $request->final_secure_url;
             $data['mail_recipient_id'] = $request->mail_recipient_id;
