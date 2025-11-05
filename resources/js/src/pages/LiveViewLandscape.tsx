@@ -293,7 +293,8 @@ const LiveViewLandscape = () => {
 							if (isMounted) {
 								// const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
 								// const finalImageBlob = await Utils.fetchImageAsBlob(finalUrl);
-								const resizedSelectedImage = await resizeImage(staticRef!.current!, {
+								try {
+									const resizedSelectedImage = await resizeImage(staticRef!.current!, {
 									width: originalWidth, //selectedRef!.current!.clientWidth,
 									height: originalWidth * 2 / 3, //selectedRef!.current!.clientHeight,
 									originalWidth,
@@ -318,6 +319,10 @@ const LiveViewLandscape = () => {
 
 								setCapturedUrl(processedImage);
 								setSendImage(blob);
+								}catch (err) { 
+									alert("Try again, something went wrong.");
+									 window.location.reload();
+								}
 								// setTimeout(() => {
 								// 	setShowLoader(false);
 								// }, 2000);
