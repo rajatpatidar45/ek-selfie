@@ -17,9 +17,13 @@ class CloudinaryService
             'resource_type' => $resourceType,
             'public_id' => $publicId,
         ]);
-         return [
-            'secure_url' => $upload->getSecurePath(),
-            'public_id' => $upload->getPublicId(),
+        $response = $upload->getResponse(); // ✅ correct way to access data
+        return [
+            'secure_url' => $response['secure_url'],
+            'public_id'  => $response['public_id'],
+            'bytes'      => $response['bytes'],
+            'width'      => $response['width'],
+            'height'     => $response['height'],
         ];
     }
 

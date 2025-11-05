@@ -68,18 +68,15 @@ class GuestcamClientController extends Controller
         try{
             $fullUrl = null;
             Log::info('Upload media object called ', $request->all());
-            Log::info('Upload media object called - Files:', $request->allFiles());
             if ($request->hasFile('final_secure_url')) {
                 Log::info('inside file upload, cloudinary upload');
                 $public_id = date('Ymd-His') . '_' . $request->event_id . '_' . rand(0, 1000);
                 $folder = env('GUESTCAM_CLIENT_NAME') . "/" . env('GUESTCAM_EVENT_NAME') . "/assets/merged_images";
                 $response = $this->cloudinaryService->uploadImage($request->file('final_secure_url'), $folder, $public_id);
-                Log::info('Cloudinary upload response: ', $response);
                 $fullUrl = $response['secure_url'];
             } else {
                 Log::info('No file found in the request for final_secure_url');
             }
-            Log::info('fullUrl: ' . $fullUrl);
 
             Log::info('Cloudinary upload response: ', $response);
             $data = [];
@@ -88,13 +85,13 @@ class GuestcamClientController extends Controller
             $data['event_id'] = $request->event_id;
             $data['secure_url'] = $request->secure_url;
             $data['public_id'] = $request->public_id;
-            $data['height'] = $request->height;
-            $data['width'] = $request->width;
-            $data['bytes'] = $request->bytes;
+            $data['height'] = $request->height ?? $response['height'];
+            $data['width'] = $request->width ?? $response['width'];
+            $data['bytes'] = $request->bytes ?? $response['bytes'];
             $data['resource_type'] = $request->resource_type;
 
             // ✅ Extract name from public_id
-            $publicId = $request->public_id;
+            $publicId = $request->public_id ?? $response['public_id'];
             $data['name'] = basename($publicId);
 
             Log::info('Data to be sent to upload_media');
