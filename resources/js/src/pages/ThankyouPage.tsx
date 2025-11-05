@@ -34,6 +34,7 @@ export const ThankYouPage = () => {
     const [showQr, setShowQr] = useState(false);
     const [qrLoading, setQrLoading] = useState(false);
     const [showButton, setShowButton] = useState(true);
+    const [showQrCode, setShowQrCode] = useState(false);
     // const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
     const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
@@ -115,6 +116,7 @@ export const ThankYouPage = () => {
                     const mediaObjectRes = _response?.data;
                     console.log('Response from getSendImageDataMethod:', _response);
                     setMediaObject(mediaObjectRes);
+                    setShowQrCode(true);
                 }).catch((error) => {
                     console.error('Error occurred during dispatch:', error);
                     setUploading(true);
@@ -157,19 +159,15 @@ export const ThankYouPage = () => {
         }
     };
 
-     const handleClick = async (idOrName) => {
-        setShowButton(false);
+    const handleClick = async (idOrName) => {
         setQrLoading(true);
-        console.log("inside handleClick");
         if (!idOrName) return console.error("Missing ID for QR generation");
         try {
             const res = await QrApi.generateQr(idOrName);
-            console.log("QR generation response:", res);
-            const data = res.data; // Axios wraps response in `.data`
-
+            const data = res.data; 
             if (data.data.success && data.data.qr_url) {
                 setQrUrl(data.data.qr_url);
-                setShowQr(true); // open modal popup
+                setShowQr(true);
                 setQrLoading(false);
             } else {
                 console.error("QR generation failed:", data);
@@ -180,6 +178,13 @@ export const ThankYouPage = () => {
             setQrLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (showQrCode) {
+            handleClick(state?.imageName || "");
+        }
+    }, [showQrCode]);
+    
     return (
         <section className="proximus-section bg-overlay">
             <div className="container">
@@ -203,44 +208,19 @@ export const ThankYouPage = () => {
 
                         {isKioskMode ? (
                             <>
-                                {qrLoading && (
-                                    <div className="text-center pt-3">
-                                        <Spinner animating={true} color="#fff" height="30" />
-                                    </div>
-                                )}
-                                {showQr && (
+                               {showQr && (
                                     <div
                                         className="text-center pt-3"
-                                        onClick={(e) => e.stopPropagation()} // prevent closing when clicking inside
+                                        onClick={(e) => e.stopPropagation()}
                                     >
                                         <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
                                     </div>
-                                )}
-
-                               {/* {showButton && (
-                                 <div className="icon-wrapper d-flex justify-content-center text-center">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleClick(state?.imageName || "")} // pass unique id/name
-                                        className="main-btn"
-                                    >
-                                        <p className="share-text">QR</p>
-                                    </button>
-                                </div>
-                               )}
-                               {showQr && (
-                                        <div
-                                            className="text-center pt-3"
-                                            onClick={(e) => e.stopPropagation()} // prevent closing when clicking inside
-                                        >
-                                            <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
-                                        </div>
                                 )}
                                  {qrLoading && (
                                     <div className="text-center pt-3">
                                         <Spinner animating={true} color="#fff" height="30" />
                                     </div>
-                                )} */}
+                                )}
                             </>
                         ) : ( 
                             <>
