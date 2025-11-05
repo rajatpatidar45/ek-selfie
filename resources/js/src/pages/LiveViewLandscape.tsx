@@ -444,6 +444,7 @@ const LiveViewLandscape = () => {
 	}
 
 	const handleRefresh = () => {
+		setRawImage(null);
 		setShowLoader(false);
 		setCapturedUrl("");
 		setUploadResponse(null);

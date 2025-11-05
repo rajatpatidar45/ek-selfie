@@ -465,7 +465,7 @@ const LiveViewVideoPage = () => {
 		// if(!capturedUrl.length){
 		// 	return;
 		// }
-
+		setRawImage(null);
 		setCapturedUrl("");
 		setShowLoader(false);
 		setUploadResponse(null);
