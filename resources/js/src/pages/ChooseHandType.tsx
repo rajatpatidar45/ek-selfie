@@ -39,7 +39,7 @@ const ChooseHandType = () => {
     return (
         <section className="proximus-form-section choose-section">
             <div className="arrow">
-                <BackArrow onClick={() => navigate(-1)} />
+                <BackArrow onClick={() => navigate(PageRoutes.CameraType)} />
             </div>
 
             <div className="container text-center">

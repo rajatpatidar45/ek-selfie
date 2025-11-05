@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
 // import { useTranslation } from '../hooks/useTranslation'
-import { CameraTypes, PageRoutes } from '../models/RootEnum'
+import { CameraTypes, FunFactors, PageRoutes } from '../models/RootEnum'
 import type { ArtistState } from '../redux/slices/ArtistSlice'
 import { useTranslation } from 'react-i18next';
 import BackArrow from '../components/common/BackArrow'
@@ -43,6 +43,7 @@ const Page = ({
 
 	const teamName = localStorage.getItem(Locals.TEAM_NAME);
 	const [selectedTeamName, setTeamname] = useState(teamName ? teamName.replace(" ", "_").toLowerCase() : 'red_devils');
+	const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
 
 	useEffect(() => {
 		setLoading(artistState?.loading ?? false)
@@ -175,7 +176,11 @@ const Page = ({
 	return (
 		<section className="proximus-form-section artist-screen">
 			<div className="arrow">
-				<BackArrow onClick={() => navigate(-1)} />
+				{isKioskMode ? (
+					<BackArrow onClick={() => navigate(PageRoutes.TEAM)} />
+				) : (
+					<BackArrow onClick={() => navigate(PageRoutes.HandType)} />
+				)}
 			</div>
 			<div className="container">
 				<div className="question-section">
