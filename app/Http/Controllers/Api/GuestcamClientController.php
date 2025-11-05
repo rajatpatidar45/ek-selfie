@@ -80,19 +80,21 @@ class GuestcamClientController extends Controller
                 Log::info('No file found in the request for final_secure_url');
             }
             Log::info('fullUrl: ' . $fullUrl);
+
+            Log::info('Cloudinary upload response: ', $response);
             $data = [];
             $data['final_secure_url'] = $fullUrl ?? $request->final_secure_url;
             $data['mail_recipient_id'] = $request->mail_recipient_id;
             $data['event_id'] = $request->event_id;
             $data['secure_url'] = $request->secure_url;
-            $data['public_id'] = $request->public_id ?? $response['public_id'];
-            $data['height'] = $request->height ?? $response['height'];
-            $data['width'] = $request->width ?? $response['width'];
-            $data['bytes'] = $request->bytes ?? $response['bytes'];
+            $data['public_id'] = $request->public_id;
+            $data['height'] = $request->height;
+            $data['width'] = $request->width;
+            $data['bytes'] = $request->bytes;
             $data['resource_type'] = $request->resource_type;
 
             // ✅ Extract name from public_id
-            $publicId = $request->public_id ?? $response['public_id'];
+            $publicId = $request->public_id;
             $data['name'] = basename($publicId);
 
             Log::info('Data to be sent to upload_media');
