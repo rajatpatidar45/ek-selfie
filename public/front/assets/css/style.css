@@ -1590,8 +1590,8 @@ a:hover {
   .filter-video-h,
   .filter-video-h video,
   .filter-video-h .image{
-    height: 980px;
-    margin-bottom: 10px;
+    height: 1040px !important;
+    margin-bottom: 10px !important;
   }
   .upload-category .category-img {
     width: 150px !important;
@@ -1616,7 +1616,10 @@ a:hover {
   .filter-video-h,
   .filter-video-h video,
   .filter-video-h .image{
-    height: 767px;
-    margin-bottom: 10px;
+    height: 705px !important;
+    margin-bottom: 10px !important;
   }
+  .filter-page .captured-img-wrapper .captured-img {
+    width: 50%;
+ }
 }
