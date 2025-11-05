@@ -84,6 +84,8 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
   const localStorageSelectedFilter = localStorage.getItem('selectedFilter');
   const [selectedFilter, setSelectedFilter] = useState<Filter>(localStorageSelectedFilter ? JSON.parse(localStorageSelectedFilter) : null)
+  const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+  console.log("Is kiosk mode?", isKioskMode);
 
   const appSettingsState = useAppSettings()
   let timeInterval;
@@ -187,10 +189,13 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   const FaceEffect= () => {
 
     const initFunction = async function() {
+    
+    const deeparkey = isKioskMode ? import.meta.env.VITE_DEEPAR_KIOSK_LICENCE_KEY : import.meta.env.VITE_DEEPAR_LICENCE_KEY;
 
     if(!window.deepARVar){
       window.deepARVar = await deepar.initialize({
-        licenseKey: import.meta.env.VITE_DEEPAR_LICENCE_KEY,
+        // licenseKey: import.meta.env.VITE_DEEPAR_LICENCE_KEY,
+        licenseKey: deeparkey,
         previewElement: document.querySelector('#deepar-div'),
         //effect: 'https://demo.deepar.ai/ads/effects/prada-SPR26Z_E16K_FE08Z_C_055.deepar'
         effect: Utils.getImagePath(selectedFilter.deepar_file), //unComment that line When both projects run on same IP
