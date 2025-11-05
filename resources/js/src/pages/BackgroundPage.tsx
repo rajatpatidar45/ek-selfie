@@ -50,6 +50,8 @@ const BackgroundPage = ({
     const [backgrounds, setBackgrounds] = useState<Filter[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
+    const [showPrompt, setShowPrompt] = useState(false);
+    const [promptValue, setPromptValue] = useState("");
 
 
     // select bg
@@ -122,12 +124,30 @@ const BackgroundPage = ({
     }, [selectedArtists])
 
     const handleTakePhoto = () => {
+        localStorage.setItem('ai_background', 'false');
         console.log('inside hadleTakePhoto');
         // ✅ Save selected background to localStorage here
         if (backgroundImage) {
             localStorage.setItem('backgroundImage', JSON.stringify(backgroundImage));
             // LocalStorage.setBackgroundImage(backgroundImage);
         }
+        if (selectedCameraType === CameraTypes.SELFIE) {
+            navigate(PageRoutes.SelfieCamera);
+        } else {
+            navigate(PageRoutes.Liveview);
+        }
+    }
+
+    const handleTakePromptPhoto = () => {
+        console.log('inside handleTakePromptPhoto');
+
+        localStorage.setItem('ai_background', 'true');
+        localStorage.setItem('prompt', JSON.stringify(promptValue));
+        // ✅ Save selected background to localStorage here
+        // if (backgroundImage) {
+        //     localStorage.setItem('backgroundImage', JSON.stringify(backgroundImage));
+        //     // LocalStorage.setBackgroundImage(backgroundImage);
+        // }
         if (selectedCameraType === CameraTypes.SELFIE) {
             navigate(PageRoutes.SelfieCamera);
         } else {
@@ -218,6 +238,19 @@ const BackgroundPage = ({
                                         </div>
                                     </div>
                                 ))}
+                                 <div className="text-center players-div">
+                                    <LazyLoadImage
+                                        src="/images/generate-background.png"
+                                        alt="generate background"
+                                        className="player-img"
+                                        effect="blur"
+                                        onClick={() => setShowPrompt(true)}
+                                    />
+                                    <CheckPlayer />
+                                    <div className="head-div text-center">
+                                        <p className="player-head">generate background</p> {/* show name too */}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -236,7 +269,45 @@ const BackgroundPage = ({
 
                 </section>
             )}
-        </div >
+            {showPrompt && (
+               <div className="prompt-overlay">
+                            <div className="prompt-modal">
+                                <button 
+                                    className="close-btn"
+                                    onClick={() => setShowPrompt(false)}
+                                >
+                                    ✕
+                                </button>
+
+                                <h4 className="prompt-title">
+                                    Enter your background prompt
+                                </h4>
+
+                                <input
+                                    type="text"
+                                    className="prompt-input"
+                                    value={promptValue}
+                                    onChange={e => setPromptValue(e.target.value)}
+                                    placeholder="Describe your desired background..."
+                                    autoFocus
+                                />
+
+                                <div className="prompt-btn-wrapper">
+                                    <button 
+                                        className="main-btn confirm-btn"
+                                        onClick={() => {
+                                            handleTakePromptPhoto();
+                                            setShowPrompt(false);
+                                        }}
+                                    >
+                                        Confirm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                            )}
+
+                        </div >
     );
 }
 
