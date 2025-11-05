@@ -85,14 +85,14 @@ class GuestcamClientController extends Controller
             $data['mail_recipient_id'] = $request->mail_recipient_id;
             $data['event_id'] = $request->event_id;
             $data['secure_url'] = $request->secure_url;
-            $data['public_id'] = $request->public_id;
-            $data['height'] = $request->height;
-            $data['width'] = $request->width;
-            $data['bytes'] = $request->bytes;
+            $data['public_id'] = $request->public_id ?? $response['public_id'];
+            $data['height'] = $request->height ?? $response['height'];
+            $data['width'] = $request->width ?? $response['width'];
+            $data['bytes'] = $request->bytes ?? $response['bytes'];
             $data['resource_type'] = $request->resource_type;
 
             // ✅ Extract name from public_id
-            $publicId = $request->public_id;
+            $publicId = $request->public_id ?? $response['public_id'];
             $data['name'] = basename($publicId);
 
             Log::info('Data to be sent to upload_media');
