@@ -145,7 +145,7 @@ const LiveViewVideoPage = () => {
 	const capture = React.useCallback(async (start, end) => {
 		if (hasCaptured) return;
 		setHasCaptured(true);
-		start && start()
+		start && start();
 
 		const imageSrc = webcamRef.current?.getScreenshot({
 			width: originalWidth, //selectedRef!.current!.clientWidth,
@@ -340,10 +340,10 @@ const LiveViewVideoPage = () => {
 				}}
 				onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
 				onLoad={() => {}}
-				screenshotQuality={1}
+				screenshotQuality={0.9}
 				imageSmoothing={true}
 			/>
-	}, [selectedMedia, capturedUrl, frameWidth, frameHeight])
+	}, [frameWidth, frameHeight, isKioskMode])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
