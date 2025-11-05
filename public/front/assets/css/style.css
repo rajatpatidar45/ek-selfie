@@ -1587,6 +1587,12 @@ a:hover {
   {
     height: 1046px !important;
   }
+  .filter-video-h,
+  .filter-video-h video,
+  .filter-video-h .image{
+    height: 980px !important;
+    
+  }
   .upload-category .category-img {
     width: 150px !important;
     height: 150px !important;

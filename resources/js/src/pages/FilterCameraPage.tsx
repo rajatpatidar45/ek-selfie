@@ -235,9 +235,9 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
           {isRecording &&  <RecordIcon />  }
-				<div className="ph-vd-div position-relative" style={{height: frameHeight}}>
-          <img ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} />
-          <div className='preview_img-user d-flex justify-content-center' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
+				<div className="ph-vd-div position-relative filter-video-h" style={{height: frameHeight}}>
+          <img className='image' ref={overlayRef} src="/front/assets/img/filter_overlay.png" style={{ width: frameWidth, height: frameHeight, margin: 'auto', position: 'absolute', top : 0, left: (width - frameWidth) /2, zIndex: -1 }} />
+          <div className='preview_img-user d-flex justify-content-center filter-video-h' id='deepar-div' style={{ width: frameWidth, objectFit: 'cover', height: frameHeight, margin: 'auto' }}>
           </div>
 					{ FaceEffect() }
 					{capturedUrl.length > 0 &&
