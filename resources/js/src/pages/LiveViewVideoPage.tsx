@@ -427,7 +427,7 @@ const LiveViewVideoPage = () => {
 			{rawImage && rawImage.length > 0  && (
 				<div className="captured-img-wrapper">
 					{/* <img src={capturedUrl} className="captured-img"/> */}
-					<ImageAnimationLoader final_image={capturedUrl} captured_image={mainImageUrl} />
+					<ImageAnimationLoader final_image={capturedUrl} captured_image={rawImage} />
 				</div>
 			)}
 		</>
