@@ -640,6 +640,7 @@ body {
 .captured-img-wrapper .captured-img{
     transform: rotate(352deg);
     width: 50%;
+    height: 50%;
     position: absolute;
     border: 2px solid white;
     animation: zoom-in-zoom-out 0.5s ease-in-out;

@@ -407,17 +407,18 @@ const LiveViewLandscape = () => {
 					Your browser does not support the video tag.
 			</video>
 
-			{showLoader && mainImageUrl && (
+			{/* {showLoader && !capturedUrl && (
 				<div className="captured-img-wrapper">
-					{/* <Spinner animating /> */}
+					 <Spinner animating />
 					<ImageAnimationLoader final_image={capturedUrl} captured_image={mainImageUrl} />
 				</div>
-			)}
-			{/* {!showLoader && capturedUrl.length > 0 && (
-				<div className="captured-img-wrapper">
-					<img src={capturedUrl} className="captured-img" />
-				</div>
 			)} */}
+			{ rawImage && rawImage.length > 0 && (
+				<div className="captured-img-wrapper">
+					{/* <img src={mainImageUrl} className="captured-img" /> */}
+					<ImageAnimationLoader final_image={capturedUrl} captured_image={rawImage} />
+				</div>
+			)}
         </>
 	)
 
