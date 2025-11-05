@@ -220,11 +220,7 @@ const Page = ({
 									onClick={() => handleChooseArtist(a)}
 								>
 									<div className="select">
-										{!imageLoaded[a.id] && (
-											<div className="image-loader-wrapper" >
-												<ImageLoader />
-											</div>
-											)}
+										
 										<LazyLoadImage 
 											src={(selectedArtists.includes(a) && a.background_thumbnail) ? a.background_thumbnail : a.thumbnail}
 											// placeholderSrc={'/images/user_placeholder.png'}
@@ -240,6 +236,11 @@ const Page = ({
 											alt=""
 											className="player-img selected"
 										/> */}
+										{!imageLoaded[a.id] && (
+											<div className="image-loader-wrapper">
+												<ImageLoader />
+											</div>
+										)}
 									</div>
 									<CheckPlayer />
 									<div className="head-div">

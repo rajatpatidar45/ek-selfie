@@ -241,11 +241,12 @@ a:hover {
 
     /* Categories */
     .category-img,
-    .image-loader{
+    .image-loader {
         border-radius: 50%;
         width: 160px;
         height: 160px;
         object-fit: cover;
+        margin-bottom: -10px;
     }
 
     .cate-div {
@@ -336,7 +337,7 @@ a:hover {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 15px;
-        padding: 0 25px;
+        padding: 5px 20px;
         overflow-x: hidden;
 
     }
@@ -604,8 +605,7 @@ a:hover {
         padding: 0 20px;
     }
 
-    .upload-category .category-img,
-    .image-loader {
+    .upload-category .category-img {
         width: 110px;
         height: 110px;
     }
@@ -715,6 +715,14 @@ a:hover {
     /* .bottom-actions{
         height: 100vh;
     } */
+      .players-section .image-loader {
+        width: 230px;
+        height: 230px;
+    }
+    .players-section .image-loader-wrapper{
+        align-items: unset;
+        margin-top: -5px;
+    }
 }
 
 /* ================================
@@ -722,13 +730,19 @@ a:hover {
    ================================ */
 @media only screen and (max-width: 380px) {
     .players-section {
-        padding: 0 1.5vw;
+        padding: 5px 1.5vw;
+    }
+    .players-section .image-loader {
+        width: 135px !important;
+        height: 135px !important;
+        margin-top: 5px !important;
     }
 
     .players-section .player-img {
         width: 35vw;
         height: 35vw;
     }
+
 }
 
 /* ================================
@@ -813,8 +827,7 @@ a:hover {
         height: 120px;
     }
 
-    .upload-category .category-img,
-    .image-loader {
+    .upload-category .category-img {
         width: 90px;
         height: 90px;
     }
@@ -946,13 +959,13 @@ a:hover {
     }
 
     .player-img {
-        width: 180px;
-        height: 180px;
+        width: 160px;
+        height: 160px;
     }
 
     .players-section {
         gap: 25px;
-        padding: 0 30px;
+        padding: 5px 25px;
     }
 
     .question {
@@ -1035,7 +1048,7 @@ a:hover {
 
     .players-section {
         gap: 30px;
-        padding: 0 40px;
+        padding: 5px 35px;
     }
 
     .question {
@@ -1512,9 +1525,6 @@ a:hover {
     .image-loader {
       position: relative;
       display: inline-block;
-      width: 160px;
-      height: 160px;
-      margin-bottom: 15px;
     }
 
     .image-loader .player-img-wrapper {
@@ -1575,14 +1585,31 @@ a:hover {
         width: 100px;
         height: 100px;
       }
+      .image-loader .player-img-wrapper {
+        border: unset;
+      }
+    }
+    @media (max-width: 560px) {
+    .player-img {
+        width: 160px;
+        height: 160px;
+    }
+    .players-section .image-loader {
+        width: 165px;
+        height: 165px;
+        margin-top: 3px;
+     }
     }
 
     @media (max-width: 480px) {
-      .image-loader .image-loader {
+    .image-loader .image-loader {
         width: 90px;
         height: 90px;
       }
+    
+   
     }
+
 
 @media (min-width: 980px) and (max-width: 1024px) {
   .portrait-video,
@@ -1591,8 +1618,7 @@ a:hover {
   {
     height: 1046px !important;
   }
-  .upload-category .category-img,
-  .image-loader {
+  .upload-category .category-img {
     width: 150px !important;
     height: 150px !important;
     }
@@ -1608,21 +1634,8 @@ a:hover {
   {
     height: 715px !important;
   }
-  .upload-category .category-img,
-  .image-loader {
-    width: 150px !important;
-    height: 150px !important;
-  }
-}
-@media (min-width: 768px) and (max-width: 980px) {
-  .portrait-video,
-  .portrait-video video,
-  .portrait-video .image
-  {
-    height: 715px !important;
-  }
-  .upload-category .category-img,
-  .image-loader {
+  .upload-category .category-img
+   {
     width: 150px !important;
     height: 150px !important;
   }
