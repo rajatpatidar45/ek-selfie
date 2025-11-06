@@ -336,7 +336,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 			  <CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={() => {
           setCapturedUrl("")
           setUploadResponse(null)
-        }} imageName={imageName} sendImage={sendImage} />
+        }} imageName='' sendImage={sendImage} />
       }
 		</section>
   )
