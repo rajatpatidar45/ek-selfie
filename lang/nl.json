@@ -41,7 +41,8 @@
     "artist_loading": "Artiest ophalen",
     "confirm" : "Bevestigen",
     "take_photo": "Foto nemen",
-    "not_available" : "Geen spelers beschikbaar"
+    "not_available" : "Geen spelers beschikbaar",
+    "no_combination": "De video met de geselecteerde spelerscombinatie is niet beschikbaar."
   },
   "choose_bg": {
     "loading" : "Achtergronden laden...",

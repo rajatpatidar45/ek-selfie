@@ -40,7 +40,8 @@
     "artist_loading": "Récupérer l'artiste",
     "confirm" : "Confirmer",
     "take_photo": "prendre une photo",
-    "not_available" : "Aucun joueur disponible"
+    "not_available" : "Aucun joueur disponible",
+    "no_combination": "La vidéo de la combinaison des joueurs sélectionnés n'est pas disponible."
   },
   "choose_bg": {
     "loading" : "Chargement des arrière-plans...",

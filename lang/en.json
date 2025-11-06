@@ -42,7 +42,8 @@
     "artist_loading": "Fetching artist",
     "confirm" : "Confirm",
     "take_photo": "Take photo",
-    "not_available" : "No players available"
+    "not_available" : "No players available",
+    "no_combination": "Selected players combination video is not available."
   },
   "choose_bg": {
     "loading" : "Loading backgrounds...",
