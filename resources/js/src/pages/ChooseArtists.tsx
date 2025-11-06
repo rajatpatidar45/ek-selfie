@@ -256,7 +256,7 @@ const Page = ({
 				)}
 				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia === null && selectedArtists.length > 0) && (
 					<div className="player-btn text-center">
-						<p>Selected players combination video is not available.</p>
+						<p>{t('choose_artist.no_combination')}</p>
 					</div>
 				)}
 
