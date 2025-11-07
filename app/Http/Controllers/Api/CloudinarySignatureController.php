@@ -5,16 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class CloudinarySignatureController extends Controller
 {
     public function generateSignature(Request $request): array
     {
         try {
-            $event_id = 4525;
+            $event_id = Str::uuid(); //we do not have event id so we generate a random one.
             $timestamp = time();
             $public_id = $timestamp . '_' . $event_id . '_' . rand(0, 1000);
-            $folder = env('VITE_GUESTCAM_CLIENT_NAME') . "/" . env('VITE_GUESTCAM_EVENT_NAME') . "/assets/camara_images";
+            $folder = env('VITE_GUESTCAM_CLIENT_NAME') . "/" . env('VITE_GUESTCAM_EVENT_NAME') . "/assets/camara_images/" . date('Y-m-d');
 
             $params_to_sign = [
                 'timestamp' => $timestamp,
