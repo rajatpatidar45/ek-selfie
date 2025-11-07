@@ -125,7 +125,8 @@ const BackgroundPage = ({
 
     const handleTakePhoto = () => {
         localStorage.setItem('ai_background', 'false');
-        console.log('inside hadleTakePhoto');
+        localStorage.setItem('standard_background', 'false');
+        // console.log('inside hadleTakePhoto');
         // ✅ Save selected background to localStorage here
         if (backgroundImage) {
             localStorage.setItem('backgroundImage', JSON.stringify(backgroundImage));
@@ -139,9 +140,10 @@ const BackgroundPage = ({
     }
 
     const handleTakePromptPhoto = () => {
-        console.log('inside handleTakePromptPhoto');
+        // console.log('inside handleTakePromptPhoto');
 
         localStorage.setItem('ai_background', 'true');
+        localStorage.setItem('standard_background', 'false');
         localStorage.setItem('prompt', JSON.stringify(promptValue));
         // ✅ Save selected background to localStorage here
         // if (backgroundImage) {
@@ -154,6 +156,16 @@ const BackgroundPage = ({
             navigate(PageRoutes.Liveview);
         }
     }
+
+    const handleTakeStandardPhoto = () => {
+        localStorage.setItem('standard_background', 'true');
+        localStorage.setItem('ai_background', 'false');
+        if (selectedCameraType === CameraTypes.SELFIE) {
+            navigate(PageRoutes.SelfieCamera);
+        } else {
+            navigate(PageRoutes.Liveview);
+        }
+    };
 
     useEffect(() => {
         setTimeout(() => {
@@ -192,7 +204,35 @@ const BackgroundPage = ({
     return (
         <div>
             {backgrounds.length === 0 ? (
+                <>
                 <div className="text-center">data is not available</div>
+                <div className="text-center players-div">
+                    <LazyLoadImage
+                        src="/images/no-background.png"
+                        alt="standard background"
+                        className="player-img"
+                        effect="blur"
+                        onClick={() => handleTakeStandardPhoto()}
+                    />
+                    <CheckPlayer />
+                    <div className="head-div text-center">
+                        <p className="player-head">no background</p> {/* show name too */}
+                    </div>
+                </div>
+                    <div className="text-center players-div">
+                    <LazyLoadImage
+                        src="/images/generate-background.png"
+                        alt="generate background"
+                        className="player-img"
+                        effect="blur"
+                        onClick={() => setShowPrompt(true)}
+                    />
+                    <CheckPlayer />
+                    <div className="head-div text-center">
+                        <p className="player-head">generate background</p> {/* show name too */}
+                    </div>
+                </div>
+                </>
             ) : (
                 <section
                     className="proximus-form-section artist-screen"
@@ -206,6 +246,32 @@ const BackgroundPage = ({
                         </div>
                         <div className="players-section-wrapper">
                             <div className="players-section">
+                                <div className="text-center players-div">
+                                    <LazyLoadImage
+                                        src="/images/no-background.png"
+                                        alt="no background"
+                                        className="player-img"
+                                        effect="blur"
+                                        onClick={() => handleTakeStandardPhoto()}
+                                    />
+                                    <CheckPlayer />
+                                    <div className="head-div text-center">
+                                        <p className="player-head">no background</p> {/* show name too */}
+                                    </div>
+                                </div>
+                                 <div className="text-center players-div">
+                                    <LazyLoadImage
+                                        src="/images/generate-background.png"
+                                        alt="generate background"
+                                        className="player-img"
+                                        effect="blur"
+                                        onClick={() => setShowPrompt(true)}
+                                    />
+                                    <CheckPlayer />
+                                    <div className="head-div text-center">
+                                        <p className="player-head">generate background</p> {/* show name too */}
+                                    </div>
+                                </div>
                                 {backgrounds.map((bg) => (
                                     <div
                                         className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`}
@@ -238,19 +304,6 @@ const BackgroundPage = ({
                                         </div>
                                     </div>
                                 ))}
-                                 <div className="text-center players-div">
-                                    <LazyLoadImage
-                                        src="/images/generate-background.png"
-                                        alt="generate background"
-                                        className="player-img"
-                                        effect="blur"
-                                        onClick={() => setShowPrompt(true)}
-                                    />
-                                    <CheckPlayer />
-                                    <div className="head-div text-center">
-                                        <p className="player-head">generate background</p> {/* show name too */}
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
