@@ -217,11 +217,11 @@ const LiveViewLandscape = () => {
 				const uploaded = await uploadImageToCloudinary(rawImage);
 				if (!uploaded || !isMounted) return;
 		
-				console.log("Cloudinary upload success:", uploaded);
+				// console.log("Cloudinary upload success:", uploaded);
 		
 				//  Extract main image public ID
 				const mainImageUrl = uploaded.secure_url;
-				console.log("Main Image URL:", mainImageUrl);
+				// console.log("Main Image URL:", mainImageUrl);
 				setMainImageUrl(mainImageUrl);
 				const mainImagePublicId = mainImageUrl
 					.split("/upload/")[1]
@@ -230,19 +230,21 @@ const LiveViewLandscape = () => {
 				const lastPart = mainImagePublicId.split('/').pop();
 				setImageName(lastPart || "");
 				const safeMainImage = mainImagePublicId.replaceAll("/", ":");
-				
+				const standard_background = localStorage.getItem('standard_background') === 'true' ? true : false;
 				const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
 				let backgroundPublicId = "";
-				if(!ai_background) {
-					//  Get background public ID from local storage
-					const storedBackground = localStorage.getItem("backgroundImage");
-					console.log("Stored background image:", storedBackground);
-					if (!storedBackground) return console.log("No background image found");
-			
-					const backgroundImage = JSON.parse(storedBackground);
-					backgroundPublicId = backgroundImage.background_image_public_id;
-					console.log("Background public ID:", backgroundPublicId);
-					if (!backgroundPublicId) return;
+				if(!standard_background) {
+					if(!ai_background) {
+						//  Get background public ID from local storage
+						const storedBackground = localStorage.getItem("backgroundImage");
+						// console.log("Stored background image:", storedBackground);
+						if (!storedBackground) return console.log("No background image found");
+				
+						const backgroundImage = JSON.parse(storedBackground);
+						backgroundPublicId = backgroundImage.background_image_public_id;
+						// console.log("Background public ID:", backgroundPublicId);
+						if (!backgroundPublicId) return;
+					}
 				}
 		
 				// //  Generate final merged image URL
@@ -257,33 +259,36 @@ const LiveViewLandscape = () => {
 				img.onload = () => {
 					const mainWidth = img.width;
 					const mainHeight = img.height;
-					console.log("Main Image Dimensions:", mainWidth, mainHeight);
-
-					// const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
-					const prompt = localStorage.getItem('prompt') ?? "modern_office_background_with_warm_light";
-					const encodedPrompt = encodeURIComponent(prompt.trim().replace(/^"|"$/g, ''));
-					console.log(encodedPrompt);
+					// console.log("Main Image Dimensions:", mainWidth, mainHeight);
 					let finalUrl = ''; // declare once, use later
-					if (ai_background) {
-						console.log("AI Background is enabled");
-						const promptText = encodedPrompt;
-						const cloudinaryBase = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload`;
-						const mainImagePath = mainImageUrl.split("/upload/")[1];
-						finalUrl = `${cloudinaryBase}/e_gen_background_replace:prompt_${promptText}/${mainImagePath}`;
-						console.log("Generated AI Background URL:", finalUrl);
+					if(!standard_background) {
+					// const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
+						const prompt = localStorage.getItem('prompt') ?? "modern_office_background_with_warm_light";
+						const encodedPrompt = encodeURIComponent(prompt.trim().replace(/^"|"$/g, ''));
+						// console.log(encodedPrompt);
+						// let finalUrl = ''; // declare once, use later
+						if (ai_background) {
+							// console.log("AI Background is enabled");
+							const promptText = encodedPrompt;
+							const cloudinaryBase = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload`;
+							const mainImagePath = mainImageUrl.split("/upload/")[1];
+							finalUrl = `${cloudinaryBase}/e_gen_background_replace:prompt_${promptText}/${mainImagePath}`;
+							// console.log("Generated AI Background URL:", finalUrl);
+						} else {
+							finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
+						}
 					} else {
-					    finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
+						finalUrl = mainImageUrl;
 					}
-
 					// const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
-					console.log("Final merged image URL:", finalUrl);
+					// console.log("Final merged image URL:", finalUrl);
 
 					if (isMounted) {
 						const finalImage = new Image();
 						finalImage.src = finalUrl;
 
 						const toBlobUrl = async (url) => {
-						console.log("Fetching image as blob from URL:", url);
+						// console.log("Fetching image as blob from URL:", url);
 						const response = await fetch(url, { mode: 'cors' });
 						const blob = await response.blob();
 						return window.URL.createObjectURL(blob);
@@ -307,15 +312,15 @@ const LiveViewLandscape = () => {
 
 								// ✅ convert Cloudinary URL into blob URL
 								const cloudBlobUrl = await toBlobUrl(finalImage.src);
-								console.log("Cloud Blob URL:", cloudBlobUrl);
-								console.log("Selected Image URL:", selectedUrl);
+								// console.log("Cloud Blob URL:", cloudBlobUrl);
+								// console.log("Selected Image URL:", selectedUrl);
 
 								const processedImage = await mergeImages([cloudBlobUrl, selectedUrl])
-								console.log("Processed Image Blob, which is insid ecapureUrl: ", processedImage);
+								// console.log("Processed Image Blob, which is insid ecapureUrl: ", processedImage);
 
 								// convert merged base64 to blob
 								const blob = Utils.convertBase64ToBlob(processedImage);
-								console.log("Final Blob to send:", blob);
+								// console.log("Final Blob to send:", blob);
 
 								setCapturedUrl(processedImage);
 								setSendImage(blob);
