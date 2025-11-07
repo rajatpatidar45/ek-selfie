@@ -205,8 +205,7 @@ const Page = ({
 						<div className="players-section">
 
 							{artistState?.artists?.map((a, i) => (
-								// <div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? 'disabled' : ''}`}
-								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(typeof a?.id === 'number' ? a.id : -1)  ? 'disabled' : ''}`}
+								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? 'disabled' : ''}`}
 									key={`artist_${i}`}
 									onClick={() => handleChooseArtist(a)}
 								>
@@ -217,8 +216,7 @@ const Page = ({
 											// placeholderSrc={'/images/user_placeholder.png'}
 											className="player-img selected"
 											effect="blur"
-											// afterLoad={() => setImageLoaded(prev => ({ ...prev, [a.id]: true }))}
-											afterLoad={() => setImageLoaded(prev => ({ ...prev, [typeof a.id === 'number' ? a.id : -1]: true }))}
+											afterLoad={() => setImageLoaded(prev => ({ ...prev, [a.id]: true }))}
 										/>
 
 										{/* <img

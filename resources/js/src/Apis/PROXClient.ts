@@ -85,39 +85,19 @@ export class AppSettingApi {
     })
   }
 }
-// export class ArtistApi {
-//   static getArtist(query: string): Promise<ResponseWrapper<Array<Artist>>> {
-//     return PROXClient.client()
-//       .get<ResponseWrapper<Array<Artist>>>('/artists?'+query)
-//       .then((r) => Promise.resolve(r.data))
-//   }
-// }
-const proxClientInstance = PROXClient.client();
 export class ArtistApi {
   static getArtist(query: string): Promise<ResponseWrapper<Array<Artist>>> {
-    return proxClientInstance
-      .get<ResponseWrapper<Array<Artist>>>('/artists?' + query)
-      .then((r) => r.data);
+    return PROXClient.client()
+      .get<ResponseWrapper<Array<Artist>>>('/artists?'+query)
+      .then((r) => Promise.resolve(r.data))
   }
 }
 
-// export class MediaApi {
-//   static getMedias(query: string): Promise<ResponseWrapper<Array<Combination>>> {
-//     return PROXClient.client()
-//       .get<ResponseWrapper<Array<Combination>>>('/medias?'+query)
-//       .then((r) => Promise.resolve(r.data))
-//   }
-// }
-
 export class MediaApi {
-  static async getMedias(query: string) {
-    const response = await axios.get(BASE_URL + 'medias?' + query, {
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      }
-    });
-    return response.data;
+  static getMedias(query: string): Promise<ResponseWrapper<Array<Combination>>> {
+    return PROXClient.client()
+      .get<ResponseWrapper<Array<Combination>>>('/medias?'+query)
+      .then((r) => Promise.resolve(r.data))
   }
 }
 
