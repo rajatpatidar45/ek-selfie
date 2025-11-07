@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use App\Services\CloudinaryService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class BackgroundController extends Controller
 {
@@ -55,10 +56,11 @@ class BackgroundController extends Controller
                     $fileType = 'image';
                 }
                 Log::info('event_id: ' . $request->event_id);
+                $event_id = Str::uuid(); //we do not have event id so we generate a random one.
                 // $cloudinaryUrl = env('VITE_CLOUDINARY_BASE_URL') . '/' . $fileType . '/upload';
                 // Log::info('cloudinary api url : ' . $cloudinaryUrl);
 
-                $public_id = date('Ymd-His') . '_' . $request->event_id . '_' . rand(0, 1000);
+                $public_id = date('Ymd-His') . '_' . $event_id . '_' . rand(0, 1000);
                 $folder = env('GUESTCAM_CLIENT_NAME') . "/" . env('GUESTCAM_EVENT_NAME') . "/assets/background_images";
                 Log::info('folder: ' . $folder . ' public_id: ' . $public_id);
                 // $upload_preset = env('VITE_CLOUDINARY_CLOUD_PRESET');
