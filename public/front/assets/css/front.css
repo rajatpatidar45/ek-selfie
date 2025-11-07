@@ -639,8 +639,8 @@ body {
 
 .captured-img-wrapper .captured-img{
     transform: rotate(352deg);
-    width: 50%;
-    height: 90%;
+    width: 70%;
+    height: 75vh;
     position: absolute;
     border: 2px solid white;
     animation: zoom-in-zoom-out 0.5s ease-in-out;
@@ -890,14 +890,15 @@ body {
 @media only screen and (max-width:480px) {
     
 .captured-img-wrapper .captured-img{
-    width: 65%;
+    width: 80%;
+    height: 80%;
 }
 
 }
 @media only screen and (max-width:380px) {
     
 .captured-img-wrapper .captured-img{
-    width: 60%;
+    width: 67%;
 }
 
 }
