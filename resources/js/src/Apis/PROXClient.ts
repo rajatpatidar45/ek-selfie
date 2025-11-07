@@ -10,6 +10,7 @@ import type { PageTranslations } from '../models/Translations'
 import { Team } from '../models/Team'
 import { Field } from '../interface/FieldServiceInterface'
 import { Filter } from '../interface/FilterServiceInterface'
+import { BASE_URL } from './ApiConstants'
 
 // axios.defaults.withCredentials = true;
 
@@ -84,19 +85,39 @@ export class AppSettingApi {
     })
   }
 }
+// export class ArtistApi {
+//   static getArtist(query: string): Promise<ResponseWrapper<Array<Artist>>> {
+//     return PROXClient.client()
+//       .get<ResponseWrapper<Array<Artist>>>('/artists?'+query)
+//       .then((r) => Promise.resolve(r.data))
+//   }
+// }
+const proxClientInstance = PROXClient.client();
 export class ArtistApi {
   static getArtist(query: string): Promise<ResponseWrapper<Array<Artist>>> {
-    return PROXClient.client()
-      .get<ResponseWrapper<Array<Artist>>>('/artists?'+query)
-      .then((r) => Promise.resolve(r.data))
+    return proxClientInstance
+      .get<ResponseWrapper<Array<Artist>>>('/artists?' + query)
+      .then((r) => r.data);
   }
 }
 
+// export class MediaApi {
+//   static getMedias(query: string): Promise<ResponseWrapper<Array<Combination>>> {
+//     return PROXClient.client()
+//       .get<ResponseWrapper<Array<Combination>>>('/medias?'+query)
+//       .then((r) => Promise.resolve(r.data))
+//   }
+// }
+
 export class MediaApi {
-  static getMedias(query: string): Promise<ResponseWrapper<Array<Combination>>> {
-    return PROXClient.client()
-      .get<ResponseWrapper<Array<Combination>>>('/medias?'+query)
-      .then((r) => Promise.resolve(r.data))
+  static async getMedias(query: string) {
+    const response = await axios.get(BASE_URL + 'medias?' + query, {
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      }
+    });
+    return response.data;
   }
 }
 
@@ -172,4 +193,10 @@ export class QrApi {
   static generateQr(id: string): Promise<AxiosResponse<any>> {
     return PROXClient.client().get(`/generate-qr/${id}`);
   }   
+}
+
+export class CheckAndRegisterApi {
+  static checkAndRegister(payload: { email: string, locale: string }): Promise<AxiosResponse<any>> {
+    return PROXClient.client().post('/check-and-register', payload)
+  }
 }
