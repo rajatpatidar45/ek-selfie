@@ -13,5 +13,6 @@ class PlayerMediaCount extends Model
         'player_id',
         'media_id',
         'count',
+        'type',
     ];
 }
