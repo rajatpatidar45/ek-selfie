@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Models\Media;
 use App\Models\PlayerStat;
 use Illuminate\Http\Request;
+use App\Models\PlayerMediaCount;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+
 
 class StatController extends Controller
 {
@@ -208,19 +211,27 @@ class StatController extends Controller
 
     public function store(Request $request)
     {
-        try {
-            $request = $request->validate([
-                'type' => 'required|string|in:camera,filter',
-                'camera_type' => 'nullable|string',
-                'hand_type' => 'nullable|string',
-                'team_id' => 'nullable|integer',
-                'team_name' => 'nullable|string',
-                'media_id' => 'nullable|integer',
-                'background_id' => 'nullable|integer',
-            ]);
+        $validator = Validator::make($request->all(), [
+            'type' => 'required|string|in:camera,filter',
+            'camera_type' => 'nullable|string',
+            'hand_type' => 'nullable|string',
+            'team_id' => 'nullable|integer',
+            'team_name' => 'nullable|string',
+            'media_id' => 'nullable|integer',
+            'background_id' => 'nullable|integer',
+        ]);
 
-            if (isset($request['media_id']) && $request['media_id']) {
-                $media = Media::with('players')->where('id', $request['media_id'])->first();
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation error',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        try {
+            if (isset($request->media_id) && $request->media_id) {
+                $media = Media::with('players')->where('id', $request->media_id)->first();
                 $players = $media ? $media->players->map(function ($player) {
                     return [
                         'id' => $player->id,
@@ -230,13 +241,13 @@ class StatController extends Controller
 
                 foreach ($players as $player) {
                     $data = [
-                        'type' => $request['type'],
-                        'camera_type' => $request['camera_type'] ?? null,
-                        'hand_type' => $request['hand_type'] ?? null,
-                        'team_id' => $request['team_id'] ?? null,
-                        'team_name' => $request['team_name'] ?? null,
-                        'media_id' => $request['media_id'] ?? null,
-                        'background_id' => $request['background_id'] ?? null,
+                        'type' => $request->type,
+                        'camera_type' => $request->camera_type ?? null,
+                        'hand_type' => $request->hand_type ?? null,
+                        'team_id' => $request->team_id ?? null,
+                        'team_name' => $request->team_name ?? null,
+                        'media_id' => $request->media_id ?? null,
+                        'background_id' => $request->background_id ?? null,
                         'player_id' => $player['id'],
                         'player_name' => $player['name'],
                     ];
@@ -245,15 +256,15 @@ class StatController extends Controller
                 }
             } else {
                 $data = [
-                    'type' => $request['type'],
-                    'camera_type' => $request['camera_type'] ?? null,
-                    'hand_type' => $request['hand_type'] ?? null,
-                    'team_id' => $request['team_id'] ?? null,
-                    'team_name' => $request['team_name'] ?? null,
-                    'media_id' => $request['media_id'] ?? null,
-                    'background_id' => $request['background_id'] ?? null,
-                    'player_id' => $request['player_id'] ?? null,
-                    'player_name' => $request['player_name'] ?? null,
+                    'type' => $request->type,
+                    'camera_type' => $request->camera_type ?? null,
+                    'hand_type' => $request->hand_type ?? null,
+                    'team_id' => $request->team_id ?? null,
+                    'team_name' => $request->team_name ?? null,
+                    'media_id' => $request->media_id ?? null,
+                    'background_id' => $request->background_id ?? null,
+                    'player_id' => $request->player_id ?? null,
+                    'player_name' => $request->player_name ?? null,
                 ];
                 PlayerStat::create($data);
             }
@@ -262,6 +273,98 @@ class StatController extends Controller
         } catch (\Exception $e) {
             Log::error('Error recording stat: ' . $e->getMessage());
             return response()->json(['message' => 'Error recording stat', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function storePlayerMediaCount(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'player_id' => 'required|integer',
+            'media_id' => 'required|integer',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation error',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        try {
+
+            $player_id = $request->player_id;
+            $media_id = $request->media_id;
+
+            $record = PlayerMediaCount::where('player_id', $player_id)
+                ->where('media_id', $media_id)
+                ->first();
+
+            if ($record) {
+                $record->increment('count');
+                $message = 'Count incremented successfully.';
+            } else {
+                PlayerMediaCount::create([
+                    'player_id' => $player_id,
+                    'media_id' => $media_id,
+                    'count' => 1,
+                ]);
+                $message = 'New record created successfully.';
+            }
+
+            return response()->json([
+                'status' => true,
+                'message' => $message,
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('PlayerMediaCountController@store error: ' . $e->getMessage());
+            return response()->json([
+                'status' => false,
+                'message' => 'Something went wrong while saving player media count. ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function getPlayerMediaCount($player_id, $media_id)
+    {
+        try {
+            $record = PlayerMediaCount::where('player_id', $player_id)
+                ->where('media_id', $media_id)
+                ->first();
+
+            if (!$record) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Record not found.',
+                ], 404);
+            }
+
+            $media = Media::with('players')->where('id', $media_id)->first();
+            $players = [];
+            if ($media) {
+                $players = $media ? $media->players->map(function ($player) {
+                    return [
+                        'id' => $player->id,
+                        'name' => $player->name
+                    ];
+                })->toArray() : [];
+            }
+
+            return response()->json([
+                'status' => true,
+                'data' => [
+                    'player_id' => $record->player_id,
+                    'media_id' => $record->media_id,
+                    'count' => $record->count,
+                    'players' => $players ?? [],
+                ],
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('PlayerMediaCountController@getPlayerMediaCount error: ' . $e->getMessage());
+            return response()->json([
+                'status' => false,
+                'message' => 'Something went wrong while fetching player media count. ' . $e->getMessage(),
+            ], 500);
         }
     }
 }
