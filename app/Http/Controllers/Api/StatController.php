@@ -271,7 +271,7 @@ class StatController extends Controller
                     $camera_selfie_type = $request->camera_type === 'selfie' ? $request->hand_type : $request->camera_type;
                     if ($stats) {
                         $record = PlayerMediaCount::where('player_id', $player['id'])
-                            ->where('media_id', $request->media_id)->where('type', $type)
+                            ->where('media_id', $request->media_id)->where('type', $camera_selfie_type)
                             ->first();
 
                         if ($record) {
@@ -305,7 +305,7 @@ class StatController extends Controller
                 $camera_selfie_type = $request->camera_type === 'selfie' ? $request->hand_type : $request->camera_type;
                 if ($stats) {
                         $record = PlayerMediaCount::where('player_id', $request->player_id)
-                            ->where('media_id', $request->media_id)->where('type', $type)
+                            ->where('media_id', $request->media_id)->where('type', $camera_selfie_type)
                             ->first();
 
                         if ($record) {
