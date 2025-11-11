@@ -117,13 +117,21 @@ class AdminsController extends Controller
                 }
 
                 // for portrait or other camera types (no hand grouping)
-                $players = $group->mapWithKeys(function ($item) {
+                // $players = $group->mapWithKeys(function ($item) {
+                //     return [
+                //         $item->player_name => [
+                //             'player_id' => $item->player_id ?? null,
+                //             'count' => (int) $item->player_count,
+                //             'media_types' => (int) $item->media_types,
+                //         ]
+                //     ];
+                // });
+                
+                $players = $group->groupBy('player_name')->map(function ($items) {
                     return [
-                        $item->player_name => [
-                            'player_id' => $item->player_id ?? null,
-                            'count' => (int) $item->player_count,
-                            'media_types' => (int) $item->media_types,
-                        ]
+                        'player_id' => $items->first()->player_id ?? null,
+                        'count' => (int) $items->sum('player_count'),
+                        'media_types' => (int) $items->sum('media_types'),
                     ];
                 });
 
