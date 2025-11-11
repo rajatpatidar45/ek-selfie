@@ -211,6 +211,7 @@ class StatController extends Controller
 
     public function store(Request $request)
     {
+        Log::info('StatController@store called with payload: ' . json_encode($request->all()));
         $validator = Validator::make($request->all(), [
             'type' => 'required|string|in:camera,filter',
             'camera_type' => 'nullable|string',
@@ -325,45 +326,52 @@ class StatController extends Controller
         }
     }
 
-    public function getPlayerMediaCount($player_id, $media_id)
+    public function getPlayerMediaCount($player_id)
     {
         try {
             $record = PlayerMediaCount::where('player_id', $player_id)
-                ->where('media_id', $media_id)
-                ->first();
+                ->get(['media_id', 'count']);
 
-            if (!$record) {
+            if ($record->isEmpty()) {
                 return response()->json([
                     'status' => false,
                     'message' => 'Record not found.',
+                    'data' => null
                 ], 404);
             }
 
-            $media = Media::with('players')->where('id', $media_id)->first();
-            $players = [];
-            if ($media) {
-                $players = $media ? $media->players->map(function ($player) {
-                    return [
-                        'id' => $player->id,
-                        'name' => $player->name
-                    ];
-                })->toArray() : [];
+            $mediaIds = $record->pluck('media_id')->toArray();
+
+            $media = Media::with('players')->whereIn('id', $mediaIds)->get();
+
+            $data = [];
+            foreach ($media as $mediaItem) {
+                $mediaCount = $record->where('media_id', $mediaItem->id)->first();
+                $count = $mediaCount ? $mediaCount->count : 0;
+
+                $playerNames = $mediaItem->players->pluck('name')->toArray();
+                $players = implode(', ', $playerNames);
+
+                $data[] = [
+                    'media_name' => $mediaItem->name,
+                    'count' => $count,
+                    'players' => $players,
+                ];
             }
 
             return response()->json([
                 'status' => true,
                 'data' => [
-                    'player_id' => $record->player_id,
-                    'media_id' => $record->media_id,
-                    'count' => $record->count,
-                    'players' => $players ?? [],
+                    'media' => $data,
                 ],
             ], 200);
         } catch (\Exception $e) {
-            Log::error('PlayerMediaCountController@getPlayerMediaCount error: ' . $e->getMessage());
+            Log::error('Error fetching player media count: ' . $e->getMessage());
+
             return response()->json([
                 'status' => false,
-                'message' => 'Something went wrong while fetching player media count. ' . $e->getMessage(),
+                'message' => 'Something went wrong.',
+                'error' => $e->getMessage()
             ], 500);
         }
     }
