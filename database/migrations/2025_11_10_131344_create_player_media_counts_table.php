@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('player_id');
             $table->unsignedBigInteger('media_id');
+            $table->string('type');
             $table->integer('count')->default(0);
             $table->timestamps();
         });
