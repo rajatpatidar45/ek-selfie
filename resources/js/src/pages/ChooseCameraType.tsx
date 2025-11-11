@@ -9,6 +9,7 @@ import { useWindowSize } from '../hooks/useWidnowSize'
 import PortraitIcon from '../components/icons/PortraitIcon'
 import SelfieIcon from '../components/icons/SelfieIcon'
 import TagManager from 'react-gtm-module';
+import { IS_KIOSK_MODE } from '../helpers/constants'
 
 const ChooseCameraType = () => {
 
@@ -19,7 +20,7 @@ const ChooseCameraType = () => {
 
     const [maxListheight, setMaxListHeight] = useState('68vh')
 
-    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    const isKioskMode = IS_KIOSK_MODE;
     // const isKioskMode = true;
 
     useEffect(() => {

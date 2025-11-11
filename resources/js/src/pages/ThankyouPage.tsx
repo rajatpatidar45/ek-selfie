@@ -15,6 +15,7 @@ import { toast } from 'react-toastify';
 import { Spinner } from '../components/common/Spinner';
 import { useCloudinary } from "../context/CloudinaryContext";
 import { QrApi } from '../Apis/PROXClient';
+import { IS_KIOSK_MODE } from '../helpers/constants';
 
 export const ThankYouPage = () => {
     const navigate = useNavigate();
@@ -36,7 +37,7 @@ export const ThankYouPage = () => {
     const [showButton, setShowButton] = useState(true);
     const [showQrCode, setShowQrCode] = useState(false);
     // const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
-    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    const isKioskMode = IS_KIOSK_MODE;
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
 
 

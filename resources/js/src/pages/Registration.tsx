@@ -9,6 +9,7 @@ import Fields from '../components/field/Fields'
 import { Locals } from '../helpers/Storage'
 import { withFields } from '../HOC/withFields'
 import { Loader } from '../components/common/Loader'
+import { IS_KIOSK_MODE } from '../helpers/constants'
 
 const Registration = ({
     fieldState,
@@ -33,7 +34,7 @@ const Registration = ({
             navigate(PageRoutes.CameraType, { replace });
         }
     }
-    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    const isKioskMode = IS_KIOSK_MODE;
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
 
     useEffect(() => {

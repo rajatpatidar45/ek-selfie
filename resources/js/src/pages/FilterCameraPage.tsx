@@ -27,6 +27,7 @@ import { toast } from 'react-toastify'
 import { Locals } from '../helpers/Storage'
 import { Spinner } from '../components/common/Spinner';
 import RecordIcon from "../components/common/RecordIcon";
+import { IS_KIOSK_MODE } from '../helpers/constants';
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -86,7 +87,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
 
   const localStorageSelectedFilter = localStorage.getItem('selectedFilter');
   const [selectedFilter, setSelectedFilter] = useState<Filter>(localStorageSelectedFilter ? JSON.parse(localStorageSelectedFilter) : null)
-  const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+  const isKioskMode = IS_KIOSK_MODE;
   // console.log("Is kiosk mode?", isKioskMode);
 
   const appSettingsState = useAppSettings()

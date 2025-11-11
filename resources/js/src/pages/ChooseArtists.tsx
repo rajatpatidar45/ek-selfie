@@ -16,6 +16,7 @@ import { useWindowSize } from '../hooks/useWidnowSize'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import TagManager from 'react-gtm-module';
 import ImageLoader from '../components/common/ImageLoader'
+import { IS_KIOSK_MODE } from '../helpers/constants'
 
 const Page = ({
 	artistState,
@@ -44,7 +45,7 @@ const Page = ({
 
 	const teamName = localStorage.getItem(Locals.TEAM_NAME);
 	const [selectedTeamName, setTeamname] = useState(teamName ? teamName.replace(" ", "_").toLowerCase() : 'red_devils');
-	const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+	const isKioskMode = IS_KIOSK_MODE;
 	const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
 
 	useEffect(() => {
