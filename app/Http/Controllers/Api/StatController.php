@@ -123,13 +123,14 @@ class StatController extends Controller
                 ->select(
                     'camera_type',
                     'hand_type',
+                    'player_id',
                     'player_name',
                     DB::raw('COUNT(*) as player_count'),
                     DB::raw('COUNT(DISTINCT media_id) as media_types')
                 )
                 ->where('type', 'camera')
                 ->whereNotNull('camera_type')
-                ->groupBy('camera_type', 'hand_type', 'player_name')
+                ->groupBy('camera_type', 'hand_type', 'player_name', 'player_id')
                 ->get();
 
             $cameraStats = $rawCameraStats->groupBy('camera_type')->map(function ($group, $cameraType) {
@@ -140,6 +141,7 @@ class StatController extends Controller
                         $players = $handGroup->mapWithKeys(function ($item) {
                             return [
                                 $item->player_name => [
+                                    'player_id' => $item->player_id ?? null,
                                     'count' => (int) $item->player_count,
                                     'media_types' => (int) $item->media_types,
                                 ]
@@ -166,6 +168,7 @@ class StatController extends Controller
                 $players = $group->mapWithKeys(function ($item) {
                     return [
                         $item->player_name => [
+                            'player_id' => $item->player_id ?? null,
                             'count' => (int) $item->player_count,
                             'media_types' => (int) $item->media_types,
                         ]
