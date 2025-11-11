@@ -243,7 +243,7 @@ class StatController extends Controller
         }
 
         try {
-            if (isset($request->media_id) && $request->media_id) {
+            if (isset($request->media_id) && $request->media_id && $type == 'camera') {
                 $media = Media::with('players')->where('id', $request->media_id)->first();
                 $players = $media ? $media->players->map(function ($player) {
                     return [
@@ -266,9 +266,28 @@ class StatController extends Controller
                         'filter' => $request->filter_name ?? null,
                     ];
 
-                    PlayerStat::create($data);
+                    $stats = PlayerStat::create($data);
+
+                    $camera_selfie_type = $request->camera_type === 'selfie' ? $request->hand_type : $request->camera_type;
+                    if ($stats) {
+                        $record = PlayerMediaCount::where('player_id', $player['id'])
+                            ->where('media_id', $request->media_id)->where('type', $type)
+                            ->first();
+
+                        if ($record) {
+                            $record->increment('count');
+                        } else {
+                            PlayerMediaCount::create([
+                                'player_id' => $player['id'],
+                                'media_id' => $request->media_id,
+                                'count' => 1,
+                                'type' => $camera_selfie_type, // use hand_type for selfie, else camera_type, its different from above type both are different used fro difference purposes
+                            ]);
+                        }
+                    }
                 }
             } else {
+                //this section is for filter
                 $data = [
                     'type' => $type,
                     'camera_type' => $request->camera_type ?? null,
@@ -281,7 +300,25 @@ class StatController extends Controller
                     'player_name' => $request->player_name ?? null,
                     'filter' => $request->filter_name ?? null,
                 ];
-                PlayerStat::create($data);
+                $stats = PlayerStat::create($data);
+
+                $camera_selfie_type = $request->camera_type === 'selfie' ? $request->hand_type : $request->camera_type;
+                if ($stats) {
+                        $record = PlayerMediaCount::where('player_id', $request->player_id)
+                            ->where('media_id', $request->media_id)->where('type', $type)
+                            ->first();
+
+                        if ($record) {
+                            $record->increment('count');
+                        } else {
+                            PlayerMediaCount::create([
+                                'player_id' => $request->player_id,
+                                'media_id' => $request->media_id,
+                                'count' => 1,
+                                'type' => $camera_selfie_type, // use hand_type for selfie, else camera_type, its different from above type both are different used fro difference purposes
+                            ]);
+                        }
+                    }
             }
 
             return response()->json(['message' => 'Stat recorded successfully'], 201);
