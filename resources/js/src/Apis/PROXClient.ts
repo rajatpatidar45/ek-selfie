@@ -180,3 +180,9 @@ export class CheckAndRegisterApi {
     return PROXClient.client().post('/check-and-register', payload)
   }
 }
+
+export class StatsApi {
+  static sendStats(payload: any): Promise<AxiosResponse<any>> {
+    return PROXClient.client().post('/stats/store', payload)
+  }
+}

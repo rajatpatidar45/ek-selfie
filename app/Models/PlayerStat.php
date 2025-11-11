@@ -18,5 +18,6 @@ class PlayerStat extends Model
         'team_name',
         'media_id',
         'background_id',
+        'filter',
     ];
 }

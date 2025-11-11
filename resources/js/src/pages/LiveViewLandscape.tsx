@@ -208,6 +208,7 @@ const LiveViewLandscape = () => {
 
 		useEffect(() => {
 			let isMounted = true;
+			localStorage.setItem('filter_mode', 'false');
 		
 			if (!rawImage) return;
 		
@@ -474,6 +475,7 @@ const LiveViewLandscape = () => {
 	}
 
 	const handleRefresh = () => {
+		localStorage.setItem('filter_mode', 'false');
 		setRawImage(null);
 		setShowLoader(false);
 		setCapturedUrl("");
