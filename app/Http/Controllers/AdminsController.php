@@ -137,13 +137,13 @@ class AdminsController extends Controller
                     ];
                 });
 
-                $players = $group->groupBy('player_name')->map(function ($items) {
-                    return [
-                        'player_id' => $items->first()->player_id ?? null,
-                        'count' => (int) $items->sum('player_count'),
-                        'media_types' => (int) $items->sum('media_types'),
-                    ];
-                });
+                // $players = $group->groupBy('player_name')->map(function ($items) {
+                //     return [
+                //         'player_id' => $items->first()->player_id ?? null,
+                //         'count' => (int) $items->sum('player_count'),
+                //         'media_types' => (int) $items->sum('media_types'),
+                //     ];
+                // });
 
                 return [
                     'total_count' => (int) $group->sum('player_count'),
