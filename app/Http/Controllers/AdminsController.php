@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Media;
+use App\Models\PlayerMediaCount;
 use App\Models\User;
 use App\Utils\Constants;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\Facades\DataTables;
 
 class AdminsController extends Controller
@@ -63,5 +67,128 @@ class AdminsController extends Controller
         }
 
         return redirect()->back()->with('success','Admin saved successfully!'); 
+    }
+
+    public function Analytics(Request $request)
+    {
+           $rawCameraStats = DB::table('player_stats')
+                ->select(
+                    'camera_type',
+                    'hand_type',
+                    'player_name',
+                    'player_id',
+                    DB::raw('COUNT(*) as player_count'),
+                    DB::raw('COUNT(DISTINCT media_id) as media_types')
+                )
+                ->where('type', 'camera')
+                ->whereNotNull('camera_type')
+                ->groupBy('camera_type', 'hand_type', 'player_name', 'player_id') 
+                ->get();
+
+            $cameraStats = $rawCameraStats->groupBy('camera_type')->map(function ($group, $cameraType) {
+                if ($cameraType === 'selfie') {
+                    // group by hand_type for selfie
+                    $handGroups = $group->groupBy('hand_type')->map(function ($handGroup) {
+                        // each player => { count, media_types }
+                        $players = $handGroup->mapWithKeys(function ($item) {
+                            return [
+                                $item->player_name => [
+                                    'player_id' => $item->player_id ?? null, // 
+                                    'count' => (int) $item->player_count,
+                                    'media_types' => (int) $item->media_types,
+                                ]
+                            ];
+                        });
+
+                        // total_count for this hand (sum of player counts)
+                        $total = $handGroup->sum('player_count');
+
+                        return [
+                            'players' => $players,
+                            'total_count' => (int) $total,
+                        ];
+                    });
+
+                    return [
+                        'total_count' => (int) $group->sum('player_count'),
+                        'left'  => $handGroups->get('left', ['players' => (object)[], 'total_count' => 0]),
+                        'right' => $handGroups->get('right', ['players' => (object)[], 'total_count' => 0]),
+                    ];
+                }
+
+                // for portrait or other camera types (no hand grouping)
+                // $players = $group->mapWithKeys(function ($item) {
+                //     return [
+                //         $item->player_name => [
+                //             'player_id' => $item->player_id ?? null,
+                //             'count' => (int) $item->player_count,
+                //             'media_types' => (int) $item->media_types,
+                //         ]
+                //     ];
+                // });
+                
+                $players = $group->groupBy('player_name')->map(function ($items) {
+                    return [
+                        'player_id' => $items->first()->player_id ?? null,
+                        'count' => (int) $items->sum('player_count'),
+                        'media_types' => (int) $items->sum('media_types'),
+                    ];
+                });
+
+                return [
+                    'total_count' => (int) $group->sum('player_count'),
+                    'players' => $players,
+                ];
+            });
+
+            // FILTER STATS (unchanged)
+            $rawFilterStats = DB::table('player_stats')
+                ->select('filter', DB::raw('COUNT(*) as filter_count'))
+                ->where('type', 'filter')
+                ->whereNotNull('filter')
+                ->where('filter', '!=', '')
+                ->groupBy('filter')
+                ->get();
+
+            $filterStats = [
+                'total_count' => (int) $rawFilterStats->sum('filter_count'),
+                'filters' => $rawFilterStats->mapWithKeys(fn($item) => [$item->filter => (int) $item->filter_count]),
+            ];
+
+            $finalStats = [
+                'camera' => $cameraStats,
+                'filter' => $filterStats,
+            ];
+        return view('analytics.index', compact('finalStats'));
+    }
+
+    public function combinationData($player_id, $type)
+    {
+         $record = PlayerMediaCount::where('player_id', $player_id)
+                ->where('type', $type)
+                ->get(['media_id', 'count']);
+
+        if ($record->isEmpty()) {
+            return response()->json([]);  
+        }
+        $mediaIds = $record->pluck('media_id')->toArray();
+
+        $media = Media::with('players')->whereIn('id', $mediaIds)->get();
+
+        $data = [];
+        foreach ($media as $mediaItem) {
+            $mediaCount = $record->where('media_id', $mediaItem->id)->first();
+            $count = $mediaCount ? $mediaCount->count : 0;
+
+            $playerNames = $mediaItem->players->pluck('name')->toArray();
+            $players = implode(', ', $playerNames);
+
+            $data[] = [
+                'media_name' => $mediaItem->name,
+                'count' => $count,
+                'players' => $players,
+            ];
+        }
+        return response()->json($data);
     }
 }

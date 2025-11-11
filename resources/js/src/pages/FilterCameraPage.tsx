@@ -334,10 +334,13 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
             </Swiper>
         </div>
         :
+        <>
+        {localStorage.setItem('filter_mode', 'true')}
 			  <CapturePictureActions capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={() => {
           setCapturedUrl("")
           setUploadResponse(null)
         }} imageName='' sendImage={sendImage} />
+        </>
       }
 		</section>
   )

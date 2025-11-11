@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\BackgroundController;
 use App\Http\Controllers\Api\CloudinarySignatureController;
 use App\Http\Controllers\Api\QrController;
+use App\Http\Controllers\Api\StatController;
 
 /*
 |--------------------------------------------------------------------------
@@ -56,3 +57,7 @@ Route::post('login', [UserController::class, "login"]);
 Route::get('/backgrounds', [BackgroundController::class, "indexAction"]);
 Route::get('/cloudinary/signature', [CloudinarySignatureController::class, "generateSignature"]);
 Route::get('/generate-qr/{id}', [QrController::class, 'generateQr']);
+Route::get('/stats', [StatController::class, 'index']);
+Route::post('/stats/store', [StatController::class, 'store']);
+Route::post('player-media-count/create', [StatController::class, 'storePlayerMediaCount']);
+Route::get('player-media-count/{player_id}/{type}', [StatController::class, 'getPlayerMediaCount']);

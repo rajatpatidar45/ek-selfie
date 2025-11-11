@@ -483,6 +483,9 @@ input[type="color"] {
     color: var(--danger-color);
     font-size: 13px;
 }
+.card-title{
+ font-weight: bold !important;
+}
 
 .artist_image {
     padding: 5px !important;

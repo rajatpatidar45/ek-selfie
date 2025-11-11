@@ -166,6 +166,7 @@ const LiveViewVideoPage = () => {
 
 	useEffect(() => {
 	let isMounted = true;
+	localStorage.setItem('filter_mode', 'false');
 
 	if (!rawImage) return;
 

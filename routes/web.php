@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminsController;
 use App\Http\Controllers\AppSettingController;
 use App\Http\Controllers\ArtistController;
 use App\Http\Controllers\Auth\OtpController;
@@ -92,6 +93,12 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
         Route::get('/{id}/edit', [BackgroundController::class, 'editAction'])->name('background.edit');
         Route::post('/update', [BackgroundController::class, 'updateAction'])->name('background.update');
         Route::delete('/{id}/destroy', [BackgroundController::class, 'destroyAction'])->name('background.destroy');
+    });
+
+     /*************** Analytics related path ****************/
+    Route::group(['prefix' => 'analytics'], function() {
+        Route::get('/', [AdminsController::class, 'Analytics'])->name('analytics.index');
+        Route::get('/combination-data/{player_id}/{type}', [AdminsController::class, 'combinationData'])->name('analytics.data');
     });
 
     /** Admins */
