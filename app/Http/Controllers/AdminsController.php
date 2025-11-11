@@ -126,7 +126,17 @@ class AdminsController extends Controller
                 //         ]
                 //     ];
                 // });
-                
+
+                $players = $group->groupBy('player_name')->map(function ($items) {
+                    $uniqueMediaIds = $items->pluck('media_id')->unique()->count();
+
+                    return [
+                        'player_id' => $items->first()->player_id ?? null,
+                        'count' => (int) $items->sum('player_count'),
+                        'media_types' => (int) $uniqueMediaIds,
+                    ];
+                });
+
                 $players = $group->groupBy('player_name')->map(function ($items) {
                     return [
                         'player_id' => $items->first()->player_id ?? null,
