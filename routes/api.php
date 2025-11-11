@@ -60,4 +60,4 @@ Route::get('/generate-qr/{id}', [QrController::class, 'generateQr']);
 Route::get('/stats', [StatController::class, 'index']);
 Route::post('/stats/store', [StatController::class, 'store']);
 Route::post('player-media-count/create', [StatController::class, 'storePlayerMediaCount']);
-Route::get('player-media-count/{player_id}/{media_id}', [StatController::class, 'getPlayerMediaCount']);
+Route::get('player-media-count/{player_id}/{type}', [StatController::class, 'getPlayerMediaCount']);

@@ -299,9 +299,11 @@ class StatController extends Controller
 
             $player_id = $request->player_id;
             $media_id = $request->media_id;
+            $type = $request->type ?? 'portrait';
+            Log::info("Storing PlayerMediaCount for player_id: $player_id, media_id: $media_id, type: $type");
 
             $record = PlayerMediaCount::where('player_id', $player_id)
-                ->where('media_id', $media_id)
+                ->where('media_id', $media_id)->where('type', $type)
                 ->first();
 
             if ($record) {
@@ -312,6 +314,7 @@ class StatController extends Controller
                     'player_id' => $player_id,
                     'media_id' => $media_id,
                     'count' => 1,
+                    'type' => $type,
                 ]);
                 $message = 'New record created successfully.';
             }
@@ -329,10 +332,11 @@ class StatController extends Controller
         }
     }
 
-    public function getPlayerMediaCount($player_id)
+    public function getPlayerMediaCount($player_id, $type)
     {
         try {
             $record = PlayerMediaCount::where('player_id', $player_id)
+                ->where('type', $type)
                 ->get(['media_id', 'count']);
 
             if ($record->isEmpty()) {
@@ -364,9 +368,7 @@ class StatController extends Controller
 
             return response()->json([
                 'status' => true,
-                'data' => [
-                    'media' => $data,
-                ],
+                'data' => $data
             ], 200);
         } catch (\Exception $e) {
             Log::error('Error fetching player media count: ' . $e->getMessage());
