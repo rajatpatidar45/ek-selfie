@@ -205,24 +205,25 @@ body {
                         <th>Combination</th>
                     </tr>
                 </thead>
-                <tbody class="table-left">
-                    @foreach(data_get($finalStats, 'camera.selfie.left.players', []) as $key => $value)
-                        <tr>
-                            <td>{{ $key }}</td>
-                            <td>{{ data_get($value, 'count', 0) }}</td>
-                            <td>{{ data_get($value, 'media_types', '') }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-                <tbody class="table-right d-none">
-                    @foreach(data_get($finalStats, 'camera.selfie.right.players', []) as $key => $value)
-                        <tr>
-                            <td>{{ $key }}</td>
-                            <td>{{ data_get($value, 'count', 0) }}</td>
-                            <td>{{ data_get($value, 'media_types', 0) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
+                @php
+                    $sides = ['left', 'right'];
+                @endphp
+                @foreach ($sides as $side)
+                    <tbody class="table-{{ $side }} {{ $side === 'right' ? 'd-none' : '' }}">
+                        @foreach (data_get($finalStats, "camera.selfie.$side.players", []) as $key => $value)
+                            <tr>
+                                <td>{{ $key }}</td>
+                                <td>{{ data_get($value, 'count', 0) }}</td>
+                                @php ($selfie_media = data_get($value, 'media_types',0)); @endphp
+                                @if ($selfie_media)
+                                    <td><a href="#" class="show-media-details" data_id="{{ $value['player_id'] ?? '' }}" data_type="{{$side}}">{{ $selfie_media }}</a></td>
+                                @else
+                                    <td>0</td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                @endforeach
             </table>
         </div>
 
@@ -245,7 +246,12 @@ body {
                         <tr>
                             <td>{{ $key }}</td>
                             <td>{{ data_get($value, 'count', 0) }}</td>
-                            <td>{{ data_get($value, 'media_types', 0) }}</td>
+                            @php ($portrait_media = data_get($value, 'media_types',0)); @endphp
+                            @if ($portrait_media)
+                                <td><a href="#" class="show-media-details" data_id="{{ $value['player_id'] ?? '' }}" data_type="portrait">{{ $portrait_media }}</a></td>
+                            @else
+                                <td>0</td>
+                            @endif
                         </tr>
                     @endforeach
                 </tbody>
@@ -288,17 +294,11 @@ body {
                 <tr>
                     <th>Combination</th>
                     <th>Player Name</th>
+                    <th>Count</th>
+
                 </tr>
             </thead>
-            <tbody>
-                <tr>
-                    <td>Combination A</td>
-                    <td>Player 1 & Player 4</td>
-                </tr>
-                <tr>
-                    <td>Combination B</td>
-                    <td>Player 7 & Player 2</td>
-                </tr>
+            <tbody id="combination-table-body">
             </tbody>
         </table>
     </div>
@@ -320,5 +320,43 @@ body {
         $('.table-right').removeClass('d-none');
         $('.table-left').addClass('d-none');
     });
+    const analyticsUrl = "{{ route('analytics.data', ['player_id' => ':id','type' => ':type']) }}";
+   $('.show-media-details').on('click', function(e) {
+    e.preventDefault();
+
+    const playerId = $(this).attr('data_id');
+    const type = $(this).attr('data_type');
+    const analyticsUrl = "{{ route('analytics.data', ['player_id' => ':id', 'type' => ':type']) }}";
+    const finalUrl = analyticsUrl.replace(':id', playerId).replace(':type', type);
+
+    $.ajax({
+        url: finalUrl,
+        method: 'GET',
+        success: function(data) {
+
+            let tbody = $('#combination-table-body');
+            tbody.empty();   // clear existing rows
+
+            if (data.length === 0) {
+                tbody.append(`<tr><td colspan="3">No combinations found</td></tr>`);
+                return;
+            }
+
+            data.forEach(item => {
+                tbody.append(`
+                    <tr>
+                        <td>${item.media_name}</td>
+                        <td>${item.players}</td>
+                        <td>${item.count}</td>
+                    </tr>
+                `);
+            });
+        },
+        error: function() {
+            alert('Failed to fetch media details.');
+        }
+    });
+});
+
 </script>
 @endpush

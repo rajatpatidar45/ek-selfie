@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Media;
+use App\Models\PlayerMediaCount;
 use App\Models\User;
 use App\Utils\Constants;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\Facades\DataTables;
 
 class AdminsController extends Controller
@@ -149,5 +152,35 @@ class AdminsController extends Controller
                 'filter' => $filterStats,
             ];
         return view('analytics.index', compact('finalStats'));
+    }
+
+    public function combinationData($player_id, $type)
+    {
+         $record = PlayerMediaCount::where('player_id', $player_id)
+                ->where('type', $type)
+                ->get(['media_id', 'count']);
+
+        if ($record->isEmpty()) {
+            return response()->json([]);  
+        }
+        $mediaIds = $record->pluck('media_id')->toArray();
+
+        $media = Media::with('players')->whereIn('id', $mediaIds)->get();
+
+        $data = [];
+        foreach ($media as $mediaItem) {
+            $mediaCount = $record->where('media_id', $mediaItem->id)->first();
+            $count = $mediaCount ? $mediaCount->count : 0;
+
+            $playerNames = $mediaItem->players->pluck('name')->toArray();
+            $players = implode(', ', $playerNames);
+
+            $data[] = [
+                'media_name' => $mediaItem->name,
+                'count' => $count,
+                'players' => $players,
+            ];
+        }
+        return response()->json($data);
     }
 }
