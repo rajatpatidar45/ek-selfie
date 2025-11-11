@@ -189,13 +189,13 @@ body {
     </header>
     <div class="primary-containers-wrapper">
         <div class="card selfie-card">
-            <div class="card-header">Selfie ({{ $finalStats['camera']['selfie']['total_count']  }})</div>
+            <div class="card-header">Selfie ({{ $finalStats['camera']['selfie']['total_count']  ?? 0 }})</div>
             <div class="chart-area">
                 <div class="pie-chart"></div>
             </div>
             <div class="button-group">
-                <button class="btn btn-left active">Left ({{ $finalStats['camera']['selfie']['left']['total_count'] }})</button>
-                <button class="btn btn-right">Right ({{ $finalStats['camera']['selfie']['right']['total_count'] }})</button>
+                <button class="btn btn-left active">Left ({{ $finalStats['camera']['selfie']['left']['total_count'] ?? 0 }})</button>
+                <button class="btn btn-right">Right ({{ $finalStats['camera']['selfie']['right']['total_count'] ?? 0 }})</button>
             </div>
             <table>
                 <thead>
@@ -206,20 +206,20 @@ body {
                     </tr>
                 </thead>
                 <tbody class="table-left">
-                    @foreach($finalStats['camera']['selfie']['left']['players'] as $key => $value)
+                    @foreach(data_get($finalStats, 'camera.selfie.left.players', []) as $key => $value)
                         <tr>
-                            <td>{{$key}}</td>
-                            <td>{{$value['count']}}</td>
-                            <td>{{$value['media_types']}}</td>
+                            <td>{{ $key }}</td>
+                            <td>{{ data_get($value, 'count', 0) }}</td>
+                            <td>{{ data_get($value, 'media_types', '') }}</td>
                         </tr>
                     @endforeach
                 </tbody>
                 <tbody class="table-right d-none">
-                    @foreach($finalStats['camera']['selfie']['right']['players'] as $key => $value)
+                    @foreach(data_get($finalStats, 'camera.selfie.right.players', []) as $key => $value)
                         <tr>
-                            <td>{{$key}}</td>
-                            <td>{{$value['count']}}</td>
-                            <td>{{$value['media_types']}}</td>
+                            <td>{{ $key }}</td>
+                            <td>{{ data_get($value, 'count', 0) }}</td>
+                            <td>{{ data_get($value, 'media_types', 0) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -227,7 +227,7 @@ body {
         </div>
 
         <div class="card portrait-card">
-            <div class="card-header">Portrait ({{ $finalStats['camera']['portrait']['total_count'] }})</div>
+            <div class="card-header">Portrait ({{ $finalStats['camera']['portrait']['total_count'] ?? 0 }})</div>
             <div class="chart-area">
                 <div class="pie-chart"></div>
             </div>
@@ -241,19 +241,19 @@ body {
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($finalStats['camera']['portrait']['players'] as $key => $value)
-                    <tr>
-                        <td>{{$key}}</td>
-                        <td>{{$value['count']}}</td>
-                        <td>{{$value['media_types']}}</td>
-                    </tr>
+                    @foreach (data_get($finalStats, 'camera.portrait.players', []) as $key => $value)
+                        <tr>
+                            <td>{{ $key }}</td>
+                            <td>{{ data_get($value, 'count', 0) }}</td>
+                            <td>{{ data_get($value, 'media_types', 0) }}</td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
 
         <div class="card filter-card">
-            <div class="card-header">Face Filter ({{ $finalStats['filter']['total_count'] }})</div>
+            <div class="card-header">Face Filter ({{ $finalStats['filter']['total_count'] ?? 0 }})</div>
             <div class="chart-area">
                 <div class="pie-chart"></div>
             </div>
@@ -268,11 +268,11 @@ body {
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($finalStats['filter']['filters'] as $key => $value)
-                    <tr>
-                        <td>{{$key}}</td>
-                        <td>{{$value}}</td>
-                    </tr>
+                    @foreach (data_get($finalStats, 'filter.filters', []) as $key => $value)
+                        <tr>
+                            <td>{{ $key }}</td>
+                            <td>{{ $value ?? 0 }}</td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
