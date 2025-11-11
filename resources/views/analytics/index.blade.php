@@ -285,7 +285,7 @@ body {
         </div>
     </div>
 
-    <div class="combination-table-wrapper">
+    <div class="combination-table-wrapper" style="display:none;">
         <header class="table-header">
             COMBINATION USAGE TABLE (BOTTOM)
         </header>
@@ -321,42 +321,85 @@ body {
         $('.table-left').addClass('d-none');
     });
     const analyticsUrl = "{{ route('analytics.data', ['player_id' => ':id','type' => ':type']) }}";
-   $('.show-media-details').on('click', function(e) {
+//    $('.show-media-details').on('click', function(e) {
+//         e.preventDefault();
+//         const playerId = $(this).attr('data_id');
+//         const type = $(this).attr('data_type');
+//         const analyticsUrl = "{{ route('analytics.data', ['player_id' => ':id', 'type' => ':type']) }}";
+//         const finalUrl = analyticsUrl.replace(':id', playerId).replace(':type', type);
+
+//         $.ajax({
+//             url: finalUrl,
+//             method: 'GET',
+//             success: function(data) {
+
+//                 let tbody = $('#combination-table-body');
+//                 tbody.empty();   // clear existing rows
+
+//                 if (data.length === 0) {
+//                     tbody.append(`<tr><td colspan="3">No combinations found</td></tr>`);
+//                     return;
+//                 }
+
+//                 data.forEach(item => {
+//                     tbody.append(`
+//                         <tr>
+//                             <td>${item.media_name}</td>
+//                             <td>${item.players}</td>
+//                             <td>${item.count}</td>
+//                         </tr>
+//                     `);
+//                 });
+//             },
+//             error: function() {
+//                 alert('Failed to fetch media details.');
+//             }
+//         });
+//     });
+$('.show-media-details').on('click', function(e) {
     e.preventDefault();
 
     const playerId = $(this).attr('data_id');
     const type = $(this).attr('data_type');
-    const analyticsUrl = "{{ route('analytics.data', ['player_id' => ':id', 'type' => ':type']) }}";
-    const finalUrl = analyticsUrl.replace(':id', playerId).replace(':type', type);
+
+    let finalUrl = analyticsUrl
+        .replace(':id', playerId)
+        .replace(':type', type);
 
     $.ajax({
         url: finalUrl,
         method: 'GET',
         success: function(data) {
 
-            let tbody = $('#combination-table-body');
-            tbody.empty();   // clear existing rows
-
-            if (data.length === 0) {
-                tbody.append(`<tr><td colspan="3">No combinations found</td></tr>`);
-                return;
+            let rows = '';
+            if (!data || data.length === 0) {
+                rows = `
+                    <tr>
+                        <td colspan="3" style="text-align:center;">No Combination found.</td>
+                    </tr>
+                `;
+            } else {
+                data.forEach(item => {
+                    rows += `
+                        <tr>
+                            <td>${item.media_name}</td>
+                            <td>${item.players}</td>
+                            <td>${item.count}</td>
+                        </tr>
+                    `;
+                });
             }
 
-            data.forEach(item => {
-                tbody.append(`
-                    <tr>
-                        <td>${item.media_name}</td>
-                        <td>${item.players}</td>
-                        <td>${item.count}</td>
-                    </tr>
-                `);
-            });
+            // Fill table body
+            $('.combination-table-wrapper table tbody').html(rows);
+
+            // Show the table
+            $('.combination-table-wrapper').show();
         },
         error: function() {
             alert('Failed to fetch media details.');
         }
     });
 });
-
 </script>
 @endpush
