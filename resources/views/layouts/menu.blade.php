@@ -57,6 +57,13 @@
     </a>
 </li>
 
+<li class="nav-item">
+    <a href="{{ route('analytics.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'analytics') !== false ? 'active' : '' }}">
+        <i class="nav-icon fas fa-images"></i>
+        <p>Analytics</p>
+    </a>
+</li>
+
 {{-- <li class="nav-item">
     <a href="{{ route('gallery') }}"
         class="nav-link {{ in_array(Route::currentRouteName(), ['gallery']) ? 'active' : '' }}">
