@@ -14,10 +14,8 @@ import { MediaApi } from '../Apis/PROXClient'
 import { Media } from '../models/Media'
 import { useWindowSize } from '../hooks/useWidnowSize'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
-
 import { BackgroundApi } from '../Apis/PROXClient';
-import { LocalStorage } from '../helpers/LocalStorage'
-import ImageLoader from '../components/common/ImageLoader'
+import TagManager from 'react-gtm-module';
 // import { Filter } from '../interface/FilterServiceInterface'; 
 
 const BackgroundPage = ({
@@ -126,6 +124,14 @@ const BackgroundPage = ({
     const handleTakePhoto = () => {
         localStorage.setItem('ai_background', 'false');
         localStorage.setItem('standard_background', 'false');
+        backgrounds.forEach(backgroundImage => {
+            TagManager.dataLayer({
+                dataLayer: {
+                    event: 'background_selected',
+                    background_name: backgroundImage?.name,
+                },
+            });
+        });
         // console.log('inside hadleTakePhoto');
         // ✅ Save selected background to localStorage here
         if (backgroundImage) {

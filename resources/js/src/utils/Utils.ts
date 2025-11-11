@@ -1,4 +1,5 @@
 import { IMAGE_STORAGE_PATH, PROFILE } from '../Apis/ApiConstants'
+import { IS_KIOSK_MODE } from '../helpers/constants'
 import { StringKeyValueContainer } from '../models/StringKeyValueContainer'
 
 export class Utils {
@@ -52,7 +53,7 @@ export class Utils {
       return path ?? ''
     }
 
-    const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+    const isKioskMode = IS_KIOSK_MODE;
     if(isKioskMode){
       const kioskPath = IMAGE_STORAGE_PATH.replace('https://', 'https://kiosk.');
       return kioskPath + (path ?? '')

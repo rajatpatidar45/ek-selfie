@@ -639,8 +639,8 @@ body {
 
 .captured-img-wrapper .captured-img{
     transform: rotate(352deg);
-    width: 70%;
-    height: 75vh;
+    width: 75%;
+    height: 75%;
     position: absolute;
     border: 2px solid white;
     animation: zoom-in-zoom-out 0.5s ease-in-out;
@@ -702,7 +702,7 @@ body {
         width: 100%;
         height: 100%;
         background: #ffffffe6;
-        top: 0;
+        inset: 0;
         display: flex;
         align-items: center;
         flex-direction: column;
@@ -742,7 +742,7 @@ body {
         color: white;
         height: unset;
     }
-
+    
     .live-view-page .bottom-actions .photo-tool-btn-wrapper{
         display: flex;
         flex-direction: column;
@@ -887,14 +887,28 @@ body {
     color: #fff;
 }
 
-@media only screen and (max-width:480px) {
+.portrait-video .captured-img{
+    width: 52%;
+}
+@media only screen and (max-width:900px) {
     
-.captured-img-wrapper .captured-img{
-    width: 80%;
-    height: 80%;
+.portrait-video .captured-img{
+    width: 48%;
+}
+}
+@media only screen and (max-width:768px) {
+    
+.portrait-video .captured-img{
+    width: 52%;
+}
+}
+@media only screen and (max-width:600px) {
+    
+.portrait-video .captured-img{
+    width: 75%;
+}
 }
 
-}
 @media only screen and (max-width:380px) {
     
 .captured-img-wrapper .captured-img{

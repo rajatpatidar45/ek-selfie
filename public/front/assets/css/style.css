@@ -89,8 +89,9 @@ a:hover {
 
 .h-100vh{
     height: 100dvh !important;
-    display: flex;
-    align-items: center;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 
@@ -1110,6 +1111,9 @@ a:hover {
         height: 110px;
         margin: 0px 0px 0px 0px;
     }
+    .h-100vh .photo-tool-section{
+      width: 100%;
+    }
 
     .tshirt {
         width: 13vh;
@@ -1951,7 +1955,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    height: 715px !important;
+    height: 800px !important;
   }
   .upload-category .category-img
    {

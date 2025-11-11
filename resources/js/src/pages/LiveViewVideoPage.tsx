@@ -18,7 +18,7 @@ import { Media } from '../models/Media'
 import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
 import { deviceOsType } from '../hooks/useDeviceType'
-import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET } from "../helpers/constants";
+import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, IS_KIOSK_MODE } from "../helpers/constants";
 import { useCloudinary } from '../context/CloudinaryContext';
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
@@ -153,30 +153,13 @@ const LiveViewVideoPage = () => {
 		});
 
 		try{
-			// const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
-			// const resizedSelectedImage = await resizeImage(staticRef!.current!, {
-			// 	width: originalWidth, //selectedRef!.current!.clientWidth,
-			// 	height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
-			// 	originalWidth,
-			// 	originalHeight,
-			// 	frameWidth,
-			// 	frameHeight
-			// })
-
-			// const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
-
-			// const processedImage = await mergeImages([capturedUrl, selectedUrl])
-			// const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
-			// setCapturedUrl(url);
 			setRawImage(imageSrc);
-			// console.log("Captured image set",imageSrc );
 		}catch(e) {
 			console.log(e);
 		}
 
 		end && end()
 
-		//navigate(PageRoutes.Preview.replace(':locale', i18n.resolvedLanguage), { state: { url } })
 	}, [webcamRef, frame, hasCaptured])
 
 	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
@@ -193,9 +176,6 @@ const LiveViewVideoPage = () => {
 		const uploaded = await uploadImageToCloudinary(rawImage);
 		if (!uploaded || !isMounted) return;
 
-		// console.log("Cloudinary upload success:", uploaded);
-
-		//  Extract main image public ID
 		const mainImageUrl = uploaded.secure_url;
 		setMainImageUrl(mainImageUrl);
 		const mainImagePublicId = mainImageUrl
@@ -222,65 +202,28 @@ const LiveViewVideoPage = () => {
 				if (!backgroundPublicId) return;
 			}
 		}
-
-		// //  Generate final merged image URL
-		// // const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},c_scale,w_0.5,h_0.5,g_center/${backgroundPublicId}`;
-		// const finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
-
-		//  Dynamically get main image dimensions
 		const img = new Image();
 		img.src = mainImageUrl;
 		setShowLoader(true);
 		img.onload = () => {
 			const mainWidth = img.width;
 			const mainHeight = img.height;
-			// console.log("Main Image Dimensions:", mainWidth, mainHeight);
-
-			// //  Build a transformed background URL to match main image size
-			// const transformedBackground = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/${backgroundPublicId}`;
-			// console.log("Transformed Background URL:", transformedBackground);
-
-			//  Generate final merged image URL
-			// const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
 			let finalUrl = ''; // declare once, use later
 			if(!standard_background) {
 				const prompt = localStorage.getItem('prompt') ?? "modern_office_background_with_warm_light";
 				const encodedPrompt = encodeURIComponent(prompt.trim().replace(/^"|"$/g, ''));
-				// console.log(encodedPrompt);
-				// let finalUrl = ''; // declare once, use later
 				if (ai_background) {
 					// console.log("AI Background is enabled");
 					const promptText = encodedPrompt;
 					const cloudinaryBase = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload`;
 					const mainImagePath = mainImageUrl.split("/upload/")[1];
 					finalUrl = `${cloudinaryBase}/e_gen_background_replace:prompt_${promptText}/${mainImagePath}`;
-					// console.log("Generated AI Background URL:", finalUrl);
 				} else {
 					finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
 				}
 			} else{
 				finalUrl = mainImageUrl;
 			}
-
-			// if (isMounted) {
-			// 	const finalImage = new Image();
-			// 	finalImage.src = finalUrl;
-
-			// 	finalImage.onload = () => {
-			// 		if (isMounted) {
-			// 			setCapturedUrl(finalUrl);
-			// 			setShowLoader(false);
-			// 		}
-			// 	};
-
-			// 	finalImage.onerror = () => {
-			// 		console.error("Failed to load final image:", finalUrl);
-			// 		setShowLoader(false);
-			// 	};
-			// }
-			
-
-
 
 			if (isMounted) {
 				const finalImage = new Image();
@@ -294,9 +237,6 @@ const LiveViewVideoPage = () => {
 
 				finalImage.onload = async () => {
 					if (isMounted) {
-						
-						// const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
-						// const finalImageBlob = await Utils.fetchImageAsBlob(finalUrl);
 						try{
 							const resizedSelectedImage = await resizeImage(staticRef!.current!, {
 							width: originalWidth, //selectedRef!.current!.clientWidth,
@@ -349,7 +289,7 @@ const LiveViewVideoPage = () => {
 	const divHeight: React.CSSProperties = {
 		height: frameHeight,
 	}
-	const isKioskMode = window.location.hostname.toLowerCase().includes('kiosk');
+	const isKioskMode = IS_KIOSK_MODE;
 	// console.log("Inside LiveViewVideoPage, Is kiosk mode?", isKioskMode); // true for kiosk subdomain
 	const RenderWebcam = React.useMemo(() => {
 		return <Webcam
