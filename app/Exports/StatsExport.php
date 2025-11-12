@@ -8,14 +8,20 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use App\Models\PlayerMediaCount;
+use App\Models\Media;
 
-class StatsExport implements FromCollection, WithHeadings, ShouldAutoSize, WithStyles
+class StatsExport implements FromCollection, WithHeadings, WithStyles
 {
     protected $data;
+    protected $mediaMap;
+    protected $playerMediaCounts;
 
     public function __construct($data)
     {
         $this->data = $data;
+        $this->mediaMap = Media::pluck('name', 'id'); // [id => name]
+        $this->playerMediaCounts = PlayerMediaCount::all()->groupBy('player_id');
     }
 
     public function collection()
@@ -25,6 +31,7 @@ class StatsExport implements FromCollection, WithHeadings, ShouldAutoSize, WithS
         // CAMERA → PORTRAIT
         if (isset($this->data['camera']['portrait']['players'])) {
             foreach ($this->data['camera']['portrait']['players'] as $name => $player) {
+                $mediaNames = $this->getMediaNames($player['player_id'], 'portrait');
                 $rows->push([
                     'type' => 'camera',
                     'camera_type' => 'portrait',
@@ -33,6 +40,7 @@ class StatsExport implements FromCollection, WithHeadings, ShouldAutoSize, WithS
                     'player_id' => $player['player_id'],
                     'count' => $player['count'],
                     'media_type' => $player['media_types'],
+                    'media_names' => $mediaNames,
                     'filter_name' => null,
                 ]);
             }
@@ -41,6 +49,7 @@ class StatsExport implements FromCollection, WithHeadings, ShouldAutoSize, WithS
         // CAMERA → SELFIE LEFT
         if (isset($this->data['camera']['selfie']['left']['players'])) {
             foreach ($this->data['camera']['selfie']['left']['players'] as $name => $player) {
+                $mediaNames = $this->getMediaNames($player['player_id'], 'left');
                 $rows->push([
                     'type' => 'camera',
                     'camera_type' => 'selfie',
@@ -49,6 +58,7 @@ class StatsExport implements FromCollection, WithHeadings, ShouldAutoSize, WithS
                     'player_id' => $player['player_id'],
                     'count' => $player['count'],
                     'media_type' => $player['media_types'],
+                    'media_names' => $mediaNames,
                     'filter_name' => null,
                 ]);
             }
@@ -57,6 +67,7 @@ class StatsExport implements FromCollection, WithHeadings, ShouldAutoSize, WithS
         // CAMERA → SELFIE RIGHT
         if (isset($this->data['camera']['selfie']['right']['players'])) {
             foreach ($this->data['camera']['selfie']['right']['players'] as $name => $player) {
+                $mediaNames = $this->getMediaNames($player['player_id'], 'right');
                 $rows->push([
                     'type' => 'camera',
                     'camera_type' => 'selfie',
@@ -65,6 +76,7 @@ class StatsExport implements FromCollection, WithHeadings, ShouldAutoSize, WithS
                     'player_id' => $player['player_id'],
                     'count' => $player['count'],
                     'media_type' => $player['media_types'],
+                    'media_names' => $mediaNames,
                     'filter_name' => null,
                 ]);
             }
@@ -81,6 +93,7 @@ class StatsExport implements FromCollection, WithHeadings, ShouldAutoSize, WithS
                     'player_id' => null,
                     'count' => $count,
                     'media_type' => null,
+                    'media_names' => '',
                     'filter_name' => $filterName,
                 ]);
             }
@@ -99,23 +112,39 @@ class StatsExport implements FromCollection, WithHeadings, ShouldAutoSize, WithS
             'Player ID',
             'Count',
             'Total Combination',
+            'Combination Names',
             'Filter Name',
         ];
     }
 
     public function styles(Worksheet $sheet)
     {
-        $sheet->getStyle('A1:H1')->getFont()->setBold(true);
-
-        $sheet->getColumnDimension('A')->setWidth(15);  // type
-        $sheet->getColumnDimension('B')->setWidth(15);  // camera_type
-        $sheet->getColumnDimension('C')->setWidth(15);  // hand_type
-        $sheet->getColumnDimension('D')->setWidth(15);  // player_name
-        $sheet->getColumnDimension('E')->setWidth(15);  // player_id
-        $sheet->getColumnDimension('F')->setWidth(15);  // count
-        $sheet->getColumnDimension('G')->setWidth(15);  // media_type
-        $sheet->getColumnDimension('H')->setWidth(15);  // filter_name
+        $sheet->getStyle('A1:I1')->getFont()->setBold(true);
+        $sheet->getColumnDimension('A')->setWidth(15);
+        $sheet->getColumnDimension('B')->setWidth(15);
+        $sheet->getColumnDimension('C')->setWidth(15);
+        $sheet->getColumnDimension('D')->setWidth(15);
+        $sheet->getColumnDimension('E')->setWidth(15);
+        $sheet->getColumnDimension('F')->setWidth(15);
+        $sheet->getColumnDimension('G')->setWidth(15);
+        $sheet->getColumnDimension('H')->setWidth(45); // Combination Names wider
+        $sheet->getColumnDimension('I')->setWidth(15);
 
         return [];
+    }
+
+    private function getMediaNames($player_id, $type)
+    {
+        $records = $this->playerMediaCounts->get($player_id, collect())
+            ->where('type', $type);
+
+        if ($records->isEmpty()) {
+            return '';
+        }
+
+        $mediaIds = $records->pluck('media_id')->unique();
+        $mediaNames = $mediaIds->map(fn($id) => $this->mediaMap[$id] ?? 'Unknown');
+
+        return implode(', ', $mediaNames->toArray());
     }
 }
