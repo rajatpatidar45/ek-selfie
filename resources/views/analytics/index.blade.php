@@ -18,11 +18,18 @@
     float: left;
     font-size: 1.1rem;
     border-bottom: 1px solid #dee2e6;
+    display: flex;
+    justify-content: space-between; 
+    align-items: center;    
 }
 .header p{
     margin-bottom: 0px;
     padding: 15px 10px 15px 20px
 }
+.header .btn{
+    margin-right: 20px;
+}
+
 /* Primary Containers Layout (Flexbox) */
 .primary-containers-wrapper {
     display: flex;
@@ -245,6 +252,9 @@
     <div class="card analytics-page">
            <header class="header">
                <p>Analytics</p>
+               <a href="{{ route('analytics.export') }}" class="btn theme-color">
+                    Export
+                </a>
            </header>
            <div class="primary-containers-wrapper">
                <div class="card selfie-card">
