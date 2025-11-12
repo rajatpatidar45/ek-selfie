@@ -7,7 +7,7 @@ export default defineConfig({
     // },
     build: {
         assetsInlineLimit: 0,
-        sourcemap: true,
+        sourcemap: process.env.NODE_ENV === 'production' ? false : true,
     },
     plugins: [
         // add css and js file
