@@ -1929,7 +1929,10 @@ a:hover {
     {
         height: unset !important;
     }
-
+    .filter-page .photo-video-section{
+        height: 78%;
+        overflow: hidden;
+    }
 
 @media (min-width: 980px) and (max-width: 1024px) {
   .portrait-video,
