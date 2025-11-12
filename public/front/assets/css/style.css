@@ -1925,7 +1925,10 @@ a:hover {
         animation: none;
         filter: none;
     }
-
+    .filter-video-h .captured-img
+    {
+        height: unset !important;
+    }
 
 
 @media (min-width: 980px) and (max-width: 1024px) {
@@ -1938,7 +1941,7 @@ a:hover {
   .filter-video-h,
   .filter-video-h video,
   .filter-video-h .image{
-    height: 1040px !important;
+    /* height: 1040px !important; */
     margin-bottom: 10px !important;
   }
   .upload-category .category-img {
@@ -1966,12 +1969,8 @@ a:hover {
   .filter-video-h,
   .filter-video-h video,
   .filter-video-h .image{
-    height: 705px !important;
-    margin-bottom: 10px !important;
+    /* height: 705px !important; */
+    /* margin-bottom: 10px !important; */
   }
-  .filter-page .captured-img-wrapper .captured-img {
-    width: 50%;
- }
-
 }
 
