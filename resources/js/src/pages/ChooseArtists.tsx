@@ -182,7 +182,7 @@ const Page = ({
 				{isKioskMode ? (
 					<BackArrow onClick={() => navigate(PageRoutes.TEAM)} />
 				) : (
-					<BackArrow onClick={() => navigate(PageRoutes.HandType)} />
+					<BackArrow onClick={() => navigate(-1)} />
 				)}
 			</div>
 			<div className="container">
