@@ -647,7 +647,7 @@ body {
 }
 
 .filter-page .captured-img-wrapper .captured-img {
-    width: 65%;
+    width: 40%;
 }
 
 .filter-page .photo-video-wrapper {
@@ -894,6 +894,9 @@ body {
     
 .portrait-video .captured-img{
     width: 48%;
+}
+.filter-page .captured-img-wrapper .captured-img {
+    width: 50%;
 }
 }
 @media only screen and (max-width:768px) {
