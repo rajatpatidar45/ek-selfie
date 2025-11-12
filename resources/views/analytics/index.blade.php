@@ -213,6 +213,31 @@
 .chart-icon{
     padding-top: 10px;
 }
+.table-scroll-wrapper {
+    max-height: 300px;
+    overflow-y: auto;
+}
+.table-scroll-wrapper table {
+    margin-bottom: 0;
+}
+.table-scroll-wrapper thead th {
+    position: sticky;
+    top: 0;
+    background: #f8f9fa;
+    z-index: 10;
+    border-bottom: 2px solid #dee2e6;
+    padding: 12px 15px;
+    font-weight: 600;
+}
+
+.table-scroll-wrapper tbody tr:hover {
+    background-color: #f5f5f5;
+}
+
+.table-scroll-wrapper tbody td {
+    padding: 10px 15px;
+}
+
 </style>
 @endpush
 @section('content')
@@ -237,36 +262,38 @@
                            <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="50" height="50" x="0" y="0" viewBox="0 0 60 60" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path d="M6.068 37.136a3.647 3.647 0 0 0 2.855 4.275l2.077.411v.035A4.077 4.077 0 0 0 15 46h5.237l3.617 4.267a7.7 7.7 0 0 0 3.953 2.114 5.742 5.742 0 0 1 3.849 2.775l1.9 3.328A3.01 3.01 0 0 0 36.166 60h15.4a2.428 2.428 0 0 0 2.117-3.619l-6.922-12.306a6.558 6.558 0 0 1-.831-2.912l-.8-18.275A4.057 4.057 0 0 0 41.072 19a4.137 4.137 0 0 0-2.072.559V4.143A4.077 4.077 0 0 0 35 0H15a4.077 4.077 0 0 0-4 4.143V18.2l-.641-.128A3.327 3.327 0 0 0 9.624 18a3.634 3.634 0 0 0-2.4 6.352 3.578 3.578 0 0 0-1.156 1.984 3.635 3.635 0 0 0 1.179 3.412A3.629 3.629 0 0 0 6.1 31.733a3.669 3.669 0 0 0 1.136 3.4 3.576 3.576 0 0 0-1.168 2.003Zm1.963.382a1.707 1.707 0 0 1 1.909-1.3l1.06.213v3.351l-1.689-.334a1.643 1.643 0 0 1-1.28-1.93Zm1.914-12.092 1.055.21v3.354l-1.683-.351a1.627 1.627 0 0 1-1.286-1.919 1.664 1.664 0 0 1 1.914-1.294Zm.011 5.394 1.044.209v3.361l-1.672-.336a1.643 1.643 0 0 1-.557-2.982 1.574 1.574 0 0 1 1.185-.252ZM13 41.857V40a9.009 9.009 0 0 1 8.155-8.957 3.978 3.978 0 0 0 7.69 0A9.009 9.009 0 0 1 37 40v1.857A2.077 2.077 0 0 1 35 44H15a2.077 2.077 0 0 1-2-2.143Zm19-24.073a2.7 2.7 0 0 0-1.962-1.457 10.6 10.6 0 0 1-4.046-1.372 1.848 1.848 0 0 0-1.984 0 10.6 10.6 0 0 1-4.045 1.372A2.7 2.7 0 0 0 18 17.784V17a7 7 0 0 1 14 0ZM18.6 20.4a1 1 0 0 0 1-1c0-.6.333-1.048.645-1.092A12.7 12.7 0 0 0 25 16.693a12.69 12.69 0 0 0 4.756 1.615c.311.044.644.494.644 1.092a1 1 0 0 0 1 1 .6.6 0 0 1 0 1.2 1 1 0 0 0-.986.835l-.283 1.692a3.013 3.013 0 0 1-1.277 1.994c-.157.107-.325.225-.5.35A6.507 6.507 0 0 1 25 28a6.507 6.507 0 0 1-3.352-1.529 58.224 58.224 0 0 0-.5-.35 3.013 3.013 0 0 1-1.277-1.995l-.283-1.691a1 1 0 0 0-.988-.835.6.6 0 0 1 0-1.2Zm4.4 9.178a4.95 4.95 0 0 0 4 0V30a2 2 0 0 1-4 0Zm28.939 28.209a.412.412 0 0 1-.37.213h-15.4a1.007 1.007 0 0 1-.873-.507l-1.812-3.174 13.726-5.375 4.736 8.417a.412.412 0 0 1-.007.426ZM41.072 21a2.061 2.061 0 0 1 2.065 1.976l.8 18.274a8.543 8.543 0 0 0 1.087 3.806l1.2 2.127-13.975 5.469A7.721 7.721 0 0 0 28.2 50.42a5.684 5.684 0 0 1-2.874-1.507L22.857 46H35a4.077 4.077 0 0 0 4-4.143V23a2.016 2.016 0 0 1 2.072-2ZM20 2h10v1a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1Zm-5 0h3v1a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V2h3a2.077 2.077 0 0 1 2 2.143V33.7a10.992 10.992 0 0 0-8-4.644v-.595c.175-.12.345-.238.5-.351s.322-.227.47-.326a5.02 5.02 0 0 0 2.13-3.323l.168-1.007A2.6 2.6 0 0 0 34 21v-4a9 9 0 0 0-18 0v4a2.6 2.6 0 0 0 1.728 2.449l.168 1.006a5.02 5.02 0 0 0 2.13 3.324c.148.1.3.21.47.326s.329.231.5.351v.595A10.992 10.992 0 0 0 13 33.7V4.143A2.077 2.077 0 0 1 15 2ZM8.03 21.326A1.64 1.64 0 0 1 9.624 20a1.425 1.425 0 0 1 .321.03l1.055.21v3.36l-1.689-.344a1.642 1.642 0 0 1-1.281-1.93Z" fill="#ffffff" opacity="1" data-original="#000000" class=""></path><path d="M29 40h-8a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2Z" fill="#ffffff" opacity="1" data-original="#000000" class=""></path></g></svg>
                        </div>
                    </div>
-                   <div class="card-content">
-                       <table class="custom-table">
-                           <thead>
-                               <tr>
-                                   <th>Player</th>
-                                   <th>Count</th>
-                                   <th>Combination</th>
-                               </tr>
-                           </thead>
-                           @php
-                               $sides = ['left', 'right'];
-                           @endphp
-                           @foreach ($sides as $side)
-                               <tbody class="table-{{ $side }} {{ $side === 'right' ? 'd-none' : '' }}">
-                                   @foreach (data_get($finalStats, "camera.selfie.$side.players", []) as $key => $value)
-                                       <tr>
-                                           <td>{{ $key }}</td>
-                                           <td>{{ data_get($value, 'count', 0) }}</td>
-                                           @php ($selfie_media = data_get($value, 'media_types',0)); @endphp
-                                           @if ($selfie_media)
-                                               <td><a href="#" class="show-media-details" data_id="{{ $value['player_id'] ?? '' }}" data_type="{{$side}}">{{ $selfie_media }}</a></td>
-                                           @else
-                                               <td>0</td>
-                                           @endif
-                                       </tr>
-                                   @endforeach
-                               </tbody>
-                           @endforeach
-                       </table>
-                   </div>
+               <div class="card-content">
+                    <div class="table-scroll-wrapper">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Player</th>
+                                    <th>Count</th>
+                                    <th>Combination</th>
+                                </tr>
+                            </thead>
+                            @php
+                                $sides = ['left', 'right'];
+                            @endphp
+                            @foreach ($sides as $side)
+                                <tbody class="table-{{ $side }} {{ $side === 'right' ? 'd-none' : '' }}">
+                                    @foreach (data_get($finalStats, "camera.selfie.$side.players", []) as $key => $value)
+                                        <tr>
+                                            <td>{{ $key }}</td>
+                                            <td>{{ data_get($value, 'count', 0) }}</td>
+                                            @php ($selfie_media = data_get($value, 'media_types',0)); @endphp
+                                            @if ($selfie_media)
+                                                <td><a href="#" class="show-media-details" data_id="{{ $value['player_id'] ?? '' }}" data_type="{{$side}}">{{ $selfie_media }}</a></td>
+                                            @else
+                                                <td>0</td>
+                                            @endif
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            @endforeach
+                        </table>
+                    </div>
+                </div>
                </div>
        
                <div class="card portrait-card">
@@ -278,29 +305,31 @@
                    </div>
                    <!-- <div class="empty-space"></div> -->
                    <div class="card-content">
-                       <table class="custom-table">
-                           <thead>
-                               <tr>
-                                   <th>Player</th>
-                                   <th>Count</th>
-                                   <th>Combination</th>
-                               </tr>
-                           </thead>
-                           <tbody>
-                               @foreach (data_get($finalStats, 'camera.portrait.players', []) as $key => $value)
-                                   <tr>
-                                       <td>{{ $key }}</td>
-                                       <td>{{ data_get($value, 'count', 0) }}</td>
-                                       @php ($portrait_media = data_get($value, 'media_types',0)); @endphp
-                                       @if ($portrait_media)
-                                           <td><a href="#" class="show-media-details" data_id="{{ $value['player_id'] ?? '' }}" data_type="portrait">{{ $portrait_media }}</a></td>
-                                       @else
-                                           <td>0</td>
-                                       @endif
-                                   </tr>
-                               @endforeach
-                           </tbody>
-                       </table>
+                        <div class="table-scroll-wrapper">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Count</th>
+                                        <th>Combination</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (data_get($finalStats, 'camera.portrait.players', []) as $key => $value)
+                                        <tr>
+                                            <td>{{ $key }}</td>
+                                            <td>{{ data_get($value, 'count', 0) }}</td>
+                                            @php ($portrait_media = data_get($value, 'media_types',0)); @endphp
+                                            @if ($portrait_media)
+                                                <td><a href="#" class="show-media-details" data_id="{{ $value['player_id'] ?? '' }}" data_type="portrait">{{ $portrait_media }}</a></td>
+                                            @else
+                                                <td>0</td>
+                                            @endif
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                    </div>
                </div>
        
@@ -313,22 +342,24 @@
                    </div>
                    <!-- <div class="empty-space"></div> -->
                    <div class="card-content">
-                       <table class="custom-table">
-                           <thead>
-                               <tr>
-                                   <th>Filter</th>
-                                   <th>Count</th>
-                               </tr>
-                           </thead>
-                           <tbody>
-                               @foreach (data_get($finalStats, 'filter.filters', []) as $key => $value)
-                                   <tr>
-                                       <td>{{ $key }}</td>
-                                       <td>{{ $value ?? 0 }}</td>
-                                   </tr>
-                               @endforeach
-                           </tbody>
-                       </table>
+                        <div class="table-scroll-wrapper">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Filter</th>
+                                        <th>Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (data_get($finalStats, 'filter.filters', []) as $key => $value)
+                                        <tr>
+                                            <td>{{ $key }}</td>
+                                            <td>{{ $value ?? 0 }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                    </div>
                </div>
            </div>
