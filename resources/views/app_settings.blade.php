@@ -242,11 +242,11 @@
                                                             <input type="text" name="settings[staging_passcode]" id="staging_passcode" class="form-control"
                                                                 value="{{ $settings['staging_passcode'] ?? '' }}" placeholder="Enter passcode">
                                                         </div>
-                                                        <div class="col-6">
+                                                        {{-- <div class="col-6">
                                                             <label for="ip_address" class="form-label">Enter IP Address</label>
                                                             <input type="text" name="settings[ip_address]" id="ip_address" class="form-control"
                                                                 value="{{ $settings['ip_address'] ?? '' }}" placeholder="Enter IP Address">
-                                                        </div>
+                                                        </div> --}}
                                                     </div>
                                                 </div>
                                             </div>

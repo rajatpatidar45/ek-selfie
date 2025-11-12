@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\Facades\DataTables;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\StatsExport;
 
 class AdminsController extends Controller
 {
@@ -290,5 +292,87 @@ class AdminsController extends Controller
             ];
         }
         return response()->json($data);
+    }
+
+    private function buildAnalyticsData()
+    {
+        // CAMERA STATS
+        $rawStats = DB::table('player_stats')
+            ->select('camera_type', 'hand_type', 'player_name', 'player_id', 'media_id')
+            ->where('type', 'camera')
+            ->whereNotNull('camera_type')
+            ->get();
+
+        $cameraStats = $rawStats->groupBy('camera_type')->map(function ($group, $cameraType) {
+            if ($cameraType === 'selfie') {
+                $handGroups = $group->groupBy('hand_type')->map(function ($handGroup) {
+                    $playersByName = $handGroup->groupBy('player_id')->mapWithKeys(function ($items, $playerId) {
+                        $playerName = $items->first()->player_name ?? (string)$playerId;
+                        return [
+                            $playerName => [
+                                'player_id' => $playerId,
+                                'count' => $items->count(),
+                                'media_types' => $items->pluck('media_id')->unique()->count(),
+                            ],
+                        ];
+                    });
+
+                    return [
+                        'players' => $playersByName,
+                        'total_count' => $handGroup->count(),
+                    ];
+                });
+
+                return [
+                    'total_count' => $group->count(),
+                    'left'  => $handGroups->get('left', ['players' => (object)[], 'total_count' => 0]),
+                    'right' => $handGroups->get('right', ['players' => (object)[], 'total_count' => 0]),
+                ];
+            }
+
+            $players = $group->groupBy('player_id')->mapWithKeys(function ($items, $playerId) {
+                $playerName = $items->first()->player_name ?? (string)$playerId;
+                return [
+                    $playerName => [
+                        'player_id' => $playerId,
+                        'count' => $items->count(),
+                        'media_types' => $items->pluck('media_id')->unique()->count(),
+                    ],
+                ];
+            });
+
+            return [
+                'total_count' => $group->count(),
+                'players' => $players,
+            ];
+        });
+
+        // FILTER STATS
+        $rawFilterStats = DB::table('player_stats')
+            ->select('filter', DB::raw('COUNT(*) as filter_count'))
+            ->where('type', 'filter')
+            ->whereNotNull('filter')
+            ->where('filter', '!=', '')
+            ->groupBy('filter')
+            ->get();
+
+        $filterStats = [
+            'total_count' => (int) $rawFilterStats->sum('filter_count'),
+            'filters' => $rawFilterStats->mapWithKeys(fn($item) => [$item->filter => (int) $item->filter_count]),
+        ];
+
+        // Final combined data
+        return [
+            'camera' => $cameraStats,
+            'filter' => $filterStats,
+        ];
+    }
+
+    public function export()
+    {
+        $finalStats = $this->buildAnalyticsData();
+        $data = $finalStats;
+        $name = date('Y-m-d_H-i-s').'_stats_export.xlsx';
+        return Excel::download(new StatsExport($data), $name);
     }
 }

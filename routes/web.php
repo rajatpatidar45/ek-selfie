@@ -99,6 +99,7 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
     Route::group(['prefix' => 'analytics'], function() {
         Route::get('/', [AdminsController::class, 'Analytics'])->name('analytics.index');
         Route::get('/combination-data/{player_id}/{type}', [AdminsController::class, 'combinationData'])->name('analytics.data');
+        Route::get('/export-stats', [AdminsController::class, 'export'])->name('analytics.export');
     });
 
     /** Admins */
