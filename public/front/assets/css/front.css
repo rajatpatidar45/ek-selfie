@@ -912,10 +912,10 @@ body {
 }
 }
 
-@media only screen and (max-width:390px) {
+@media only screen and (max-width:430px) {
     
 .captured-img-wrapper .captured-img{
-    height: 95%;
-    }
+    width: 62%;
+}
 
 }
