@@ -46,7 +46,10 @@
   "choose_bg": {
     "loading" : "Chargement des arrière-plans...",
     "select_a_background": "Sélectionnez un arrière-plan",
-    "scan_qr": "Scannez le code QR pour télécharger et partager votre photo"
+    "scan_qr": "Scannez le code QR pour télécharger et partager votre photo",
+    "prompt_heading": "Saisissez votre texte ici",
+    "prompt_warning": "Veuillez éviter d'utiliser des virgules, des barres obliques ou des caractères spéciaux. Gardez votre texte simple et naturel.",
+    "prompt_placeholder": "Décrivez le fond souhaité..."
   },
   "choose_filter": {
     "title": "Sélectionnez votre filtre",

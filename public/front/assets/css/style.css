@@ -761,6 +761,7 @@ a:hover {
     border: 1px solid rgba(255, 255, 255, 0.8);
     position: relative;
     animation: slideUp 0.3s ease-out;
+    margin : 0 10px;
 }
 
 .close-btn {
@@ -794,6 +795,9 @@ a:hover {
     color: #1A1A1A;
     letter-spacing: -0.5px;
     padding-right: 40px;
+}
+.prompt-overlay .text-note{
+  font-size: 12px;
 }
 
 .prompt-input {

@@ -339,19 +339,20 @@ const BackgroundPage = ({
                                 </button>
 
                                 <h4 className="prompt-title">
-                                    Enter your background prompt
+                                    {t('choose_bg.prompt_heading')}
                                 </h4>
 
                                 <input
                                     type="text"
-                                    className="prompt-input"
+                                    className="prompt-input mb-1"
                                     value={promptValue}
                                     onChange={e => setPromptValue(e.target.value)}
-                                    placeholder="Describe your desired background..."
+                                    placeholder={t('choose_bg.prompt_placeholder')}
                                     autoFocus
                                 />
+                                <p className='mb-4 text-note text-muted'>{t('choose_bg.prompt_warning')}</p>
 
-                                <div className="prompt-btn-wrapper">
+                                <div className="prompt-btn-wrapper mt-2">
                                     <button 
                                         className="main-btn confirm-btn"
                                         onClick={() => {
