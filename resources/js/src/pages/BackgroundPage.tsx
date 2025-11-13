@@ -348,6 +348,11 @@ const BackgroundPage = ({
                                     value={promptValue}
                                     onChange={e => setPromptValue(e.target.value)}
                                     placeholder={t('choose_bg.prompt_placeholder')}
+                                    onKeyDown={e => {
+                                        if (e.key === ',') {
+                                            e.preventDefault();
+                                        }
+                                    }}
                                     autoFocus
                                 />
                                 <p className='mb-4 text-note text-muted'>{t('choose_bg.prompt_warning')}</p>
