@@ -125,7 +125,7 @@ class AppSettingController extends Controller
         if ($passcode == $app_setting) {
             $userKey = Session::getId();
             Log::info("User Key: $userKey");
-            Cache::put("has_passed_test_gate_{$userKey}", true, now()->addMinute(30));
+            Cache::put("has_passed_test_gate_{$userKey}", true, now()->addDay());
             Log::info("Cache Set: " . Cache::get("has_passed_test_gate_{$userKey}", false));
             return redirect()->back()->with('status', 'ok');
         } else {
