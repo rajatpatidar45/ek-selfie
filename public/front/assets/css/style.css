@@ -93,7 +93,13 @@ a:hover {
     align-items: center !important;
     justify-content: center !important;
 }
+.h-100vh .photo-tool-section{
+      width: 100%;
+    }
 
+    .players-section{
+        padding-top: 5px;
+    }
 
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
@@ -713,13 +719,14 @@ a:hover {
         height: 100vh;
     } */
       .players-section .image-loader {
-        width: 230px;
-        height: 230px;
+        width: 190px;
+        height: 190px;
     }
     .players-section .image-loader-wrapper{
         align-items: unset;
         margin-top: -5px;
     }
+    
 
     /* promt model css  */
     .prompt-overlay {
@@ -834,22 +841,30 @@ a:hover {
 
 }
 
+
 /* ================================
    SMALL MOBILE (max-width: 380px)
    ================================ */
-@media only screen and (max-width: 380px) {
+@media only screen and (max-width: 580px) {
     .players-section {
-        padding: 0px 1.5vw;
+        padding: 3px 1.5vw !important;
     }
     .players-section .image-loader {
-        width: 135px !important;
-        height: 135px !important;
-        margin-top: 5px !important;
+        width: 38vw !important;
+        height: 38vw !important;
     }
 
     .players-section .player-img {
-        width: 35vw;
-        height: 35vw;
+        width: 35vw !important;
+        height: 35vw !important;
+    }
+
+}
+
+@media only screen and (max-width: 328px) {
+    .players-section .image-loader {
+        width: 41vw !important;
+        height: 41vw !important;
     }
 
 }
@@ -1111,10 +1126,7 @@ a:hover {
         height: 110px;
         margin: 0px 0px 0px 0px;
     }
-    .h-100vh .photo-tool-section{
-      width: 100%;
-    }
-
+    
     .tshirt {
         width: 13vh;
         height: 15vh;
@@ -1154,8 +1166,8 @@ a:hover {
     }
 
     .player-img {
-        width: 220px;
-        height: 220px;
+        width: 180px;
+        height: 180px;
     }
 
     .players-section {

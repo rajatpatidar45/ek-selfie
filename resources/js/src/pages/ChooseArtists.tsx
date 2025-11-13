@@ -228,14 +228,19 @@ const Page = ({
 											alt=""
 											className="player-img selected"
 										/> */}
-										{/* {!imageLoaded[a.id] && (
+										{!imageLoaded[a.id] && (
 											<div className="image-loader-wrapper">
 												<ImageLoader />
 											</div>
-										)} */}
+										)}
+										{imageLoaded[a.id] && (
+											// <div className="image-loader-wrapper">
+												<CheckPlayer /> 
+											// </div>
+										)}
 
 									</div>
-									<CheckPlayer />
+									{/* <CheckPlayer /> */}
 									<div className="head-div">
 										<p className="player-head">{a.name}</p>
 									</div>

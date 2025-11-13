@@ -59,11 +59,11 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
         return (
             <div className="cate-div" key={teamKey}>
                 <div className="player-image-wrapper" style={{ position: 'relative' }}>
-                    {/* {!imageLoaded[teamKey] && (
+                    {!imageLoaded[teamKey] && (
                         <div className="image-loader-wrapper">
                             <ImageLoader />
                         </div>
-                    )} */}
+                    )}
 
                     <a
                         onClick={() => {
