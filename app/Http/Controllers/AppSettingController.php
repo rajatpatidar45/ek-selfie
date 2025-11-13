@@ -38,12 +38,16 @@ class AppSettingController extends Controller
         $requeseted_welcome_background_image = $request->file( Constants::APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE);
         $requeseted_main_logo_image = $request->file( Constants::APP_SETTINGS_MAIN_LOGO);
         $requeseted_second_logo_image = $request->file( Constants::APP_SETTINGS_SECOND_LOGO); 
+        $requeseted_no_background_image = $request->file('no_background_image');
+        $requeseted_generate_background_image = $request->file('generate_background_image');
 
        
         $background_image_path =$requeseted_background_image? $requeseted_background_image->store('image', 'public'): null;
         $main_logo_image_path = $requeseted_main_logo_image ? $requeseted_main_logo_image->store('image', 'public'): null;
         $second_logo_image_path =$requeseted_second_logo_image  ? $requeseted_second_logo_image ->store('image', 'public'): null;
         $background_welcome_image_path =$requeseted_welcome_background_image  ? $requeseted_welcome_background_image ->store('image', 'public'): null;
+        $no_background_image_path = $requeseted_no_background_image  ? $requeseted_no_background_image ->store('image', 'public'): null;
+        $generate_background_image_path = $requeseted_generate_background_image  ? $requeseted_generate_background_image ->store('image', 'public'): null;
 
         try{
             if(!empty($background_image_path )){ 
@@ -75,6 +79,22 @@ class AppSettingController extends Controller
                 AppSettings::updateOrCreate(['key' => $key], [
                     'key' => $key,
                     'value' =>  '/storage/'.$second_logo_image_path 
+                ]);
+            }
+
+            if(!empty($no_background_image_path)){
+                $key = 'no_background_image';
+                AppSettings::updateOrCreate(['key' => $key], [
+                    'key' => $key,
+                    'value' =>  '/storage/'.$no_background_image_path 
+                ]);
+            }
+
+            if(!empty($generate_background_image_path)){
+                $key = 'generate_background_image';
+                AppSettings::updateOrCreate(['key' => $key], [
+                    'key' => $key,
+                    'value' =>  '/storage/'.$generate_background_image_path 
                 ]);
             }
 

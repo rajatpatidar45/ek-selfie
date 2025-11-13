@@ -14,6 +14,7 @@ import { MediaApi } from '../Apis/PROXClient'
 import { Media } from '../models/Media'
 import { useWindowSize } from '../hooks/useWidnowSize'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
+import { AppSettingApi } from '../Apis/PROXClient'
 import { BackgroundApi } from '../Apis/PROXClient';
 import TagManager from 'react-gtm-module';
 // import { Filter } from '../interface/FilterServiceInterface'; 
@@ -46,6 +47,7 @@ const BackgroundPage = ({
     const teamName = localStorage.getItem(Locals.TEAM_NAME);
     const [selectedTeamName, setTeamname] = useState(teamName ? teamName.replace(" ", "_").toLowerCase() : 'red_devils');
     const [backgrounds, setBackgrounds] = useState<Filter[]>([]);
+    const [appSettings, setAppSettings] = useState<any>({});
     const [error, setError] = useState<string | null>(null);
     const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
     const [showPrompt, setShowPrompt] = useState(false);
@@ -184,6 +186,17 @@ const BackgroundPage = ({
     }, [windowSizes])
 
     useEffect(() => {
+        AppSettingApi.getSettings()
+            .then((res) => {
+                console.log("app settings", res?.data);
+                setAppSettings(res.data);
+            })
+            .catch((err) => {
+                console.error(err);
+            });
+    }, []);
+
+    useEffect(() => {
         setLoading(true)
         const selectedMediaConbination = localStorage.getItem('SelectedMedia');
         const camera_type = localStorage.getItem("CameraType") || "";
@@ -211,33 +224,50 @@ const BackgroundPage = ({
         <div>
             {backgrounds.length === 0 ? (
                 <>
-                <div className="text-center">data is not available</div>
-                <div className="text-center players-div">
-                    <LazyLoadImage
-                        src="/images/no-background.png"
-                        alt="standard background"
-                        className="player-img"
-                        effect="blur"
-                        onClick={() => handleTakeStandardPhoto()}
-                    />
-                    <CheckPlayer />
-                    <div className="head-div text-center">
-                        <p className="player-head">no background</p> {/* show name too */}
-                    </div>
-                </div>
-                    <div className="text-center players-div">
-                    <LazyLoadImage
-                        src="/images/generate-background.png"
-                        alt="generate background"
-                        className="player-img"
-                        effect="blur"
-                        onClick={() => setShowPrompt(true)}
-                    />
-                    <CheckPlayer />
-                    <div className="head-div text-center">
-                        <p className="player-head">generate background</p> {/* show name too */}
-                    </div>
-                </div>
+                    {appSettings?.is_no_background === '1' || appSettings?.is_generate_background === '1' ? (
+                        <div className="container">
+                            <div className="arrow">
+                                <BackArrow onClick={() => navigate(PageRoutes.Artists)} />
+                            </div>
+                            <div className="question-section">
+                                <h3 className="question">{t('choose_bg.select_a_background')}</h3>
+                            </div>
+                            <div className="players-section">
+                                {appSettings?.is_no_background === '1' && (
+                                    <div className="text-center players-div">
+                                        <LazyLoadImage
+                                            src={appSettings?.no_background_image || "/images/no-background.png"}
+                                            alt="standard background"
+                                            className="player-img"
+                                            effect="blur"
+                                            onClick={() => handleTakeStandardPhoto()}
+                                        />
+                                        <CheckPlayer />
+                                        <div className="head-div text-center">
+                                            <p className="player-head">no background</p> {/* show name too */}
+                                        </div>
+                                    </div>
+                                )}
+                                {appSettings?.is_generate_background === '1' && (
+                                    <div className="text-center players-div">
+                                        <LazyLoadImage
+                                            src={appSettings?.generate_background_image || "/images/generate-background.png"}
+                                            alt="generate background"
+                                            className="player-img"
+                                            effect="blur"
+                                            onClick={() => setShowPrompt(true)}
+                                        />
+                                        <CheckPlayer />
+                                        <div className="head-div text-center">
+                                            <p className="player-head">generate background</p> {/* show name too */}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="text-center">data is not available</div>
+                    )}
                 </>
             ) : (
                 <section
@@ -252,32 +282,36 @@ const BackgroundPage = ({
                         </div>
                         <div className="players-section-wrapper">
                             <div className="players-section">
-                                <div className="text-center players-div">
-                                    <LazyLoadImage
-                                        src="/images/no-background.png"
-                                        alt="no background"
-                                        className="player-img"
-                                        effect="blur"
-                                        onClick={() => handleTakeStandardPhoto()}
-                                    />
-                                    <CheckPlayer />
-                                    <div className="head-div text-center">
-                                        <p className="player-head">no background</p> {/* show name too */}
+                                {appSettings?.is_no_background === '1' && (
+                                    <div className="text-center players-div">
+                                        <LazyLoadImage
+                                            src={appSettings?.no_background_image || "/images/no-background.png"}
+                                            alt="no background"
+                                            className="player-img"
+                                            effect="blur"
+                                            onClick={() => handleTakeStandardPhoto()}
+                                        />
+                                        <CheckPlayer />
+                                        <div className="head-div text-center">
+                                            <p className="player-head">no background</p> {/* show name too */}
+                                        </div>
                                     </div>
-                                </div>
-                                 <div className="text-center players-div">
-                                    <LazyLoadImage
-                                        src="/images/generate-background.png"
-                                        alt="generate background"
-                                        className="player-img"
-                                        effect="blur"
-                                        onClick={() => setShowPrompt(true)}
-                                    />
-                                    <CheckPlayer />
-                                    <div className="head-div text-center">
-                                        <p className="player-head">generate background</p> {/* show name too */}
+                                )}
+                                {appSettings?.is_generate_background === '1' && (
+                                    <div className="text-center players-div">
+                                        <LazyLoadImage
+                                            src={appSettings?.generate_background_image || "/images/generate-background.png"}
+                                            alt="generate background"
+                                            className="player-img"
+                                            effect="blur"
+                                            onClick={() => setShowPrompt(true)}
+                                        />
+                                        <CheckPlayer />
+                                        <div className="head-div text-center">
+                                            <p className="player-head">generate background</p> {/* show name too */}
+                                        </div>
                                     </div>
-                                </div>
+                                )}
                                 {backgrounds.map((bg) => (
                                     <div
                                         className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`}
@@ -329,50 +363,50 @@ const BackgroundPage = ({
                 </section>
             )}
             {showPrompt && (
-               <div className="prompt-overlay">
-                            <div className="prompt-modal">
-                                <button 
-                                    className="close-btn"
-                                    onClick={() => setShowPrompt(false)}
-                                >
-                                    ✕
-                                </button>
+                <div className="prompt-overlay">
+                    <div className="prompt-modal">
+                        <button
+                            className="close-btn"
+                            onClick={() => setShowPrompt(false)}
+                        >
+                            ✕
+                        </button>
 
-                                <h4 className="prompt-title">
-                                    {t('choose_bg.prompt_heading')}
-                                </h4>
+                        <h4 className="prompt-title">
+                            {t('choose_bg.prompt_heading')}
+                        </h4>
 
-                                <input
-                                    type="text"
-                                    className="prompt-input mb-1"
-                                    value={promptValue}
-                                    onChange={e => setPromptValue(e.target.value)}
-                                    placeholder={t('choose_bg.prompt_placeholder')}
-                                    onKeyDown={e => {
-                                        if (e.key === ',') {
-                                            e.preventDefault();
-                                        }
-                                    }}
-                                    autoFocus
-                                />
-                                <p className='mb-4 text-note text-muted'>{t('choose_bg.prompt_warning')}</p>
+                        <input
+                            type="text"
+                            className="prompt-input mb-1"
+                            value={promptValue}
+                            onChange={e => setPromptValue(e.target.value)}
+                            placeholder={t('choose_bg.prompt_placeholder')}
+                            onKeyDown={e => {
+                                if (e.key === ',') {
+                                    e.preventDefault();
+                                }
+                            }}
+                            autoFocus
+                        />
+                        <p className='mb-4 text-note text-muted'>{t('choose_bg.prompt_warning')}</p>
 
-                                <div className="prompt-btn-wrapper mt-2">
-                                    <button 
-                                        className="main-btn confirm-btn"
-                                        onClick={() => {
-                                            handleTakePromptPhoto();
-                                            setShowPrompt(false);
-                                        }}
-                                    >
-                                        Confirm
-                                    </button>
-                                </div>
-                            </div>
+                        <div className="prompt-btn-wrapper mt-2">
+                            <button
+                                className="main-btn confirm-btn"
+                                onClick={() => {
+                                    handleTakePromptPhoto();
+                                    setShowPrompt(false);
+                                }}
+                            >
+                                Confirm
+                            </button>
                         </div>
-                            )}
+                    </div>
+                </div>
+            )}
 
-                        </div >
+        </div >
     );
 }
 

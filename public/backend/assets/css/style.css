@@ -671,6 +671,9 @@ i.fa.fa-close {
     background-color: transparent;
     border: none;
 }
+.no-background-div .select-image-wrapper .edit-thumbnail-wrapper{
+    bottom: 40px !important;
+}
 .create-image-input .select-image-wrapper .edit-thumbnail-wrapper{
     position: relative;
     bottom: 15px;
