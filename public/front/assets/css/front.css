@@ -919,3 +919,10 @@ body {
 }
 
 }
+@media only screen and (max-width:390px) {
+    
+.captured-img-wrapper .captured-img{
+    width: 58%;
+}
+
+}
