@@ -470,7 +470,9 @@ a:hover {
         flex-direction: column;
         justify-content: space-evenly;
         background-color: var(--color-black);
-        z-index: 9;
+    }
+    .video-page-height .photo-tool-section{
+        z-index: 3 !important;
     }
 
     .photo-tool-btn-wrapper {
