@@ -17,6 +17,7 @@ import { LazyLoadImage } from 'react-lazy-load-image-component';
 import { AppSettingApi } from '../Apis/PROXClient'
 import { BackgroundApi } from '../Apis/PROXClient';
 import TagManager from 'react-gtm-module';
+import ImageLoader from '../components/common/ImageLoader'
 // import { Filter } from '../interface/FilterServiceInterface'; 
 
 const BackgroundPage = ({
@@ -318,11 +319,11 @@ const BackgroundPage = ({
                                         key={bg.id}
                                         style={{ position: 'relative' }}
                                     >
-                                        {/* {!imageLoaded[bg.id] && (
+                                        {!imageLoaded[bg.id] && (
                                             <div className="image-loader-wrapper">
                                                 <ImageLoader />
                                             </div>
-                                        )} */}
+                                        )}
 
                                         <LazyLoadImage
                                             src={bg.background_image_url}
