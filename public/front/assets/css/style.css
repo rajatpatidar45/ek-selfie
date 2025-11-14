@@ -228,6 +228,7 @@ a:hover {
         bottom: 0;
         padding: 10px;
         background-color: #FFFFFF;
+        z-index: 9999999;
     }
 
 
@@ -469,6 +470,7 @@ a:hover {
         flex-direction: column;
         justify-content: space-evenly;
         background-color: var(--color-black);
+        z-index: 9;
     }
 
     .photo-tool-btn-wrapper {
@@ -1981,11 +1983,8 @@ a:hover {
     height: 150px !important;
   }
 
-  .filter-video-h,
-  .filter-video-h video,
-  .filter-video-h .image{
-    /* height: 705px !important; */
-    /* margin-bottom: 10px !important; */
-  }
+  .video-page-height .photo-video-section {
+        height: 752px !important;
+    }
 }
 
