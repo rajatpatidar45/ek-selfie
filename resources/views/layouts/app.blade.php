@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" />
-
+    <link rel="stylesheet" href="{{asset('backend/assets/css/daterangepicker.css')}}">
     @vite(['resources/css/app.css'])
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v=20052024.16.10') }}" />
 
@@ -94,6 +94,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{asset('backend/assets/js/moment.min.js')}}"></script> {{-- also using in date-range picker --}}
+    <script src="{{asset('backend/assets/js/daterangepicker.js')}}"></script> {{-- also using in date-range picker --}}
 
     {{-- @vite(['resources/js/app.js']) --}}
     @stack('third_party_scripts')
@@ -124,6 +126,51 @@
                 preview.style.display = 'none';
             }
         }
+    </script> <!-- Daterangepicker JS -->
+    <script>
+        $(document).ready(function() {
+
+            let selected = $('#reportrange').val(); // get value from query string
+            let start = moment().startOf('day');
+            let end = moment().endOf('day');
+
+            // If user selected a previous range, parse it
+            if (selected && selected.includes('to')) {
+                let parts = selected.split('to');
+                start = moment(parts[0]);
+                end = moment(parts[1]);
+                // Show selected text on the button
+                $('#daterange-btn span').html(start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD'));
+            }
+
+            $('#daterange-btn').daterangepicker({
+                    startDate: start, // <-- required
+                    endDate: end, // <-- required
+                    ranges: {
+                        'Today': [moment(), moment()],
+                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                        'This Month': [moment().startOf('month'), moment().endOf('month')],
+                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1,
+                            'month').endOf('month')]
+                    },
+                    // startDate: moment().subtract(7, 'days'),
+                    // endDate: moment()
+                },
+                function(start, end) {
+                    $('#reportrange').val(
+                        start.format('YYYY-MM-DD') + 'to' + end.format('YYYY-MM-DD')
+                    );
+
+                    $('#daterange-btn span').html(
+                        start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD')
+                    );
+
+                    $('#reportrange').trigger('change');
+                }
+            )
+        });
     </script>
 
 </body>
