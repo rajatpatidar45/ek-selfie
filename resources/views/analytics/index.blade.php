@@ -252,9 +252,22 @@
     <div class="card analytics-page">
            <header class="header">
                <p>Analytics</p>
-               <a href="{{ route('analytics.export') }}" class="btn theme-color">
-                    Export
-                </a>
+               <span class="d-flex align-items-center">
+                    <form id="mainForm" action="{{ route('analytics.index') }}" class="card-tools d-flex align-items-center gap-15">
+                        <div class="" id="dateRange">
+                            <div class="input-group">
+                                <button type="button" class="form-control float-right px-5 text-left" id="daterange-btn">
+                                    <i class="far fa-calendar-alt "></i>
+                                    <span >Select Date</span> <i class="fas fa-caret-down float-right pt-1"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" id="reportrange" name="dateRange" value="{{ request()->query('dateRange') }}"/>
+                        </div>
+                    </form>
+                     <a href="{{ route('analytics.export', request()->query()) }}" class="btn theme-color ml-2">
+                        Export
+                    </a>
+               </span>
            </header>
            <div class="primary-containers-wrapper">
                <div class="card selfie-card">
@@ -412,7 +425,8 @@
         $('.table-right').removeClass('d-none');
         $('.table-left').addClass('d-none');
     });
-    const analyticsUrl = "{{ route('analytics.data', ['player_id' => ':id','type' => ':type']) }}";
+    // const analyticsUrl = "{{ route('analytics.data', ['player_id' => ':id','type' => ':type']) }}";
+    const analyticsUrl = "{{ route('analytics.data', array_merge(['player_id' => ':id', 'type' => ':type'], request()->query())) }}";
 //    $('.show-media-details').on('click', function(e) {
 //         e.preventDefault();
 //         const playerId = $(this).attr('data_id');
@@ -493,5 +507,12 @@ $('.show-media-details').on('click', function(e) {
         }
     });
 });
+</script>
+
+<script>
+    let form = $('#mainForm');
+    $('#reportrange').on('change', function () {
+        form.submit();
+    });
 </script>
 @endpush
