@@ -39,6 +39,7 @@ export const ThankYouPage = () => {
     // const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
     const isKioskMode = IS_KIOSK_MODE;
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
+    const [latestUpload, setLatestUpload] = useState<any>(null);
 
 
 
@@ -80,9 +81,16 @@ export const ThankYouPage = () => {
             const capturedUrl = state.capturedUrl;
             const sendImage = state.sendImage;
             console.log('inside thankyou page', capturedUrl);
-              const latestUpload = uploadResponses.length > 0
-                ? uploadResponses[uploadResponses.length - 1]
-                : null;
+            //   const latestUpload = uploadResponses.length > 0
+            //     ? uploadResponses[uploadResponses.length - 1]
+            //     : null;
+            useEffect(() => {
+                if (uploadResponses.length > 0) {
+                    setLatestUpload(uploadResponses[uploadResponses.length - 1]);
+                } else {
+                    setLatestUpload(null); // <-- Reset case
+                }
+            }, [uploadResponses]);
             console.log('uploadResponses:', uploadResponses);
             console.log('latestUpload:', latestUpload);
 
