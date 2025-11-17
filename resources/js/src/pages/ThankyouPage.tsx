@@ -30,7 +30,7 @@ export const ThankYouPage = () => {
     const [mediaUrl, setMediaUrl] = useState('');
     const [uploadingIssue, setUploadingIssue] = useState('');
     const dispatch: any = useDispatch(); 
-    const { uploadResponses } = useCloudinary();
+    const { uploadResponses, resetUploads } = useCloudinary();
     const [qrUrl, setQrUrl] = useState(null);
     const [showQr, setShowQr] = useState(false);
     const [qrLoading, setQrLoading] = useState(false);
@@ -69,6 +69,13 @@ export const ThankYouPage = () => {
         const hasRunBefore = localStorage.getItem('effectRanOnce');
  
         if (!hasRunBefore && state.capturedUrl) {
+            let filter_mode = localStorage.getItem('filter_mode') || '';
+            if (filter_mode == 'true') {
+                console.log('filter_mode found → Clear previous Cloudinary uploads');
+                resetUploads();
+                localStorage.setItem('filter_mode', 'false');
+            }
+            console.log('now gettig out from filter_mode');
             // const blob = state.blob;
             const capturedUrl = state.capturedUrl;
             const sendImage = state.sendImage;
@@ -76,6 +83,8 @@ export const ThankYouPage = () => {
               const latestUpload = uploadResponses.length > 0
                 ? uploadResponses[uploadResponses.length - 1]
                 : null;
+            console.log('uploadResponses:', uploadResponses);
+            console.log('latestUpload:', latestUpload);
 
             try {
                 // Process blob and create new File object
