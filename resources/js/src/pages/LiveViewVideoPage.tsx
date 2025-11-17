@@ -87,6 +87,8 @@ const LiveViewVideoPage = () => {
 	/****** Orientation change event code start */
 	const getOrientation = () => window?.screen?.orientation?.type ?? 'portrait-primary';
 	const [orientation, setOrientation] = useState(getOrientation())
+	const standard_background = localStorage.getItem('standard_background');
+
 
 	const updateOrientation = event => {
 		setOrientation(getOrientation())
@@ -374,17 +376,18 @@ const LiveViewVideoPage = () => {
 				Your browser does not support the video tag.
 			</video>
 
-			{/* {showLoader && mainImageUrl && (
-				<div className="captured-img-wrapper">
-					<Spinner animating />
-					<ImageAnimationLoader final_image={capturedUrl} captured_image={mainImageUrl} />
-				</div>
-			)}	 */}
-			{rawImage && rawImage.length > 0  && (
-				<div className="captured-img-wrapper">
-					{/* <img src={capturedUrl} className="captured-img"/> */}
-					<ImageAnimationLoader final_image={capturedUrl} captured_image={rawImage} />
-				</div>
+			{standard_background === 'true' ? (
+				capturedUrl.length > 0 && (
+					<div className="captured-img-wrapper">
+						<img src={capturedUrl} className="captured-img"/>
+					</div>
+				)
+			):(
+				rawImage && rawImage.length > 0 && (
+					<div className="captured-img-wrapper">
+						<ImageAnimationLoader final_image={capturedUrl} captured_image={rawImage} />
+					</div>
+				)
 			)}
 		</>
 	);
