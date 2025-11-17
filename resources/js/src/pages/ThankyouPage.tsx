@@ -30,7 +30,7 @@ export const ThankYouPage = () => {
     const [mediaUrl, setMediaUrl] = useState('');
     const [uploadingIssue, setUploadingIssue] = useState('');
     const dispatch: any = useDispatch(); 
-    const { uploadResponses, resetUploads } = useCloudinary();
+    const { uploadResponses } = useCloudinary();
     const [qrUrl, setQrUrl] = useState(null);
     const [showQr, setShowQr] = useState(false);
     const [qrLoading, setQrLoading] = useState(false);
@@ -80,7 +80,6 @@ export const ThankYouPage = () => {
             if (filter_mode == 'true') {
                 console.log('filter_mode found');
                 latestUpload = null;
-                resetUploads();
                 localStorage.setItem('filter_mode', 'false');
             } else {
                 console.log('no filter_mode found');

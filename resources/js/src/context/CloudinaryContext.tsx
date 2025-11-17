@@ -15,7 +15,7 @@ interface CloudinaryContextType {
   uploadImageToCloudinary: (blobImage: Blob) => Promise<CloudinaryResponse | null>;
   uploadResponses: CloudinaryResponse[];
   uploading: boolean;
-  resetUploads: () => void;  // <-- ADD THIS
+  // resetUploads: () => void;  // <-- ADD THIS
 }
 
 const CloudinaryContext = createContext<CloudinaryContextType | undefined>(undefined);
@@ -24,7 +24,7 @@ export const CloudinaryProvider = ({ children }: { children: React.ReactNode }) 
   const [uploading, setUploading] = useState(false);
   const [uploadResponses, setUploadResponses] = useState<CloudinaryResponse[]>([]);
 
-  const resetUploads = () => setUploadResponses([]);
+  // const resetUploads = () => setUploadResponses([]);
 
   const uploadImageToCloudinary = async (blobImage: Blob): Promise<CloudinaryResponse | null> => {
     setUploading(true);
@@ -70,7 +70,7 @@ export const CloudinaryProvider = ({ children }: { children: React.ReactNode }) 
 
   return (
     <CloudinaryContext.Provider
-      value={{ uploadImageToCloudinary, uploadResponses, uploading, resetUploads }}
+      value={{ uploadImageToCloudinary, uploadResponses, uploading }}
     >
       {children}
     </CloudinaryContext.Provider>
