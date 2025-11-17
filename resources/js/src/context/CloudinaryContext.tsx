@@ -15,6 +15,7 @@ interface CloudinaryContextType {
   uploadImageToCloudinary: (blobImage: Blob) => Promise<CloudinaryResponse | null>;
   uploadResponses: CloudinaryResponse[];
   uploading: boolean;
+  resetUploads: () => void;  // <-- ADD THIS
 }
 
 const CloudinaryContext = createContext<CloudinaryContextType | undefined>(undefined);
@@ -23,23 +24,10 @@ export const CloudinaryProvider = ({ children }: { children: React.ReactNode }) 
   const [uploading, setUploading] = useState(false);
   const [uploadResponses, setUploadResponses] = useState<CloudinaryResponse[]>([]);
 
+  const resetUploads = () => setUploadResponses([]);
+
   const uploadImageToCloudinary = async (blobImage: Blob): Promise<CloudinaryResponse | null> => {
     setUploading(true);
-
-    // const folder = `${VITE_APP_CLOUDINARY_NAME}/${VITE_GUESTCAM_EVENT_NAME}/assets/background_images`;
-    // const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA) || '{}');
-    // const event_id = registration_data?.event_id ?? '';
-    // // const public_id = date('Ymd-His') . '_' . event_id . '_' . rand(0, 1000);
-    // const now = new Date();
-    // const ymdHis = now.toISOString().replace(/[-:T.]/g, '').slice(0, 15); // YYYYMMDDHHMMSS
-    // const random = Math.floor(Math.random() * 1000);
-    // const public_id = `${ymdHis}_${event_id}_${random}`;
-    
-    // const formData = new FormData();
-    // formData.append("file", blobImage);
-    // formData.append("upload_preset", CLOUDINARY_PRESET);
-    // formData.append("folder", folder);
-    // formData.append("public_id", public_id);
 
     try {
 
@@ -82,7 +70,7 @@ export const CloudinaryProvider = ({ children }: { children: React.ReactNode }) 
 
   return (
     <CloudinaryContext.Provider
-      value={{ uploadImageToCloudinary, uploadResponses, uploading }}
+      value={{ uploadImageToCloudinary, uploadResponses, uploading, resetUploads }}
     >
       {children}
     </CloudinaryContext.Provider>
