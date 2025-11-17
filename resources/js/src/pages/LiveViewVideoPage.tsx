@@ -174,35 +174,21 @@ const LiveViewVideoPage = () => {
 
 	const processImage = async () => {
 		try {
+		//  Upload main image to Cloudinary
+		const uploaded = await uploadImageToCloudinary(rawImage);
+		if (!uploaded || !isMounted) return;
+
+		const mainImageUrl = uploaded.secure_url;
+		setMainImageUrl(mainImageUrl);
+		const mainImagePublicId = mainImageUrl
+			.split("/upload/")[1]
+			.split("/").slice(1).join("/")
+			.split(".")[0];
+		const lastPart = mainImagePublicId.split('/').pop();
+		setImageName(lastPart || "");
+		const safeMainImage = mainImagePublicId.replaceAll("/", ":");
+
 		const standard_background = localStorage.getItem('standard_background') === 'true' ? true : false;
-		let safeMainImage = "";
-		let mainImageUrl = "";
-		if(standard_background) {
-			// Set imageName to current time with milliseconds
-			const now = new Date();
-			const ms = now.getMilliseconds().toString().padStart(3, '0');
-			const timeString = `${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}_${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}${now.getSeconds().toString().padStart(2,'0')}_${ms}`;
-			setImageName(timeString);
-			if (typeof rawImage === "string") {
-				mainImageUrl = rawImage;
-			} else {
-				mainImageUrl = URL.createObjectURL(rawImage);
-			}
-		} else {
-			const uploaded = await uploadImageToCloudinary(rawImage);
-			if (!uploaded || !isMounted) return;
-
-			mainImageUrl = uploaded.secure_url;
-			setMainImageUrl(mainImageUrl);
-			const mainImagePublicId = mainImageUrl
-				.split("/upload/")[1]
-				.split("/").slice(1).join("/")
-				.split(".")[0];
-			const lastPart = mainImagePublicId.split('/').pop();
-			setImageName(lastPart || "");
-			safeMainImage = mainImagePublicId.replaceAll("/", ":");
-		}
-
 		const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
 		let backgroundPublicId = "";
 		if(!standard_background) {
