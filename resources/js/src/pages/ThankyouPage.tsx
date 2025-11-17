@@ -161,6 +161,7 @@ export const ThankYouPage = () => {
     };
 
     const handleClick = async (idOrName) => {
+        console.log({mediaObject});
         setQrLoading(true);
         if (!idOrName){
             console.error("Missing ID for QR generation");
