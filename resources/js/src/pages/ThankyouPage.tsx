@@ -39,7 +39,7 @@ export const ThankYouPage = () => {
     // const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
     const isKioskMode = IS_KIOSK_MODE;
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
-    const [latestUpload, setLatestUpload] = useState<any>(null);
+    // const [latestUpload, setLatestUpload] = useState<any>(null);
 
 
 
@@ -70,27 +70,36 @@ export const ThankYouPage = () => {
         const hasRunBefore = localStorage.getItem('effectRanOnce');
  
         if (!hasRunBefore && state.capturedUrl) {
-            let filter_mode = localStorage.getItem('filter_mode') || '';
-            if (filter_mode == 'true') {
-                console.log('filter_mode found → Clear previous Cloudinary uploads');
-                resetUploads();
-                localStorage.setItem('filter_mode', 'false');
-            }
-            console.log('now gettig out from filter_mode');
             // const blob = state.blob;
             const capturedUrl = state.capturedUrl;
             const sendImage = state.sendImage;
             console.log('inside thankyou page', capturedUrl);
+
+            let filter_mode = localStorage.getItem('filter_mode') || '';
+            let latestUpload = null;
+            if (filter_mode == 'true') {
+                console.log('filter_mode found');
+                latestUpload = null;
+                resetUploads();
+                localStorage.setItem('filter_mode', 'false');
+            } else {
+                console.log('no filter_mode found');
+                latestUpload = uploadResponses.length > 0
+                ? uploadResponses[uploadResponses.length - 1]
+                : null;
+            }
+            console.log('now gettig out from filter_mode');
+
             //   const latestUpload = uploadResponses.length > 0
             //     ? uploadResponses[uploadResponses.length - 1]
             //     : null;
-            useEffect(() => {
-                if (uploadResponses.length > 0) {
-                    setLatestUpload(uploadResponses[uploadResponses.length - 1]);
-                } else {
-                    setLatestUpload(null); // <-- Reset case
-                }
-            }, [uploadResponses]);
+            // useEffect(() => {
+            //     if (uploadResponses.length > 0) {
+            //         setLatestUpload(uploadResponses[uploadResponses.length - 1]);
+            //     } else {
+            //         setLatestUpload(null); // <-- Reset case
+            //     }
+            // }, [uploadResponses]);
             console.log('uploadResponses:', uploadResponses);
             console.log('latestUpload:', latestUpload);
 
