@@ -223,7 +223,7 @@ const LiveViewLandscape = () => {
 					const now = new Date();
 					const ms = now.getMilliseconds().toString().padStart(3, '0');
 					const timeString = `${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}_${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}${now.getSeconds().toString().padStart(2,'0')}_${ms}`;
-					setImageName(timeString);
+					setImageName(''); //we are sending null because when setImageName will go null , we will use mediaObject.name which we are getting from client-media upload.
 					if (typeof rawImage === "string") {
 						mainImageUrl = rawImage;
 					} else {
