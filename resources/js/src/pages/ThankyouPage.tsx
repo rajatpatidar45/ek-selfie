@@ -118,7 +118,15 @@ export const ThankYouPage = () => {
                 formdata.append('event_id', event_id);
                 // formdata.append('final_secure_url', sendImage);
                 console.log('sendImage:', sendImage);
-                const file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
+
+                let file;
+                if(sendImage && sendImage?.type === 'image/png'){
+                    file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
+                }else{
+                    file = new File([sendImage], 'final_image.mp4', { type: sendImage.type || 'video/mp4' });
+                }
+
+                // const file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
                 console.log('final_secure_url file:', file);
                 console.log('file size:', file.size);
                 console.log('file type:', file.type);
@@ -129,6 +137,7 @@ export const ThankYouPage = () => {
                 formdata.append('width', latestUpload?.width || '');
                 formdata.append('bytes', latestUpload?.bytes || '');
                 formdata.append('width', latestUpload?.width || '');
+                formdata.append('resource_type', latestUpload?.resource_type || file.type);
                 // console.log('we are sending formdata to backend(mediaObject)', formdata);
                 for (let [key, value] of formdata.entries()) {
                     console.log(`${key}:`, value);
