@@ -120,10 +120,14 @@ export const ThankYouPage = () => {
                 console.log('sendImage:', sendImage);
 
                 let file;
+                let filetype;
                 if(sendImage && sendImage?.type === 'image/png'){
                     file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
+                    filetype = 'image';
                 }else{
+                    
                     file = new File([sendImage], 'final_image.mp4', { type: sendImage.type || 'video/mp4' });
+                    filetype = 'video';
                 }
 
                 // const file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
@@ -137,7 +141,7 @@ export const ThankYouPage = () => {
                 formdata.append('width', latestUpload?.width || '');
                 formdata.append('bytes', latestUpload?.bytes || '');
                 formdata.append('width', latestUpload?.width || '');
-                formdata.append('resource_type', latestUpload?.resource_type || file.type);
+                formdata.append('resource_type', latestUpload?.resource_type || filetype);
                 // console.log('we are sending formdata to backend(mediaObject)', formdata);
                 for (let [key, value] of formdata.entries()) {
                     console.log(`${key}:`, value);
