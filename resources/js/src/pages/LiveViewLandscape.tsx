@@ -233,7 +233,7 @@ const LiveViewLandscape = () => {
 					//  Upload main image to Cloudinary
 					const uploaded = await uploadImageToCloudinary(rawImage);
 					if (!uploaded || !isMounted) return;
-					const mainImageUrl = uploaded.secure_url;
+					mainImageUrl = uploaded.secure_url;
 					setMainImageUrl(mainImageUrl);
 					const mainImagePublicId = mainImageUrl
 						.split("/upload/")[1]
