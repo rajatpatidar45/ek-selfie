@@ -917,10 +917,9 @@ body {
     width: 70%;
 }
 }
-@media only screen and (max-width:430px) {
-    
+@media (min-width: 416px) and (max-width: 430px) { 
 .captured-img-wrapper .captured-img{
-    width: 60%;
+    width: 64% !important;
 }
 @media only screen and (max-width:415px) {  
 .portrait-video .captured-img{
@@ -929,9 +928,7 @@ body {
 }
 }
 @media only screen and (max-width:390px) {
-    
 .captured-img-wrapper .captured-img{
-    width: 58%;
+    width: 60%;
 }
-
 }
