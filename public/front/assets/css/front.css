@@ -637,13 +637,23 @@ body {
     color: #fff;
 }
 
-.captured-img-wrapper .captured-img{
+.selfie-page .captured-img-wrapper .captured-img{
     transform: rotate(352deg);
     width: 75%;
     height: 75%;
     position: absolute;
     border: 2px solid white;
     animation: zoom-in-zoom-out 0.5s ease-in-out;
+}
+.portrait-video .captured-img-wrapper .captured-img{
+    transform: rotate(352deg) !important;
+    max-width: 520px !important;
+    height:75% !important;
+    margin: 0 auto !important;
+    position: relative !important;
+    aspect-ratio: 4 / 6 !important;
+    border: 2px solid white !important;
+    animation: zoom-in-zoom-out 0.5s ease-in-out !important;
 }
 
 .filter-page .captured-img-wrapper .captured-img {
@@ -887,19 +897,19 @@ body {
     color: #fff;
 }
 
-.portrait-video .captured-img{
+/* .portrait-video .captured-img{
     width: 52%;
-}
+} */
 @media only screen and (max-width:900px) {
     
-.portrait-video .captured-img{
+/* .portrait-video .captured-img{
     width: 48%;
-}
+} */
 .filter-page .captured-img-wrapper .captured-img {
     width: 50%;
 }
 }
-@media only screen and (max-width:768px) {
+/* @media only screen and (max-width:768px) {
     
 .portrait-video .captured-img{
     width: 52%;
@@ -921,14 +931,15 @@ body {
 .captured-img-wrapper .captured-img{
     width: 64% !important;
 }
+}
 @media only screen and (max-width:415px) {  
 .portrait-video .captured-img{
     width: 70%;
 }
 }
-}
+
 @media only screen and (max-width:390px) {
 .captured-img-wrapper .captured-img{
     width: 60%;
 }
-}
+} */

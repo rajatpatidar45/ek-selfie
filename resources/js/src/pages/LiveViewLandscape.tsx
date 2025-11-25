@@ -511,7 +511,7 @@ const LiveViewLandscape = () => {
 	}
 
 	return (
-		<section className="proximus-photo-section live-view-page h-100vh">
+		<section className="proximus-photo-section live-view-page h-100vh selfie-page">
 			
 			<LogoHeader showBackIcon />
 			{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
