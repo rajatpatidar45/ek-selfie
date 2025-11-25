@@ -638,12 +638,13 @@ body {
 }
 
 .selfie-page .captured-img-wrapper .captured-img{
-    transform: rotate(352deg);
-    width: 75%;
+    transform: rotate(352deg) !important;
+    border: 2px solid white !important;
+    max-width: 450px !important;
+    margin: 0 auto !important;
+    position: relative !important;
+    aspect-ratio: 6 / 4 !important;
     height: 75%;
-    position: absolute;
-    border: 2px solid white;
-    animation: zoom-in-zoom-out 0.5s ease-in-out;
 }
 .portrait-video .captured-img-wrapper .captured-img{
     transform: rotate(352deg) !important;
@@ -907,6 +908,11 @@ body {
 /* .portrait-video .captured-img{
     width: 52%;
 } */
+@media (min-width: 901px) and (max-width: 1024px) { 
+.filter-page .captured-img-wrapper .captured-img{
+    top: -4%;
+}
+}
 @media only screen and (max-width:900px) {
     
 /* .portrait-video .captured-img{

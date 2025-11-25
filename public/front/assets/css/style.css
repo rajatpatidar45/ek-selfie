@@ -1962,7 +1962,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    height: 1046px !important;
+    height: 1010px !important;
   }
   .filter-video-h,
   .filter-video-h video,
@@ -1979,7 +1979,7 @@ a:hover {
         padding: 10px 25px !important;
     }
 }
-@media (min-width: 768px) and (max-width: 980px) {
+@media (min-width: 600px) and (max-width: 980px) {
   .portrait-video,
   .portrait-video video,
   .portrait-video .image
