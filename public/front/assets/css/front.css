@@ -640,11 +640,12 @@ body {
 .selfie-page .captured-img-wrapper .captured-img{
     transform: rotate(352deg) !important;
     border: 2px solid white !important;
-    max-width: 450px !important;
+    /* max-width: 450px !important; */
     margin: 0 auto !important;
     position: relative !important;
     aspect-ratio: 6 / 4 !important;
     height: 75%;
+    width: 75%;
 }
 .portrait-video .captured-img-wrapper .captured-img{
     transform: rotate(352deg) !important;
@@ -904,55 +905,18 @@ body {
 .share-text{
     color: #fff;
 }
-
-/* .portrait-video .captured-img{
-    width: 52%;
-} */
-@media (min-width: 901px) and (max-width: 1024px) { 
+@media (min-width: 768px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
     top: -4%;
 }
 }
+@media (min-width: 600px) and (max-width: 780px) { 
+.portrait-video .captured-img-wrapper .captured-img{
+    top: -3%;
+}
+}
 @media only screen and (max-width:900px) {
-    
-/* .portrait-video .captured-img{
-    width: 48%;
-} */
 .filter-page .captured-img-wrapper .captured-img {
     width: 50%;
 }
 }
-/* @media only screen and (max-width:768px) {
-    
-.portrait-video .captured-img{
-    width: 52%;
-}
-}
-@media only screen and (max-width:600px) {
-    
-.portrait-video .captured-img{
-    width: 68%;
-}
-}
-@media only screen and (max-width:480px) {
-    
-.portrait-video .captured-img{
-    width: 70%;
-}
-}
-@media (min-width: 416px) and (max-width: 430px) { 
-.captured-img-wrapper .captured-img{
-    width: 64% !important;
-}
-}
-@media only screen and (max-width:415px) {  
-.portrait-video .captured-img{
-    width: 70%;
-}
-}
-
-@media only screen and (max-width:390px) {
-.captured-img-wrapper .captured-img{
-    width: 60%;
-}
-} */
