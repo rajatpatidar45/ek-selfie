@@ -15,6 +15,7 @@ import { Filter } from '../interface/FilterServiceInterface';
 import { Utils } from '../utils/Utils';
 import { useWindowSize } from '../hooks/useWidnowSize';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
+import ImageLoader from '../components/common/ImageLoader';
 
 const ChooseFilter = ({
 	filterState,
@@ -30,6 +31,7 @@ const ChooseFilter = ({
 	const [isLoading, setLoading] = useState(false)
 	const [selectedFilter, setSelectedFilter] = useState<Filter>()
 	const [maxListheight, setMaxListHeight] = useState('68vh')
+	const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
 
 	useEffect(() => {
 		setLoading(filterState?.loading ?? false)
@@ -93,9 +95,17 @@ const ChooseFilter = ({
 									className="player-img"
 									effect="blur"
 									alt=""
-									onError={e => e.target.src="/images/user_placeholder.png"}								
+									afterLoad={() => setImageLoaded(prev => ({ ...prev, [a.id]: true }))}								
 								/>
-								<CheckPlayer />
+								{!imageLoaded[a.id] && (
+									<div className="image-loader-wrapper">
+										<ImageLoader />
+									</div>
+								)}
+								{imageLoaded[a.id] && (
+									<CheckPlayer /> 
+								)}
+								{/* <CheckPlayer /> */}
 								<div className="head-div">
 									<p className="player-head">{ a.name }</p>
 								</div>

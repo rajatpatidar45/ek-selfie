@@ -657,7 +657,14 @@ body {
 }
 
 .filter-page .captured-img-wrapper .captured-img {
-    width: 40%;
+    transform: rotate(352deg);
+    max-width: 520px !important;
+    margin: 0 auto !important;
+    position: relative !important;
+    aspect-ratio: 4 / 6 !important;
+    border: 2px solid white;
+    animation: zoom-in-zoom-out 0.5s 
+    ease-in-out;
 }
 
 .filter-page .photo-video-wrapper {
