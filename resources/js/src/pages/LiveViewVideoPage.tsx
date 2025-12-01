@@ -290,6 +290,7 @@ const LiveViewVideoPage = () => {
 						setCapturedUrl(processedImage);
 						setSendImage(blob);
 						}catch(e) {
+							 console.error("Error during image processing, something went wrong:", e);
 							 alert("Try again, something went wrong.");
 							 window.location.reload();
 						}
