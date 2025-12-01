@@ -348,6 +348,7 @@ const LiveViewLandscape = () => {
 								setCapturedUrl(processedImage);
 								setSendImage(blob);
 								}catch (err) { 
+									console.error("Error during image processing, something went wrong:", err);
 									alert("Try again, something went wrong.");
 									 window.location.reload();
 								}

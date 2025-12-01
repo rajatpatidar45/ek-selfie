@@ -40,7 +40,7 @@ export const ThankYouPage = () => {
     const isKioskMode = IS_KIOSK_MODE;
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
     // const [latestUpload, setLatestUpload] = useState<any>(null);
-
+    const standard_background = localStorage.getItem('standard_background');
 
 
     useEffect(() => {
@@ -77,11 +77,17 @@ export const ThankYouPage = () => {
 
             let filter_mode = localStorage.getItem('filter_mode') || '';
             let latestUpload = null;
+            console.log({latestUpload});
             if (filter_mode == 'true') {
                 console.log('filter_mode found');
                 latestUpload = null;
                 localStorage.setItem('filter_mode', 'false');
-            } else {
+            } 
+            else if (standard_background == 'true') {
+                console.log('standard_background is true');
+                latestUpload = null;
+            } 
+            else {
                 console.log('no filter_mode found');
                 latestUpload = uploadResponses.length > 0
                 ? uploadResponses[uploadResponses.length - 1]
