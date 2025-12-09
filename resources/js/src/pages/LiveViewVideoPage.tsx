@@ -394,7 +394,7 @@ const LiveViewVideoPage = () => {
                 }}
 			>
 
-				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/quicktime`} /> :
+				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4`} /> :
 					<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} />
 				}
 
