@@ -149,35 +149,31 @@ const LiveViewVideoPage = () => {
 		setHasCaptured(true);
 		start && start();
 
-		// const imageSrc = webcamRef.current?.getScreenshot({
-		// 	width: originalWidth, //selectedRef!.current!.clientWidth,
-		// 	height: originalWidth * 3 / 2
-		// });
+		const imageSrc = webcamRef.current?.getScreenshot({
+			width: originalWidth, //selectedRef!.current!.clientWidth,
+			height: originalWidth * 3 / 2
+		});
 
-		// try{
-		// 	setRawImage(imageSrc);
-		// }catch(e) {
-		// 	console.log(e);
-		// }
-		const video = webcamRef.current?.video;
-		if (video) {
-			const canvas = document.createElement('canvas');
-			// Set canvas size to match video size
-			canvas.width = originalWidth; 	
-			canvas.height = originalWidth * 3 / 2;
-			// canvas.width = video.videoWidth;
-			// canvas.height = video.videoHeight;
-			const ctx = canvas.getContext('2d');
-			// Draw the full video frame without cropping
-			ctx?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, 0, 0, canvas.width, canvas.height);
-			canvas.toBlob((blob) => {
-				if (blob) {
-					setRawImage(blob);
-				}
-			}, 'image/jpeg', 1);
-		} else {
-			setRawImage(null);
+		try{
+			setRawImage(imageSrc);
+		}catch(e) {
+			console.log(e);
 		}
+		// const video = webcamRef.current?.video;
+		// if (video) {
+		// 	const canvas = document.createElement('canvas');
+		// 	canvas.width = originalWidth; 	
+		// 	canvas.height = originalWidth * 3 / 2;
+		// 	const ctx = canvas.getContext('2d');
+		// 	ctx?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, 0, 0, canvas.width, canvas.height);
+		// 	canvas.toBlob((blob) => {
+		// 		if (blob) {
+		// 			setRawImage(blob);
+		// 		}
+		// 	}, 'image/jpeg', 1);
+		// } else {
+		// 	setRawImage(null);
+		// }
 
 
 		end && end()
