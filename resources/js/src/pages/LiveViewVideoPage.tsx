@@ -162,11 +162,12 @@ const LiveViewVideoPage = () => {
 		const video = webcamRef.current?.video;
 		if (video) {
 			const canvas = document.createElement('canvas');
+			// Set canvas size to match video size
 			canvas.width = video.videoWidth;
-			console.log("Video Width:", video.videoWidth, "Video Height:", video.videoHeight);
 			canvas.height = video.videoHeight;
 			const ctx = canvas.getContext('2d');
-			ctx?.drawImage(video, 0, 0, canvas.width, canvas.height);
+			// Draw the full video frame without cropping
+			ctx?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, 0, 0, video.videoWidth, video.videoHeight);
 			canvas.toBlob((blob) => {
 				if (blob) {
 					setRawImage(blob);
