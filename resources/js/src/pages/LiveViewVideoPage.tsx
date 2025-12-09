@@ -345,7 +345,7 @@ const LiveViewVideoPage = () => {
 				}}
 				onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
 				onLoad={() => {}}
-				screenshotQuality={0.9}
+				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
 	}, [frameWidth, frameHeight, isKioskMode])
