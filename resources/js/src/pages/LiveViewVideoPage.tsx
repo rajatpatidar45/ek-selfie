@@ -163,11 +163,13 @@ const LiveViewVideoPage = () => {
 		if (video) {
 			const canvas = document.createElement('canvas');
 			// Set canvas size to match video size
-			canvas.width = video.videoWidth;
-			canvas.height = video.videoHeight;
+			canvas.width = originalWidth; 	
+			canvas.height = originalWidth * 3 / 2;
+			// canvas.width = video.videoWidth;
+			// canvas.height = video.videoHeight;
 			const ctx = canvas.getContext('2d');
 			// Draw the full video frame without cropping
-			ctx?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, 0, 0, video.videoWidth, video.videoHeight);
+			ctx?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, 0, 0, canvas.width, canvas.height);
 			canvas.toBlob((blob) => {
 				if (blob) {
 					setRawImage(blob);
