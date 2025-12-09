@@ -149,24 +149,18 @@ const LiveViewVideoPage = () => {
 		setHasCaptured(true);
 		start && start();
 
-		// Use video element from react-webcam to capture frame
-		const video = webcamRef.current?.video;
-		if (video) {
-			const canvas = document.createElement('canvas');
-			canvas.width = video.videoWidth;
-			canvas.height = video.videoHeight;
-			const ctx = canvas.getContext('2d');
-			ctx?.drawImage(video, 0, 0, canvas.width, canvas.height);
-			canvas.toBlob((blob) => {
-				if (blob) {
-					setRawImage(blob);
-				}
-			}, 'image/jpeg', 1);
-		} else {
-			setRawImage(null);
+		const imageSrc = webcamRef.current?.getScreenshot({
+			width: originalWidth, //selectedRef!.current!.clientWidth,
+			height: originalWidth * 3 / 2
+		});
+
+		try{
+			setRawImage(imageSrc);
+		}catch(e) {
+			console.log(e);
 		}
 
-		end && end();
+		end && end()
 
 	}, [webcamRef, frame, hasCaptured])
 
