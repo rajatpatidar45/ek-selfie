@@ -149,16 +149,33 @@ const LiveViewVideoPage = () => {
 		setHasCaptured(true);
 		start && start();
 
-		const imageSrc = webcamRef.current?.getScreenshot({
-			width: originalWidth, //selectedRef!.current!.clientWidth,
-			height: originalWidth * 3 / 2
-		});
+		// const imageSrc = webcamRef.current?.getScreenshot({
+		// 	width: originalWidth, //selectedRef!.current!.clientWidth,
+		// 	height: originalWidth * 3 / 2
+		// });
 
-		try{
-			setRawImage(imageSrc);
-		}catch(e) {
-			console.log(e);
+		// try{
+		// 	setRawImage(imageSrc);
+		// }catch(e) {
+		// 	console.log(e);
+		// }
+		const video = webcamRef.current?.video;
+		if (video) {
+			const canvas = document.createElement('canvas');
+			canvas.width = video.videoWidth;
+			console.log("Video Width:", video.videoWidth, "Video Height:", video.videoHeight);
+			canvas.height = video.videoHeight;
+			const ctx = canvas.getContext('2d');
+			ctx?.drawImage(video, 0, 0, canvas.width, canvas.height);
+			canvas.toBlob((blob) => {
+				if (blob) {
+					setRawImage(blob);
+				}
+			}, 'image/jpeg', 1);
+		} else {
+			setRawImage(null);
 		}
+
 
 		end && end()
 
