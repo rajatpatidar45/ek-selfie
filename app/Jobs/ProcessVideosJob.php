@@ -37,8 +37,9 @@ class ProcessVideosJob implements ShouldQueue
             'ffmpeg_path' => $FFMPEG
         ]);
 
-        $storagePath = storage_path('app');
-        $outputDir = $storagePath . '/videos';
+        // $storagePath = storage_path('app');
+        // $outputDir = $storagePath . '/videos';
+        $outputDir = public_path('videos');
 
         if (!file_exists($outputDir)) {
             mkdir($outputDir, 0777, true);
