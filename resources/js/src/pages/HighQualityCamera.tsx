@@ -12,8 +12,8 @@ export default function HighQualityCamera() {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
-            width: { ideal: 1920 },      // Try for Full HD
-            height: { ideal: 1080 },
+            width: { ideal: 4032 },      // Try for Full HD
+            height: { ideal: 3024 },
             facingMode: "environment"    // or "user"
           }
         });
