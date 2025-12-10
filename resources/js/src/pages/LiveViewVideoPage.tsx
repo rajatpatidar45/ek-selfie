@@ -22,6 +22,7 @@ import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, IS_KIOSK_MODE } fro
 import { useCloudinary } from '../context/CloudinaryContext';
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
+import HighQualityCamera from './HighQualityCamera'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -61,6 +62,8 @@ const LiveViewVideoPage = () => {
 	const selectedRef 		= useRef<HTMLVideoElement>(null)
 	const staticRef 		= useRef<HTMLImageElement>(null)
 	const { cameraState } 	= useCamera()
+	const hqCameraRef = useRef(null);
+
 
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize();
 
@@ -144,39 +147,28 @@ const LiveViewVideoPage = () => {
 
 	const webcamRef = React.useRef<Webcam>(null)
 
-	const capture = React.useCallback(async (start, end) => {
+	const capture = React.useCallback(async () => {
 		if (hasCaptured) return;
 		setHasCaptured(true);
-		start && start();
-
-		const imageSrc = webcamRef.current?.getScreenshot({
-			width: originalWidth, //selectedRef!.current!.clientWidth,
-			height: originalWidth * 3 / 2
-		});
-
-		try{
-			setRawImage(imageSrc);
-		}catch(e) {
-			console.log(e);
+		if (hqCameraRef.current) {
+			hqCameraRef.current.takePhoto();
 		}
-		// const video = webcamRef.current?.video;
-		// if (video) {
-		// 	const canvas = document.createElement('canvas');
-		// 	canvas.width = originalWidth; 	
-		// 	canvas.height = originalWidth * 3 / 2;
-		// 	const ctx = canvas.getContext('2d');
-		// 	ctx?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, 0, 0, canvas.width, canvas.height);
-		// 	canvas.toBlob((blob) => {
-		// 		if (blob) {
-		// 			setRawImage(blob);
-		// 		}
-		// 	}, 'image/jpeg', 1);
-		// } else {
-		// 	setRawImage(null);
+		// start && start();
+		console.log({ originalWidth: originalWidth });
+		console.log({originalHeight: originalWidth * 3 / 2});
+
+		// const imageSrc = webcamRef.current?.getScreenshot({
+		// 	width: originalWidth, //selectedRef!.current!.clientWidth,
+		// 	height: originalWidth * 3 / 2
+		// });
+
+		// try{
+		// 	setRawImage(imageSrc);
+		// }catch(e) {
+		// 	console.log(e);
 		// }
 
-
-		end && end()
+		// end && end()
 
 	}, [webcamRef, frame, hasCaptured])
 
@@ -398,7 +390,7 @@ const LiveViewVideoPage = () => {
 				onTimeUpdate={(res) => {
 					const currentTime = res.target.currentTime;
 					if(!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
-						capture(() => { }, () => { })
+						capture();
 					}
 				}}
 				 onEnded={() => {
@@ -434,6 +426,11 @@ const LiveViewVideoPage = () => {
 					</div>
 				)
 			)}
+			<HighQualityCamera
+				ref={hqCameraRef}
+				onPhotoCaptured={(blob) => setRawImage(blob)}
+			/>
+
 		</>
 	);
 

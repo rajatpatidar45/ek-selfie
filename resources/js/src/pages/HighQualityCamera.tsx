@@ -1,96 +1,95 @@
-import React,{ useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
+import { IS_KIOSK_MODE } from "../helpers/constants";
+import { CameraTypes } from "../models/RootEnum";
+import { Locals } from "../helpers/Storage";
+import { useWindowSize } from "../hooks/useWidnowSize";
+import { read } from "@popperjs/core";
 
-export default function HighQualityCamera() {
-  const videoRef = useRef(null);
-  const [imageCapture, setImageCapture] = useState(null);
-  const [photoURL, setPhotoURL] = useState(null);
-  const [error, setError] = useState(null);
+const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
+    const videoRef = useRef(null);
+    const [imageCapture, setImageCapture] = useState(null);
+    const [error, setError] = useState(null);
+    const [finalImage, setFinalImage] = useState(null);
+    const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
+    const [selectedCameraType] = useState(localCameraType);
+    const isKioskMode = IS_KIOSK_MODE;
+    const { originalHeight, originalWidth } = useWindowSize();
 
-  // Step 1: Setup Camera and ImageCapture
-  useEffect(() => {
-    async function initCamera() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            width: { ideal: 4032 },      // Try for Full HD
-            height: { ideal: 3024 },
-            facingMode: "environment"    // or "user"
-          }
-        });
+    useEffect(() => {
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 4032 },
+                        height: { ideal: 3024 },
+                        facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? "user" : "environment"
+                    }
+                });
 
-        // Attach the stream to the video element
-        videoRef.current.srcObject = stream;
+                videoRef.current.srcObject = stream;
+                const track = stream.getVideoTracks()[0];
+                const capture = new ImageCapture(track);
 
-        // Get the highest-quality track
-        const track = stream.getVideoTracks()[0];
+                setImageCapture(capture);
+            } catch (err) {
+                console.error(err);
+                setError("Unable to access camera");
+            }
+        }
 
-        // Create ImageCapture instance
-        const capture = new ImageCapture(track);
-        setImageCapture(capture);
-      } catch (err) {
-        console.error(err);
-        setError("Unable to access camera");
-      }
+        initCamera();
+    }, []);
+
+    async function takePhoto() {
+        if (!imageCapture) return;
+        console.log("Taking high-quality photo...");
+        console.log({originalWidth: originalWidth});
+        console.log({selectedCameraType: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? originalWidth * 2 / 3 : originalWidth * 3 / 2});
+
+        try {
+            const blob = await imageCapture.takePhoto();
+            // Resize blob to desired dimensions using canvas
+            const desiredWidth = originalWidth;
+            const desiredHeight = selectedCameraType == CameraTypes.SELFIE || isKioskMode ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
+            const bitmap = await createImageBitmap(blob);
+            const canvas = document.createElement('canvas');
+            canvas.width = desiredWidth;
+            canvas.height = desiredHeight;
+            const ctx = canvas.getContext('2d');
+            ctx?.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+            canvas.toBlob((resizedBlob) => {
+                if (resizedBlob) {
+                    onPhotoCaptured?.(resizedBlob);
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        setFinalImage(reader.result);
+                    };
+                    reader.readAsDataURL(resizedBlob);
+                    console.log("High-quality photo taken and resized.");
+                }
+            }, 'image/jpeg', 1);
+        } catch (err) {
+            console.error("Error taking high-quality photo:", err);
+        }
     }
 
-    initCamera();
-  }, []);
+    // Expose method to parent
+    useImperativeHandle(ref, () => ({
+        takePhoto
+    }));
 
-  // Step 2: Capture High-Resolution Photo
-  async function takePhoto() {
-    if (!imageCapture) return;
+    return (
+        <>
+        <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            style={{ display: "none" }}
+        />
+        <img src={finalImage} alt="High Quality Camera" style={{ display: "none" }} />
+        </>
+    );
+});
 
-    try {
-      const blob = await imageCapture.takePhoto();   // FULL RESOLUTION
-      const url = URL.createObjectURL(blob);
-      setPhotoURL(url);
-    } catch (err) {
-      console.error("Photo capture failed:", err);
-      setError("Photo capture failed");
-    }
-  }
-
-  return (
-    <div style={{ maxWidth: 400, margin: "auto" }}>
-      <h2>High Quality Camera</h2>
-
-      {error && <p style={{ color: "red" }}>{error}</p>}
-
-      {/* Camera Preview */}
-      <video
-        ref={videoRef}
-        autoPlay
-        playsInline
-        style={{
-          width: "100%",
-          borderRadius: 10,
-          background: "#000"
-        }}
-      />
-
-      <button
-        onClick={takePhoto}
-        style={{
-          marginTop: 20,
-          width: "100%",
-          padding: "12px 18px",
-          fontSize: 16
-        }}
-      >
-        Capture Photo
-      </button>
-
-      {/* Display High-Quality Captured Photo */}
-      {photoURL && (
-        <div style={{ marginTop: 20 }}>
-          <h3>Captured Image:</h3>
-          <img
-            src={photoURL}
-            alt="Captured"
-            style={{ width: "100%", borderRadius: 10 }}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
+export default HighQualityCamera;
