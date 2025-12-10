@@ -56,7 +56,11 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
             canvas.width = desiredWidth;
             canvas.height = desiredHeight;
             const ctx = canvas.getContext('2d');
-            ctx?.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+            if (ctx) {
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+            }
             canvas.toBlob((resizedBlob) => {
                 if (resizedBlob) {
                     onPhotoCaptured?.(resizedBlob);
