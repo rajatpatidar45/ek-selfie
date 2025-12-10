@@ -17,6 +17,7 @@ export enum PageRoutes {
   Language = '/language',
   Root = '/',
   Background = '/background',
+  HighQualityCamera = '/high-quality-camera',
 }
 
 export enum FunFactors {
