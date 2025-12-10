@@ -52,6 +52,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
             const desiredWidth = originalWidth;
             const desiredHeight = selectedCameraType == CameraTypes.SELFIE || isKioskMode ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
             const bitmap = await createImageBitmap(blob);
+            console.log("Captured:", bitmap.width, bitmap.height, "Resizing to:", desiredWidth, desiredHeight);
             const canvas = document.createElement('canvas');
             canvas.width = desiredWidth;
             canvas.height = desiredHeight;
