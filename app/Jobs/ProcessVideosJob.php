@@ -28,7 +28,8 @@ class ProcessVideosJob implements ShouldQueue
     public function handle()
     {
         // FFmpeg absolute path
-        $FFMPEG = "C:\\Users\\Admin\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-8.0-full_build\\bin\\ffmpeg.exe";
+        // $FFMPEG = "C:\\Users\\Admin\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-8.0-full_build\\bin\\ffmpeg.exe";
+        $FFMPEG = "/usr/bin/ffmpeg";
 
         Log::info("Job Started. Files:", [
             'video1' => $this->video1Path,
