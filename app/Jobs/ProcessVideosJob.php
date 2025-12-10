@@ -42,7 +42,7 @@ class ProcessVideosJob implements ShouldQueue
         $outputDir = public_path('videos');
 
         if (!file_exists($outputDir)) {
-            mkdir($outputDir, 0777, true);
+            mkdir($outputDir, 0775, true);
         }
 
         $timestamp = time();
