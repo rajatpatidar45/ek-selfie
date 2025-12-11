@@ -1,14 +1,9 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 
-import ArtistsPage from './ArtistsPage';
 import Layout from './Layout';
-import LiveViewPage from './LiveViewPage';
-import PreviewPage from './PreviewPage';
-import LanguageSelectPage from "./LanguageSelectPage";
 import LiveViewVideoPage from './LiveViewVideoPage';
-import WelcomeScreen from "./WelcomeScreen";
 import ChooseLanguage from './ChooseLanguage';
 import ChooseFunFactor from './ChooseFunFactor';
 import ChooseFilter from './ChooseFilter';
@@ -26,8 +21,6 @@ import ChooseHandType from './ChooseHandType';
 import LiveViewVideoPageTest from './LiveViewVideoPageTest';
 import LiveViewLandscape from './LiveViewLandscape';
 import BackgroundPage from './BackgroundPage';
-import VideoPage from './VideoPage';
-import HighQualityCamera from './HighQualityCamera';
 
 export default function SNTLRouter() {
 	return (
