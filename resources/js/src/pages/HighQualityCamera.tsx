@@ -60,7 +60,16 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
             if (ctx) {
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
-                ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                // Mirror image if facingMode is 'user'
+                if (selectedCameraType == CameraTypes.SELFIE || isKioskMode) {
+                    ctx.save();
+                    ctx.translate(desiredWidth, 0);
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                    ctx.restore();
+                } else {
+                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                }
             }
             canvas.toBlob((resizedBlob) => {
                 if (resizedBlob) {
