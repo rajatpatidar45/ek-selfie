@@ -21,6 +21,8 @@ import { useCloudinary } from '../context/CloudinaryContext';
 import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET } from "../helpers/constants";
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
+import HighQualityCamera from './HighQualityCamera'
+import { original } from '@reduxjs/toolkit'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -61,6 +63,7 @@ const LiveViewLandscape = () => {
 	const navigate 			= useNavigate()
 	const { isIOS } 		= deviceOsType()
 	const { cameraState } 	= useCamera()
+	const hqCameraRef = useRef(null);
 
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize()
 
@@ -81,6 +84,7 @@ const LiveViewLandscape = () => {
 	const [showLoader, setShowLoader] = useState(false)
 	const [imageName, setImageName] = useState<string>("");
 	const [mainImageUrl, setMainImageUrl] = useState<string>("");
+	const [blobImage, setBlobImage] = useState<Blob | null>(null);
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 	const standard_background = localStorage.getItem('standard_background');
@@ -171,38 +175,43 @@ const LiveViewLandscape = () => {
 
 	const webcamRef = React.useRef<Webcam>(null)
 
-	const capture = React.useCallback(async (start, end) => {
+	const capture = React.useCallback(() => {
 		if (hasCaptured) return;
 		setHasCaptured(true);
-		start && start();
-
-		const imageSrc = webcamRef.current?.getScreenshot({
-			width: originalWidth , //selectedRef!.current!.clientWidth,
-			height: originalWidth * 2 / 3
-		});
-
-		try{
-			// const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
-			// const resizedSelectedImage = await resizeImage(staticRef!.current!, {
-			// 	width: originalWidth, //selectedRef!.current!.clientWidth,
-			// 	height: originalWidth * 2 / 3, //selectedRef!.current!.clientHeight,
-			// 	originalWidth,
-			// 	originalHeight,
-			// 	frameWidth,
-			// 	frameHeight
-			// });
-
-			// const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
-
-			// const processedImage = await mergeImages([capturedUrl, selectedUrl])
-			// const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
-			// setCapturedUrl(url);
-			setRawImage(imageSrc);
-		} catch(e) {
-			console.log(e);
+		if (hqCameraRef.current) {
+			hqCameraRef.current.takePhoto();
 		}
+		// start && start();
+		console.log({originalWidth: originalWidth});
+		console.log({originalHeight: originalWidth * 2 / 3});
 
-		end && end();
+		// const imageSrc = webcamRef.current?.getScreenshot({
+		// 	width: originalWidth , //selectedRef!.current!.clientWidth,
+		// 	height: originalWidth * 2 / 3
+		// });
+
+		// try{
+		// 	// const capturedUrl = window.URL.createObjectURL(Utils.convertBase64ToBlob(imageSrc!))
+		// 	// const resizedSelectedImage = await resizeImage(staticRef!.current!, {
+		// 	// 	width: originalWidth, //selectedRef!.current!.clientWidth,
+		// 	// 	height: originalWidth * 2 / 3, //selectedRef!.current!.clientHeight,
+		// 	// 	originalWidth,
+		// 	// 	originalHeight,
+		// 	// 	frameWidth,
+		// 	// 	frameHeight
+		// 	// });
+
+		// 	// const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
+
+		// 	// const processedImage = await mergeImages([capturedUrl, selectedUrl])
+		// 	// const url = window.URL.createObjectURL(Utils.convertBase64ToBlob(processedImage))
+		// 	// setCapturedUrl(url);
+		// 	setRawImage(blobImage);
+		// } catch(e) {
+		// 	console.log(e);
+		// }
+
+		// end && end();
 	}, [webcamRef, frame, hasCaptured]);
 
 	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
@@ -444,7 +453,7 @@ const LiveViewLandscape = () => {
 				onTimeUpdate={(res) => {
 					const currentTime = res.target.currentTime;
 					if (!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)) {
-						capture(() => { }, () => { });
+						capture();
 					}
 				}}
 				onEnded={() => {
@@ -474,6 +483,10 @@ const LiveViewLandscape = () => {
 					</div>
 				)
 			)}
+			<HighQualityCamera
+				ref={hqCameraRef}
+				onPhotoCaptured={(blob) => setRawImage(blob)}
+			/>
         </>
 	)
 

@@ -1,0 +1,109 @@
+import React, { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
+import { IS_KIOSK_MODE } from "../helpers/constants";
+import { CameraTypes } from "../models/RootEnum";
+import { Locals } from "../helpers/Storage";
+import { useWindowSize } from "../hooks/useWidnowSize";
+import { read } from "@popperjs/core";
+
+const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
+    const videoRef = useRef(null);
+    const [imageCapture, setImageCapture] = useState(null);
+    const [error, setError] = useState(null);
+    const [finalImage, setFinalImage] = useState(null);
+    const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
+    const [selectedCameraType] = useState(localCameraType);
+    const isKioskMode = IS_KIOSK_MODE;
+    const { originalHeight, originalWidth } = useWindowSize();
+
+    useEffect(() => {
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 4032 },
+                        height: { ideal: 3024 },
+                        facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? "user" : "environment"
+                    }
+                });
+
+                videoRef.current.srcObject = stream;
+                const track = stream.getVideoTracks()[0];
+                const capture = new ImageCapture(track);
+
+                setImageCapture(capture);
+            } catch (err) {
+                console.error(err);
+                setError("Unable to access camera");
+            }
+        }
+
+        initCamera();
+    }, []);
+
+    async function takePhoto() {
+        if (!imageCapture) return;
+        console.log("Taking high-quality photo...");
+        console.log({originalWidth: originalWidth});
+        console.log({selectedCameraType: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? originalWidth * 2 / 3 : originalWidth * 3 / 2});
+
+        try {
+            const blob = await imageCapture.takePhoto();
+            // Resize blob to desired dimensions using canvas
+            const desiredWidth = originalWidth;
+            const desiredHeight = selectedCameraType == CameraTypes.SELFIE || isKioskMode ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
+            const bitmap = await createImageBitmap(blob);
+            console.log("Captured:", bitmap.width, bitmap.height, "Resizing to:", desiredWidth, desiredHeight);
+            const canvas = document.createElement('canvas');
+            canvas.width = desiredWidth;
+            canvas.height = desiredHeight;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                // Mirror image if facingMode is 'user'
+                if (selectedCameraType == CameraTypes.SELFIE || isKioskMode) {
+                    ctx.save();
+                    ctx.translate(desiredWidth, 0);
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                    ctx.restore();
+                } else {
+                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                }
+            }
+            canvas.toBlob((resizedBlob) => {
+                if (resizedBlob) {
+                    onPhotoCaptured?.(resizedBlob);
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        setFinalImage(reader.result);
+                    };
+                    reader.readAsDataURL(resizedBlob);
+                    console.log("High-quality photo taken and resized.");
+                }
+            }, 'image/jpeg', 1);
+        } catch (err) {
+            console.error("Error taking high-quality photo:", err);
+        }
+    }
+
+    // Expose method to parent
+    useImperativeHandle(ref, () => ({
+        takePhoto
+    }));
+
+    return (
+        <>
+        <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            style={{ display: "none" }}
+        />
+        <img src={finalImage} alt="High Quality Camera" style={{ display: "none" }} />
+        </>
+    );
+});
+
+export default HighQualityCamera;

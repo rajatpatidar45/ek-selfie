@@ -27,6 +27,7 @@ import LiveViewVideoPageTest from './LiveViewVideoPageTest';
 import LiveViewLandscape from './LiveViewLandscape';
 import BackgroundPage from './BackgroundPage';
 import VideoPage from './VideoPage';
+import HighQualityCamera from './HighQualityCamera';
 
 export default function SNTLRouter() {
 	return (
