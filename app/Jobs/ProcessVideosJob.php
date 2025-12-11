@@ -39,10 +39,15 @@ class ProcessVideosJob implements ShouldQueue
 
         // $storagePath = storage_path('app');
         // $outputDir = $storagePath . '/videos';
-        $outputDir = public_path('videos');
+        // $outputDir = public_path('videos');
 
-        if (!file_exists($outputDir)) {
-            mkdir($outputDir, 0777, true);
+        // if (!file_exists($outputDir)) {
+        //     mkdir($outputDir, 0775, true);
+        // }
+
+        $outputDir = storage_path('app/public/videos');
+        if (!is_dir($outputDir)) {
+            mkdir($outputDir, 0775, true);
         }
 
         $timestamp = time();
