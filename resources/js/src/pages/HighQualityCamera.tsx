@@ -44,13 +44,13 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
         if (!imageCapture) return;
         console.log("Taking high-quality photo...");
         console.log({originalWidth: originalWidth});
-        console.log({selectedCameraType: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? originalWidth * 2 / 3 : originalWidth * 3 / 2});
+        console.log({selectedCameraType: selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2});
 
         try {
             const blob = await imageCapture.takePhoto();
             // Resize blob to desired dimensions using canvas
             let desiredWidth = originalWidth;
-            let desiredHeight = selectedCameraType == CameraTypes.SELFIE || isKioskMode ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
+            let desiredHeight = selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
             const bitmap = await createImageBitmap(blob);
             // If selfie and landscape, swap width/height for correct orientation
             let isLandscape = bitmap.width > bitmap.height;
