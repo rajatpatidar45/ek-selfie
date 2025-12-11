@@ -67,7 +67,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
                 // Mirror image if facingMode is 'user'
-                if (selectedCameraType == CameraTypes.SELFIE || isKioskMode) {
+                if (selectedCameraType == CameraTypes.SELFIE ) {
                     ctx.save();
                     ctx.translate(desiredWidth, 0);
                     ctx.scale(-1, 1);
