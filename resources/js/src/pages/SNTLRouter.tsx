@@ -51,7 +51,6 @@ export default function SNTLRouter() {
 					{/* <Route path={PageRoutes.Preview} element={<PreviewPage />} /> */}
 					<Route path={PageRoutes.ThankYou} element={<ThankYouPage />} />
 					<Route path={PageRoutes.Background} element={<BackgroundPage />} />
-					<Route path={PageRoutes.HighQualityCamera} element={<HighQualityCamera />} />
 				</Route>
 			</Routes>
 			<ToastContainer />
