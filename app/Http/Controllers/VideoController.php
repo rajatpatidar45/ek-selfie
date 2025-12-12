@@ -34,7 +34,7 @@ class VideoController extends Controller
 
         // Ensure processing folder exists
         if (!file_exists($processingDir)) {
-            mkdir($processingDir, 0777, true);
+            mkdir($processingDir, 0775, true);
         }
 
         // Move uploaded videos to processing folder
