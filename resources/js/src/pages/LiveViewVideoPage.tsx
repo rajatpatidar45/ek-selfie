@@ -153,23 +153,6 @@ const LiveViewVideoPage = () => {
 		if (hqCameraRef.current) {
 			hqCameraRef.current.takePhoto();
 		}
-		// start && start();
-		console.log({ originalWidth: originalWidth });
-		console.log({originalHeight: originalWidth * 3 / 2});
-
-		// const imageSrc = webcamRef.current?.getScreenshot({
-		// 	width: originalWidth, //selectedRef!.current!.clientWidth,
-		// 	height: originalWidth * 3 / 2
-		// });
-
-		// try{
-		// 	setRawImage(imageSrc);
-		// }catch(e) {
-		// 	console.log(e);
-		// }
-
-		// end && end()
-
 	}, [webcamRef, frame, hasCaptured])
 
 	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
@@ -216,12 +199,10 @@ const LiveViewVideoPage = () => {
 		const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
 		let backgroundPublicId = "";
 		if(!standard_background) {
-		// const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
-		// let backgroundPublicId = "";
 			if(!ai_background) {
 				//  Get background public ID from local storage
 				const storedBackground = localStorage.getItem("backgroundImage");
-				if (!storedBackground) return console.log("No background image found");
+				if (!storedBackground) return;
 
 				const backgroundImage = JSON.parse(storedBackground);
 				backgroundPublicId = backgroundImage.background_image_public_id;
@@ -239,7 +220,6 @@ const LiveViewVideoPage = () => {
 				const prompt = localStorage.getItem('prompt') ?? "modern_office_background_with_warm_light";
 				const encodedPrompt = encodeURIComponent(prompt.trim().replace(/^"|"$/g, ''));
 				if (ai_background) {
-					// console.log("AI Background is enabled");
 					const promptText = encodedPrompt;
 					const cloudinaryBase = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload`;
 					const mainImagePath = mainImageUrl.split("/upload/")[1];
@@ -274,25 +254,16 @@ const LiveViewVideoPage = () => {
 						})
 						const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
 
-						// ✅ convert Cloudinary URL into blob URL
-						// const cloudBlobUrl = await toBlobUrl(finalImage.src);
-
-						// ✅ convert Cloudinary URL into blob URL
 						let cloudBlobUrl = "";
 						if(!standard_background){
-							console.log("Standard background is false, converting to blob URL");
-							console.log("Final Image Src:", finalImage.src);
+							console.log("Not Standard background is trueFinal Image Src:", finalImage.src);
 							cloudBlobUrl = await toBlobUrl(finalImage.src);
 						} else {
-							console.log("Standard background is true, using final URL directly");
-							console.log("finalUrl:", finalUrl);
+							console.log("Standard background is true finalUrl:", finalUrl);
 							cloudBlobUrl = finalUrl;
 						}
 
 						const processedImage = await mergeImages([cloudBlobUrl, selectedUrl])
-						// console.log("Processed Image Blob:", processedImage);
-
-						// convert merged base64 to blob
 						const blob = Utils.convertBase64ToBlob(processedImage);
 
 						setCapturedUrl(processedImage);
@@ -302,7 +273,6 @@ const LiveViewVideoPage = () => {
 							 alert("Try again, something went wrong.");
 							 window.location.reload();
 						}
-						// setShowLoader(false);
 					}
 				};
 
@@ -329,7 +299,6 @@ const LiveViewVideoPage = () => {
 		height: frameHeight,
 	}
 	const isKioskMode = IS_KIOSK_MODE;
-	// console.log("Inside LiveViewVideoPage, Is kiosk mode?", isKioskMode); // true for kiosk subdomain
 	const RenderWebcam = React.useMemo(() => {
 		return <Webcam
 				screenshotFormat='image/jpeg'
@@ -337,15 +306,11 @@ const LiveViewVideoPage = () => {
 				ref={webcamRef}
 				style={{objectFit: 'cover'}}
 				videoConstraints={{
-					// width: {exact: frameWidth} ,
-					// height: {exact: frameHeight} ,
 					aspectRatio:  1.5 ,
 					facingMode : selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment'
 				}}
 				height={frameHeight}
 				width={frameWidth}
-				// minScreenshotWidth={frameWidth}
-				// minScreenshotHeight={frameHeight}
 				mirrored={selectedCameraType == CameraTypes.SELFIE ? true : false}
 				onUserMediaError={(err) => {
 					console.error("[onUserMediaError]", err)
@@ -386,7 +351,6 @@ const LiveViewVideoPage = () => {
 			<video className='video' poster='/front/assets/img/loader-5.gif' width={frameWidth} height={frameHeight} playsInline autoPlay muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
-				// onEnded={() => capture(() => { }, () => { })}
 				onTimeUpdate={(res) => {
 					const currentTime = res.target.currentTime;
 					if(!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
@@ -405,11 +369,6 @@ const LiveViewVideoPage = () => {
 				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4`} /> :
 					<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} />
 				}
-
-				{/*isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :*/}
-				{/** isIOS === true ? <source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/v1716373371/Batshuayi-Doku-Bakayoko-ENG_mp4.mp4`} type={`video/mp4`} /> :
-				//<source src={Utils.getImagePath(selectedMedia?.asset_path)} type={`video/webm`} /> }
-				<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/w_500,h_750/v1716359366/Doku-NL_mpvzvv.webm`} type={`video/webm`} /> **/}
 				Your browser does not support the video tag.
 			</video>
 
@@ -428,7 +387,15 @@ const LiveViewVideoPage = () => {
 			)}
 			<HighQualityCamera
 				ref={hqCameraRef}
-				onPhotoCaptured={(blob) => setRawImage(blob)}
+				onPhotoCaptured={(blob) => {
+					if (blob) {
+						const reader = new FileReader();
+						reader.onloadend = () => {
+							setRawImage(reader.result as string);
+						};
+						reader.readAsDataURL(blob);
+					}
+				}}
 			/>
 
 		</>
@@ -438,16 +405,12 @@ const LiveViewVideoPage = () => {
 		<video className='video-2' poster={'/front/assets/img/loader-5.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay muted
 			style={{position: 'absolute', zIndex: 1}}
 			ref={selectedRef}
-			// onEnded={() => capture(() => { }, () => { })}
 			onTimeUpdate={(res) => {
 				const currentTime = res.target.currentTime;
 				if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
 					capture(() => { }, () => { })
 				}
 			}}
-			//  onEnded={() => {
-			// 	setShowLoader(true);
-  			// }}
                preload="auto">
 
 			{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
@@ -472,18 +435,9 @@ const LiveViewVideoPage = () => {
 		</>
 	} else if (cameraPermission === CameraState.CHECKING) {
 		component = <></>
-		{/** component = <div className='no-camera-preview justify-content-center' style={divHeight}>
-			<p className='text-center pl-2 pr-2'>
-				{t('loading.camera_state')}
-			</p>
-		</div>
-		*/}
 	}
 
 	const handleRefresh = () => {
-		// if(!capturedUrl.length){
-		// 	return;
-		// }
 		setRawImage(null);
 		setCapturedUrl("");
 		setShowLoader(false);
@@ -499,13 +453,6 @@ const LiveViewVideoPage = () => {
 			<div className={`photo-video-section ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
 					{RenderWebcam}
-					{/* <input type="file" onChange={(e) => {
-						const fl = e.target.files[0]
-
-						const capturedUrl = window.URL.createObjectURL(fl)
-						setCapturedUrl(capturedUrl);
-
-					}} /> */}
 					{component}
 					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
 				</div>

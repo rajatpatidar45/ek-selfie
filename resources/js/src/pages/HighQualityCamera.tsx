@@ -43,8 +43,6 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     async function takePhoto() {
         if (!imageCapture) return;
         console.log("Taking high-quality photo...");
-        console.log({originalWidth: originalWidth});
-        console.log({selectedCameraType: selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2});
 
         try {
             const blob = await imageCapture.takePhoto();
@@ -53,11 +51,11 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
             let desiredHeight = selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
             const bitmap = await createImageBitmap(blob);
             // If selfie and landscape, swap width/height for correct orientation
-            let isLandscape = bitmap.width > bitmap.height;
-            if ((selectedCameraType == CameraTypes.SELFIE || isKioskMode) && isLandscape) {
-                desiredWidth = Math.max(originalWidth, originalHeight);
-                desiredHeight = Math.min(originalWidth, originalHeight);
-            }
+            // let isLandscape = bitmap.width > bitmap.height;
+            // if ((selectedCameraType == CameraTypes.SELFIE || isKioskMode) && isLandscape) {
+            //     desiredWidth = Math.max(originalWidth, originalHeight);
+            //     desiredHeight = Math.min(originalWidth, originalHeight);
+            // }
             console.log("Captured:", bitmap.width, bitmap.height, "Resizing to:", desiredWidth, desiredHeight);
             const canvas = document.createElement('canvas');
             canvas.width = desiredWidth;
@@ -72,12 +70,12 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                     ctx.translate(desiredWidth, 0);
                     ctx.scale(-1, 1);
                     // If landscape, rotate canvas
-                    if (isLandscape) {
-                        ctx.rotate(Math.PI / 2);
-                        ctx.drawImage(bitmap, 0, -desiredWidth, bitmap.width, bitmap.height, 0, 0, desiredHeight, desiredWidth);
-                    } else {
+                    // if (isLandscape) {
+                    //     // ctx.rotate(Math.PI / 2);
+                    //     ctx.drawImage(bitmap, 0, -desiredWidth, bitmap.width, bitmap.height, 0, 0, desiredHeight, desiredWidth);
+                    // } else {
                         ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
-                    }
+                    // }
                     ctx.restore();
                 } else {
                     ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
