@@ -417,9 +417,12 @@ const LiveViewLandscape = () => {
 						setSendImage(blob);
 						setShowLoader(false);
 						} catch (err) {
-						console.error("Error during image processing:", err);
-						alert("Try again, something went wrong.");
-						setShowLoader(false);
+							console.error("❌ IMAGE PROCESSING FAILED");
+							console.error(err);
+							console.error("Stack:", err instanceof Error ? err.stack : err);
+
+							setShowLoader(false);
+							alert("Try again, something went wrong.");
 						}
 					};
 
