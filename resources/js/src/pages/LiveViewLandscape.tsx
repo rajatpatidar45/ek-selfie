@@ -161,286 +161,129 @@ const LiveViewLandscape = () => {
 		
 			if (!rawImage) return;
 		
-			// const processImage = async () => {
-			// 	try {
-			// 	const standard_background = localStorage.getItem('standard_background') === 'true' ? true : false;
-			// 	let safeMainImage = "";
-			// 	let mainImageUrl = "";
-			// 	if(standard_background) {
-			// 		// Set imageName to current time with milliseconds
-			// 		const now = new Date();
-			// 		const ms = now.getMilliseconds().toString().padStart(3, '0');
-			// 		const timeString = `${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}_${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}${now.getSeconds().toString().padStart(2,'0')}_${ms}`;
-			// 		setImageName(''); //we are sending null because when setImageName will go null , we will use mediaObject.name which we are getting from client-media upload.
-			// 		if (typeof rawImage === "string") {
-			// 			mainImageUrl = rawImage;
-			// 		} else {
-			// 			mainImageUrl = URL.createObjectURL(rawImage);
-			// 		}
-			// 	} else {
-			// 		//  Upload main image to Cloudinary
-			// 		const uploaded = await uploadImageToCloudinary(rawImage);
-			// 		if (!uploaded || !isMounted) return;
-			// 		mainImageUrl = uploaded.secure_url;
-			// 		setMainImageUrl(mainImageUrl);
-			// 		const mainImagePublicId = mainImageUrl
-			// 			.split("/upload/")[1]
-			// 			.split("/").slice(1).join("/")
-			// 			.split(".")[0];
-			// 		const lastPart = mainImagePublicId.split('/').pop();
-			// 		setImageName(lastPart || "");
-			// 		safeMainImage = mainImagePublicId.replaceAll("/", ":");
-			// 	}
-			// 	const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
-			// 	let backgroundPublicId = "";
-			// 	if(!standard_background) {
-			// 		if(!ai_background) {
-			// 			//  Get background public ID from local storage
-			// 			const storedBackground = localStorage.getItem("backgroundImage");
-			// 			if (!storedBackground) return console.log("No background image found");
-				
-			// 			const backgroundImage = JSON.parse(storedBackground);
-			// 			backgroundPublicId = backgroundImage.background_image_public_id;
-			// 			if (!backgroundPublicId) return;
-			// 		}
-			// 	}
-
-			// 	const img = new Image();
-			// 	img.src = mainImageUrl;
-			// 	setShowLoader(true);
-			// 	img.onload = () => {
-			// 		const mainWidth = img.width;
-			// 		const mainHeight = img.height;
-			// 		let finalUrl = ''; // declare once, use later
-			// 		if(!standard_background) {
-			// 			const prompt = localStorage.getItem('prompt') ?? "modern_office_background_with_warm_light";
-			// 			const encodedPrompt = encodeURIComponent(prompt.trim().replace(/^"|"$/g, ''));
-			// 			if (ai_background) {
-			// 				const promptText = encodedPrompt;
-			// 				const cloudinaryBase = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload`;
-			// 				const mainImagePath = mainImageUrl.split("/upload/")[1];
-			// 				finalUrl = `${cloudinaryBase}/e_gen_background_replace:prompt_${promptText}/${mainImagePath}`;
-			// 			} else {
-			// 				finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
-			// 			}
-			// 		} else {
-			// 			finalUrl = mainImageUrl;
-			// 		}
-			// 		if (isMounted) {
-			// 			const finalImage = new Image();
-			// 			finalImage.src = finalUrl;
-
-			// 			const toBlobUrl = async (url) => {
-			// 			const response = await fetch(url, { mode: 'cors' });
-			// 			const blob = await response.blob();
-			// 			return window.URL.createObjectURL(blob);
-			// 		};
-
-			// 			finalImage.onload = async () => {
-			// 				if (isMounted) {
-			// 					try {
-			// 						const resizedSelectedImage = await resizeImage(staticRef!.current!, {
-			// 						width: originalWidth, //selectedRef!.current!.clientWidth,
-			// 						height: originalWidth * 2 / 3, //selectedRef!.current!.clientHeight,
-			// 						originalWidth,
-			// 						originalHeight,
-			// 						frameWidth,
-			// 						frameHeight
-			// 					});
-
-			// 					const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
-
-			// 					let cloudBlobUrl = "";
-			// 					if(!standard_background){
-			// 						console.log("Standard background is false, converting to blob URL");
-			// 						console.log("Final Image Src:", finalImage.src);
-			// 						cloudBlobUrl = await toBlobUrl(finalImage.src);
-			// 					} else {
-			// 						console.log("Standard background is true, using final URL directly");
-			// 						console.log("Final URL:", finalUrl);
-			// 						cloudBlobUrl = finalUrl;
-			// 					}
-
-			// 					const processedImage = await mergeImages([cloudBlobUrl, selectedUrl])
-			// 					const blob = Utils.convertBase64ToBlob(processedImage);
-			// 					setCapturedUrl(processedImage);
-			// 					setSendImage(blob);
-			// 					}catch (err) { 
-			// 						console.error("Error during image processing, something went wrong:", err);
-			// 						alert("Try again, something went wrong.");
-			// 						 window.location.reload();
-			// 					}
-			// 				}
-			// 			};
-
-			// 			finalImage.onerror = () => {
-			// 				console.error("Failed to load final image:", finalUrl);
-			// 				setShowLoader(false);
-			// 			};
-			// 		}
-			// 	};
-
-			// 	} catch (err) {
-			// 	console.error("Error uploading or generating final image", err);
-			// 	}
-			// };
 			const processImage = async () => {
-				let hasProcessed = false;
-
 				try {
-					const standard_background =
-					localStorage.getItem("standard_background") === "true";
-
-					const ai_background =
-					localStorage.getItem("ai_background") === "true";
-
-					let safeMainImage = "";
-					let mainImageUrl = "";
-
-					/* ---------------- MAIN IMAGE ---------------- */
-
-					if (standard_background) {
-					setImageName("");
-
+				const standard_background = localStorage.getItem('standard_background') === 'true' ? true : false;
+				let safeMainImage = "";
+				let mainImageUrl = "";
+				if(standard_background) {
+					// Set imageName to current time with milliseconds
+					const now = new Date();
+					const ms = now.getMilliseconds().toString().padStart(3, '0');
+					const timeString = `${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}_${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}${now.getSeconds().toString().padStart(2,'0')}_${ms}`;
+					setImageName(''); //we are sending null because when setImageName will go null , we will use mediaObject.name which we are getting from client-media upload.
 					if (typeof rawImage === "string") {
 						mainImageUrl = rawImage;
 					} else {
 						mainImageUrl = URL.createObjectURL(rawImage);
 					}
-					} else {
+				} else {
+					//  Upload main image to Cloudinary
 					const uploaded = await uploadImageToCloudinary(rawImage);
 					if (!uploaded || !isMounted) return;
-
 					mainImageUrl = uploaded.secure_url;
 					setMainImageUrl(mainImageUrl);
-
 					const mainImagePublicId = mainImageUrl
 						.split("/upload/")[1]
-						.split("/")
-						.slice(1)
-						.join("/")
+						.split("/").slice(1).join("/")
 						.split(".")[0];
-
-					const lastPart = mainImagePublicId.split("/").pop();
+					const lastPart = mainImagePublicId.split('/').pop();
 					setImageName(lastPart || "");
-
 					safeMainImage = mainImagePublicId.replaceAll("/", ":");
+				}
+				const ai_background = localStorage.getItem('ai_background') === 'true' ? true : false;
+				let backgroundPublicId = "";
+				if(!standard_background) {
+					if(!ai_background) {
+						//  Get background public ID from local storage
+						const storedBackground = localStorage.getItem("backgroundImage");
+						if (!storedBackground) return console.log("No background image found");
+				
+						const backgroundImage = JSON.parse(storedBackground);
+						backgroundPublicId = backgroundImage.background_image_public_id;
+						if (!backgroundPublicId) return;
 					}
+				}
 
-					/* ---------------- BACKGROUND ---------------- */
-
-					let backgroundPublicId = "";
-
-					if (!standard_background && !ai_background) {
-					const storedBackground = localStorage.getItem("backgroundImage");
-					if (!storedBackground) {
-						console.error("No background image found");
-						return;
-					}
-
-					const backgroundImage = JSON.parse(storedBackground);
-					backgroundPublicId = backgroundImage.background_image_public_id;
-
-					if (!backgroundPublicId) return;
-					}
-
-					/* ---------------- LOAD MAIN IMAGE ---------------- */
-
-					const img = new Image();
-					img.src = mainImageUrl;
-					setShowLoader(true);
-
-					img.onload = () => {
+				const img = new Image();
+				img.src = mainImageUrl;
+				setShowLoader(true);
+				img.onload = () => {
 					const mainWidth = img.width;
 					const mainHeight = img.height;
-
-					let finalUrl = "";
-
-					if (!standard_background) {
+					let finalUrl = ''; // declare once, use later
+					if(!standard_background) {
+						const prompt = localStorage.getItem('prompt') ?? "modern_office_background_with_warm_light";
+						const encodedPrompt = encodeURIComponent(prompt.trim().replace(/^"|"$/g, ''));
 						if (ai_background) {
-						const prompt =
-							localStorage.getItem("prompt") ??
-							"modern_office_background_with_warm_light";
-
-						const encodedPrompt = encodeURIComponent(
-							prompt.trim().replace(/^"|"$/g, "")
-						);
-
-						const cloudinaryBase = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload`;
-						const mainImagePath = mainImageUrl.split("/upload/")[1];
-
-						finalUrl = `${cloudinaryBase}/e_gen_background_replace:prompt_${encodedPrompt}/${mainImagePath}`;
+							const promptText = encodedPrompt;
+							const cloudinaryBase = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload`;
+							const mainImagePath = mainImageUrl.split("/upload/")[1];
+							finalUrl = `${cloudinaryBase}/e_gen_background_replace:prompt_${promptText}/${mainImagePath}`;
 						} else {
-						finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
+							finalUrl = `https://res.cloudinary.com/${CLOUDINARY_NAME}/image/upload/w_${mainWidth},h_${mainHeight},c_fill/e_background_removal,l_${safeMainImage},g_center/${backgroundPublicId}`;
 						}
 					} else {
 						finalUrl = mainImageUrl;
 					}
+					if (isMounted) {
+						const finalImage = new Image();
+						finalImage.src = finalUrl;
 
-					const finalImage = new Image();
-					finalImage.src = finalUrl;
+						const toBlobUrl = async (url) => {
+						const response = await fetch(url, { mode: 'cors' });
+						const blob = await response.blob();
+						return window.URL.createObjectURL(blob);
+					};
 
-					finalImage.onload = async () => {
-						if (!isMounted || hasProcessed) return;
-						hasProcessed = true;
+						finalImage.onload = async () => {
+							if (isMounted) {
+								try {
+									const resizedSelectedImage = await resizeImage(staticRef!.current!, {
+									width: originalWidth, //selectedRef!.current!.clientWidth,
+									height: originalWidth * 2 / 3, //selectedRef!.current!.clientHeight,
+									originalWidth,
+									originalHeight,
+									frameWidth,
+									frameHeight
+								});
 
-						try {
-						if (!staticRef.current || !originalWidth || !originalHeight) {
-							throw new Error("Resize dependencies not ready");
-						}
+								const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
 
-						const resizedSelectedImage = await resizeImage(
-							staticRef.current,
-							{
-							width: originalWidth,
-							height: (originalWidth * 2) / 3,
-							originalWidth,
-							originalHeight,
-							frameWidth,
-							frameHeight
+								let cloudBlobUrl = "";
+								if(!standard_background){
+									console.log("Standard background is false, converting to blob URL");
+									console.log("Final Image Src:", finalImage.src);
+									cloudBlobUrl = await toBlobUrl(finalImage.src);
+								} else {
+									console.log("Standard background is true, using final URL directly");
+									console.log("Final URL:", finalUrl);
+									cloudBlobUrl = finalUrl;
+								}
+
+								const processedImage = await mergeImages([cloudBlobUrl, selectedUrl])
+								const blob = Utils.convertBase64ToBlob(processedImage);
+								setCapturedUrl(processedImage);
+								setSendImage(blob);
+								}catch (err) { 
+									console.error("Error during image processing, something went wrong:", err);
+									alert("Try again, something went wrong.");
+									 window.location.reload();
+								}
 							}
-						);
+						};
 
-						const selectedUrl = URL.createObjectURL(resizedSelectedImage);
-
-						// IMPORTANT: use Cloudinary URL directly (no fetch / no CORS)
-						const cloudBlobUrl = finalImage.src;
-
-						const processedImage = await mergeImages([
-							cloudBlobUrl,
-							selectedUrl
-						]);
-
-						const blob = Utils.convertBase64ToBlob(processedImage);
-
-						setCapturedUrl(processedImage);
-						setSendImage(blob);
-						setShowLoader(false);
-						} catch (err) {
-							console.error("❌ IMAGE PROCESSING FAILED");
-							console.error(err);
-							console.error("Stack:", err instanceof Error ? err.stack : err);
-
+						finalImage.onerror = () => {
+							console.error("Failed to load final image:", finalUrl);
 							setShowLoader(false);
-							alert("Try again, something went wrong.");
-						}
-					};
-
-					finalImage.onerror = () => {
-						console.error("Failed to load final image:", finalUrl);
-						setShowLoader(false);
-					};
-					};
-
-					img.onerror = () => {
-					console.error("Failed to load main image:", mainImageUrl);
-					setShowLoader(false);
-					};
-				} catch (err) {
-					console.error("Error uploading or generating final image:", err);
-					setShowLoader(false);
-				}
+						};
+					}
 				};
+
+				} catch (err) {
+				console.error("Error uploading or generating final image", err);
+				}
+			};
 
 		
 			processImage();
