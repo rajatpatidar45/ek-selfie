@@ -29,13 +29,34 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
                 videoRef.current.srcObject = stream;
                 const track = stream.getVideoTracks()[0];
-                const settings = track.getSettings();
+                const caps = track.getCapabilities();
 
-                await track.applyConstraints({
-                    width: settings.width,
-                    height: settings.height,
-                    frameRate: settings.frameRate
-                })
+                const maxWidth =
+                    typeof caps.width === "object" ? caps.width.max : undefined;
+                console.log({maxWidth});
+                const maxHeight =
+                    typeof caps.height === "object" ? caps.height.max : undefined;
+                console.log({maxHeight});
+                const maxFrameRate =
+                    typeof caps.frameRate === "object" ? caps.frameRate.max : undefined;
+                console.log({maxFrameRate});
+
+                try {
+                    await track.applyConstraints({
+                        ...(maxWidth && { width: maxWidth }),
+                        ...(maxHeight && { height: maxHeight }),
+                        ...(maxFrameRate && { frameRate: maxFrameRate })
+                    });
+                } catch (e) {
+                    console.warn("Max constraints rejected, falling back:", e);
+                }
+                
+                const settings = track.getSettings();
+                // await track.applyConstraints({
+                //     width: settings.width,
+                //     height: settings.height,
+                //     frameRate: settings.frameRate
+                // })
 
                 console.log(
                 "[Camera Settings]",
