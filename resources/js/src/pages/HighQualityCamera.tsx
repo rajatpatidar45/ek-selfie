@@ -20,16 +20,48 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({
                     video: {
-                        width: { ideal: 4032 },
-                        height: { ideal: 3024 },
+                        // width: { ideal: 4032 },
+                        // height: { ideal: 3024 },
                         facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? "user" : "environment"
                     }
                 });
 
                 videoRef.current.srcObject = stream;
                 const track = stream.getVideoTracks()[0];
-                const capture = new ImageCapture(track);
+                console.log({ track });
+                const caps = track.getCapabilities();
+                console.log({ caps });
 
+                const maxWidth =
+                typeof caps.width === "object" && typeof caps.width.max === "number"
+                    ? caps.width.max
+                    : undefined;
+
+                const maxHeight =
+                typeof caps.height === "object" && typeof caps.height.max === "number"
+                    ? caps.height.max
+                    : undefined;
+
+                const maxFrameRate =
+                typeof caps.frameRate === "object" && typeof caps.frameRate.max === "number"
+                    ? caps.frameRate.max
+                    : undefined;
+
+                await track.applyConstraints({
+                    ...(maxWidth && { width: maxWidth }),
+                    ...(maxHeight && { height: maxHeight }),
+                    ...(maxFrameRate && { frameRate: maxFrameRate })
+                });
+
+                const settings = track.getSettings();
+
+                console.log(
+                "[Camera Settings]",
+                `Resolution: ${settings.width}x${settings.height}`,
+                `FrameRate: ${settings.frameRate}`
+                );
+
+                const capture = new ImageCapture(track);
                 setImageCapture(capture);
             } catch (err) {
                 console.error(err);
