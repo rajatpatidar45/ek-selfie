@@ -18,6 +18,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     useEffect(() => {
         async function initCamera() {
             try {
+                
                 const stream = await navigator.mediaDevices.getUserMedia({
                     video: {
                         // width: { ideal: 4032 },
@@ -28,32 +29,13 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
                 videoRef.current.srcObject = stream;
                 const track = stream.getVideoTracks()[0];
-                console.log({ track });
-                const caps = track.getCapabilities();
-                console.log({ caps });
-
-                const maxWidth =
-                typeof caps.width === "object" && typeof caps.width.max === "number"
-                    ? caps.width.max
-                    : undefined;
-
-                const maxHeight =
-                typeof caps.height === "object" && typeof caps.height.max === "number"
-                    ? caps.height.max
-                    : undefined;
-
-                const maxFrameRate =
-                typeof caps.frameRate === "object" && typeof caps.frameRate.max === "number"
-                    ? caps.frameRate.max
-                    : undefined;
+                const settings = track.getSettings();
 
                 await track.applyConstraints({
-                    ...(maxWidth && { width: maxWidth }),
-                    ...(maxHeight && { height: maxHeight }),
-                    ...(maxFrameRate && { frameRate: maxFrameRate })
-                });
-
-                const settings = track.getSettings();
+                    width: settings.width,
+                    height: settings.height,
+                    frameRate: settings.frameRate
+                })
 
                 console.log(
                 "[Camera Settings]",
