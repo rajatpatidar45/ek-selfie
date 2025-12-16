@@ -175,7 +175,7 @@ export default function VideoPage() {
         <div style={styles.imageWrapper}>
           {!imageLoaded && <ImageLoader />}
           <img 
-            src="https://selfie-v2.onmymobile.be/video-pages"
+            src={`/images/example.apng`}
             alt="Sample content" 
             style={styles.image}
             onLoad={handleImageLoad}
