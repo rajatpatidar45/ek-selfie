@@ -105,7 +105,7 @@ export default function VideoPage() {
           </div>
         </div>
 
-        <video
+        {/* <video
           ref={videoRef}
           style={styles.video}
           poster="/front/assets/img/loader-5.gif"
@@ -117,7 +117,6 @@ export default function VideoPage() {
           muted
           preload="auto"
         >
-          {/* Keep original QuickTime source and add a WebM fallback for better browser support. Update URLs as needed. */}
           <source
             src="https://res.cloudinary.com/guestcam/video/upload/v1765198331/Alexis_alpha_lq0ink.mov"
             type="video/quicktime"
@@ -130,7 +129,9 @@ export default function VideoPage() {
           <div style={styles.fallback}>
             Your browser does not support the video tag. You can <a href="#" style={{ color: "#cfe7ff" }}>download the video</a> instead.
           </div>
-        </video>
+        </video> */}
+        <img src={`/front/assets/img/merged_1765779055.apng`} alt="" />
+        
       </div>
     </div>
   );

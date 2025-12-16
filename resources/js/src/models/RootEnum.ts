@@ -6,7 +6,7 @@ export enum PageRoutes {
   TEAM = '/select-team',
   FILTERS = '/filters',
   FILTERS_CAMERA = '/filters-camera',
-  CameraType = '/camera-type',
+  CameraType = '/camera-type', 
   HandType = '/hand-type',
   Artists = '/artists',
   Liveview = '/live-view',
