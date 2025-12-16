@@ -68,6 +68,7 @@ const ImageLoader = () => {
 
 export default function VideoPage() {
   const videoRef = useRef(null);
+  const imgRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [showTestLoader, setShowTestLoader] = useState(false);
@@ -87,6 +88,14 @@ export default function VideoPage() {
   const handleImageLoad = () => {
     setImageLoaded(true);
   };
+
+  // Check if image is already loaded (cached)
+  React.useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete) {
+      setImageLoaded(true);
+    }
+  }, []);
 
   const styles = {
     page: {
@@ -171,10 +180,12 @@ export default function VideoPage() {
       <div style={styles.card}>
         <div style={styles.overlay}>
           <div style={styles.title}>Sample Video</div>
+          
         </div>
         <div style={styles.imageWrapper}>
           {!imageLoaded && <ImageLoader />}
           <img 
+            ref={imgRef}
             src={`/images/example.apng`}
             alt="Sample content" 
             style={styles.image}
