@@ -125,7 +125,7 @@ export default function VideoPage() {
           </div>
         </video> */}
         {/* <img src="http://selfie-v2.onmymobile.be/images/example.apng" alt="" /> */}
-        <img src={`/image/example.apng`} alt="" />
+        <img src={`/images/example.apng`} alt="" />
       </div>
     </div>
   );
