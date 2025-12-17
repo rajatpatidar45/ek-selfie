@@ -369,6 +369,12 @@ class ProcessVideosJob implements ShouldQueue
             '32',
             '-b:v',
             '0',
+            '-cpu-used', //for high speed, low quality
+            '4', //for high speed, low quality
+            '-row-mt', //for high speed, low quality
+            '1', //for high speed, low quality
+            '-threads', //for high speed, low quality
+            '4' //for high speed, low quality
         ]);
 
         // Open all 4 URLs
@@ -381,10 +387,10 @@ class ProcessVideosJob implements ShouldQueue
 
         $media->filters()->custom(
             // Normalize inputs
-            '[0:v]format=rgba,scale=iw:ih[base];' .
-                '[1:v]format=rgba,scale=iw:ih[v1];' .
-                '[2:v]format=rgba,scale=iw:ih[v2];' .
-                '[3:v]format=rgba,scale=iw:ih[v3];' .
+            '[0:v]format=rgba[base];' .
+                '[1:v]format=rgba[v1];' .
+                '[2:v]format=rgba[v2];' .
+                '[3:v]format=rgba[v3];' .
 
                 // Overlay chain
                 '[base][v1]overlay=0:0[o1];' .
@@ -393,6 +399,22 @@ class ProcessVideosJob implements ShouldQueue
             null,
             '[v]'
         );
+
+        // //if all 4 videos do not have same height width then use it:
+        // $media->filters()->custom(
+        //     // Normalize inputs
+        //     '[0:v]format=rgba,scale=iw:ih[base];' .
+        //         '[1:v]format=rgba,scale=iw:ih[v1];' .
+        //         '[2:v]format=rgba,scale=iw:ih[v2];' .
+        //         '[3:v]format=rgba,scale=iw:ih[v3];' .
+
+        //         // Overlay chain
+        //         '[base][v1]overlay=0:0[o1];' .
+        //         '[o1][v2]overlay=0:0[o2];' .
+        //         '[o2][v3]overlay=0:0,format=yuva420p',
+        //     null,
+        //     '[v]'
+        // );
 
         // Output file
         $output = Media::make('public', "videos/$finalWebm");
