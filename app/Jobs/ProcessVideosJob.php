@@ -345,6 +345,7 @@ class ProcessVideosJob implements ShouldQueue
 
     public function handle()
     {
+        $startTime = microtime(true);
         Log::info("Job Started", [
             'video1' => $this->video1Path,
             'video2' => $this->video2Path,
@@ -405,8 +406,10 @@ class ProcessVideosJob implements ShouldQueue
             )
             ->save();
 
+        $duration = round(microtime(true) - $startTime, 2);
         Log::info("Job Finished", [
             'file' => "storage/videos/$finalWebm",
+            'duration_seconds' => $duration,
         ]);
     }
 
