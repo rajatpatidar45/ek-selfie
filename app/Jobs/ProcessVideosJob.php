@@ -370,11 +370,11 @@ class ProcessVideosJob implements ShouldQueue
             '-b:v',
             '0',
             '-cpu-used', //for high speed, low quality
-            '4', //for high speed, low quality
+            '6', //for high speed, low quality
             '-row-mt', //for high speed, low quality
             '1', //for high speed, low quality
             '-threads', //for high speed, low quality
-            '4' //for high speed, low quality
+            '2' //for high speed, low quality
         ]);
 
         // Open all 4 URLs
