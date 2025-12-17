@@ -37,12 +37,12 @@
 
                             <div class="mb-3">
                                 <label class="form-label">Video 1</label>
-                                <input type="file" class="form-control" name="video1" accept="video/*" required>
+                                <input type="file" class="form-control" name="video1" accept="video/*">
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label">Video 2</label>
-                                <input type="file" class="form-control" name="video2" accept="video/*" required>
+                                <input type="file" class="form-control" name="video2" accept="video/*">
                             </div>
 
                             <button id="uploadBtn" type="submit" class="btn btn-primary w-100 d-flex justify-content-center align-items-center">
