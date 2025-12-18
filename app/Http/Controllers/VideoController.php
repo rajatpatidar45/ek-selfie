@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessVideosJob;
 use Illuminate\Support\Facades\Validator;
+use App\Models\Video;
 
 class VideoController extends Controller
 {
@@ -59,6 +60,32 @@ class VideoController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Videos uploaded. Processing started.',
+        ]);
+    }
+
+    public function indexAction()
+    {
+        $videos = Video::all();
+        return view('video.indexAction', compact('videos'));
+    }
+
+    public function checkWebmSupport()
+    {
+        return response()->json([
+            'status' => true,
+            'message' => 'WebM is available',
+            'data' => [
+                ['file_name' => 'merged_1765970111_bqbkvh.webm', 'url' => 'https://res.cloudinary.com/dcvgx1mfr/video/upload/v1766038357/merged_1765970111_bqbkvh.webm'],
+                ['file_name' => 'merged_1765970820_vywacb.webm', 'url' => 'https://res.cloudinary.com/dcvgx1mfr/video/upload/v1766038336/merged_1765970820_vywacb.webm'],
+                ['file_name' => 'merged_1765975839_xy4rje.webm', 'url' => 'https://res.cloudinary.com/dcvgx1mfr/video/upload/v1766038309/merged_1765975839_xy4rje.webm'],
+                ['file_name' => 'merged_1765977632_alb10l.webm', 'url' => 'https://res.cloudinary.com/dcvgx1mfr/video/upload/v1766038262/merged_1765977632_alb10l.webm'],
+                ['file_name' => 'merged_1765976972_yu7cvt.webm', 'url' => 'https://res.cloudinary.com/dcvgx1mfr/video/upload/v1766038251/merged_1765976972_yu7cvt.webm'],
+                ['file_name' => 'merged_1765978406_idzbvz.webm', 'url' => 'https://res.cloudinary.com/dcvgx1mfr/video/upload/v1766038233/merged_1765978406_idzbvz.webm'],
+                ['file_name' => 'merged_1765374022_g7fwpm.webm', 'url' => 'https://res.cloudinary.com/dcvgx1mfr/video/upload/v1766038217/merged_1765374022_g7fwpm.webm'],
+                ['file_name' => 'merged_1765969876_lfn1z8.webm', 'url' => 'https://res.cloudinary.com/dcvgx1mfr/video/upload/v1766038723/merged_1765969876_lfn1z8.webm'],
+                ['file_name' => 'merged_1765968572_ny3we2.webm', 'url' => 'https://res.cloudinary.com/dcvgx1mfr/video/upload/v1766038737/merged_1765968572_ny3we2.webm'],
+                ['file_name' => 'merged_1765967576_ugu1pq.webm', 'url' => 'https://res.cloudinary.com/dcvgx1mfr/video/upload/v1766038771/merged_1765967576_ugu1pq.webm'],
+            ]
         ]);
     }
 }
