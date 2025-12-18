@@ -55,12 +55,6 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                     console.warn("Max constraints rejected, falling back:", e);
                 }
                 
-                // await track.applyConstraints({
-                //     width: settings.width,
-                //     height: settings.height,
-                //     frameRate: settings.frameRate
-                // })
-
                 console.log(
                 "[Camera Settings]",
                 `Resolution: ${settings.width}x${settings.height}`,
@@ -87,13 +81,9 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
             // Resize blob to desired dimensions using canvas
             let desiredWidth = originalWidth;
             let desiredHeight = selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
-            const bitmap = await createImageBitmap(blob);
-            // If selfie and landscape, swap width/height for correct orientation
-            // let isLandscape = bitmap.width > bitmap.height;
-            // if ((selectedCameraType == CameraTypes.SELFIE || isKioskMode) && isLandscape) {
-            //     desiredWidth = Math.max(originalWidth, originalHeight);
-            //     desiredHeight = Math.min(originalWidth, originalHeight);
-            // }
+            const bitmap = await createImageBitmap(blob, {
+                imageOrientation: "none"
+            });
             console.log("Captured:", bitmap.width, bitmap.height, "Resizing to:", desiredWidth, desiredHeight);
             const canvas = document.createElement('canvas');
             canvas.width = desiredWidth;
