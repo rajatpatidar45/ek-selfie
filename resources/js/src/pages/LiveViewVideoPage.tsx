@@ -159,6 +159,22 @@ const LiveViewVideoPage = () => {
 		}catch(e) {
 			console.log(e);
 		}
+		// const video = webcamRef.current?.video;
+		// if (video) {
+		// 	const canvas = document.createElement('canvas');
+		// 	canvas.width = originalWidth; 	
+		// 	canvas.height = originalWidth * 3 / 2;
+		// 	const ctx = canvas.getContext('2d');
+		// 	ctx?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, 0, 0, canvas.width, canvas.height);
+		// 	canvas.toBlob((blob) => {
+		// 		if (blob) {
+		// 			setRawImage(blob);
+		// 		}
+		// 	}, 'image/jpeg', 1);
+		// } else {
+		// 	setRawImage(null);
+		// }
+
 
 		end && end()
 
@@ -345,7 +361,7 @@ const LiveViewVideoPage = () => {
 				}}
 				onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
 				onLoad={() => {}}
-				screenshotQuality={0.9}
+				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
 	}, [frameWidth, frameHeight, isKioskMode])
@@ -394,7 +410,7 @@ const LiveViewVideoPage = () => {
                 }}
 			>
 
-				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/quicktime`} /> :
+				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4`} /> :
 					<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} />
 				}
 
@@ -483,7 +499,7 @@ const LiveViewVideoPage = () => {
 	return (
 		<section className="proximus-photo-section live-view-page video-page-height">
 			<LogoHeader showBackIcon />
-			<div className={`photo-video-section ${selectedHandType}`}>
+			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
 					{RenderWebcam}
 					{/* <input type="file" onChange={(e) => {

@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\BackgroundController;
 use App\Http\Controllers\Api\CloudinarySignatureController;
 use App\Http\Controllers\Api\QrController;
 use App\Http\Controllers\Api\StatController;
+use App\Http\Controllers\VideoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -61,3 +62,4 @@ Route::get('/stats', [StatController::class, 'index']);
 Route::post('/stats/store', [StatController::class, 'store']);
 Route::post('player-media-count/create', [StatController::class, 'storePlayerMediaCount']);
 Route::get('player-media-count/{player_id}/{type}', [StatController::class, 'getPlayerMediaCount']);
+Route::get('/check-webm', [VideoController::class, 'checkWebmSupport']);

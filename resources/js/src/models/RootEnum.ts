@@ -17,7 +17,7 @@ export enum PageRoutes {
   Language = '/language',
   Root = '/',
   Background = '/background',
-  Video = '/video',
+  VideoPage = '/video-pages',
 }
 
 export enum FunFactors {

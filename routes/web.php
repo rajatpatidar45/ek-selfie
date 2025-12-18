@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BackgroundController;
 use App\Http\Controllers\AppSetting;
-
+use App\Http\Controllers\VideoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -118,7 +118,10 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
 
 });
 
- Route::post('/verify-passcode', [AppSettingController::class, 'verifyPasscode'])->name('verifypasscode'); 
+ Route::post('/verify-passcode', [AppSettingController::class, 'verifyPasscode'])->name('verifypasscode');
+ 
+ Route::get('/video-page', [VideoController::class, 'index'])->name('video.page');
+ Route::post('/get-videos', [VideoController::class, 'getVideos'])->name('get.videos');
 
 // Route::fallback(function () {
 Route::middleware(['header-policy'])->group(function () {
