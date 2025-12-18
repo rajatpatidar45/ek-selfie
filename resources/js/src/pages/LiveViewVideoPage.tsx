@@ -499,7 +499,7 @@ const LiveViewVideoPage = () => {
 	return (
 		<section className="proximus-photo-section live-view-page video-page-height">
 			<LogoHeader showBackIcon />
-			<div className={`photo-video-section ${selectedHandType}`}>
+			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
 					{RenderWebcam}
 					{/* <input type="file" onChange={(e) => {
