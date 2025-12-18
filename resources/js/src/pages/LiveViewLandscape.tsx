@@ -93,7 +93,7 @@ const LiveViewLandscape = () => {
 		} else{
 			return 'portrait-primary';
 		}
-	};	
+	};
 	const [orientation, setOrientation] = useState(getOrientation())
 
 	const updateOrientation = () => {
@@ -158,9 +158,9 @@ const LiveViewLandscape = () => {
 		useEffect(() => {
 			let isMounted = true;
 			localStorage.setItem('filter_mode', 'false');
-		
+
 			if (!rawImage) return;
-		
+
 			const processImage = async () => {
 				try {
 				const standard_background = localStorage.getItem('standard_background') === 'true' ? true : false;
@@ -198,7 +198,7 @@ const LiveViewLandscape = () => {
 						//  Get background public ID from local storage
 						const storedBackground = localStorage.getItem("backgroundImage");
 						if (!storedBackground) return console.log("No background image found");
-				
+
 						const backgroundImage = JSON.parse(storedBackground);
 						backgroundPublicId = backgroundImage.background_image_public_id;
 						if (!backgroundPublicId) return;
@@ -239,7 +239,8 @@ const LiveViewLandscape = () => {
 						finalImage.onload = async () => {
 							if (isMounted) {
 								try {
-									const resizedSelectedImage = await resizeImage(staticRef!.current!, {
+                                    console.log("Final image loaded, processing...");
+									const resizedSelectedImage = await resizeImage(staticRef.current, {
 									width: originalWidth, //selectedRef!.current!.clientWidth,
 									height: originalWidth * 2 / 3, //selectedRef!.current!.clientHeight,
 									originalWidth,
@@ -249,23 +250,26 @@ const LiveViewLandscape = () => {
 								});
 
 								const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
+                                console.log({selectedUrl});
 
 								let cloudBlobUrl = "";
 								if(!standard_background){
 									console.log("Standard background is false, converting to blob URL");
 									console.log("Final Image Src:", finalImage.src);
 									cloudBlobUrl = await toBlobUrl(finalImage.src);
+                                    console.log("Cloud Blob URL:", cloudBlobUrl);
 								} else {
 									console.log("Standard background is true, using final URL directly");
 									console.log("Final URL:", finalUrl);
 									cloudBlobUrl = finalUrl;
+                                    console.log("Cloud Blob URL:", cloudBlobUrl);
 								}
 
 								const processedImage = await mergeImages([cloudBlobUrl, selectedUrl])
 								const blob = Utils.convertBase64ToBlob(processedImage);
 								setCapturedUrl(processedImage);
 								setSendImage(blob);
-								}catch (err) { 
+								}catch (err) {
 									console.error("Error during image processing, something went wrong:", err);
 									alert("Try again, something went wrong.");
 									 window.location.reload();
@@ -285,9 +289,9 @@ const LiveViewLandscape = () => {
 				}
 			};
 
-		
+
 			processImage();
-		
+
 			return () => {
 				isMounted = false;
 			};
@@ -427,7 +431,7 @@ const LiveViewLandscape = () => {
 
 	return (
 		<section className="proximus-photo-section live-view-page h-100vh selfie-page">
-			
+
 			<LogoHeader showBackIcon />
 			{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
