@@ -98,22 +98,25 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 ctx.imageSmoothingQuality = 'high';
                 // Mirror image if facingMode is 'user'
                 if (selectedCameraType == CameraTypes.SELFIE && isIOS) {
-                    canvas.width = desiredHeight;
-                    canvas.height = desiredWidth;
-                    ctx.save();
-                    ctx.translate(canvas.width / 2, canvas.height / 2);
-                    ctx.rotate(Math.PI / 2);
-                    ctx.scale(-1, 1);
-                    ctx.drawImage(bitmap, -bitmap.width/2, -bitmap.height/2, desiredHeight, desiredWidth);
-                    ctx.restore();
-                } else if (selectedCameraType == CameraTypes.SELFIE && isKioskMode) {
-                    canvas.width = desiredWidth;
-                    canvas.height = desiredHeight;
-                    ctx.save();
-                    ctx.translate(desiredWidth, 0);
-                    ctx.scale(-1, 1);
-                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
-                    ctx.restore();
+                    if (isKioskMode) {
+                        canvas.width = desiredWidth;
+                        canvas.height = desiredHeight;
+                        ctx.save();
+                        ctx.translate(desiredWidth, 0);
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                        ctx.restore();
+                    } else {
+                        // iOS selfie needs rotation
+                        canvas.width = desiredHeight;
+                        canvas.height = desiredWidth;
+                        ctx.save();
+                        ctx.translate(canvas.width / 2, canvas.height / 2);
+                        ctx.rotate(Math.PI / 2);
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(bitmap, -desiredWidth/2, -desiredHeight/2, desiredHeight, desiredWidth);
+                        ctx.restore();
+                    }
                 } else if (selectedCameraType == CameraTypes.SELFIE && !isIOS) {
                     canvas.width = desiredWidth;
                     canvas.height = desiredHeight;
