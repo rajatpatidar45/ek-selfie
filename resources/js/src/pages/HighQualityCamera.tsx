@@ -1,68 +1,83 @@
-import React, {
-    useEffect,
-    useRef,
-    useState,
-    forwardRef,
-    useImperativeHandle
-} from "react";
+import React, { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { IS_KIOSK_MODE } from "../helpers/constants";
 import { CameraTypes } from "../models/RootEnum";
 import { Locals } from "../helpers/Storage";
 import { useWindowSize } from "../hooks/useWidnowSize";
+import { read } from "@popperjs/core";
 import { deviceOsType } from "../hooks/useDeviceType";
 
 const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
-    const videoRef = useRef<HTMLVideoElement | null>(null);
-    const [imageCapture, setImageCapture] = useState<any>(null);
-    const [finalImage, setFinalImage] = useState<string | null>(null);
-
-    const localCameraType =
-        localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
-
+    const videoRef = useRef(null);
+    const [imageCapture, setImageCapture] = useState(null);
+    const [error, setError] = useState(null);
+    const [finalImage, setFinalImage] = useState(null);
+    const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
     const [selectedCameraType] = useState(localCameraType);
     const isKioskMode = IS_KIOSK_MODE;
-    const { originalWidth } = useWindowSize();
-    const { isIOS } = deviceOsType();
+    const { originalHeight, originalWidth } = useWindowSize();
 
-    /* -------------------------------------------------------
-       Camera initialization
-    ------------------------------------------------------- */
     useEffect(() => {
         async function initCamera() {
             try {
+                
                 const stream = await navigator.mediaDevices.getUserMedia({
                     video: {
-                        facingMode:
-                            selectedCameraType === CameraTypes.SELFIE ||
-                            isKioskMode
-                                ? "user"
-                                : "environment"
+                        // width: { ideal: 4032 },
+                        // height: { ideal: 3024 },
+                        facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? "user" : "environment"
                     }
                 });
 
-                if (!videoRef.current) return;
-
                 videoRef.current.srcObject = stream;
-
                 const track = stream.getVideoTracks()[0];
+                const caps = track.getCapabilities();
+                const settings = track.getSettings();
 
-                if ("ImageCapture" in window) {
-                    setImageCapture(new (window as any).ImageCapture(track));
-                } else {
-                    console.warn("ImageCapture not supported, using canvas fallback");
+                const maxWidth =
+                    settings.width;
+                    // typeof caps.width === "object" ? caps.width.max : undefined;
+                console.log({maxWidth});
+                const maxHeight =
+                    settings.height;
+                    // typeof caps.height === "object" ? caps.height.max : undefined;
+                console.log({maxHeight});
+                const maxFrameRate =
+                    settings.frameRate;
+                    // typeof caps.frameRate === "object" ? caps.frameRate.max : undefined;
+                console.log({maxFrameRate});
+
+                try {
+                    await track.applyConstraints({
+                        ...(maxWidth && { width: maxWidth }),
+                        ...(maxHeight && { height: maxHeight }),
+                        ...(maxFrameRate && { frameRate: maxFrameRate })
+                    });
+                } catch (e) {
+                    console.warn("Max constraints rejected, falling back:", e);
+                }
+                
+                console.log(
+                "[Camera Settings]",
+                `Resolution: ${settings.width}x${settings.height}`,
+                `FrameRate: ${settings.frameRate}`
+                );
+
+                if(ImageCapture){
+                    const capture = new ImageCapture(track);
+                    setImageCapture(capture);
+                }else{
+                    console.warn("ImageCapture API not supported, fallback to video capture.");
                     setImageCapture(null);
                 }
             } catch (err) {
-                console.error("Camera init failed:", err);
+                console.error(err);
+                setError("Unable to access camera");
             }
         }
 
         initCamera();
     }, []);
 
-    /* -------------------------------------------------------
-       Fallback capture via <video> + canvas
-    ------------------------------------------------------- */
     async function captureViaVideo(): Promise<Blob | null> {
         const video = videoRef.current;
         if (!video) return null;
@@ -81,108 +96,98 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
         });
     }
 
-    /* -------------------------------------------------------
-       Public takePhoto API
-    ------------------------------------------------------- */
     async function takePhoto() {
+        if (!imageCapture) return;
+        console.log("Taking high-quality photo...");
+
         try {
-            let blob: Blob | null = null;
+            const blob = await imageCapture.takePhoto();
+            // Resize blob to desired dimensions using canvas
+            let desiredWidth = originalWidth;
+            let desiredHeight = selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
 
-            if (imageCapture?.takePhoto) {
-                blob = await imageCapture.takePhoto();
-            } else {
-                blob = await captureViaVideo();
-            }
-
-            if (!blob) throw new Error("Capture failed");
-
+            const {isIOS} = deviceOsType();
             const bitmap = await createImageBitmap(blob);
+            console.log("Captured:", bitmap.width, bitmap.height, "Resizing to:", desiredWidth, desiredHeight);
 
-            const desiredWidth = originalWidth;
-            const desiredHeight =
-                selectedCameraType === CameraTypes.SELFIE
-                    ? (originalWidth * 2) / 3
-                    : (originalWidth * 3) / 2;
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
 
-            const canvas = document.createElement("canvas");
-            const ctx = canvas.getContext("2d");
-            if (!ctx) return;
+            if (ctx) {
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                // Mirror image if facingMode is 'user'
+                if (selectedCameraType == CameraTypes.SELFIE && isIOS) {
+                    if (isKioskMode) {
+                        canvas.width = desiredWidth;
+                        canvas.height = desiredHeight;
+                        ctx.save();
+                        ctx.translate(desiredWidth, 0);
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                        ctx.restore();
+                    } else {
+                        // iOS selfie needs rotation
+                        canvas.width = desiredWidth;
+                        canvas.height = desiredHeight;
 
-            canvas.width = desiredWidth;
-            canvas.height = desiredHeight;
+                        ctx.setTransform(1, 0, 0, 1, 0, 0);
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = "high";
+                        const srcW = bitmap.width;
+                        const srcH = bitmap.height;
 
-            /* -----------------------------------------------
-               Orientation / Mirroring logic
-            ----------------------------------------------- */
-            if (selectedCameraType === CameraTypes.SELFIE) {
-                if (isIOS && !isKioskMode) {
-                    const scale = Math.max(
-                        canvas.width / bitmap.height,
-                        canvas.height / bitmap.width
-                    );
+                        const rotatedW = srcH;
+                        const rotatedH = srcW;
 
+                        const scale = Math.max(
+                            canvas.width / rotatedW,
+                            canvas.height / rotatedH
+                        );
+
+                        const drawW = srcW * scale;
+                        const drawH = srcH * scale;
+
+                        ctx.save();
+                        ctx.translate(canvas.width / 2, canvas.height / 2);
+                        ctx.rotate(Math.PI / 2);
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(
+                            bitmap,
+                            -drawW / 2,
+                            -drawH / 2,
+                            drawW,
+                            drawH
+                        );
+                        ctx.restore();
+                    }
+                } else if (selectedCameraType == CameraTypes.SELFIE && !isIOS) {
+                    canvas.width = desiredWidth;
+                    canvas.height = desiredHeight;
                     ctx.save();
-                    ctx.translate(canvas.width / 2, canvas.height / 2);
-                    ctx.rotate(Math.PI / 2);
+                    ctx.translate(desiredWidth, 0);
                     ctx.scale(-1, 1);
-                    ctx.drawImage(
-                        bitmap,
-                        (-bitmap.width * scale) / 2,
-                        (-bitmap.height * scale) / 2,
-                        bitmap.width * scale,
-                        bitmap.height * scale
-                    );
+                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
                     ctx.restore();
                 } else {
-                    ctx.save();
-                    ctx.translate(canvas.width, 0);
-                    ctx.scale(-1, 1);
-                    ctx.drawImage(
-                        bitmap,
-                        0,
-                        0,
-                        bitmap.width,
-                        bitmap.height,
-                        0,
-                        0,
-                        canvas.width,
-                        canvas.height
-                    );
-                    ctx.restore();
+                    canvas.width = desiredWidth;
+                    canvas.height = desiredHeight;
+                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
                 }
-            } else {
-                ctx.drawImage(
-                    bitmap,
-                    0,
-                    0,
-                    bitmap.width,
-                    bitmap.height,
-                    0,
-                    0,
-                    canvas.width,
-                    canvas.height
-                );
             }
-
-            canvas.toBlob(
-                (resizedBlob) => {
-                    if (!resizedBlob) return;
-
+            canvas.toBlob((resizedBlob) => {
+                if (resizedBlob) {
                     onPhotoCaptured?.(resizedBlob);
-
                     const reader = new FileReader();
-                    reader.onloadend = () =>
-                        setFinalImage(reader.result as string);
+                    reader.onloadend = () => {
+                        setFinalImage(reader.result);
+                    };
                     reader.readAsDataURL(resizedBlob);
-                },
-                "image/jpeg",
-                1
-            );
+                    console.log("High-quality photo taken and resized.");
+                }
+            }, 'image/jpeg', 1);
         } catch (err) {
-            console.error("takePhoto error:", err);
+            console.error("Error taking high-quality photo:", err);
         }
     }
 
