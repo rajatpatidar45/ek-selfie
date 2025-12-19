@@ -97,18 +97,18 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
                 // Mirror image if facingMode is 'user'
-                if (selectedCameraType == CameraTypes.SELFIE) {
+                if (selectedCameraType == CameraTypes.SELFIE && isIOS) {
                     ctx.save();
                     ctx.translate(desiredWidth, 0);
                     ctx.scale(-1, 1);
                     ctx.drawImage(bitmap, 0, 0, -bitmap.width/2, -bitmap.height/2, 0, 0, desiredWidth, desiredHeight);
                     ctx.restore();
-                // } else if (selectedCameraType == CameraTypes.SELFIE) {
-                //     ctx.save();
-                //     ctx.translate(desiredWidth, 0);
-                //     ctx.scale(-1, 1);
-                //     ctx.drawImage(bitmap, 0, 0, -bitmap.width/2, -bitmap.height/2, 0, 0, desiredWidth, desiredHeight);
-                //     ctx.restore();
+                } else if (selectedCameraType == CameraTypes.SELFIE && !isIOS) {
+                    ctx.save();
+                    ctx.translate(desiredWidth, 0);
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                    ctx.restore();
                 } else {
                     ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
                 }
