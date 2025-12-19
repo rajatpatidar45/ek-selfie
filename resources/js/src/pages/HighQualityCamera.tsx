@@ -108,8 +108,11 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                         ctx.restore();
                     } else {
                         // iOS selfie needs rotation
-                        canvas.width = desiredHeight;
-                        canvas.height = desiredWidth;
+                        canvas.width = desiredWidth;
+                        canvas.height = desiredHeight;
+
+                        ctx.setTransform(1, 0, 0, 1, 0, 0);
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
                         ctx.save();
                         ctx.translate(canvas.width / 2, canvas.height / 2);
                         ctx.rotate(Math.PI / 2);
