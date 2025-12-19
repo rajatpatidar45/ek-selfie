@@ -125,20 +125,18 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                         const drawW = srcW * scale;
                         const drawH = srcH * scale;
 
-                        requestAnimationFrame(() => {
-                            ctx.save();
-                            ctx.translate(canvas.width / 2, canvas.height / 2);
-                            ctx.rotate(Math.PI / 2);
-                            ctx.scale(-1, 1);
-                            ctx.drawImage(
-                                bitmap,
-                                -drawW / 2,
-                                -drawH / 2,
-                                drawW,
-                                drawH
-                            );
-                            ctx.restore();
-                        });
+                        ctx.save();
+                        ctx.translate(canvas.width / 2, canvas.height / 2);
+                        ctx.rotate(Math.PI / 2);
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(
+                            bitmap,
+                            -drawW / 2,
+                            -drawH / 2,
+                            drawW,
+                            drawH
+                        );
+                        ctx.restore();
                     }
                 } else if (selectedCameraType == CameraTypes.SELFIE && !isIOS) {
                     canvas.width = desiredWidth;
