@@ -15,6 +15,8 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     const [selectedCameraType] = useState(localCameraType);
     const isKioskMode = IS_KIOSK_MODE;
     const { originalHeight, originalWidth } = useWindowSize();
+    const handtype = localStorage.getItem(Locals.HAND_TYPE);
+    console.log({handtype});
 
     useEffect(() => {
         async function initCamera() {
@@ -62,13 +64,8 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 `FrameRate: ${settings.frameRate}`
                 );
 
-                if(ImageCapture){
-                    const capture = new ImageCapture(track);
-                    setImageCapture(capture);
-                }else{
-                    console.warn("ImageCapture API not supported, fallback to video capture.");
-                    setImageCapture(null);
-                }
+                const capture = new ImageCapture(track);
+                setImageCapture(capture);
             } catch (err) {
                 console.error(err);
                 setError("Unable to access camera");
@@ -77,24 +74,6 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
         initCamera();
     }, []);
-
-    async function captureViaVideo(): Promise<Blob | null> {
-        const video = videoRef.current;
-        if (!video) return null;
-
-        const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return null;
-
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-        return new Promise((resolve) => {
-            canvas.toBlob((blob) => resolve(blob), "image/jpeg", 1);
-        });
-    }
 
     async function takePhoto() {
         if (!imageCapture) return;
@@ -150,6 +129,11 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
                         ctx.save();
                         ctx.translate(canvas.width / 2, canvas.height / 2);
+                        if (handtype === "LEFT") {
+                            ctx.rotate(Math.PI / 2);
+                        } else {
+                            ctx.rotate(-Math.PI / 2);
+                        }
                         ctx.rotate(Math.PI / 2);
                         ctx.scale(-1, 1);
                         ctx.drawImage(
@@ -191,29 +175,24 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
         }
     }
 
-    /* -------------------------------------------------------
-       Expose API
-    ------------------------------------------------------- */
+    // Expose method to parent
     useImperativeHandle(ref, () => ({
         takePhoto
     }));
 
     return (
         <>
-            <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                style={{ display: "none" }}
-            />
-            <img
-                src={finalImage ?? ""}
-                alt="Captured"
-                style={{ display: "none" }}
-            />
+        <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            style={{ display: "none" }}
+        />
+        <img src={finalImage} alt="High Quality Camera" style={{ display: "none" }} />
         </>
     );
 });
 
 export default HighQualityCamera;
+
