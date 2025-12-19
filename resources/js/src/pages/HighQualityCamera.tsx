@@ -130,7 +130,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                         ctx.save();
                         ctx.translate(canvas.width / 2, canvas.height / 2);
                         if (handtype === "LEFT") {
-                            ctx.rotate(-Math.PI / 2);
+                            ctx.rotate(0);
                         } else {
                             ctx.rotate(-Math.PI / 2);
                         }
