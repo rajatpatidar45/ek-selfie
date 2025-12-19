@@ -155,8 +155,8 @@ const Page = ({
             const HeadingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
             const FixedBottomContainer = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
 			
-            setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
-        }, 1000)
+            setMaxListHeight((windowSizes.height - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
+        }, 300)
     }, [windowSizes])
 
 
