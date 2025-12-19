@@ -98,6 +98,8 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 ctx.imageSmoothingQuality = 'high';
                 // Mirror image if facingMode is 'user'
                 if (selectedCameraType == CameraTypes.SELFIE && isIOS) {
+                    canvas.width = desiredHeight;
+                    canvas.height = desiredWidth;
                     ctx.save();
                     ctx.translate(canvas.width / 2, canvas.height / 2);
                     ctx.rotate(Math.PI / 2);
