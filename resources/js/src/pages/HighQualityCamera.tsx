@@ -128,7 +128,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                         requestAnimationFrame(() => {
                             ctx.save();
                             ctx.translate(canvas.width / 2, canvas.height / 2);
-                            ctx.rotate(-Math.PI / 2);
+                            ctx.rotate(Math.PI / 2);
                             ctx.scale(-1, 1);
                             ctx.drawImage(
                                 bitmap,
