@@ -134,7 +134,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                         } else {
                             ctx.rotate(-Math.PI / 2);
                         }
-                        ctx.rotate(Math.PI / 2);
+                        // ctx.rotate(Math.PI / 2);
                         ctx.scale(-1, 1);
                         ctx.drawImage(
                             bitmap,
