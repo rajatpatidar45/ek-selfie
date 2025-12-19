@@ -113,8 +113,12 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
                         ctx.setTransform(1, 0, 0, 1, 0, 0);
                         ctx.clearRect(0, 0, canvas.width, canvas.height);
+
                         const srcW = bitmap.height;
                         const srcH = bitmap.width;
+
+                        // const srcW = bitmap.height;
+                        // const srcH = bitmap.width;
 
                         const scale = Math.max(
                             canvas.width / srcW,
