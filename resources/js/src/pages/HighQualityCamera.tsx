@@ -4,6 +4,7 @@ import { CameraTypes } from "../models/RootEnum";
 import { Locals } from "../helpers/Storage";
 import { useWindowSize } from "../hooks/useWidnowSize";
 import { read } from "@popperjs/core";
+import { deviceOsType } from "../hooks/useDeviceType";
 
 const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     const videoRef = useRef(null);
@@ -81,29 +82,26 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
             // Resize blob to desired dimensions using canvas
             let desiredWidth = originalWidth;
             let desiredHeight = selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
-            const bitmap = await createImageBitmap(blob, {
-                imageOrientation: "none"
-            });
+
+            const {isIOS} = deviceOsType();
+            const bitmap = await createImageBitmap(blob);
             console.log("Captured:", bitmap.width, bitmap.height, "Resizing to:", desiredWidth, desiredHeight);
+
             const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
             canvas.width = desiredWidth;
             canvas.height = desiredHeight;
-            const ctx = canvas.getContext('2d');
+
             if (ctx) {
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
                 // Mirror image if facingMode is 'user'
-                if (selectedCameraType == CameraTypes.SELFIE ) {
+                if (selectedCameraType == CameraTypes.SELFIE && isIOS) {
                     ctx.save();
                     ctx.translate(desiredWidth, 0);
                     ctx.scale(-1, 1);
-                    // If landscape, rotate canvas
-                    // if (isLandscape) {
-                    //     // ctx.rotate(Math.PI / 2);
-                    //     ctx.drawImage(bitmap, 0, -desiredWidth, bitmap.width, bitmap.height, 0, 0, desiredHeight, desiredWidth);
-                    // } else {
-                        ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
-                    // }
+                    ctx.drawImage(bitmap, 0, 0, -bitmap.width/2, -bitmap.height/2, 0, 0, desiredWidth, desiredHeight);
                     ctx.restore();
                 } else {
                     ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
