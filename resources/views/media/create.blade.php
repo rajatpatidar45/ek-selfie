@@ -96,7 +96,7 @@
                         </div>
                         <div class="col-5 text-center mb-3 form-group asset_media">
                             <div class="input-group @error('asset.{{$lang}}.webm') is-invalid @enderror">
-                                <input required type="text" class="video-input form-control" name="assets_webm[{{$lang}}]" placeholder="Webm Cloudinary URL for Android" />
+                                <input type="text" class="video-input form-control" name="assets_webm[{{$lang}}]" placeholder="Webm Cloudinary URL for Android" />
                                 <div class="input-group-text upload-widget" data-video-type="webm">
                                     Upload
                                 </div>
@@ -105,7 +105,7 @@
                         </div>
                         <div class="col-5 text-center mb-0 form-group asset_media_ios">
                             <div class="input-group @error('asset.{{$lang}}.mp4') is-invalid @enderror">
-                                <input required type="text" class="video-input form-control" name="assets_mp4[{{$lang}}]" placeholder="Mp4 Cloudinary URL for IOS" />
+                                <input type="text" class="video-input form-control" name="assets_mp4[{{$lang}}]" placeholder="Mp4 Cloudinary URL for IOS" />
                                 <div class="input-group-text upload-widget" data-video-type="mp4">
                                     Upload
                                 </div>

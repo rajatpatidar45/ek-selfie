@@ -56,8 +56,9 @@ class MediaController extends Controller
 
         $data = $request->validated();
         $data['asset_type'] = 'video';
-        
-        $data['overlay_image'] = $this->_imageUploadService->uploadFile($request->file('overlay_image'), 'public/media/overlay_image')->getPath();
+        if($request->hasFile('overlay_image')){
+            $data['overlay_image'] = $this->_imageUploadService->uploadFile($request->file('overlay_image'), 'public/media/overlay_image')->getPath();
+        }
         $media = Media::create($data);
         if ($media){
             $asset_locales = $request->asset_locale;
@@ -173,7 +174,8 @@ class MediaController extends Controller
 
     public function getApiMedias(Request $request){
         $query = Media::with('players')->whereHas('media_assets', function ($q) use ($request){
-            return $q->where(['locale' =>  $request->locale, 'is_active' => true])->whereNotNull('asset_webm')->whereNotNull('asset_mp4');
+            // return $q->where(['locale' =>  $request->locale, 'is_active' => true])->whereNotNull('asset_webm')->whereNotNull('asset_mp4');
+            return $q->where(['locale' =>  $request->locale, 'is_active' => true]);
         }, '>', 0);
         
         if(!empty($request->camera_type)){

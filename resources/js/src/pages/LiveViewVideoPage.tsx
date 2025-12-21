@@ -81,6 +81,10 @@ const LiveViewVideoPage = () => {
 	const [showLoader, setShowLoader] = useState(false)
 	const [imageName, setImageName] = useState<string>("");
 	const [mainImageUrl, setMainImageUrl] = useState<string>("");
+	const video_player = JSON.parse(localStorage.getItem('player_video') || '{}');
+	console.log("Video Player Object:", video_player);
+	const webm_video_player = video_player?.data?.video?.webm_file_path;
+	console.log("Webm Video Player Path:", webm_video_player);
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
@@ -410,8 +414,11 @@ const LiveViewVideoPage = () => {
                 }}
 			>
 
-				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4`} /> :
+				{/* { isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4`} /> :
 					<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} />
+				} */}
+				{ isIOS === true ? <source src={`http://127.0.0.1:8003/storage/${webm_video_player}`} type={`video/mp4`} /> :
+					<source src={`http://127.0.0.1:8003/storage/${webm_video_player}`} type={`video/webm`} />
 				}
 
 				{/*isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :*/}

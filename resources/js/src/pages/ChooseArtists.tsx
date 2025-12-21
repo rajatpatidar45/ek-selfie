@@ -68,7 +68,8 @@ const Page = ({
 
 			//console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
 			// const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
-			const canBeSelectIds = availablemediaItemsAfterFilter.filter(c=> c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
+			// const canBeSelectIds = availablemediaItemsAfterFilter.filter(c=> c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
+			const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
 			//console.log("canBeSelectIds", canBeSelectIds);
 			setCanBeSelect(canBeSelectIds ?? []);
 
@@ -98,7 +99,8 @@ const Page = ({
 
 		/** Storing in the state all players ids which is making combinations to selectedArtists */
 		// const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
-		const canBeSelectIds = availablemediaItemsAfterFilter.filter(c => c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
+		// const canBeSelectIds = availablemediaItemsAfterFilter.filter(c => c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
+		const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
 		setCanBeSelect(canBeSelectIds ?? []);
 
 		/** Finding first media where criteria met. */
@@ -113,24 +115,39 @@ const Page = ({
 		}
 	}, [selectedArtists])
 
+	// const handleChooseArtist = (artist: Artist) => {
+	// 	let tmpSelectedArtists = [...selectedArtists];
+	// 	const foundedIndex = tmpSelectedArtists.findIndex((ar) => ar === artist);
+
+	// 	if(foundedIndex === -1){ 
+	// 		if(tmpSelectedArtists.length > 0 && !canBeSelect.includes(artist.id)){
+	// 			return;
+	// 		}
+			
+	// 		if(cameraType === 'selfie'){ 
+	// 			tmpSelectedArtists = [artist] /** For selfie we will select only one artist */
+	// 		}else if(cameraType === 'portrait'){
+	// 			if(tmpSelectedArtists.length < 4){ /** For portrait we will select at most 4 artists */
+	// 				tmpSelectedArtists.push(artist);
+	// 			}
+	// 		}
+	// 	}else{
+	// 		tmpSelectedArtists.splice(foundedIndex, 1)
+	// 	}
+
+	// 	setSelectedArtists(tmpSelectedArtists);
+	// }
+	
 	const handleChooseArtist = (artist: Artist) => {
 		let tmpSelectedArtists = [...selectedArtists];
 		const foundedIndex = tmpSelectedArtists.findIndex((ar) => ar === artist);
 
-		if(foundedIndex === -1){ 
-			if(tmpSelectedArtists.length > 0 && !canBeSelect.includes(artist.id)){
-				return;
+		if (foundedIndex === -1) {
+			if (tmpSelectedArtists.length < 4) {
+				tmpSelectedArtists.push(artist);
 			}
-			
-			if(cameraType === 'selfie'){ 
-				tmpSelectedArtists = [artist] /** For selfie we will select only one artist */
-			}else if(cameraType === 'portrait'){
-				if(tmpSelectedArtists.length < 4){ /** For portrait we will select at most 4 artists */
-					tmpSelectedArtists.push(artist);
-				}
-			}
-		}else{
-			tmpSelectedArtists.splice(foundedIndex, 1)
+		} else {
+			tmpSelectedArtists.splice(foundedIndex, 1);
 		}
 
 		setSelectedArtists(tmpSelectedArtists);
@@ -147,6 +164,36 @@ const Page = ({
 		});
 		localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
 		navigate(PageRoutes.Background);
+	}
+
+	const handleTakePhoto3 = async () => {
+		const payload: any = {};
+		selectedArtists.forEach((player, idx) => {
+			payload[`player${idx + 1}`] = player.name;
+			payload[`position${idx + 1}`] = idx + 1;
+		});
+
+		// Optionally fill missing players/positions with empty values
+		for (let i = selectedArtists.length + 1; i <= 4; i++) {
+			payload[`player${i}`] = '';
+			payload[`position${i}`] = i;
+		}
+
+		try {
+			console.log("Payload to send:", payload);
+			const response = await fetch('/api/get-videos', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(payload),
+			});
+			const data = await response.json();
+			console.log("Response from server:", data);
+			localStorage.setItem('player_video', JSON.stringify(data));
+			localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
+			navigate(PageRoutes.Background);
+		} catch (error) {
+			// handle error
+		}
 	}
 
 	useEffect(() => {
@@ -207,6 +254,7 @@ const Page = ({
 
 							{artistState?.artists?.map((a, i) => (
 								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? 'disabled' : ''}`}
+								// <div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''}`}
 									key={`artist_${i}`}
 									onClick={() => handleChooseArtist(a)}
 								>
@@ -255,16 +303,16 @@ const Page = ({
 			<div className="fixed-bottom-container">
 				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia) && (
 					<div className="player-btn text-center">
-						<button type="button" onClick={() => handleTakePhoto2()} disabled={!selectedMedia} className="main-btn">
+						<button type="button" onClick={() => handleTakePhoto3()} disabled={!selectedMedia} className="main-btn">
 							{!selectedMedia ? t('choose_artist.confirm') : 'select Background' }
 						</button>
 					</div>
 				)}
-				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia === null && selectedArtists.length > 0) && (
+				{/* {((artistState?.artists?.length ?? 0) > 0 && selectedMedia === null && selectedArtists.length > 0) && (
 					<div className="player-btn text-center">
 						<p>{t('choose_artist.no_combination')}</p>
 					</div>
-				)}
+				)} */}
 
 				{selectedCameraType === 'portrait' && (artistState?.artists?.length ?? 0) > 0 &&
 					<div className="player-tshirt">
