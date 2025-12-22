@@ -6,19 +6,25 @@ import BackArrowLight from './BackArrowLight';
 
 
 const LogoHeader = ({showBackIcon = false}) => {
-
     const navigationType = useNavigationType();
-       const navigate = useNavigate();
-        const location = useLocation();
+    const navigate = useNavigate();
+    const location = useLocation();
 
-        const handleGoBack = () => {
+    const handleGoBack = () => {
+        if (location.pathname === PageRoutes.FILTERS_CAMERA || location.pathname === PageRoutes.FILTERS_CAMERA) {
+            navigate(-1); 
+            return;
+        }
+        if (location.pathname === PageRoutes.LIVE_VIEW || location.pathname === PageRoutes.Liveview) {
+            navigate(PageRoutes.BACKGROUND || PageRoutes.Background);
+            return;
+        }
         if (location.state?.from === PageRoutes.FILTERS) {
             navigate(PageRoutes.FILTERS);
             return;
         }
-
         navigate(PageRoutes.FunFactor);
-        };
+    };
     return (
         <div className="main-header">
             {showBackIcon && 
