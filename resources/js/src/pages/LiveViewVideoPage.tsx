@@ -89,6 +89,61 @@ const LiveViewVideoPage = () => {
 	const [orientation, setOrientation] = useState(getOrientation())
 	const standard_background = localStorage.getItem('standard_background');
 
+	const logImageState = (
+		label: string,
+		img: HTMLImageElement | null
+	) => {
+			if (!img) {
+				console.warn(label, "Image ref is null");
+				return;
+			}
+
+			console.log(label, {
+				src: img.src,
+				complete: img.complete,
+				naturalWidth: img.naturalWidth,
+				naturalHeight: img.naturalHeight,
+				currentSrc: img.currentSrc,
+				readyState: (img as any).readyState, // browser-dependent
+				time: performance.now().toFixed(1)
+			});
+		};
+
+	const waitForImageReady = (img: HTMLImageElement): Promise<void> => {
+		return new Promise((resolve, reject) => {
+			if (!img) {
+				reject(new Error("waitForImageReady: image is null"));
+				return;
+			}
+
+			// If image already fully loaded
+			if (img.complete && img.naturalWidth > 0) {
+				// Decode to be 100% safe for canvas
+				if ("decode" in img) {
+					img.decode().then(resolve).catch(reject);
+				} else {
+					resolve();
+				}
+				return;
+			}
+
+			// Otherwise wait for load
+			img.onload = async () => {
+				try {
+					if ("decode" in img) {
+					await img.decode();
+					}
+					resolve();
+				} catch (e) {
+					reject(e);
+				}
+			};
+
+			img.onerror = () => {
+			reject(new Error("waitForImageReady: image failed to load"));
+			};
+		});
+	};
 
 	const updateOrientation = event => {
 		setOrientation(getOrientation())
@@ -272,6 +327,9 @@ const LiveViewVideoPage = () => {
 				finalImage.onload = async () => {
 					if (isMounted) {
 						try{
+							logImageState("BEFORE wait", staticRef.current);
+							await waitForImageReady(staticRef.current!);
+							logImageState("AFTER wait and BEFORE resizeImage", staticRef.current);
 							const resizedSelectedImage = await resizeImage(staticRef!.current!, {
 							width: originalWidth, //selectedRef!.current!.clientWidth,
 							height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
@@ -280,6 +338,7 @@ const LiveViewVideoPage = () => {
 							frameWidth,
 							frameHeight
 						})
+						logImageState("after resizeImage", staticRef.current);
 						const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
 
 						// ✅ convert Cloudinary URL into blob URL
