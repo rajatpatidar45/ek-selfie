@@ -97,9 +97,13 @@ a:hover {
       width: 100%;
     }
 
-    .players-section{
-        padding-top: 5px;
-    }
+.players-section{
+    padding-top: 5px;
+}
+
+.portrait-video video:last-of-type {
+    left: 0px !important;
+  }
 
 .portrait-video video:last-of-type {
     left: 0px !important;
@@ -2009,7 +2013,4 @@ a:hover {
     width: 675px !important;
   }
 }
-
-
-
 

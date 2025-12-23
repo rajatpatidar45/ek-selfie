@@ -182,7 +182,7 @@ const Page = ({
 			navigate(PageRoutes.CameraType);
 		}
 	};
-
+	
 	return (
 		<section className="proximus-form-section artist-screen">
 			<div className="arrow">
