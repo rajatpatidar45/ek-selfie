@@ -100,7 +100,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
 
     async function takePhoto() {
-        if (!imageCapture) return;
+        // if (!imageCapture) return;
         console.log("Taking high-quality photo...");
 
         try {
