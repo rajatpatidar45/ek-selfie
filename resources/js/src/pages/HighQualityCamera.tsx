@@ -64,8 +64,14 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 `FrameRate: ${settings.frameRate}`
                 );
 
-                const capture = new ImageCapture(track);
-                setImageCapture(capture);
+                if ("ImageCapture" in window) {
+                    const capture = new ImageCapture(track);
+                    setImageCapture(capture);
+                    console.log("ImageCapture initialized");
+                } else {
+                    setImageCapture(null);
+                    console.log("ImageCapture API not supported");
+                }
             } catch (err) {
                 console.error(err);
                 setError("Unable to access camera");
@@ -75,12 +81,37 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
         initCamera();
     }, []);
 
+    async function captureFromVideo() {
+        const video = videoRef.current;
+        if (!video) return null;
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        return new Promise((resolve) => {
+            canvas.toBlob(resolve, "image/jpeg", 1);
+        });
+    }
+
+
     async function takePhoto() {
         if (!imageCapture) return;
         console.log("Taking high-quality photo...");
 
         try {
-            const blob = await imageCapture.takePhoto();
+            let blob;
+            if (!imageCapture) {
+                blob = await imageCapture.takePhoto();
+                console.log("Photo captured using ImageCapture API");
+            } else {
+                blob = await captureFromVideo();
+                console.log("Photo captured from video element");
+            }
             // Resize blob to desired dimensions using canvas
             let desiredWidth = originalWidth;
             let desiredHeight = selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
@@ -134,7 +165,6 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                         } else {
                             ctx.rotate(-Math.PI / 2);
                         }
-                        // ctx.rotate(Math.PI / 2);
                         ctx.scale(-1, 1);
                         ctx.drawImage(
                             bitmap,
