@@ -105,6 +105,9 @@ a:hover {
     left: 0px !important;
   }
 
+.portrait-video video:last-of-type {
+    left: 0px !important;
+  }
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */
@@ -1180,7 +1183,7 @@ a:hover {
     }
 
     .players-section {
-        gap: 30px;
+        gap: 50px;
         padding: 0px 40px;
     }
 
@@ -1988,8 +1991,8 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    height: 800px !important;
-    width: 535px !important;
+    height: 750px !important;
+    width: 500px !important;
   }
   .upload-category .category-img
    {
@@ -2007,6 +2010,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    width: 680px !important;
+    width: 675px !important;
   }
 }
+

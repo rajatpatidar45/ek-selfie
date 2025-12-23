@@ -4,7 +4,6 @@ const ImageAnimationLoader = ({ final_image, captured_image }) => {
     const isProcessing = final_image == '';
     const img = isProcessing ? captured_image: final_image  ;
     const className = isProcessing ? 'scan-wrapper' : 'scan-wrapper stop-animation' ;
-    console.log({ final_image, captured_image });
     return (
         <div className='captured-img'>
     <div className={className}>

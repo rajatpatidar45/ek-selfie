@@ -11,20 +11,20 @@ const LogoHeader = ({showBackIcon = false}) => {
     const location = useLocation();
 
     const handleGoBack = () => {
-        if (location.pathname === PageRoutes.FILTERS_CAMERA || location.pathname === PageRoutes.FILTERS_CAMERA) {
+        if (location.pathname === PageRoutes.FILTERS_CAMERA) {
             navigate(-1); 
             return;
-        }
-        if (location.pathname === PageRoutes.LIVE_VIEW || location.pathname === PageRoutes.Liveview) {
-            navigate(PageRoutes.BACKGROUND || PageRoutes.Background);
+        } else if (location.pathname === PageRoutes.Liveview) {
+            navigate(PageRoutes.Background);
             return;
-        }
-        if (location.state?.from === PageRoutes.FILTERS) {
+        } else if (location.pathname === PageRoutes.FILTERS) {
             navigate(PageRoutes.FILTERS);
             return;
+        } else {
+            navigate(PageRoutes.FunFactor);
         }
-        navigate(PageRoutes.FunFactor);
     };
+
     return (
         <div className="main-header">
             {showBackIcon && 
