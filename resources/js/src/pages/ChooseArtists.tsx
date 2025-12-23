@@ -155,8 +155,8 @@ const Page = ({
             const HeadingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
             const FixedBottomContainer = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
 			
-            setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
-        }, 1000)
+            setMaxListHeight((windowSizes.height - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
+        }, 300)
     }, [windowSizes])
 
 
@@ -175,15 +175,18 @@ const Page = ({
 			</span>
 		)
 	})
+	const handleBack = () => {
+		if (isKioskMode) {
+			navigate(PageRoutes.TEAM);
+		} else {
+			navigate(PageRoutes.CameraType);
+		}
+	};
 
 	return (
 		<section className="proximus-form-section artist-screen">
 			<div className="arrow">
-				{isKioskMode ? (
-					<BackArrow onClick={() => navigate(PageRoutes.TEAM)} />
-				) : (
-					<BackArrow onClick={() => navigate(-1)} />
-				)}
+				<BackArrow onClick={handleBack} />
 			</div>
 			<div className="container">
 				<div className="question-section">

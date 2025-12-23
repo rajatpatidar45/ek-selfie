@@ -1,20 +1,29 @@
 import React from 'react'
 import BackArrow from './BackArrow';
-import { useNavigate, useNavigationType } from 'react-router-dom';
+import { useNavigate, useLocation, useNavigationType } from 'react-router-dom';
 import { PageRoutes } from '../../models/RootEnum';
 import BackArrowLight from './BackArrowLight';
 
+
 const LogoHeader = ({showBackIcon = false}) => {
-    const navigate = useNavigate()
-    const type = useNavigationType();
+    const navigationType = useNavigationType();
+    const navigate = useNavigate();
+    const location = useLocation();
 
     const handleGoBack = () => {
-        if(type === 'PUSH'){
-            navigate(-1);
-        }else{
-            navigate(PageRoutes.Root)
+        if (location.pathname === PageRoutes.FILTERS_CAMERA) {
+            navigate(-1); 
+            return;
+        } else if (location.pathname === PageRoutes.Liveview) {
+            navigate(PageRoutes.Background);
+            return;
+        } else if (location.pathname === PageRoutes.FILTERS) {
+            navigate(PageRoutes.FILTERS);
+            return;
+        } else {
+            navigate(PageRoutes.FunFactor);
         }
-    }
+    };
 
     return (
         <div className="main-header">
