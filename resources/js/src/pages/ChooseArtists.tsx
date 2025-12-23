@@ -183,6 +183,14 @@ const Page = ({
 		}
 	};
 
+	const handleBack = () => {
+		if (isKioskMode) {
+			navigate(PageRoutes.TEAM);
+		} else {
+			navigate(PageRoutes.CameraType);
+		}
+	};
+
 	return (
 		<section className="proximus-form-section artist-screen">
 			<div className="arrow">
