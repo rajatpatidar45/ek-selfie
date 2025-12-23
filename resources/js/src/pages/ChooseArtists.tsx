@@ -138,20 +138,25 @@ const Page = ({
 	// 	setSelectedArtists(tmpSelectedArtists);
 	// }
 	
+	
+
 	const handleChooseArtist = (artist: Artist) => {
-		let tmpSelectedArtists = [...selectedArtists];
-		const foundedIndex = tmpSelectedArtists.findIndex((ar) => ar === artist);
-
-		if (foundedIndex === -1) {
-			if (tmpSelectedArtists.length < 4) {
-				tmpSelectedArtists.push(artist);
+		setSelectedArtists(prev => {
+			// If already selected, remove
+			if (prev.includes(artist)) {
+				return prev.filter(a => a !== artist);
 			}
-		} else {
-			tmpSelectedArtists.splice(foundedIndex, 1);
-		}
-
-		setSelectedArtists(tmpSelectedArtists);
+			// If less than 4, add
+			if (prev.length < 4) {
+				return [...prev, artist];
+			}
+			// Otherwise, do nothing
+			return prev;
+		});
 	}
+	useEffect(() => {
+		console.log("Selected Artists:", selectedArtists);
+	}, [selectedArtists]);
 
 	const handleTakePhoto2 = () => {
 		selectedArtists.forEach(player => {
@@ -195,6 +200,7 @@ const Page = ({
 			// handle error
 		}
 	}
+	
 
 	useEffect(() => {
         setTimeout(() => {
@@ -253,7 +259,7 @@ const Page = ({
 						<div className="players-section">
 
 							{artistState?.artists?.map((a, i) => (
-								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? 'disabled' : ''}`}
+								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? '' : ''}`}
 								// <div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''}`}
 									key={`artist_${i}`}
 									onClick={() => handleChooseArtist(a)}
@@ -301,10 +307,10 @@ const Page = ({
 			</div>
 
 			<div className="fixed-bottom-container">
-				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia) && (
+				{((artistState?.artists?.length ?? 0) > 0) && (
 					<div className="player-btn text-center">
-						<button type="button" onClick={() => handleTakePhoto3()} disabled={!selectedMedia} className="main-btn">
-							{!selectedMedia ? t('choose_artist.confirm') : 'select Background' }
+						<button type="button" onClick={() => handleTakePhoto3()} className="main-btn">
+							{'select Background'}
 						</button>
 					</div>
 				)}

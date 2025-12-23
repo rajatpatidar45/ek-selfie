@@ -81,32 +81,32 @@ class VideoController extends Controller
         // $videoUrl3 = null;
         // $videoUrl4 = null;
 
-        // if ($request->filled('player1') && $request->filled('position1')) {
-        //     $videoUrl1 = Video::where('name', $request->input('player1'))
-        //         ->where('position', $request->input('position1'))
-        //         ->value('url');
-        // }
-        // if ($request->filled('player2') && $request->filled('position2')) {
-        //     $videoUrl2 = Video::where('name', $request->input('player2'))
-        //         ->where('position', $request->input('position2'))
-        //         ->value('url');
-        // }
-        // if ($request->filled('player3') && $request->filled('position3')) {
-        //     $videoUrl3 = Video::where('name', $request->input('player3'))
-        //         ->where('position', $request->input('position3'))
-        //         ->value('url');
-        // }
-        // if ($request->filled('player4') && $request->filled('position4')) {
-        //     $videoUrl4 = Video::where('name', $request->input('player4'))
-        //         ->where('position', $request->input('position4'))
-        //         ->value('url');
-        // }
-        // Log::info('Video URLs:', [
-        //     'videoUrl1' => $videoUrl1,
-        //     'videoUrl2' => $videoUrl2,
-        //     'videoUrl3' => $videoUrl3,
-        //     'videoUrl4' => $videoUrl4,
-        // ]);
+        if ($request->filled('player1') && $request->filled('position1')) {
+            $videoUrl1 = Video::where('name', $request->input('player1'))
+                ->where('position', $request->input('position1'))
+                ->value('url');
+        }
+        if ($request->filled('player2') && $request->filled('position2')) {
+            $videoUrl2 = Video::where('name', $request->input('player2'))
+                ->where('position', $request->input('position2'))
+                ->value('url');
+        }
+        if ($request->filled('player3') && $request->filled('position3')) {
+            $videoUrl3 = Video::where('name', $request->input('player3'))
+                ->where('position', $request->input('position3'))
+                ->value('url');
+        }
+        if ($request->filled('player4') && $request->filled('position4')) {
+            $videoUrl4 = Video::where('name', $request->input('player4'))
+                ->where('position', $request->input('position4'))
+                ->value('url');
+        }
+        Log::info('Video URLs:', [
+            'videoUrl1' => $videoUrl1,
+            'videoUrl2' => $videoUrl2,
+            'videoUrl3' => $videoUrl3,
+            'videoUrl4' => $videoUrl4,
+        ]);
         $jobId = (string) Str::uuid();
         ProcessVideosJob::dispatch($videoUrl1, $videoUrl2, $videoUrl3, $videoUrl4, $jobId);
 
