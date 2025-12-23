@@ -175,15 +175,18 @@ const Page = ({
 			</span>
 		)
 	})
+	const handleBack = () => {
+		if (isKioskMode) {
+			navigate(PageRoutes.TEAM);
+		} else {
+			navigate(PageRoutes.CameraType);
+		}
+	};
 
 	return (
 		<section className="proximus-form-section artist-screen">
 			<div className="arrow">
-				{isKioskMode ? (
-					<BackArrow onClick={() => navigate(PageRoutes.TEAM)} />
-				) : (
-					<BackArrow onClick={() => navigate(-1)} />
-				)}
+				<BackArrow onClick={handleBack} />
 			</div>
 			<div className="container">
 				<div className="question-section">
