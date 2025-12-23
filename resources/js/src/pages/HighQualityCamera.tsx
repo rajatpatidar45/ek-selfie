@@ -105,7 +105,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
         try {
             let blob;
-            if (!imageCapture) {
+            if (imageCapture) {
                 blob = await imageCapture.takePhoto();
                 console.log("Photo captured using ImageCapture API");
             } else {
