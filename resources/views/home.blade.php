@@ -21,7 +21,7 @@
                 f.parentNode.insertBefore(j, f);
             })(window, document, 'script', 'dataLayer', 'GTM-MVZCFLB5');
         </script>
-        <script>
+        <script nonce="{{ $nonce }}">
             window.dataLayer = window.dataLayer || [];
             function gtag(){ dataLayer.push(arguments); }
             gtag('js', new Date());
