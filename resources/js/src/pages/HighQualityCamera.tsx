@@ -37,16 +37,16 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 const settings = track.getSettings();
 
                 const maxWidth =
-                    settings.width;
-                    // typeof caps.width === "object" ? caps.width.max : undefined;
+                    // settings.width;
+                    typeof caps.width === "object" ? caps.width.max : undefined;
                 console.log({maxWidth});
                 const maxHeight =
-                    settings.height;
-                    // typeof caps.height === "object" ? caps.height.max : undefined;
+                    // settings.height;
+                    typeof caps.height === "object" ? caps.height.max : undefined;
                 console.log({maxHeight});
                 const maxFrameRate =
-                    settings.frameRate;
-                    // typeof caps.frameRate === "object" ? caps.frameRate.max : undefined;
+                    // settings.frameRate;
+                    typeof caps.frameRate === "object" ? caps.frameRate.max : undefined;
                 console.log({maxFrameRate});
 
                 try {
