@@ -33,6 +33,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 videoRef.current.srcObject = stream;
                 const track = stream.getVideoTracks()[0];
                 const caps = track.getCapabilities();
+                console.log({caps});
                 const settings = track.getSettings();
 
                 const maxWidth =
@@ -91,43 +92,46 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         const bitmap = await createImageBitmap(video);
+        console.log("Canvas size set to:", canvas.width, canvas.height);
 
-        if (selectedCameraType == CameraTypes.SELFIE) {
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if(ctx){
+            if(selectedCameraType == CameraTypes.SELFIE){
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            const srcW = bitmap.width;
-            const srcH = bitmap.height;
+                const srcW = bitmap.width;
+                const srcH = bitmap.height;
 
-            const rotatedW = srcH;
-            const rotatedH = srcW;
+                const rotatedW = srcH;
+                const rotatedH = srcW;
 
-            const scale = Math.max(
-                canvas.width / rotatedW,
-                canvas.height / rotatedH
-            );
+                const scale = Math.max(
+                    canvas.width / rotatedW,
+                    canvas.height / rotatedH
+                );
 
-            const drawW = srcW * scale;
-            const drawH = srcH * scale;
+                const drawW = srcW * scale;
+                const drawH = srcH * scale;
 
-            ctx.save();
-            ctx.translate(canvas.width / 2, canvas.height / 2);
-            if (handtype === "left") {
-                ctx.rotate(Math.PI / 2);
+                ctx.save();
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                if (handtype === "left") {
+                    ctx.rotate(Math.PI / 2);
+                } else {
+                    ctx.rotate(-Math.PI / 2);
+                }
+                ctx.scale(-1, 1);
+                ctx.drawImage(
+                    bitmap,
+                    -drawW / 2,
+                    -drawH / 2,
+                    drawW,
+                    drawH
+                );
+                ctx.restore();
             } else {
-                ctx.rotate(-Math.PI / 2);
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             }
-            ctx.scale(-1, 1);
-            ctx.drawImage(
-                bitmap,
-                -drawW / 2,
-                -drawH / 2,
-                drawW,
-                drawH
-            );
-            ctx.restore();
-        } else {
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         }
 
         return new Promise((resolve) => {
