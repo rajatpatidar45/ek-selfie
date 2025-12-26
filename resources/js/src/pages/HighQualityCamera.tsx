@@ -44,17 +44,17 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 const maxWidth =
                     // settings.width;
                     // typeof caps.width === "object" ? caps.width.max : undefined;
-                    typeof caps.width === "object" ? Math.min(caps.width.max, 1920) : 1920;
+                    typeof caps.width === "object" ? Math.min(caps.width.max, 1920) : settings.width;
                 console.log({maxWidth});
                 const maxHeight =
                     // settings.height;
                     // typeof caps.height === "object" ? caps.height.max : undefined;
-                    typeof caps.height === "object" ? Math.min(caps.height.max, 1080) : 1080;
+                    typeof caps.height === "object" ? Math.min(caps.height.max, 1080) : settings.height;
                 console.log({maxHeight});
                 const maxFrameRate =
                     // settings.frameRate;
                     // typeof caps.frameRate === "object" ? caps.frameRate.max : undefined;
-                    typeof caps.frameRate === "object" ? Math.min(caps.frameRate.max, 30) : 30;
+                    typeof caps.frameRate === "object" ? Math.min(caps.frameRate.max, 30) : settings.frameRate;
                 console.log({maxFrameRate});
 
                 try {
