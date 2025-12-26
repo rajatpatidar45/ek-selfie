@@ -107,8 +107,8 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
         // iPad / iOS selfie: mirror ONLY
         if (selectedCameraType === CameraTypes.SELFIE) {
             if (!isKioskMode && isLandscapeUI) {
-                canvas.width = srcH;
-                canvas.height = srcW;
+                canvas.width = srcW;
+                canvas.height = srcH;
                 ctx.setTransform(1, 0, 0, 1, 0, 0);
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
