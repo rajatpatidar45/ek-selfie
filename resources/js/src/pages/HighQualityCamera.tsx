@@ -101,74 +101,37 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
         const srcW = video.videoWidth;
         const srcH = video.videoHeight;
 
-        canvas.width = srcW;
-        canvas.height = srcH;
-
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
 
         // iPad / iOS selfie: mirror ONLY
         if (selectedCameraType === CameraTypes.SELFIE) {
             if (!isKioskMode && isLandscapeUI) {
+                canvas.width = srcH;
+                canvas.height = srcW;
+
                 ctx.save();
                 ctx.translate(canvas.width / 2, canvas.height / 2);
                 ctx.rotate(handtype === "left" ? Math.PI / 2 : -Math.PI / 2);
-                ctx.scale(-1, 1);
+                ctx.scale(1, -1);
                 ctx.drawImage(video, -srcW / 2, -srcH / 2, srcW, srcH);
                 ctx.restore();
             } else{
+                canvas.width = srcW;
+                canvas.height = srcH;
+
                 ctx.save();
                 ctx.translate(canvas.width, 0);
-                ctx.scale(1, -1);
+                ctx.scale(-1, 1);
                 ctx.drawImage(video, 0, 0, srcW, srcH);
                 ctx.restore();
             }
         } else {
+            canvas.width = srcW;
+            canvas.height = srcH;
+
             ctx.drawImage(video, 0, 0, srcW, srcH);
         }
-
-        // canvas.width = video.videoWidth;
-        // canvas.height = video.videoHeight;
-        // const bitmap = await createImageBitmap(video);
-        // console.log("Canvas size set to:", canvas.width, canvas.height);
-
-        // if(selectedCameraType == CameraTypes.SELFIE){
-        //     ctx.setTransform(1, 0, 0, 1, 0, 0);
-        //     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        //     const srcW = bitmap.width;
-        //     const srcH = bitmap.height;
-
-        //     const rotatedW = srcH;
-        //     const rotatedH = srcW;
-
-        //     const scale = Math.max(
-        //         canvas.width / rotatedW,
-        //         canvas.height / rotatedH
-        //     );
-
-        //     const drawW = srcW * scale;
-        //     const drawH = srcH * scale;
-
-        //     ctx.save();
-        //     ctx.translate(canvas.width / 2, canvas.height / 2);
-        //     if (handtype === "left") {
-        //         ctx.rotate(Math.PI / 2);
-        //     } else {
-        //         ctx.rotate(-Math.PI / 2);
-        //     }
-        //     ctx.scale(-1, 1);
-        //     ctx.drawImage(
-        //         bitmap,
-        //         -drawW / 2,
-        //         -drawH / 2,
-        //         drawW,
-        //         drawH
-        //     );
-        //     ctx.restore();
-        // } else {
-        //     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        // }
 
         return new Promise((resolve) => {
             canvas.toBlob((blob) => resolve(blob), "image/jpeg", 1);
