@@ -15,8 +15,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     const [selectedCameraType] = useState(localCameraType);
     const isKioskMode = IS_KIOSK_MODE;
     const { originalHeight, originalWidth } = useWindowSize();
-    const handtype = localStorage.getItem(Locals.HAND_TYPE);
-    console.log({handtype});
+    const handtype = localStorage.getItem(Locals.HAND_TYPE);  
 
     useEffect(() => {
         async function initCamera() {
@@ -91,6 +90,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     }, []);
 
     async function captureFromVideo() {
+        const isLandscapeUI = originalWidth > originalHeight;
         const video = videoRef.current;
         if (!video) return null;
 
@@ -109,11 +109,20 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
         // iPad / iOS selfie: mirror ONLY
         if (selectedCameraType === CameraTypes.SELFIE) {
-            ctx.save();
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(video, 0, 0, srcW, srcH);
-            ctx.restore();
+            if (!isKioskMode && isLandscapeUI) {
+                ctx.save();
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate(handtype === "left" ? Math.PI / 2 : -Math.PI / 2);
+                ctx.scale(-1, 1);
+                ctx.drawImage(video, -srcW / 2, -srcH / 2, srcW, srcH);
+                ctx.restore();
+            } else{
+                ctx.save();
+                ctx.translate(canvas.width, 0);
+                ctx.scale(-1, 1);
+                ctx.drawImage(video, 0, 0, srcW, srcH);
+                ctx.restore();
+            }
         } else {
             ctx.drawImage(video, 0, 0, srcW, srcH);
         }
