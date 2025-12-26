@@ -112,11 +112,22 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 ctx.setTransform(1, 0, 0, 1, 0, 0);
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+                const rotatedW = srcH;
+                const rotatedH = srcW;
+
+                const scale = Math.max(
+                    canvas.width / rotatedW,
+                    canvas.height / rotatedH
+                );
+
+                const drawW = srcW * scale;
+                const drawH = srcH * scale;
+
                 ctx.save();
                 ctx.translate(canvas.width / 2, canvas.height / 2);
                 ctx.rotate(handtype === "left" ? Math.PI / 2 : -Math.PI / 2);
                 ctx.scale(-1, 1);
-                ctx.drawImage(video, -srcW / 2, -srcH / 2, srcW, srcH);
+                ctx.drawImage(video, -drawW / 2, -drawH / 2, drawW, drawH);
                 ctx.restore();
             } else{
                 canvas.width = srcW;
