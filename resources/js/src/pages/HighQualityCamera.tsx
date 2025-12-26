@@ -253,7 +253,15 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
     // Expose method to parent
     useImperativeHandle(ref, () => ({
-        takePhoto
+        takePhoto,
+        reset: () => {
+            setFinalImage(null);
+            setError(null);
+            setImageCapture(null);
+            if (videoRef.current) {
+                videoRef.current.srcObject = null;
+            }
+        }
     }));
 
     return (

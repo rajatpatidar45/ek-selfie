@@ -63,6 +63,7 @@ const LiveViewVideoPage = () => {
 	const staticRef 		= useRef<HTMLImageElement>(null)
 	const { cameraState } 	= useCamera()
 	const hqCameraRef = useRef(null);
+	const [cameraKey, setCameraKey] = useState(0);
 
 
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize();
@@ -445,6 +446,7 @@ const LiveViewVideoPage = () => {
 				)
 			)}
 			<HighQualityCamera
+				key={cameraKey}
 				ref={hqCameraRef}
 				onPhotoCaptured={(blob) => {
 					if (blob) {
@@ -499,11 +501,16 @@ const LiveViewVideoPage = () => {
 	const handleRefresh = () => {
 		setRawImage(null);
 		setCapturedUrl("");
+		setSendImage(null);
 		setShowLoader(false);
 		setUploadResponse(null);
 		setHasCaptured(false);
-		selectedRef.current.currentTime = 0;
-		selectedRef.current?.load()
+		if (selectedRef.current) {
+			selectedRef.current.currentTime = 0;
+			selectedRef.current.load();
+		}
+		// Force remount of HighQualityCamera
+		setCameraKey(prev => prev + 1);
 	}
 
 	return (

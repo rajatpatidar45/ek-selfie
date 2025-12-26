@@ -61,6 +61,7 @@ const LiveViewLandscape = () => {
 	const { isIOS } 		= deviceOsType()
 	const { cameraState } 	= useCamera()
 	const hqCameraRef = useRef(null);
+	const [cameraKey, setCameraKey] = useState(0);
 
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize()
 
@@ -447,6 +448,7 @@ const LiveViewLandscape = () => {
 				)
 			)}
 			<HighQualityCamera
+				key={cameraKey}
 				ref={hqCameraRef}
 				onPhotoCaptured={(blob) => {
 					if (blob) {
@@ -482,12 +484,14 @@ const LiveViewLandscape = () => {
 		setRawImage(null);
 		setShowLoader(false);
 		setCapturedUrl("");
+		setSendImage(null);
 		setUploadResponse(null);
 		setHasCaptured(false);
 		if (selectedRef.current) {
 			selectedRef.current.currentTime = 0;
 			selectedRef.current?.load();
 		}
+		setCameraKey(prev => prev + 1);
 	}
 
 	return (
