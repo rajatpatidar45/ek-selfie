@@ -109,11 +109,13 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
             if (!isKioskMode && isLandscapeUI) {
                 canvas.width = srcH;
                 canvas.height = srcW;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
 
                 ctx.save();
                 ctx.translate(canvas.width / 2, canvas.height / 2);
                 ctx.rotate(handtype === "left" ? Math.PI / 2 : -Math.PI / 2);
-                ctx.scale(1, -1);
+                ctx.scale(-1, 1);
                 ctx.drawImage(video, -srcW / 2, -srcH / 2, srcW, srcH);
                 ctx.restore();
             } else{
@@ -200,11 +202,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
                         ctx.save();
                         ctx.translate(canvas.width / 2, canvas.height / 2);
-                        if (handtype === "left") {
-                            ctx.rotate(Math.PI / 2);
-                        } else {
-                            ctx.rotate(-Math.PI / 2);
-                        }
+                        ctx.rotate(handtype === "left" ? Math.PI / 2 : -Math.PI / 2);
                         ctx.scale(-1, 1);
                         ctx.drawImage(
                             bitmap,
