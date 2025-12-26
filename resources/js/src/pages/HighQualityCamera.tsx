@@ -31,6 +31,11 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
                 });
 
                 videoRef.current.srcObject = stream;
+
+                await new Promise<void>(resolve => {
+                    videoRef.current!.onloadedmetadata = () => resolve();
+                });
+                
                 const track = stream.getVideoTracks()[0];
                 const caps = track.getCapabilities();
                 console.log({caps});
@@ -38,22 +43,25 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
 
                 const maxWidth =
                     // settings.width;
-                    typeof caps.width === "object" ? caps.width.max : undefined;
+                    // typeof caps.width === "object" ? caps.width.max : undefined;
+                    typeof caps.width === "object" ? Math.min(caps.width.max, 1920) : 1920;
                 console.log({maxWidth});
                 const maxHeight =
                     // settings.height;
-                    typeof caps.height === "object" ? caps.height.max : undefined;
+                    // typeof caps.height === "object" ? caps.height.max : undefined;
+                    typeof caps.height === "object" ? Math.min(caps.height.max, 1080) : 1080;
                 console.log({maxHeight});
                 const maxFrameRate =
                     // settings.frameRate;
-                    typeof caps.frameRate === "object" ? caps.frameRate.max : undefined;
+                    // typeof caps.frameRate === "object" ? caps.frameRate.max : undefined;
+                    typeof caps.frameRate === "object" ? Math.min(caps.frameRate.max, 30) : 30;
                 console.log({maxFrameRate});
 
                 try {
                     await track.applyConstraints({
-                        ...(maxWidth && { width: maxWidth }),
-                        ...(maxHeight && { height: maxHeight }),
-                        ...(maxFrameRate && { frameRate: maxFrameRate })
+                        ...(maxWidth && { width: {ideal: maxWidth} }),
+                        ...(maxHeight && { height: {ideal: maxHeight} }),
+                        ...(maxFrameRate && { frameRate: {ideal: maxFrameRate} })
                     });
                 } catch (e) {
                     console.warn("Max constraints rejected, falling back:", e);
