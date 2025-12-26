@@ -83,7 +83,7 @@ const LiveViewVideoPage = () => {
 	const [mainImageUrl, setMainImageUrl] = useState<string>("");
 	const video_player = JSON.parse(localStorage.getItem('player_video') || '{}');
 	console.log("Video Player Object:", video_player);
-	const webm_video_player = video_player?.data?.video?.webm_file_path;
+	const webm_video_player = video_player?.data?.video?.asset_webm;
 	console.log("Webm Video Player Path:", webm_video_player);
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
@@ -125,17 +125,17 @@ const LiveViewVideoPage = () => {
 			setIncreasableNumber(increasableNumber + 1)
 		}, 100)
 
-		const localMedia = localStorage.getItem(Locals.SELECTED_MEDIA);
-		if(localMedia){
-			const parsedLocalMedia = JSON.parse(localMedia);
-			if(parsedLocalMedia){
-				setSelectedMedia(parsedLocalMedia);
-			}else{
-				navigate(PageRoutes.Root)
-			}
-		}else{
-			navigate(PageRoutes.Root)
-		}
+		// const localMedia = localStorage.getItem(Locals.SELECTED_MEDIA);
+		// if(localMedia){
+		// 	const parsedLocalMedia = JSON.parse(localMedia);
+		// 	if(parsedLocalMedia){
+		// 		setSelectedMedia(parsedLocalMedia);
+		// 	}else{
+		// 		// navigate(PageRoutes.Root)
+		// 	}
+		// }else{
+		// 	navigate(PageRoutes.Root)
+		// }
 	}, [])
 
 	useEffect(() => {

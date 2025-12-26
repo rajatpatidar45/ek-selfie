@@ -63,4 +63,5 @@ Route::post('/stats/store', [StatController::class, 'store']);
 Route::post('player-media-count/create', [StatController::class, 'storePlayerMediaCount']);
 Route::get('player-media-count/{player_id}/{type}', [StatController::class, 'getPlayerMediaCount']);
 Route::get('/check-webm', [VideoController::class, 'checkWebmSupport']);
+Route::post('/update-mp4', [VideoController::class, 'mp4Callback']);
 Route::post('/get-videos', [VideoController::class, 'getVideos'])->name('get.videos');

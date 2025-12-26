@@ -17,6 +17,7 @@ use FFMpeg\Format\Video\DefaultVideo;
 use FFMpeg\Format\Video\Ogg; // as a dummy base for MOV override
 use Symfony\Component\Process\Process;
 use App\Models\ConvertedVideo;
+use App\Services\MediaService;
 
 class ProcessVideosJob implements ShouldQueue
 {
@@ -27,17 +28,19 @@ class ProcessVideosJob implements ShouldQueue
     public $video3Path;
     public $video4Path;
     public $jobId;
+    public $mediaId;
 
     // Unlimited timeout for long ffmpeg
     public $timeout = 0;
 
-    public function __construct($video1Path, $video2Path, $video3Path, $video4Path, $jobId)
+    public function __construct($video1Path, $video2Path, $video3Path, $video4Path, $jobId, $mediaId)
     {
         $this->video1Path = $video1Path;
         $this->video2Path = $video2Path;
         $this->video3Path = $video3Path;
         $this->video4Path = $video4Path;
         $this->jobId = $jobId;
+        $this->mediaId = $mediaId;
     }
 
     //hevc project code (with system sdk through postman)
@@ -439,7 +442,7 @@ class ProcessVideosJob implements ShouldQueue
     //     ]);
     // }
 
-    public function handle()
+    public function handle(MediaService $mediaService)
     {
         $startTime = microtime(true);
 
@@ -533,9 +536,18 @@ class ProcessVideosJob implements ShouldQueue
             'duration_seconds' => $duration,
         ]);
 
-        ConvertedVideo::create([
-            'job_id' => $this->jobId,
-            'webm_file_path' => "videos/$finalWebm"
+        // ConvertedVideo::create([
+        //     'job_id' => $this->jobId,
+        //     'webm_file_path' => "videos/$finalWebm"
+        // ]);
+        $mediaService->updateVideos([
+            [
+                'job_id'   => $this->jobId,
+                'media_id' => $this->mediaId,
+                'locale'   => 'en',
+                'webm'     => "videos/$finalWebm",
+                'mp4'      => null,
+            ]
         ]);
     }
 
