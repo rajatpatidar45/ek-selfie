@@ -41,7 +41,6 @@ export const ThankYouPage = () => {
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
     // const [latestUpload, setLatestUpload] = useState<any>(null);
     const standard_background = localStorage.getItem('standard_background');
-    const [isRetrying, setIsRetrying] = useState(false);
 
 
     useEffect(() => {
@@ -94,55 +93,91 @@ export const ThankYouPage = () => {
                 ? uploadResponses[uploadResponses.length - 1]
                 : null;
             }
-            const uploadImageData = () => {
-                try {
-                    setUploading(true);
-                    setUploadingIssue('');
-                    const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA) || '{}');
-                    const event_id = registration_data?.event_id ?? '';
-                    const mail_recipient_id = registration_data?.id ?? '';
-                    const formdata = new FormData();
-                    let file;
-                    let filetype;
-                    if(sendImage && sendImage?.type === 'image/png'){
-                        file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
-                        filetype = 'image';
-                    }else{
-                        file = new File([sendImage], 'final_image.mp4', { type: sendImage.type || 'video/mp4' });
-                        filetype = 'video';
-                    }
-                    // Only add these 4 required fields
-                    formdata.append('mail_recipient_id', mail_recipient_id);
-                    formdata.append('event_id', event_id);
-                    formdata.append('final_secure_url', file);
-                    formdata.append('resource_type', filetype);
+            console.log('now gettig out from filter_mode');
 
-                    for (let [key, value] of formdata.entries()) {
-                        console.log(`${key}:`, value);
-                    }
-                    dispatch(getSendImageDataMethod(formdata)).then((_response) => {
-                        setUploading(false);
-                        const mediaObjectRes = _response?.data;
-                        setMediaObject(mediaObjectRes);
-                        setShowQrCode(true);
-                        localStorage.setItem('effectRanOnce', 'true');
-                        setUploadingIssue('');
-                        localStorage.removeItem('uploadingIssue');
-                    }).catch((error) => {
-                        setUploading(false);
-                        setIsRetrying(true);
-                        localStorage.setItem('uploadingIssue', 'retry');
-                        localStorage.removeItem('effectRanOnce');
-                    });
-                } catch (e) {
-                    setUploading(false);
-                    setIsRetrying(true);
-                    localStorage.setItem('uploadingIssue', 'retry');
-                    localStorage.removeItem('effectRanOnce');
+            //   const latestUpload = uploadResponses.length > 0
+            //     ? uploadResponses[uploadResponses.length - 1]
+            //     : null;
+            // useEffect(() => {
+            //     if (uploadResponses.length > 0) {
+            //         setLatestUpload(uploadResponses[uploadResponses.length - 1]);
+            //     } else {
+            //         setLatestUpload(null); // <-- Reset case
+            //     }
+            // }, [uploadResponses]);
+            console.log('uploadResponses:', uploadResponses);
+            console.log('latestUpload:', latestUpload);
+
+            try {
+                // Process blob and create new File object
+                // const typeArray = blob.type.split("/");
+                // const filename = "captured." + (typeArray[1] ?? 'png');
+                // const newFile = new File([blob], filename, { type: blob.type || 'image/png' });
+                
+                const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA) || '{}');
+                const event_id = registration_data?.event_id ?? '';
+                const mail_recipient_id = registration_data?.id ?? '';
+
+                const formdata = new FormData();
+                // formdata.append('file', newFile);
+                formdata.append('mail_recipient_id', mail_recipient_id);
+                formdata.append('event_id', event_id);
+                // formdata.append('final_secure_url', sendImage);
+                console.log('sendImage:', sendImage);
+
+                let file;
+                let filetype;
+                if(sendImage && sendImage?.type === 'image/png'){
+                    file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
+                    filetype = 'image';
+                }else{
+                    
+                    file = new File([sendImage], 'final_image.mp4', { type: sendImage.type || 'video/mp4' });
+                    filetype = 'video';
                 }
-            };
-            uploadImageData();
-            window.retryUpload = uploadImageData;
+
+                // const file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
+                console.log('final_secure_url file:', file);
+                console.log('file size:', file.size);
+                console.log('file type:', file.type);
+                formdata.append('final_secure_url', file);
+                formdata.append('secure_url', latestUpload?.secure_url || '');
+                formdata.append('public_id', latestUpload?.public_id || '');
+                formdata.append('height', latestUpload?.height || '');
+                formdata.append('width', latestUpload?.width || '');
+                formdata.append('bytes', latestUpload?.bytes || '');
+                formdata.append('width', latestUpload?.width || '');
+                formdata.append('resource_type', latestUpload?.resource_type || filetype);
+                // console.log('we are sending formdata to backend(mediaObject)', formdata);
+                for (let [key, value] of formdata.entries()) {
+                    console.log(`${key}:`, value);
+                }
+
+                // Dispatch action
+                //here we are calling client-media api 
+                //frontend role finished here and backend will take care of rest of the process
+                dispatch(getSendImageDataMethod(formdata)).then((_response) => {
+                    setUploading(false);
+                    const mediaObjectRes = _response?.data;
+                    console.log('Response from getSendImageDataMethod:', _response);
+                    setMediaObject(mediaObjectRes);
+                    setShowQrCode(true);
+                }).catch((error) => {
+                    console.error('Error occurred during dispatch:', error);
+                    setUploading(true);
+                    toast(t('preview.uploading') + ' ' + (_.get(error, 'response.data.data.image', 'Something went wrong, please try again')));
+                    setUploadingIssue(error.message);
+                    localStorage.setItem('uploadingIssue', error.message);  
+                });
+
+                // Set flag in localStorage after first run
+                localStorage.setItem('effectRanOnce', 'true');
+
+            } catch (e) {
+                console.error('Error occurred during processing:', e);
+                setUploading(true);
+                toast('Something went wrong, please try again');
+            }
         }
         else{
             //On page refresh set url
@@ -158,13 +193,6 @@ export const ThankYouPage = () => {
         }
 
     }, [state.capturedUrl]); // Runs only when state.blob is initially set now capturedUrl
-
-     const handleRetry = () => {
-        localStorage.removeItem('effectRanOnce');
-        localStorage.removeItem('uploadingIssue');
-        setUploadingIssue('');
-        setUploading(true);
-    };
 
 
     const handleFunFactor = (factor: string) => {
@@ -224,25 +252,9 @@ export const ThankYouPage = () => {
                             )}
                       
                     </div>
-                     {isRetrying ? (
-                         <div className="text-center py-4">
-                            <button 
-                                onClick={handleRetry}
-                                className="main-btn secondary-btn up-btn"
-                                style={{
-                                    cursor: 'pointer',
-                                    minWidth: '150px'
-                                }}
-                            >
-                             Retry Upload
-                            </button>
-                        </div>
-                         ) : isUploading ? (
-                        <div className="text-center">
-                            <Spinner animating color="#fff" height="30" />
-                        </div>
-                        ) : (
+                    {!isUploading ? (
                         <div className="share-icon-div thankyou-page">
+
                         {isKioskMode ? (
                             <>
                                {showQr && (
@@ -278,8 +290,18 @@ export const ThankYouPage = () => {
                             </>
                         )}
                         </div>
-                    ) 
-                }
+                    ) : (
+                        <div className="text-center">
+                        {uploadingIssue ? (
+                            <p className="cate-img text-danger">{uploadingIssue}</p>
+                         ) : (
+                            <>
+                                <Spinner animating color="#fff" height="30" />
+                                {/* <p className="cate-img">{'Uploading...'}</p> */}
+                            </>
+                        )}
+                      </div>
+                    )}
                 </div>
             </div>
             <div className="category-section mt-0 upload-category">
