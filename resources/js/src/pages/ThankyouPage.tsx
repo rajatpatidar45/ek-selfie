@@ -36,24 +36,24 @@ export const ThankYouPage = () => {
     const [qrLoading, setQrLoading] = useState(false);
     const [showButton, setShowButton] = useState(true);
     const [showQrCode, setShowQrCode] = useState(false);
+    // const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
     const isKioskMode = IS_KIOSK_MODE;
-    console.log("Is kiosk mode?", isKioskMode);
+    console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
+    // const [latestUpload, setLatestUpload] = useState<any>(null);
     const standard_background = localStorage.getItem('standard_background');
-    const [isRetrying, setIsRetrying] = useState(false);
 
 
     useEffect(() => {
         if (mediaObject?.name) {
             const newSharePageUrl = `${ApiContants.GUESTCAM_SHARE_PAGE_URL}/${ApiContants.GUESTCAM_CLIENT_NAME}/${ApiContants.GUESTCAM_EVENT_NAME}/${mediaObject?.name}`;
             setSharePageUrl(newSharePageUrl);
-            localStorage.setItem('sharePageUrl', newSharePageUrl);
-            console.log("SharePageUrl set to:", newSharePageUrl);
+            localStorage.setItem('sharePageUrl', newSharePageUrl);  // Store sharePageUrl in localStorage
         }
 
         if (mediaObject?.content_url) {
             const newMediaUrl = mediaObject.content_url.replace('/upload', `/upload/fl_attachment:${mediaObject?.name}`);
             setMediaUrl(newMediaUrl);
-            localStorage.setItem('mediaUrl', newMediaUrl);
+            localStorage.setItem('mediaUrl', newMediaUrl);  // Store mediaUrl in localStorage
         } else {
             setMediaUrl('');
             setSharePageUrl('');
@@ -66,16 +66,18 @@ export const ThankYouPage = () => {
     }, [isIOS]);
 
     useEffect(() => {
+        // Check if the flag exists in localStorage to prevent rerun
         const hasRunBefore = localStorage.getItem('effectRanOnce');
  
-        if (!hasRunBefore && state?.capturedUrl) {
+        if (!hasRunBefore && state.capturedUrl) {
+            // const blob = state.blob;
             const capturedUrl = state.capturedUrl;
             const sendImage = state.sendImage;
             console.log('inside thankyou page', capturedUrl);
 
             let filter_mode = localStorage.getItem('filter_mode') || '';
             let latestUpload = null;
-            
+            console.log({latestUpload});
             if (filter_mode == 'true') {
                 console.log('filter_mode found');
                 latestUpload = null;
@@ -91,17 +93,36 @@ export const ThankYouPage = () => {
                 ? uploadResponses[uploadResponses.length - 1]
                 : null;
             }
+            console.log('now gettig out from filter_mode');
+
+            //   const latestUpload = uploadResponses.length > 0
+            //     ? uploadResponses[uploadResponses.length - 1]
+            //     : null;
+            // useEffect(() => {
+            //     if (uploadResponses.length > 0) {
+            //         setLatestUpload(uploadResponses[uploadResponses.length - 1]);
+            //     } else {
+            //         setLatestUpload(null); // <-- Reset case
+            //     }
+            // }, [uploadResponses]);
             console.log('uploadResponses:', uploadResponses);
             console.log('latestUpload:', latestUpload);
 
             try {
+                // Process blob and create new File object
+                // const typeArray = blob.type.split("/");
+                // const filename = "captured." + (typeArray[1] ?? 'png');
+                // const newFile = new File([blob], filename, { type: blob.type || 'image/png' });
+                
                 const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA) || '{}');
                 const event_id = registration_data?.event_id ?? '';
                 const mail_recipient_id = registration_data?.id ?? '';
 
                 const formdata = new FormData();
+                // formdata.append('file', newFile);
                 formdata.append('mail_recipient_id', mail_recipient_id);
                 formdata.append('event_id', event_id);
+                // formdata.append('final_secure_url', sendImage);
                 console.log('sendImage:', sendImage);
 
                 let file;
@@ -110,10 +131,12 @@ export const ThankYouPage = () => {
                     file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
                     filetype = 'image';
                 }else{
+                    
                     file = new File([sendImage], 'final_image.mp4', { type: sendImage.type || 'video/mp4' });
                     filetype = 'video';
                 }
 
+                // const file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
                 console.log('final_secure_url file:', file);
                 console.log('file size:', file.size);
                 console.log('file type:', file.type);
@@ -123,38 +146,70 @@ export const ThankYouPage = () => {
                 formdata.append('height', latestUpload?.height || '');
                 formdata.append('width', latestUpload?.width || '');
                 formdata.append('bytes', latestUpload?.bytes || '');
+                formdata.append('width', latestUpload?.width || '');
                 formdata.append('resource_type', latestUpload?.resource_type || filetype);
-                
+                // console.log('we are sending formdata to backend(mediaObject)', formdata);
                 for (let [key, value] of formdata.entries()) {
                     console.log(`${key}:`, value);
                 }
 
-                dispatch(getSendImageDataMethod(formdata)).then((_response) => {
-                    setUploading(false);
-                    const mediaObjectRes = _response?.data;
-                    console.log('Response from getSendImageDataMethod:', _response);
-                    setMediaObject(mediaObjectRes);
-                    setShowQrCode(true);
-                    localStorage.setItem('effectRanOnce', 'true');
-                    setUploadingIssue('');
-                    localStorage.removeItem('uploadingIssue');
-                }).catch((error) => {
-                    setUploading(false);
-                    setIsRetrying(true);
-                    localStorage.setItem('uploadingIssue', 'retry');
-                    localStorage.removeItem('effectRanOnce');
-                });
+                // Function to handle the upload
+                const handleImageUpload = (formdata) => {
+                  dispatch(getSendImageDataMethod(formdata))
+                    .then((_response) => {
+                      setUploading(false);
+                      const mediaObjectRes = _response?.data;
+                      console.log('Response from getSendImageDataMethod:', _response);
+                      console.log("client media pass");
+                      setMediaObject(mediaObjectRes);
+                      setShowQrCode(true);
+                    })
+                    .catch((error) => {
+                      console.error('Error occurred during dispatch:', error);
+                      setUploading(false);
+                      
+                      const errorMessage = _.get(error, 'response.data.data.image', 'Something went wrong, please try again');
+                      
+                      toast({
+                        message: t('preview.uploading') + ' ' + errorMessage,
+                        action: (
+                          <button 
+                            onClick={() => handleImageUpload(formdata)}
+                            style={{
+                              backgroundColor: '#fff',
+                              color: '#000',
+                              padding: '5px 15px',
+                              borderRadius: '4px',
+                              border: 'none',
+                              cursor: 'pointer',
+                              fontWeight: 'bold'
+                            }}
+                          >
+                            {t('retry') || 'Retry'}
+                          </button>
+                        ),
+                        duration: 0, // Keep toast visible until dismissed
+                      });
+                      
+                      setUploadingIssue(error.message);
+                      localStorage.setItem('uploadingIssue', error.message);
+                    });
+                };
+
+                // Call the function
+                handleImageUpload(formdata);
+
+                // Set flag in localStorage after first run
+                localStorage.setItem('effectRanOnce', 'true');
 
             } catch (e) {
                 console.error('Error occurred during processing:', e);
-                setUploading(false);
+                setUploading(true);
                 toast('Something went wrong, please try again');
-                setIsRetrying(true);
-                localStorage.setItem('uploadingIssue', 'retry');
-                localStorage.removeItem('effectRanOnce');
             }
         }
         else{
+            //On page refresh set url
             const sharePageUrl = localStorage.getItem('sharePageUrl') ?? '';
             const mediaUrl = localStorage.getItem('mediaUrl') ?? '';
             const uploadingIssue = localStorage.getItem('uploadingIssue') ?? '';
@@ -166,7 +221,7 @@ export const ThankYouPage = () => {
             setUploadingIssue(uploadingIssue);
         }
 
-    }, [state?.capturedUrl]);
+    }, [state.capturedUrl]); // Runs only when state.blob is initially set now capturedUrl
 
 
     const handleFunFactor = (factor: string) => {
@@ -178,61 +233,35 @@ export const ThankYouPage = () => {
         }
     };
 
-    // ✅ FIXED: handleClick function - now uses sharePageUrl
-    const handleClick = async (urlOrId) => {
+    const handleClick = async (idOrName) => {
         console.log({mediaObject});
-        console.log("Generating QR with sharePageUrl:", sharePageUrl);
         setQrLoading(true);
-        
-        // Use sharePageUrl first, fallback to mediaObject?.name, then idOrName parameter
-        let urlToEncode = sharePageUrl || mediaObject?.name || urlOrId || "";
-        
-        if (!urlToEncode){
-            console.error("Missing URL/ID for QR generation");
-            setQrLoading(false);
-            toast("Error: Unable to generate QR code");
-            return;
-        }
-        
-        console.log("URL to encode in QR:", urlToEncode);
-        
+        if (!idOrName){
+            console.error("Missing ID for QR generation");
+            idOrName = mediaObject?.name || "";
+        };
         try {
-            const res = await QrApi.generateQr(urlToEncode);
+            const res = await QrApi.generateQr(idOrName);
             const data = res.data; 
-            console.log("QR API Response:", data);
-            
             if (data.data.success && data.data.qr_url) {
                 setQrUrl(data.data.qr_url);
                 setShowQr(true);
                 setQrLoading(false);
             } else {
                 console.error("QR generation failed:", data);
-                toast("QR generation failed, please try again");
                 setQrLoading(false);
             }
         } catch (error) {
             console.error("QR generation error:", error);
-            // toast("Error generating QR code");
             setQrLoading(false);
         }
     };
 
-    // ✅ Retry handler
-    const handleRetry = () => {
-        localStorage.removeItem('effectRanOnce');
-        localStorage.removeItem('uploadingIssue');
-        setUploadingIssue('');
-        setUploading(true);
-        setIsRetrying(false);
-    };
-
-    // ✅ FIXED: useEffect to trigger QR generation - now waits for sharePageUrl
     useEffect(() => {
-        if (showQrCode && sharePageUrl) {
-            console.log("showQrCode triggered with sharePageUrl:", sharePageUrl);
-            handleClick(sharePageUrl);
+        if (showQrCode) {
+            handleClick(state?.imageName || "");
         }
-    }, [showQrCode, sharePageUrl]);
+    }, [showQrCode]);
     
     return (
         <section className="proximus-section bg-overlay">
@@ -240,74 +269,83 @@ export const ThankYouPage = () => {
                 <LogoHeader />
                 <div className="upload-section">
                     <div className="upload-content-div">
-                        {isKioskMode ? (
-                            <p className="upload-content text-center">
-                                {t('choose_bg.scan_qr')}
-                            </p>
-                        ) : (
-                            <p className="upload-content text-center">
-                                {t('thankyou.title')}
-                            </p>
-                        )}
+                       
+                            {isKioskMode ? (
+                                 <p className="upload-content text-center">
+                                    {t('choose_bg.scan_qr')}
+                                  </p>
+                            ) : (
+                                <p className="upload-content text-center">
+                                    {t('thankyou.title')}
+                                </p>
+                            )}
+                      
                     </div>
-                    
                     {!isUploading ? (
                         <div className=" thankyou-page">
-                            {isKioskMode ? (
-                                <>
-                                    {showQr && (
-                                        <div
-                                            className="text-center pt-3"
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
-                                        </div>
-                                    )}
-                                    {qrLoading && (
-                                        <div className="text-center pt-3">
-                                            <Spinner animating={true} color="#fff" height="30" />
-                                        </div>
-                                    )}
-                                </>
-                            ) : ( 
-                                <>
-                                    <div className="share-icon-div">
-                                        <div className="icon-wrapper text-center">
-                                            <a href={mediaUrl} target="_blank" rel="noopener noreferrer">
-                                                <DownloadIcon />
-                                                <p className="share-text">{t('thankyou.download')}</p>
-                                            </a>
-                                        </div>
-                                        <div className="icon-wrapper text-center">
-                                            <a href={sharePageUrl} target="_blank" rel="noopener noreferrer">
-                                                <ShareIcon />
-                                                <p className="share-text">{t('thankyou.share')}</p>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    ) : null}
 
-                    {isRetrying ? (
-                        <div className="text-center py-4">
-                            <button 
-                                onClick={handleRetry}
-                                className="main-btn secondary-btn up-btn"
-                                style={{ cursor: 'pointer', minWidth: '150px' }}
-                            >
-                                Retry Upload
-                            </button>
+                        {isKioskMode ? (
+                            <>
+                               {showQr && (
+                                    <div
+                                        className="text-center pt-3"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
+                                    </div>
+                                )}
+                                 {qrLoading && (
+                                    <div className="text-center pt-3">
+                                        <Spinner animating={true} color="#fff" height="30" />
+                                    </div>
+                                )}
+                            </>
+                        ) : ( 
+                            <>
+                              <div className="share-icon-div">
+                                    <div className="icon-wrapper text-center">
+                                        <a href={mediaUrl} target="_blank" rel="noopener noreferrer">
+                                            <DownloadIcon />
+                                            <p className="share-text">{t('thankyou.download')}</p>
+                                        </a>
+                                    </div>
+                                    <div className="icon-wrapper text-center">
+                                        <a href={sharePageUrl} target="_blank" rel="noopener noreferrer">
+                                            <ShareIcon />
+                                            <p className="share-text">{t('thankyou.share')}</p>
+                                        </a>
+                                    </div>
+                                </div>
+                            </>
+                        )}
                         </div>
-                    ) : isUploading ? (
+                    ) : (
                         <div className="text-center">
-                            <Spinner animating color="#fff" height="30" />
-                        </div>
-                    ) : null}
+                        {uploadingIssue ? (
+                            <>
+                                <p className="cate-img text-danger">{uploadingIssue}</p>
+                                <button 
+                                    onClick={handleRetry}
+                                    className="main-btn secondary-btn up-btn"
+                                    style={{
+                                        cursor: 'pointer',
+                                        minWidth: '150px',
+                                        marginTop: '10px'
+                                    }}
+                                >
+                                    Retry Upload
+                                </button>
+                            </>
+                         ) : (
+                            <>
+                                <Spinner animating color="#fff" height="30" />
+                                {/* <p className="cate-img">{'Uploading...'}</p> */}
+                            </>
+                        )}
+                      </div>
+                    )}
                 </div>
             </div>
-            
             <div className="category-section mt-0 upload-category">
                 <div className="cate-div" onClick={() => handleFunFactor(FunFactors.FILTER)}>
                     <a className="cate-img">
