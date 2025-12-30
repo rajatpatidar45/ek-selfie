@@ -176,11 +176,7 @@ const Page = ({
 		)
 	})
 	const handleBack = () => {
-		if (isKioskMode) {
-			navigate(PageRoutes.TEAM);
-		} else {
-			navigate(PageRoutes.CameraType);
-		}
+		navigate(-1);
 	};
 	
 	return (
