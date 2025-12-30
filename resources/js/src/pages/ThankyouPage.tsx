@@ -36,6 +36,7 @@ export const ThankYouPage = () => {
     const [qrLoading, setQrLoading] = useState(false);
     const [showButton, setShowButton] = useState(true);
     const [showQrCode, setShowQrCode] = useState(false);
+    const [retryFormData, setRetryFormData] = useState<FormData | null>(null);
     // const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
     const isKioskMode = IS_KIOSK_MODE;
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
@@ -153,22 +154,35 @@ export const ThankYouPage = () => {
                     console.log(`${key}:`, value);
                 }
 
-                // Dispatch action
-                //here we are calling client-media api 
-                //frontend role finished here and backend will take care of rest of the process
-                dispatch(getSendImageDataMethod(formdata)).then((_response) => {
-                    setUploading(false);
-                    const mediaObjectRes = _response?.data;
-                    console.log('Response from getSendImageDataMethod:', _response);
-                    setMediaObject(mediaObjectRes);
-                    setShowQrCode(true);
-                }).catch((error) => {
-                    console.error('Error occurred during dispatch:', error);
-                    setUploading(true);
-                    toast(t('preview.uploading') + ' ' + (_.get(error, 'response.data.data.image', 'Something went wrong, please try again')));
-                    setUploadingIssue(error.message);
-                    localStorage.setItem('uploadingIssue', error.message);  
-                });
+                // Store formdata for retry
+                setRetryFormData(formdata);
+
+                // Function to handle the upload
+                const handleImageUpload = (formdata: FormData) => {
+                  dispatch(getSendImageDataMethod(formdata))
+                    .then((_response) => {
+                      setUploading(false);
+                      const mediaObjectRes = _response?.data;
+                      console.log('Response from getSendImageDataMethod:', _response);
+                      console.log("client media pass");
+                      setMediaObject(mediaObjectRes);
+                      setShowQrCode(true);
+                    })
+                    .catch((error) => {
+                      console.error('Error occurred during dispatch:', error);
+                      setUploading(false);
+                      
+                      const errorMessage = _.get(error, 'response.data.data.image', 'Something went wrong, please try again');
+                      
+                      toast(t('preview.uploading') + ' ' + errorMessage);
+                      
+                      setUploadingIssue(errorMessage);
+                      localStorage.setItem('uploadingIssue', errorMessage);
+                    });
+                };
+
+                // Call the function
+                handleImageUpload(formdata);
 
                 // Set flag in localStorage after first run
                 localStorage.setItem('effectRanOnce', 'true');
@@ -194,6 +208,27 @@ export const ThankYouPage = () => {
 
     }, [state.capturedUrl]); // Runs only when state.blob is initially set now capturedUrl
 
+
+    const handleRetry = () => {
+        if (retryFormData) {
+            setUploading(true);
+            setUploadingIssue('');
+            dispatch(getSendImageDataMethod(retryFormData))
+                .then((_response) => {
+                    setUploading(false);
+                    const mediaObjectRes = _response?.data;
+                    setMediaObject(mediaObjectRes);
+                    setShowQrCode(true);
+                })
+                .catch((error) => {
+                    setUploading(false);
+                    const errorMessage = _.get(error, 'response.data.data.image', 'Something went wrong, please try again');
+                    toast(t('preview.uploading') + ' ' + errorMessage);
+                    setUploadingIssue(errorMessage);
+                    localStorage.setItem('uploadingIssue', errorMessage);
+                });
+        }
+    };
 
     const handleFunFactor = (factor: string) => {
         localStorage.setItem(Locals.FUN_FACTOR, factor);
@@ -253,8 +288,23 @@ export const ThankYouPage = () => {
                       
                     </div>
                     {!isUploading ? (
-                        <div className="share-icon-div thankyou-page">
-
+                        <div className=" thankyou-page">
+                        {uploadingIssue ? (
+                            <div className="d-flex justify-content-center ">
+                                {/* <p className="cate-img text-danger">{uploadingIssue}</p> */}
+                                <button 
+                                    onClick={handleRetry}
+                                    className="main-btn"
+                                    style={{
+                                        cursor: 'pointer',
+                                        marginTop: '10px'
+                                    }}
+                                >
+                                    Retry Upload
+                                </button>
+                            </div>
+                        ) : (
+                            <>
                         {isKioskMode ? (
                             <>
                                {showQr && (
@@ -289,18 +339,14 @@ export const ThankYouPage = () => {
                                 </div>
                             </>
                         )}
+                            </>
+                        )}
                         </div>
                     ) : (
                         <div className="text-center">
-                        {uploadingIssue ? (
-                            <p className="cate-img text-danger">{uploadingIssue}</p>
-                         ) : (
-                            <>
-                                <Spinner animating color="#fff" height="30" />
-                                {/* <p className="cate-img">{'Uploading...'}</p> */}
-                            </>
-                        )}
-                      </div>
+                            <Spinner animating color="#fff" height="30" />
+                            {/* <p className="cate-img">{'Uploading...'}</p> */}
+                        </div>
                     )}
                 </div>
             </div>
