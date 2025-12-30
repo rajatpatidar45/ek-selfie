@@ -47,6 +47,7 @@ const Page = ({
 	const [selectedTeamName, setTeamname] = useState(teamName ? teamName.replace(" ", "_").toLowerCase() : 'red_devils');
 	const isKioskMode = IS_KIOSK_MODE;
 	const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
+	const userCameraType = localStorage.getItem(Locals.CAMERA_TYPE);
 
 	useEffect(() => {
 		setLoading(artistState?.loading ?? false)
@@ -176,13 +177,17 @@ const Page = ({
 		)
 	})
 	const handleBack = () => {
-		if (isKioskMode) {
-			navigate(PageRoutes.TEAM);
+		if (!isKioskMode) {
+			if(userCameraType === CameraTypes.SELFIE){
+				navigate(PageRoutes.HandType);
+			} else {
+				navigate(PageRoutes.CameraType);
+			}
 		} else {
-			navigate(PageRoutes.CameraType);
+			navigate(PageRoutes.TEAM);
 		}
 	};
-
+	
 	return (
 		<section className="proximus-form-section artist-screen">
 			<div className="arrow">
