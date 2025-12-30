@@ -176,7 +176,11 @@ const Page = ({
 		)
 	})
 	const handleBack = () => {
-		navigate(-1);
+		if (isKioskMode) {
+			navigate(PageRoutes.TEAM);
+		} else {
+			navigate(-1);
+		}
 	};
 	
 	return (
