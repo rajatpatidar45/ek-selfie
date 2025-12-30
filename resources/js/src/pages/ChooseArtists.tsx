@@ -152,13 +152,18 @@ const Page = ({
 
 	useEffect(() => {
         setTimeout(() => {
+			console.log({windowSizes});
 			const HeaderHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
+			console.log({HeaderHeight});
             const HeadingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
+			console.log({HeadingHeight});
             const FixedBottomContainer = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
-			
+			console.log({FixedBottomContainer});
             setMaxListHeight((windowSizes.height - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
         }, 300)
     }, [windowSizes])
+	console.log({maxListheight});
+
 
 
 	const renderShirts = [0, 1, 2, 3].map((number) => {
