@@ -717,9 +717,7 @@ a:hover {
         gap: 15px !important;
         justify-content: center !important;
     }
-    .thankyou-page{
-        display: unset !important;
-    }
+   
     .thankyou-page .qr-code{
         width: 30%;
         /* width: 256px; */
