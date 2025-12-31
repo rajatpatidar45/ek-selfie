@@ -150,19 +150,20 @@ const Page = ({
 		navigate(PageRoutes.Background);
 	}
 
-	useEffect(() => {
-        setTimeout(() => {
-			console.log({windowSizes});
-			const HeaderHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
-			console.log({HeaderHeight});
-            const HeadingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
-			console.log({HeadingHeight});
-            const FixedBottomContainer = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
-			console.log({FixedBottomContainer});
-            setMaxListHeight((windowSizes.height - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
-        }, 300)
-    }, [windowSizes])
-	console.log({maxListheight});
+useEffect(() => {
+    const timer = setTimeout(() => {
+        const headerHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
+        const headingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
+        const fixedBottomHeight = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
+        
+        const calculatedHeight = windowSizes.height - headerHeight - headingHeight - fixedBottomHeight;
+        setMaxListHeight(calculatedHeight + 'px');
+    }, 300);
+    
+    return () => clearTimeout(timer); // Cleanup
+}, [windowSizes.height]); // sirf height dependency mein rakho
+
+console.log({maxListheight }); // spelling fix
 
 
 
