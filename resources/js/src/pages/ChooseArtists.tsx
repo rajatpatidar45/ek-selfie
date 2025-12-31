@@ -198,7 +198,7 @@ const Page = ({
 					<h3 className="question">{t('choose_artist.portrait_title')}</h3>
 					}
 				</div>
-				<div className={`players-section-wrapper  ${selectedCameraType} ${selectedCameraType === 'portrait' ? 'pb-170' : ''}`}>
+				<div className={`players-section-wrapper  ${selectedCameraType} ${selectedCameraType === 'portrait' ? 'pb-170' : ''} ${selectedCameraType === 'selfie' ? 'pb-15' : ''}`}>
 
 					{!(isLoading || isLoadingMedia ) && canBeSelect.length === 0 &&
 						<div className="text-center">
