@@ -48,4 +48,35 @@ class MediaService
             ]);
         }
     }
+
+    public function updateMediaScreenshots(int $mediaId, string $screenshotPath)
+    {
+        $media = Media::find($mediaId);
+        if ($media) {
+            $media->overlay_image = $screenshotPath;
+            $media->save();
+        }
+    }
+
+    public function takeTransparentScreenshot(string $inputPath, int $second): string
+    {
+        $timestamp = time();
+        $outputPath = storage_path("app/public/media/overlay_image/{$timestamp}.png");
+
+        $cmd = sprintf(
+            'ffmpeg -y -i "%s" -ss %d -frames:v 1 -c:v png "%s"',
+            $inputPath,
+            $second,
+            $outputPath
+        );
+
+        exec($cmd, $output, $status);
+
+        if ($status !== 0) {
+            throw new \Exception('FFmpeg screenshot failed');
+        }
+
+        return "media/overlay_image/{$timestamp}.png";
+    }
+
 }

@@ -47,6 +47,7 @@ const Page = ({
 	const [selectedTeamName, setTeamname] = useState(teamName ? teamName.replace(" ", "_").toLowerCase() : 'red_devils');
 	const isKioskMode = IS_KIOSK_MODE;
 	const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
+	const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
 
 	useEffect(() => {
 		setLoading(artistState?.loading ?? false)
@@ -193,8 +194,15 @@ const Page = ({
 			});
 			const data = await response.json();
 			console.log("Response from server:", data);
+			if(data?.data?.status == 'processing_running') {
+				setModal({ show: true, message: 'Your video combination is being generated. It should be ready soon — please check back in a few minutes.' });
+				return;
+			} else if(data?.data?.status == 'processing_started') {
+				setModal({ show: true, message: 'Your selected video combination isn’t ready yet. We’re creating it now — please check back in a few minutes.' });
+				return;
+			}
 			localStorage.setItem('player_video', JSON.stringify(data));
-			localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
+			// localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
 			navigate(PageRoutes.Background);
 		} catch (error) {
 			// handle error
@@ -326,6 +334,22 @@ const Page = ({
 					</div>
 				}
 			</div>
+
+			{modal.show && (
+				<div style={{
+					position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+					background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
+				}}>
+					<div style={{
+					background: '#fff', padding: '24px 32px', borderRadius: 8, minWidth: 300, textAlign: 'center', boxShadow: '0 2px 16px rgba(0,0,0,0.2)'
+					}}>
+					<div style={{ marginBottom: 16 }}>{modal.message}</div>
+					<button onClick={() => setModal({ show: false, message: '' })} style={{ padding: '8px 24px', borderRadius: 4, border: 'none', background: '#007bff', color: '#fff' }}>
+						OK
+					</button>
+					</div>
+				</div>
+			)}
 		</section>
 	)
 }

@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Models\MediaAsset;
 use App\Services\MediaService;
+use ProtoneMedia\LaravelFFMpeg\Support\FFMpeg;
+use ProtoneMedia\LaravelFFMpeg\Filesystem\Media as FFMpegMedia;
+use FFMpeg\Format\Video\X264;
+use Illuminate\Support\Facades\Storage;
 
 class VideoController extends Controller
 {
@@ -172,7 +176,10 @@ class VideoController extends Controller
                 'errors' => $validator->errors(),
             ], 422);
         }
-
+        $cameraType = $request->camera_type ?? 'portrait';
+        $second = $cameraType == 'portrait' ? 6 : 6;
+        $screenshotSecond = $request->capture_second ?? $second;
+        $screenshotSecond = $screenshotSecond == 0 ? $second : $screenshotSecond;
         $players = [];
         $videoUrls = [];
         $nameParts = [];
@@ -226,17 +233,23 @@ class VideoController extends Controller
         $joinedName = implode('_', $nameParts);
         $media_id = Media::where('name', $joinedName)->value('id');
         if ($media_id) {
-            $webm_media = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->first();
+            // let  locale = localStorage.getItem('SelectedMedia') || 'en';
+            $image = Media::where('id', $media_id)->value('overlay_image');
+            $capture_second = Media::where('id', $media_id)->value('capture_second');
+            $webm_media = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNotNull('asset_mp4')->first();
             if ($webm_media) {
+                $webm_media_array = $webm_media->toArray();
+                $webm_media_array['overlay_image'] = $image;
+                $webm_media_array['capture_second'] = $capture_second;
                 return response()->json([
                     'status' => true,
-                    'message' => 'Video already processed in WebM format',
+                    'message' => 'Video already processed',
                     'media_id' => $media_id,
-                    'video' => $webm_media,
+                    'video' => $webm_media_array
                 ]);
             }
             return response()->json([
-                'status' => true,
+                'status' => 'processing_running',
                 'message' => 'Video processing already in progress',
                 'media_id' => $media_id,
             ]);
@@ -246,7 +259,7 @@ class VideoController extends Controller
             'media' => [
                 'name' => $joinedName,
                 'overlay_image' => null,
-                'capture_second' => $request->capture_second ?? 0,
+                'capture_second' => $screenshotSecond,
                 'camera_type' => $request->camera_type ?? 'portrait',
                 'is_active' => true,
                 'hand_type' => $request->hand_type ?? null,
@@ -262,11 +275,12 @@ class VideoController extends Controller
             $videoUrls[2] ?? null,
             $videoUrls[3] ?? null,
             $jobId,
-            $media->id
+            $media->id,
+            $screenshotSecond
         );
 
         return response()->json([
-            'status' => true,
+            'status' => 'processing_started',
             'message' => 'Video processing started',
             'job_id' => $jobId,
             'media_id' => $media->id,
@@ -359,4 +373,149 @@ class VideoController extends Controller
             'message' => 'MP4 path updated successfully'
         ]);
     }
+
+    // public function mp4Callback(Request $request)
+    // {
+    //     $validator = Validator::make($request->all(), [
+    //         'id'        => 'required|exists:media_assets,id',
+    //         'asset_mp4' => 'required|file|mimetypes:video/mp4',
+    //         'locale'    => 'required|string',
+    //     ]);
+
+    //     if ($validator->fails()) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'Validation error',
+    //             'errors'  => $validator->errors()
+    //         ], 422);
+    //     }
+
+    //     $asset = MediaAsset::find($request->id);
+
+    //     // ✅ Idempotency check
+    //     if (!empty($asset->asset_mp4)) {
+    //         return response()->json([
+    //             'success' => true,
+    //             'message' => 'MP4 already exists for this asset'
+    //         ]);
+    //     }
+
+    //     // ✅ Store uploaded base MP4
+    //     $basePath = $request->file('asset_mp4')->store(
+    //         'videos/mp4',
+    //         'public'
+    //     );
+
+    //     $asset->update([
+    //         'asset_mp4' => $basePath,
+    //     ]);
+
+    //     Log::info('Base MP4 stored', ['path' => $basePath]);
+
+    //     // --------------------------------------------------
+    //     // Language overlays (ALL HEVC WITH ALPHA)
+    //     // --------------------------------------------------
+
+
+    //     $languageDir = 'videos/languages';
+
+    //     // ✅ Fail if folder missing or empty
+    //     $files = Storage::disk('public')->files($languageDir);
+
+    //     if (empty($files)) {
+    //         Log::error('No language videos found', [
+    //             'path' => $languageDir,
+    //         ]);
+
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'No language videos found on server'
+    //         ], 500);
+    //     }
+
+    //     // ✅ Explicit language mapping (important)
+    //     $languageVideos = [
+    //         'en' => "{$languageDir}/en.mp4",
+    //         'fr' => "{$languageDir}/fr.mp4",
+    //         'nl' => "{$languageDir}/nl.mp4",
+    //     ];
+
+    //     foreach ($languageVideos as $locale => $langPath) {
+
+    //         // Skip missing language file
+    //         if (!Storage::disk('public')->exists($langPath)) {
+    //             Log::warning('Language video missing, skipping', [
+    //                 'locale' => $locale,
+    //                 'path'   => $langPath,
+    //             ]);
+    //             continue;
+    //         }
+
+    //         $outputName = "overlay_{$locale}_" . time() . "_" . uniqid() . ".mp4";
+
+    //         Log::info('Creating language overlay', [
+    //             'locale' => $locale,
+    //             'base'   => $basePath,
+    //             'lang'   => $langPath,
+    //         ]);
+
+    //         $media = FFMpeg::open([
+    //             "public/{$basePath}",
+    //             "public/{$langPath}",
+    //         ]);
+
+    //         $filters = "[0:v][1:v]overlay=0:0:shortest=1,format=yuva420p[v]";
+
+    //         $media->filters()->custom(
+    //             '[0:v][1:v]overlay=0:0:shortest=1,format=yuva420p',
+    //             ['0:v', '1:v'],
+    //             'v'
+    //         );
+
+    //         $output = FFMpegMedia::make(
+    //             'public',
+    //             "videos/mp4/{$outputName}"
+    //         );
+
+    //         $media->export()
+    //             ->addFormatOutputMapping(
+    //                 $this->hevcAlphaFormat(),
+    //                 $output,
+    //                 ['[v]']
+    //             )
+    //             ->save();
+
+    //         Log::info('Overlay created', [
+    //             'locale' => $locale,
+    //             'file'   => "videos/mp4/{$outputName}",
+    //         ]);
+    //     }
+
+    //     return response()->json([
+    //         'success' => true,
+    //         'message' => 'MP4 uploaded and language overlays generated'
+    //     ]);
+    // }
+
+    // private function hevcAlphaFormat()
+    // {
+    //     $format = new X264(); // container helper ONLY
+    //     $format->setKiloBitrate(0);
+
+    //     $format->setAdditionalParameters([
+    //         '-c:v',
+    //         'libx265',
+    //         '-tag:v',
+    //         'hvc1',
+    //         '-pix_fmt',
+    //         'yuva420p',
+    //         '-crf',
+    //         '28',
+    //         '-preset',
+    //         'medium',
+    //         '-an',
+    //     ]);
+
+    //     return $format;
+    // }
 }
