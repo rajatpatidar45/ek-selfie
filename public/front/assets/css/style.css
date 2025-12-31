@@ -104,6 +104,10 @@ a:hover {
 .portrait-video video:last-of-type {
     left: 0px !important;
   }
+  .pb-170 {
+    padding-bottom: 170px;
+  }
+ 
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */

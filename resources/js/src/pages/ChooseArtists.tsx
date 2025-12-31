@@ -151,27 +151,14 @@ const Page = ({
 	}
 
 	useEffect(() => {
-    const calculateHeight = () => {
-        const headerHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
-        const headingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
-        const fixedBottomHeight = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
-        
-        setMaxListHeight(
-            (windowSizes.height - headerHeight - headingHeight - fixedBottomHeight) + 'px'
-        );
-    };
-
-    if (document.readyState === 'complete') {
-        calculateHeight();
-    } else {
-        window.addEventListener('load', calculateHeight);
-        return () => window.removeEventListener('load', calculateHeight);
-    }
-}, [windowSizes.height]);
-
-
-
-	const renderShirts = [0, 1, 2, 3].map((number) => {
+        setTimeout(() => {
+			const HeaderHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
+            const HeadingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
+            const FixedBottomContainer = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
+            setMaxListHeight((windowSizes.height - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
+        }, 300)
+    }, [windowSizes])
+	const renderShirts = [0, 1, 2, 3].map((number) => {	
 		return (
 			<span className="tshirt" key={`tshirt_${number}`}>
 				{selectedArtists[number] ? 
@@ -211,7 +198,7 @@ const Page = ({
 					<h3 className="question">{t('choose_artist.portrait_title')}</h3>
 					}
 				</div>
-				<div className={`players-section-wrapper ${selectedCameraType}`} style={{maxHeight: maxListheight}}>
+				<div className={`players-section-wrapper  ${selectedCameraType} ${selectedCameraType === 'portrait' ? 'pd-170' : ''}`} style={{maxHeight: maxListheight}}>
 
 					{!(isLoading || isLoadingMedia ) && canBeSelect.length === 0 &&
 						<div className="text-center">
