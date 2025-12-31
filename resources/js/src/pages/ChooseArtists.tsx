@@ -150,20 +150,24 @@ const Page = ({
 		navigate(PageRoutes.Background);
 	}
 
-useEffect(() => {
-    const timer = setTimeout(() => {
+	useEffect(() => {
+    const calculateHeight = () => {
         const headerHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
         const headingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
         const fixedBottomHeight = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
         
-        const calculatedHeight = windowSizes.height - headerHeight - headingHeight - fixedBottomHeight;
-        setMaxListHeight(calculatedHeight + 'px');
-    }, 300);
-    
-    return () => clearTimeout(timer); // Cleanup
-}, [windowSizes.height]); // sirf height dependency mein rakho
+        setMaxListHeight(
+            (windowSizes.height - headerHeight - headingHeight - fixedBottomHeight) + 'px'
+        );
+    };
 
-console.log({maxListheight }); // spelling fix
+    if (document.readyState === 'complete') {
+        calculateHeight();
+    } else {
+        window.addEventListener('load', calculateHeight);
+        return () => window.removeEventListener('load', calculateHeight);
+    }
+}, [windowSizes.height]);
 
 
 
