@@ -1763,6 +1763,9 @@ a:hover {
             width: 170px;
             height: 170px;
         }
+    .pb-170 {
+        padding-bottom: 150px !important;
+    }
     }
 
     @media (max-width: 768px) {
@@ -1784,6 +1787,9 @@ a:hover {
         height: 165px;
         margin-top: 3px;
      } */
+    .pb-170 {
+        padding-bottom: 115px !important;
+    }
     }
 
     @media (max-width: 480px) {
