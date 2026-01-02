@@ -16,6 +16,9 @@ use FFMpeg\Format\Video\ProRes;
 use FFMpeg\Format\Video\DefaultVideo;
 use FFMpeg\Format\Video\Ogg; // as a dummy base for MOV override
 use Symfony\Component\Process\Process;
+use App\Models\ConvertedVideo;
+use App\Services\MediaService;
+use Illuminate\Support\Facades\Storage;
 
 class ProcessVideosJob implements ShouldQueue
 {
@@ -25,16 +28,22 @@ class ProcessVideosJob implements ShouldQueue
     public $video2Path;
     public $video3Path;
     public $video4Path;
+    public $jobId;
+    public $mediaId;
+    public $screenshotSecond;
 
     // Unlimited timeout for long ffmpeg
     public $timeout = 0;
 
-    public function __construct($video1Path, $video2Path, $video3Path, $video4Path)
+    public function __construct($video1Path, $video2Path, $video3Path, $video4Path, $jobId, $mediaId, $screenshotSecond)
     {
         $this->video1Path = $video1Path;
         $this->video2Path = $video2Path;
         $this->video3Path = $video3Path;
         $this->video4Path = $video4Path;
+        $this->jobId = $jobId;
+        $this->mediaId = $mediaId;
+        $this->screenshotSecond = $screenshotSecond;
     }
 
     //hevc project code (with system sdk through postman)
@@ -343,96 +352,759 @@ class ProcessVideosJob implements ShouldQueue
     //     ]);
     // }
 
-    public function handle()
+    //for static video urls
+    // public function handle()
+    // {
+    //     $startTime = microtime(true);
+    //     Log::info("Job Started", [
+    //         'video1' => $this->video1Path,
+    //         'video2' => $this->video2Path,
+    //         'video3' => $this->video3Path,
+    //         'video4' => $this->video4Path,
+    //     ]);
+
+    //     $timestamp = time();
+    //     $finalWebm = "merged_{$timestamp}.webm";
+
+    //     // WebM VP9 with alpha
+    //     $format = new \FFMpeg\Format\Video\WebM();
+    //     $format->setKiloBitrate(0); // CRF mode
+    //     $format->setAdditionalParameters([
+    //         '-an',               // no audio
+    //         '-c:v',
+    //         'libvpx-vp9',
+    //         '-pix_fmt',
+    //         'yuva420p',
+    //         '-crf',
+    //         '32',
+    //         '-b:v',
+    //         '0',
+    //         '-cpu-used', //for high speed, low quality
+    //         '4', //for high speed, low quality
+    //         '-row-mt', //for high speed, low quality
+    //         '1', //for high speed, low quality
+    //         '-threads', //for high speed, low quality
+    //         '4' //for high speed, low quality
+    //     ]);
+
+    //     // Open all 4 URLs
+    //     $media = FFMpeg::openUrl([
+    //         $this->video1Path, // [0:v] bottom
+    //         $this->video2Path, // [1:v]
+    //         $this->video3Path, // [2:v]
+    //         $this->video4Path, // [3:v] top
+    //     ]);
+
+    //     $media->filters()->custom(
+    //         // Normalize inputs
+    //         '[0:v]format=rgba[base];' .
+    //             '[1:v]format=rgba[v1];' .
+    //             '[2:v]format=rgba[v2];' .
+    //             '[3:v]format=rgba[v3];' .
+
+    //             // Overlay chain
+    //             '[base][v1]overlay=0:0[o1];' .
+    //             '[o1][v2]overlay=0:0[o2];' .
+    //             '[o2][v3]overlay=0:0,format=yuva420p',
+    //         null,
+    //         '[v]'
+    //     );
+
+    //     // //if all 4 videos do not have same height width then use it:
+    //     // $media->filters()->custom(
+    //     //     // Normalize inputs
+    //     //     '[0:v]format=rgba,scale=iw:ih[base];' .
+    //     //         '[1:v]format=rgba,scale=iw:ih[v1];' .
+    //     //         '[2:v]format=rgba,scale=iw:ih[v2];' .
+    //     //         '[3:v]format=rgba,scale=iw:ih[v3];' .
+
+    //     //         // Overlay chain
+    //     //         '[base][v1]overlay=0:0[o1];' .
+    //     //         '[o1][v2]overlay=0:0[o2];' .
+    //     //         '[o2][v3]overlay=0:0,format=yuva420p',
+    //     //     null,
+    //     //     '[v]'
+    //     // );
+
+    //     // Output file
+    //     $output = Media::make('public', "videos/$finalWebm");
+
+    //     // Export
+    //     $media->export()
+    //         ->addFormatOutputMapping(
+    //             $format,
+    //             $output,
+    //             ['[v]']
+    //         )
+    //         ->save();
+
+    //     $duration = round(microtime(true) - $startTime, 2);
+    //     Log::info("Job Finished", [
+    //         'file' => "storage/videos/$finalWebm",
+    //         'duration_seconds' => $duration,
+    //     ]);
+    // }
+
+    // public function handle(MediaService $mediaService)
+    // {
+    //     $startTime = microtime(true);
+
+    //     // Collect non-empty videos (order preserved)
+    //     $videos = array_values(array_filter([
+    //         $this->video1Path,
+    //         $this->video2Path,
+    //         $this->video3Path,
+    //         $this->video4Path,
+    //     ]));
+
+    //     if (count($videos) === 0) {
+    //         Log::warning('Video not available');
+    //         return;
+    //     }
+
+    //     Log::info('Job Started', [
+    //         'videos' => $videos,
+    //         'count'  => count($videos),
+    //     ]);
+
+    //     $timestamp = time();
+    //     $finalWebm = "merged_{$timestamp}.webm";
+
+    //     // WebM VP9 with alpha
+    //     $format = new \FFMpeg\Format\Video\WebM();
+    //     $format->setKiloBitrate(0); // CRF mode
+    //     $format->setAdditionalParameters([
+    //         '-an',
+    //         '-c:v',
+    //         'libvpx-vp9',
+    //         '-pix_fmt',
+    //         'yuva420p',
+    //         '-crf',
+    //         '32',
+    //         '-b:v',
+    //         '0',
+    //         '-cpu-used',
+    //         '4',
+    //         '-row-mt',
+    //         '1',
+    //         '-threads',
+    //         '4',
+    //     ]);
+
+    //     if (count($videos) === 1) {
+
+    //         FFMpeg::openUrl($videos[0])
+    //             ->export()
+    //             ->toDisk('public')
+    //             ->inFormat($format)
+    //             ->save("videos/$finalWebm");
+    //     } else {
+    //         $media = FFMpeg::openUrl($videos);
+
+    //         // Build filter dynamically
+    //         $filters = '';
+    //         foreach ($videos as $index => $video) {
+    //             $filters .= "[{$index}:v]format=rgba[v{$index}];";
+    //         }
+
+    //         // Overlay chain
+    //         $filters .= "[v0][v1]overlay=0:0[o1];";
+
+    //         for ($i = 2; $i < count($videos); $i++) {
+    //             $prev = "o" . ($i - 1);
+    //             $curr = "v{$i}";
+    //             $next = "o{$i}";
+    //             $filters .= "[{$prev}][{$curr}]overlay=0:0[{$next}];";
+    //         }
+
+    //         $lastOutput = 'o' . (count($videos) - 1);
+    //         $filters .= "[{$lastOutput}]format=yuva420p";
+
+    //         $media->filters()->custom($filters, null, '[v]');
+
+    //         $output = \ProtoneMedia\LaravelFFMpeg\Filesystem\Media::make(
+    //             'public',
+    //             "videos/$finalWebm"
+    //         );
+
+    //         $media->export()
+    //             ->addFormatOutputMapping($format, $output, ['[v]'])
+    //             ->save();
+    //     }
+
+    //     $duration = round(microtime(true) - $startTime, 2);
+
+    //     Log::info('Job Finished', [
+    //         'file' => "storage/videos/$finalWebm",
+    //         'duration_seconds' => $duration,
+    //     ]);
+
+    //     // ConvertedVideo::create([
+    //     //     'job_id' => $this->jobId,
+    //     //     'webm_file_path' => "videos/$finalWebm"
+    //     // ]);
+    //     $mediaService->updateVideos([
+    //         [
+    //             'job_id'   => $this->jobId,
+    //             'media_id' => $this->mediaId,
+    //             'locale'   => 'en',
+    //             'webm'     => "videos/$finalWebm",
+    //             'mp4'      => null,
+    //         ]
+    //     ]);
+    // }
+
+    // public function handle(MediaService $mediaService)
+    // {
+    //     $startTime = microtime(true);
+
+    //     // Collect non-empty videos (order preserved)
+    //     $videos = array_values(array_filter([
+    //         $this->video1Path,
+    //         $this->video2Path,
+    //         $this->video3Path,
+    //         $this->video4Path,
+    //     ]));
+
+    //     if (count($videos) === 0) {
+    //         Log::warning('Video not available');
+    //         return;
+    //     }
+
+    //     Log::info('Job Started', [
+    //         'videos' => $videos,
+    //         'count'  => count($videos),
+    //     ]);
+
+    //     $timestamp = time();
+    //     $finalWebm = "merged_{$timestamp}.webm";
+    //     $videoPath  = "videos/$finalWebm";
+
+    //     // WebM VP9 with alpha
+    //     $format = new \FFMpeg\Format\Video\WebM();
+    //     $format->setKiloBitrate(0); // CRF mode
+    //     $format->setAdditionalParameters([
+    //         '-an',
+    //         '-c:v',
+    //         'libvpx-vp9',
+    //         '-pix_fmt',
+    //         'yuva420p',
+    //         '-crf',
+    //         '32',
+    //         '-b:v',
+    //         '0',
+    //         '-cpu-used',
+    //         '4',
+    //         '-row-mt',
+    //         '1',
+    //         '-threads',
+    //         '4',
+    //     ]);
+
+    //     if (count($videos) === 1) {
+
+    //         FFMpeg::openUrl($videos[0])
+    //             ->export()
+    //             ->toDisk('public')
+    //             ->inFormat($format)
+    //             ->save($videoPath);
+    //     } else {
+    //         $media = FFMpeg::openUrl($videos);
+
+    //         // Build filter dynamically
+    //         $filters = '';
+    //         foreach ($videos as $index => $video) {
+    //             $filters .= "[{$index}:v]format=rgba[v{$index}];";
+    //         }
+
+    //         // Overlay chain
+    //         $filters .= "[v0][v1]overlay=0:0[o1];";
+
+    //         for ($i = 2; $i < count($videos); $i++) {
+    //             $prev = "o" . ($i - 1);
+    //             $curr = "v{$i}";
+    //             $next = "o{$i}";
+    //             $filters .= "[{$prev}][{$curr}]overlay=0:0[{$next}];";
+    //         }
+
+    //         $lastOutput = 'o' . (count($videos) - 1);
+    //         $filters .= "[{$lastOutput}]format=yuva420p";
+
+    //         $media->filters()->custom($filters, null, '[v]');
+
+    //         $output = \ProtoneMedia\LaravelFFMpeg\Filesystem\Media::make(
+    //             'public',
+    //             $videoPath
+    //         );
+
+    //         $media->export()
+    //             ->addFormatOutputMapping($format, $output, ['[v]'])
+    //             ->save();
+    //     }
+
+    //     $duration = round(microtime(true) - $startTime, 2);
+
+    //     Log::info('Job Finished', [
+    //         'file' => "storage/videos/$finalWebm",
+    //         'duration_seconds' => $duration,
+    //     ]);
+
+    //     // ConvertedVideo::create([
+    //     //     'job_id' => $this->jobId,
+    //     //     'webm_file_path' => "videos/$finalWebm"
+    //     // ]);
+    //     $mediaService->updateVideos([
+    //         [
+    //             'job_id'   => $this->jobId,
+    //             'media_id' => $this->mediaId,
+    //             'locale'   => 'en',
+    //             'webm'     => $videoPath,
+    //             'mp4'      => null,
+    //         ]
+    //     ]);
+    // }
+
+    //for cloudinary url , video and snapshot both
+    // public function handle(MediaService $mediaService)
+    // {
+    //     Log::info('we are inside the job now');
+    //     $startTime = microtime(true);
+
+    //     // Collect non-empty videos (order preserved)
+    //     $videos = array_values(array_filter([
+    //         $this->video1Path,
+    //         $this->video2Path,
+    //         $this->video3Path,
+    //         $this->video4Path,
+    //     ]));
+
+    //     if (count($videos) === 0) {
+    //         Log::warning('Video not available');
+    //         return;
+    //     }
+
+    //     Log::info('Job Started', [
+    //         'videos' => $videos,
+    //         'count'  => count($videos),
+    //     ]);
+
+    //     $timestamp = time();
+    //     $finalMov  = "merged_{$timestamp}.mov";              // added: intermediate MOV for snapshot + alpha
+    //     $movPath   = "videos/$finalMov";                     // added
+    //     $finalWebm = "merged_{$timestamp}.webm";
+    //     $videoPath = "videos/$finalWebm";
+    //     $snapshotPath = "snapshots/snap_{$timestamp}.png";   // added: transparent snapshot path
+
+    //     $movFormat = new \FFMpeg\Format\Video\X264();         // added
+    //     $movFormat->setAdditionalParameters([                // added
+    //         '-c:v',
+    //         'prores_ks',
+    //         '-profile:v',
+    //         '4444',
+    //         '-pix_fmt',
+    //         'yuva444p10le',
+    //         '-an',
+    //     ]);
+
+    //     // WebM VP9 with alpha
+    //     $format = new \FFMpeg\Format\Video\WebM();
+    //     $format->setKiloBitrate(0); // CRF mode
+    //     $format->setAdditionalParameters([
+    //         '-an',
+    //         '-c:v',
+    //         'libvpx-vp9',
+    //         '-pix_fmt',
+    //         'yuva420p',
+    //         '-crf',
+    //         '32',
+    //         '-b:v',
+    //         '0',
+    //         '-cpu-used',
+    //         '4',
+    //         '-row-mt',
+    //         '1',
+    //         '-threads',
+    //         '4',
+    //     ]);
+
+    //     if (count($videos) === 1) {
+
+    //         FFMpeg::openUrl($videos[0])
+    //             ->export()
+    //             ->toDisk('public')
+    //             ->inFormat($movFormat)                        // changed: was WebM, now MOV
+    //             ->save($movPath);                             // changed
+    //     } else {
+
+    //         $media = FFMpeg::openUrl($videos);
+
+    //         // Build filter dynamically
+    //         $filters = '';
+    //         foreach ($videos as $index => $video) {
+    //             $filters .= "[{$index}:v]format=rgba[v{$index}];";
+    //         }
+
+    //         // Overlay chain
+    //         $filters .= "[v0][v1]overlay=0:0[o1];";
+
+    //         for ($i = 2; $i < count($videos); $i++) {
+    //             $prev = "o" . ($i - 1);
+    //             $curr = "v{$i}";
+    //             $next = "o{$i}";
+    //             $filters .= "[{$prev}][{$curr}]overlay=0:0[{$next}];";
+    //         }
+
+    //         $lastOutput = 'o' . (count($videos) - 1);
+    //         $filters .= "[{$lastOutput}]format=rgba";   // fixed: removed [v]
+
+    //         $media->filters()->custom($filters, null, '[v]');
+
+    //         $output = \ProtoneMedia\LaravelFFMpeg\Filesystem\Media::make(
+    //             'public',
+    //             $movPath                                     // changed: output MOV instead of WebM
+    //         );
+
+    //         $media->export()
+    //             ->addFormatOutputMapping($movFormat, $output, ['[v]']) // changed
+    //             ->save();
+    //     }
+
+    //     FFMpeg::fromDisk('public')                            // added
+    //         ->open($movPath)                                  // added
+    //         ->getFrameFromSeconds($this->screenshotSecond  ?? 7)  // added
+    //         ->export()
+    //         ->toDisk('public')
+    //         ->save($snapshotPath);                            // added
+
+    //     FFMpeg::fromDisk('public')                            // added
+    //         ->open($movPath)                                  // added
+    //         ->export()
+    //         ->toDisk('public')
+    //         ->inFormat($format)
+    //         ->save($videoPath);                               // added
+
+    //     $duration = round(microtime(true) - $startTime, 2);
+
+    //     Log::info('Job Finished', [
+    //         'file' => "storage/videos/$finalWebm",
+    //         'duration_seconds' => $duration,
+    //     ]);
+
+    //     // ConvertedVideo::create([
+    //     //     'job_id' => $this->jobId,
+    //     //     'webm_file_path' => "videos/$finalWebm"
+    //     // ]);
+    //     $mediaService->updateVideos([
+    //         [
+    //             'job_id'   => $this->jobId,
+    //             'media_id' => $this->mediaId,
+    //             'locale'   => 'en',
+    //             'webm'     => $videoPath,
+    //             'mp4'      => null,
+    //             'snapshot' => $snapshotPath,                  // added
+    //         ]
+    //     ]);
+    //     // Storage::disk('public')->delete($movPath);         // optional cleanup
+    // }
+
+    //for local file path, video and snapshot both
+    // public function handle(MediaService $mediaService)
+    // {
+    //     Log::info('we are inside the job now');
+    //     $startTime = microtime(true);
+
+    //     // Collect non-empty videos (order preserved)
+    //     $videos = array_values(array_filter([
+    //         $this->video1Path,
+    //         $this->video2Path,
+    //         $this->video3Path,
+    //         $this->video4Path,
+    //     ]));
+
+    //     if (count($videos) === 0) {
+    //         Log::warning('Video not available');
+    //         return;
+    //     }
+
+    //     Log::info('Job Started', [
+    //         'videos' => $videos,
+    //         'count'  => count($videos),
+    //     ]);
+
+    //     $timestamp = time();
+    //     $finalMov  = "merged_{$timestamp}.mov";              // added: intermediate MOV for snapshot + alpha
+    //     $movPath   = "videos/$finalMov";                     // added
+    //     $finalWebm = "merged_{$timestamp}.webm";
+    //     $videoPath = "videos/$finalWebm";
+    //     $snapshotPath = "snapshots/snap_{$timestamp}.png";   // added: transparent snapshot path
+
+    //     $movFormat = new \FFMpeg\Format\Video\X264();         // added
+    //     $movFormat->setAdditionalParameters([                // added
+    //         '-c:v',
+    //         'prores_ks',
+    //         '-profile:v',
+    //         '4444',
+    //         '-pix_fmt',
+    //         'yuva444p10le',
+    //         '-an',
+    //     ]);
+
+    //     // WebM VP9 with alpha
+    //     $format = new \FFMpeg\Format\Video\WebM();
+    //     $format->setKiloBitrate(0); // CRF mode
+    //     $format->setAdditionalParameters([
+    //         '-an',
+    //         '-c:v',
+    //         'libvpx-vp9',
+    //         '-pix_fmt',
+    //         'yuva420p',
+    //         '-crf',
+    //         '32',
+    //         '-b:v',
+    //         '0',
+    //         '-cpu-used',
+    //         '4',
+    //         '-row-mt',
+    //         '1',
+    //         '-threads',
+    //         '4',
+    //     ]);
+
+    //     if (count($videos) === 1) {
+
+    //         FFMpeg::fromDisk('public')
+    //             ->open($videos[0])
+    //             ->export()
+    //             ->toDisk('public')
+    //             ->inFormat($movFormat)                        // changed: was WebM, now MOV
+    //             ->save($movPath);                             // changed
+    //     } else {
+
+    //         $media = FFMpeg::fromDisk('public')->open($videos);
+
+    //         // Build filter dynamically
+    //         $filters = '';
+    //         foreach ($videos as $index => $video) {
+    //             $filters .= "[{$index}:v]format=rgba[v{$index}];";
+    //         }
+
+    //         // Overlay chain
+    //         $filters .= "[v0][v1]overlay=0:0[o1];";
+
+    //         for ($i = 2; $i < count($videos); $i++) {
+    //             $prev = "o" . ($i - 1);
+    //             $curr = "v{$i}";
+    //             $next = "o{$i}";
+    //             $filters .= "[{$prev}][{$curr}]overlay=0:0[{$next}];";
+    //         }
+
+    //         $lastOutput = 'o' . (count($videos) - 1);
+    //         $filters .= "[{$lastOutput}]format=rgba";   // fixed: removed [v]
+
+    //         $media->filters()->custom($filters, null, '[v]');
+
+    //         $output = \ProtoneMedia\LaravelFFMpeg\Filesystem\Media::make(
+    //             'public',
+    //             $movPath                                     // changed: output MOV instead of WebM
+    //         );
+
+    //         $media->export()
+    //             ->addFormatOutputMapping($movFormat, $output, ['[v]']) // changed
+    //             ->save();
+    //     }
+
+    //     FFMpeg::fromDisk('public')                            // added
+    //         ->open($movPath)                                  // added
+    //         ->getFrameFromSeconds($this->screenshotSecond)  // added
+    //         ->export()
+    //         ->toDisk('public')
+    //         ->save($snapshotPath);                            // added
+
+    //     $mediaService->updateMediaScreenshots($this->mediaId, '/storage/' . $snapshotPath);
+
+    //     FFMpeg::fromDisk('public')                            // added
+    //         ->open($movPath)                                  // added
+    //         ->export()
+    //         ->toDisk('public')
+    //         ->inFormat($format)
+    //         ->save($videoPath);                               // added
+
+    //     Storage::disk('public')->delete($movPath);         // Remove intermediate MOV once screenshot and WebM are created
+    //     $duration = round(microtime(true) - $startTime, 2);
+
+    //     Log::info('Job Finished', [
+    //         'file' => "storage/videos/$finalWebm",
+    //         'duration_seconds' => $duration,
+    //     ]);
+
+    //     // ConvertedVideo::create([
+    //     //     'job_id' => $this->jobId,
+    //     //     'webm_file_path' => "videos/$finalWebm"
+    //     // ]);
+    //     $mediaService->updateVideos([
+    //         [
+    //             'job_id'   => $this->jobId,
+    //             'media_id' => $this->mediaId,
+    //             'locale'   => 'en',
+    //             'webm'     => $videoPath,
+    //             'mp4'      => null,
+    //             'snapshot' => $snapshotPath,                  // added
+    //         ]
+    //     ]);
+    //     // Storage::disk('public')->delete($movPath);         // optional cleanup
+    // }
+
+     //for local file path, video and snapshot both with codex 
+    public function handle(MediaService $mediaService)
     {
+        Log::info('we are inside the job now');
         $startTime = microtime(true);
-        Log::info("Job Started", [
-            'video1' => $this->video1Path,
-            'video2' => $this->video2Path,
-            'video3' => $this->video3Path,
-            'video4' => $this->video4Path,
+
+        // Collect non-empty videos (order preserved)
+        $videos = array_values(array_filter([
+            $this->video1Path,
+            $this->video2Path,
+            $this->video3Path,
+            $this->video4Path,
+        ]));
+
+        if (count($videos) === 0) {
+            Log::warning('Video not available');
+            return;
+        }
+
+        Log::info('Job Started', [
+            'videos' => $videos,
+            'count'  => count($videos),
         ]);
+
+        Storage::disk('public')->makeDirectory('videos');
+        Storage::disk('public')->makeDirectory('snapshots');
 
         $timestamp = time();
         $finalWebm = "merged_{$timestamp}.webm";
+        $videoPath = "videos/$finalWebm";
+        $snapshotPath = "snapshots/snap_{$timestamp}.png";
 
-        // WebM VP9 with alpha
-        $format = new \FFMpeg\Format\Video\WebM();
-        $format->setKiloBitrate(0); // CRF mode
-        $format->setAdditionalParameters([
-            '-an',               // no audio
-            '-c:v',
-            'libvpx-vp9',
-            '-pix_fmt',
-            'yuva420p',
-            '-crf',
-            '32',
-            '-b:v',
-            '0',
-            '-cpu-used', //for high speed, low quality
-            '6', //for high speed, low quality
-            '-row-mt', //for high speed, low quality
-            '1', //for high speed, low quality
-            '-threads', //for high speed, low quality
-            '2' //for high speed, low quality
-        ]);
+        $videoFullPath = Storage::disk('public')->path($videoPath);
+        $snapshotFullPath = Storage::disk('public')->path($snapshotPath);
 
-        // Open all 4 URLs
-        $media = FFMpeg::openUrl([
-            $this->video1Path, // [0:v] bottom
-            $this->video2Path, // [1:v]
-            $this->video3Path, // [2:v]
-            $this->video4Path, // [3:v] top
-        ]);
+        // Resolve absolute paths for ffmpeg (keep as-is if already absolute/URL)
+        $inputPaths = array_map(function ($video) {
+            return Storage::disk('public')->exists($video)
+                ? Storage::disk('public')->path($video)
+                : $video;
+        }, $videos);
 
-        $media->filters()->custom(
-            // Normalize inputs
-            '[0:v]format=rgba[base];' .
-                '[1:v]format=rgba[v1];' .
-                '[2:v]format=rgba[v2];' .
-                '[3:v]format=rgba[v3];' .
+        // Build filter: overlay all inputs, keep RGBA, then split to WEBM + PNG frame
+        $filters = [];
+        foreach ($inputPaths as $index => $unused) {
+            $filters[] = "[{$index}:v]format=rgba[v{$index}]";
+        }
 
-                // Overlay chain
-                '[base][v1]overlay=0:0[o1];' .
-                '[o1][v2]overlay=0:0[o2];' .
-                '[o2][v3]overlay=0:0,format=yuva420p',
-            null,
-            '[v]'
+        if (count($inputPaths) > 1) {
+            $filters[] = "[v0][v1]overlay=0:0[o1]";
+            for ($i = 2; $i < count($inputPaths); $i++) {
+                $prev = 'o' . ($i - 1);
+                $filters[] = "[{$prev}][v{$i}]overlay=0:0[o{$i}]";
+            }
+            $lastOutput = 'o' . (count($inputPaths) - 1);
+        } else {
+            $lastOutput = 'v0';
+        }
+
+        $screenshotSecond = max(0, (float) ($this->screenshotSecond ?? 0));
+        $filters[] = "[{$lastOutput}]format=rgba[merged]";
+        $filters[] = "[merged]split=2[webm][pngsrc]";
+
+        $filterComplex = implode(';', $filters);
+
+        $ffmpegBinary = config('ffmpeg.ffmpeg.binaries') ?? 'ffmpeg';
+
+        $command = array_merge(
+            [$ffmpegBinary, '-y'],
+            collect($inputPaths)->flatMap(function ($path) {
+                return ['-i', $path];
+            })->toArray(),
+            [
+                '-filter_complex',
+                $filterComplex,
+                // WEBM output
+                '-map',
+                '[webm]',
+                '-c:v',
+                'libvpx-vp9',
+                '-pix_fmt',
+                'yuva420p',
+                '-crf',
+                '32',
+                '-b:v',
+                '0',
+                '-cpu-used',
+                '6',
+                '-deadline',
+                'realtime',
+                '-row-mt',
+                '1',
+                '-tile-columns',
+                '2',
+                '-tile-rows',
+                '1',
+                '-threads',
+                '8',
+                $videoFullPath,
+                // PNG snapshot output (seek per-output)
+                '-ss',
+                $screenshotSecond,
+                // PNG snapshot output
+                '-map',
+                '[pngsrc]',
+                '-frames:v',
+                '1',
+                '-c:v',
+                'png',
+                '-pix_fmt',
+                'rgba',
+                $snapshotFullPath,
+            ]
         );
 
-        // //if all 4 videos do not have same height width then use it:
-        // $media->filters()->custom(
-        //     // Normalize inputs
-        //     '[0:v]format=rgba,scale=iw:ih[base];' .
-        //         '[1:v]format=rgba,scale=iw:ih[v1];' .
-        //         '[2:v]format=rgba,scale=iw:ih[v2];' .
-        //         '[3:v]format=rgba,scale=iw:ih[v3];' .
+        $process = new Process($command);
+        $process->setTimeout(0);
+        $process->run();
 
-        //         // Overlay chain
-        //         '[base][v1]overlay=0:0[o1];' .
-        //         '[o1][v2]overlay=0:0[o2];' .
-        //         '[o2][v3]overlay=0:0,format=yuva420p',
-        //     null,
-        //     '[v]'
-        // );
+        if (!$process->isSuccessful()) {
+            Log::error('ffmpeg merge failed', [
+                'error' => $process->getErrorOutput(),
+                'command' => $command,
+            ]);
+            throw new \RuntimeException('ffmpeg merge failed: ' . $process->getErrorOutput());
+        }
 
-        // Output file
-        $output = Media::make('public', "videos/$finalWebm");
-
-        // Export
-        $media->export()
-            ->addFormatOutputMapping(
-                $format,
-                $output,
-                ['[v]']
-            )
-            ->save();
+        $mediaService->updateMediaScreenshots($this->mediaId, '/storage/' . $snapshotPath);
 
         $duration = round(microtime(true) - $startTime, 2);
-        Log::info("Job Finished", [
+
+        Log::info('Job Finished', [
             'file' => "storage/videos/$finalWebm",
             'duration_seconds' => $duration,
         ]);
+
+        // ConvertedVideo::create([
+        //     'job_id' => $this->jobId,
+        //     'webm_file_path' => "videos/$finalWebm"
+        // ]);
+        $mediaService->updateVideos([
+            [
+                'job_id'   => $this->jobId,
+                'media_id' => $this->mediaId,
+                'locale'   => 'en',
+                'webm'     => $videoPath,
+                'mp4'      => 'abcd',
+                'snapshot' => $snapshotPath,                  // added
+            ]
+        ]);
+        // Storage::disk('public')->delete($movPath);         // optional cleanup
     }
 
 

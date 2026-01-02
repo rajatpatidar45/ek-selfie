@@ -81,6 +81,12 @@ const LiveViewVideoPage = () => {
 	const [showLoader, setShowLoader] = useState(false)
 	const [imageName, setImageName] = useState<string>("");
 	const [mainImageUrl, setMainImageUrl] = useState<string>("");
+	const player_video = JSON.parse(localStorage.getItem('player_video') || '{}');
+	console.log("Video Player Object:", player_video);
+	const player_video_object = player_video?.data?.video;
+	const player_webm_video = player_video_object?.asset_webm;
+	const player_mp4_video = player_video_object?.asset_mp4;
+	console.log("Webm Video Player Path:", player_webm_video);
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
@@ -176,14 +182,26 @@ const LiveViewVideoPage = () => {
 			setIncreasableNumber(increasableNumber + 1)
 		}, 100)
 
-		const localMedia = localStorage.getItem(Locals.SELECTED_MEDIA);
-		if(localMedia){
-			const parsedLocalMedia = JSON.parse(localMedia);
-			if(parsedLocalMedia){
-				setSelectedMedia(parsedLocalMedia);
-			}else{
-				navigate(PageRoutes.Root)
-			}
+		// const localMedia = localStorage.getItem(Locals.SELECTED_MEDIA);
+		// if(localMedia){
+		// 	const parsedLocalMedia = JSON.parse(localMedia);
+		// 	if(parsedLocalMedia){
+		// 		setSelectedMedia(parsedLocalMedia);
+		// 	}else{
+		// 		// navigate(PageRoutes.Root)
+		// 	}
+		// }else{
+		// 	navigate(PageRoutes.Root)
+		// }
+
+		// const localMedia = player_video_object;
+		if(player_video_object){
+			// const parsedLocalMedia = JSON.parse(localMedia);
+			// if(parsedLocalMedia){
+				setSelectedMedia(player_video_object);
+			// }else{
+				// navigate(PageRoutes.Root)
+			// }
 		}else{
 			navigate(PageRoutes.Root)
 		}
@@ -469,8 +487,11 @@ const LiveViewVideoPage = () => {
                 }}
 			>
 
-				{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4`} /> :
+				{/* { isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4`} /> :
 					<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} />
+				} */}
+				{ isIOS === true ? <source src={`http://127.0.0.1:8003/storage/${player_mp4_video}`} type={`video/mp4`} /> :
+					<source src={`http://127.0.0.1:8003/storage/${player_webm_video}`} type={`video/webm`} />
 				}
 
 				{/*isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :*/}
@@ -512,8 +533,11 @@ const LiveViewVideoPage = () => {
   			// }}
                preload="auto">
 
-			{ isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
-			<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} /> }
+			{ isIOS === true ? <source src={`http://127.0.0.1:8003/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} /> :
+			<source src={`http://127.0.0.1:8003/storage/${player_webm_video}`} type={`video/webm`} /> }
+
+			{/* { isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
+			<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} /> } */}
 				Your browser does not support the video tag.
 		</video>
 	)

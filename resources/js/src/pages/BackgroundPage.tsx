@@ -199,10 +199,10 @@ const BackgroundPage = ({
 
     useEffect(() => {
         setLoading(true)
-        const selectedMediaConbination = localStorage.getItem('SelectedMedia');
+        // const selectedMediaConbination = localStorage.getItem('SelectedMedia');
         const camera_type = localStorage.getItem("CameraType") || "";
-        const mediaId = selectedMediaConbination ? JSON.parse(selectedMediaConbination).id : 0;
-        BackgroundApi.getBackgrounds(camera_type, mediaId)
+        // const mediaId = selectedMediaConbination ? JSON.parse(selectedMediaConbination).id : 0;
+        BackgroundApi.getBackgrounds(camera_type)
             .then((res) => {
                 setBackgrounds(res.data.data);
                 setLoading(false);

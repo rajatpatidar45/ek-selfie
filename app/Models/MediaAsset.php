@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MediaAsset extends Model
 {
-    protected $fillable = ['media_id', 'locale', 'asset_webm', 'asset_mp4'];
+    protected $fillable = ['media_id', 'locale', 'asset_webm', 'asset_mp4', 'job_id'];
     use HasFactory;
 
     public function media()

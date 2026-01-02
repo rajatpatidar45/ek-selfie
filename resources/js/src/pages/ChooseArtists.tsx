@@ -48,6 +48,7 @@ const Page = ({
 	const isKioskMode = IS_KIOSK_MODE;
 	const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
 	const userCameraType = localStorage.getItem(Locals.CAMERA_TYPE);
+	const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
 
 	useEffect(() => {
 		setLoading(artistState?.loading ?? false)
@@ -69,7 +70,8 @@ const Page = ({
 
 			//console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
 			// const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
-			const canBeSelectIds = availablemediaItemsAfterFilter.filter(c=> c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
+			// const canBeSelectIds = availablemediaItemsAfterFilter.filter(c=> c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
+			const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
 			//console.log("canBeSelectIds", canBeSelectIds);
 			setCanBeSelect(canBeSelectIds ?? []);
 
@@ -99,7 +101,8 @@ const Page = ({
 
 		/** Storing in the state all players ids which is making combinations to selectedArtists */
 		// const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
-		const canBeSelectIds = availablemediaItemsAfterFilter.filter(c => c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
+		// const canBeSelectIds = availablemediaItemsAfterFilter.filter(c => c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
+		const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
 		setCanBeSelect(canBeSelectIds ?? []);
 
 		/** Finding first media where criteria met. */
@@ -114,28 +117,48 @@ const Page = ({
 		}
 	}, [selectedArtists])
 
-	const handleChooseArtist = (artist: Artist) => {
-		let tmpSelectedArtists = [...selectedArtists];
-		const foundedIndex = tmpSelectedArtists.findIndex((ar) => ar === artist);
+	// const handleChooseArtist = (artist: Artist) => {
+	// 	let tmpSelectedArtists = [...selectedArtists];
+	// 	const foundedIndex = tmpSelectedArtists.findIndex((ar) => ar === artist);
 
-		if(foundedIndex === -1){ 
-			if(tmpSelectedArtists.length > 0 && !canBeSelect.includes(artist.id)){
-				return;
-			}
+	// 	if(foundedIndex === -1){ 
+	// 		if(tmpSelectedArtists.length > 0 && !canBeSelect.includes(artist.id)){
+	// 			return;
+	// 		}
 			
-			if(cameraType === 'selfie'){ 
-				tmpSelectedArtists = [artist] /** For selfie we will select only one artist */
-			}else if(cameraType === 'portrait'){
-				if(tmpSelectedArtists.length < 4){ /** For portrait we will select at most 4 artists */
-					tmpSelectedArtists.push(artist);
-				}
-			}
-		}else{
-			tmpSelectedArtists.splice(foundedIndex, 1)
-		}
+	// 		if(cameraType === 'selfie'){ 
+	// 			tmpSelectedArtists = [artist] /** For selfie we will select only one artist */
+	// 		}else if(cameraType === 'portrait'){
+	// 			if(tmpSelectedArtists.length < 4){ /** For portrait we will select at most 4 artists */
+	// 				tmpSelectedArtists.push(artist);
+	// 			}
+	// 		}
+	// 	}else{
+	// 		tmpSelectedArtists.splice(foundedIndex, 1)
+	// 	}
 
-		setSelectedArtists(tmpSelectedArtists);
+	// 	setSelectedArtists(tmpSelectedArtists);
+	// }
+	
+	
+
+	const handleChooseArtist = (artist: Artist) => {
+		setSelectedArtists(prev => {
+			// If already selected, remove
+			if (prev.includes(artist)) {
+				return prev.filter(a => a !== artist);
+			}
+			// If less than 4, add
+			if (prev.length < 4) {
+				return [...prev, artist];
+			}
+			// Otherwise, do nothing
+			return prev;
+		});
 	}
+	useEffect(() => {
+		console.log("Selected Artists:", selectedArtists);
+	}, [selectedArtists]);
 
 	const handleTakePhoto2 = () => {
 		selectedArtists.forEach(player => {
@@ -149,6 +172,44 @@ const Page = ({
 		localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
 		navigate(PageRoutes.Background);
 	}
+
+	const handleTakePhoto3 = async () => {
+		const payload: any = {};
+		selectedArtists.forEach((player, idx) => {
+			payload[`player${idx + 1}`] = player.name;
+			payload[`position${idx + 1}`] = idx + 1;
+		});
+
+		// Optionally fill missing players/positions with empty values
+		for (let i = selectedArtists.length + 1; i <= 4; i++) {
+			payload[`player${i}`] = '';
+			payload[`position${i}`] = i;
+		}
+
+		try {
+			console.log("Payload to send:", payload);
+			const response = await fetch('/api/get-videos', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(payload),
+			});
+			const data = await response.json();
+			console.log("Response from server:", data);
+			if(data?.data?.status == 'processing_running') {
+				setModal({ show: true, message: 'Your video combination is being generated. It should be ready soon — please check back in a few minutes.' });
+				return;
+			} else if(data?.data?.status == 'processing_started') {
+				setModal({ show: true, message: 'Your selected video combination isn’t ready yet. We’re creating it now — please check back in a few minutes.' });
+				return;
+			}
+			localStorage.setItem('player_video', JSON.stringify(data));
+			// localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
+			navigate(PageRoutes.Background);
+		} catch (error) {
+			// handle error
+		}
+	}
+	
 
 	useEffect(() => {
         setTimeout(() => {
@@ -211,7 +272,8 @@ const Page = ({
 						<div className="players-section">
 
 							{artistState?.artists?.map((a, i) => (
-								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? 'disabled' : ''}`}
+								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? '' : ''}`}
+								// <div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''}`}
 									key={`artist_${i}`}
 									onClick={() => handleChooseArtist(a)}
 								>
@@ -258,18 +320,18 @@ const Page = ({
 			</div>
 
 			<div className="fixed-bottom-container">
-				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia) && (
+				{((artistState?.artists?.length ?? 0) > 0) && (
 					<div className="player-btn text-center">
-						<button type="button" onClick={() => handleTakePhoto2()} disabled={!selectedMedia} className="main-btn">
-							{!selectedMedia ? t('choose_artist.confirm') : 'select Background' }
+						<button type="button" onClick={() => handleTakePhoto3()} className="main-btn">
+							{'select Background'}
 						</button>
 					</div>
 				)}
-				{((artistState?.artists?.length ?? 0) > 0 && selectedMedia === null && selectedArtists.length > 0) && (
+				{/* {((artistState?.artists?.length ?? 0) > 0 && selectedMedia === null && selectedArtists.length > 0) && (
 					<div className="player-btn text-center">
 						<p>{t('choose_artist.no_combination')}</p>
 					</div>
-				)}
+				)} */}
 
 				{selectedCameraType === 'portrait' && (artistState?.artists?.length ?? 0) > 0 &&
 					<div className="player-tshirt">
@@ -277,6 +339,22 @@ const Page = ({
 					</div>
 				}
 			</div>
+
+			{modal.show && (
+				<div style={{
+					position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+					background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
+				}}>
+					<div style={{
+					background: '#fff', padding: '24px 32px', borderRadius: 8, minWidth: 300, textAlign: 'center', boxShadow: '0 2px 16px rgba(0,0,0,0.2)'
+					}}>
+					<div style={{ marginBottom: 16 }}>{modal.message}</div>
+					<button onClick={() => setModal({ show: false, message: '' })} style={{ padding: '8px 24px', borderRadius: 4, border: 'none', background: '#007bff', color: '#fff' }}>
+						OK
+					</button>
+					</div>
+				</div>
+			)}
 		</section>
 	)
 }
