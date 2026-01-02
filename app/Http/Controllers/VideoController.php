@@ -166,7 +166,7 @@ class VideoController extends Controller
             'position4' => 'nullable|integer',
             'capture_second' => 'nullable|integer',
             'camera_type' => 'nullable|string',
-            'hand_type' => 'nullable|string',
+            'hand_type' => 'required_if:camera_type,selfie|in:left,right',
         ]);
 
         if ($validator->fails()) {
@@ -177,7 +177,14 @@ class VideoController extends Controller
             ], 422);
         }
         $cameraType = $request->camera_type ?? 'portrait';
-        $second = $cameraType == 'portrait' ? 6 : 6;
+        $handType = $request->hand_type;
+
+        $positionOverride = null;
+        if (in_array($cameraType, ['selfie', 'portrait'], true)) {
+            $positionOverride = $handType === 'left' ? 5 : ($handType === 'right' ? 6 : null);
+        }
+
+        $second = $cameraType == 'portrait' ? 6 : 4;
         $screenshotSecond = $request->capture_second ?? $second;
         $screenshotSecond = $screenshotSecond == 0 ? $second : $screenshotSecond;
         $players = [];
@@ -191,6 +198,7 @@ class VideoController extends Controller
 
             $player = $request->input("player$i");
             $position = $request->input("position$i");
+            $position = $positionOverride ?? $position;
 
             $videoUrl = Video::where('name', $player)
                 ->where('position', $position)

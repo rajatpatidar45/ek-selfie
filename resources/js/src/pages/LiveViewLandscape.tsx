@@ -18,7 +18,7 @@ import BackArrow from '../components/common/BackArrow'
 import { deviceOsType } from '../hooks/useDeviceType'
 import BackArrowLight from '../components/common/BackArrowLight'
 import { useCloudinary } from '../context/CloudinaryContext';
-import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET } from "../helpers/constants";
+import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, API_BASE_URL } from "../helpers/constants";
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 
@@ -81,6 +81,12 @@ const LiveViewLandscape = () => {
 	const [showLoader, setShowLoader] = useState(false)
 	const [imageName, setImageName] = useState<string>("");
 	const [mainImageUrl, setMainImageUrl] = useState<string>("");
+	const player_video = JSON.parse(localStorage.getItem('player_video') || '{}');
+	console.log("Video Player Object:", player_video);
+	const player_video_object = player_video?.data?.video;
+	const player_webm_video = player_video_object?.asset_webm;
+	const player_mp4_video = player_video_object?.asset_mp4;
+	console.log("Webm Video Player Path:", player_webm_video);
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 	const standard_background = localStorage.getItem('standard_background');
@@ -204,14 +210,20 @@ const LiveViewLandscape = () => {
 			setIncreasableNumber(increasableNumber + 1)
 		}, 100)
 
-		const localMedia = localStorage.getItem(Locals.SELECTED_MEDIA);
-		if(localMedia){
-			const parsedLocalMedia = JSON.parse(localMedia);
-			if(parsedLocalMedia){
-				setSelectedMedia(parsedLocalMedia);
-			}else{
-				navigate(PageRoutes.Root)
-			}
+		// const localMedia = localStorage.getItem(Locals.SELECTED_MEDIA);
+		// if(localMedia){
+		// 	const parsedLocalMedia = JSON.parse(localMedia);
+		// 	if(parsedLocalMedia){
+		// 		setSelectedMedia(parsedLocalMedia);
+		// 	}else{
+		// 		navigate(PageRoutes.Root)
+		// 	}
+		// }else{
+		// 	navigate(PageRoutes.Root)
+		// }
+
+		if(player_video_object){
+			setSelectedMedia(player_video_object);
 		}else{
 			navigate(PageRoutes.Root)
 		}
@@ -513,11 +525,17 @@ const LiveViewLandscape = () => {
 				preload="auto"
 			>
 				{isIOS ?
+					<source src={`${API_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} />
+					:
+					//<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/h_500,w_750/v1716383888/Selfie-Meunier-Right_In_lq61az.webm`} type={`video/webm`} />
+					<source src={`${API_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} />
+				}
+				{/* {isIOS ?
 					<source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4;codecs=hvc1`} />
 					:
 					//<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/h_500,w_750/v1716383888/Selfie-Meunier-Right_In_lq61az.webm`} type={`video/webm`} />
 					<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"), false, true)} type={`video/webm`} />
-				}
+				} */}
 					Your browser does not support the video tag.
 			</video>
 

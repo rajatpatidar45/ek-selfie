@@ -185,6 +185,8 @@ const Page = ({
 			payload[`player${i}`] = '';
 			payload[`position${i}`] = i;
 		}
+		payload['camera_type'] = localStorage.getItem(Locals.CAMERA_TYPE) ?? 'portrait';
+		payload['hand_type'] = localStorage.getItem(Locals.HAND_TYPE) ?? 'left';
 
 		try {
 			console.log("Payload to send:", payload);
@@ -200,6 +202,9 @@ const Page = ({
 				return;
 			} else if(data?.data?.status == 'processing_started') {
 				setModal({ show: true, message: 'Your selected video combination isn’t ready yet. We’re creating it now — please check back in a few minutes.' });
+				return;
+			} else if(data?.data?.status == false) {
+				setModal({ show: true, message: data?.data?.message || 'Unable to process your request at this time.' });
 				return;
 			}
 			localStorage.setItem('player_video', JSON.stringify(data));
@@ -341,17 +346,22 @@ const Page = ({
 			</div>
 
 			{modal.show && (
-				<div style={{
-					position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
-					background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
-				}}>
-					<div style={{
-					background: '#fff', padding: '24px 32px', borderRadius: 8, minWidth: 300, textAlign: 'center', boxShadow: '0 2px 16px rgba(0,0,0,0.2)'
-					}}>
-					<div style={{ marginBottom: 16 }}>{modal.message}</div>
-					<button onClick={() => setModal({ show: false, message: '' })} style={{ padding: '8px 24px', borderRadius: 4, border: 'none', background: '#007bff', color: '#fff' }}>
-						OK
-					</button>
+				<div className="modal-overlay-artist-page">
+					<div className="modal-container">
+						{/* Content */}
+						<div className="modal-content">
+						{modal.message}
+						</div>
+
+						{/* Footer */}
+						<div className="modal-footer">
+						<button
+							className="main-btn"
+							onClick={() => setModal({ show: false, message: '' })}
+						>
+							OK
+						</button>
+						</div>
 					</div>
 				</div>
 			)}

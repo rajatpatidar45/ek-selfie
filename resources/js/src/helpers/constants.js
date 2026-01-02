@@ -5,3 +5,4 @@ export const VITE_APP_CLOUDINARY_NAME =  import.meta.env.VITE_APP_CLOUDINARY_NAM
 export const VITE_GUESTCAM_EVENT_NAME = import.meta.env.VITE_GUESTCAM_EVENT_NAME;
 
 export const IS_KIOSK_MODE = window.location.hostname.toLowerCase().includes('kiosk');
+export const API_BASE_URL = import.meta.env.VITE_APP_API_BASE_URL ?? window.location.origin;

@@ -18,7 +18,7 @@ import { Media } from '../models/Media'
 import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
 import { deviceOsType } from '../hooks/useDeviceType'
-import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, IS_KIOSK_MODE } from "../helpers/constants";
+import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, IS_KIOSK_MODE, API_BASE_URL } from "../helpers/constants";
 import { useCloudinary } from '../context/CloudinaryContext';
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
@@ -533,8 +533,8 @@ const LiveViewVideoPage = () => {
   			// }}
                preload="auto">
 
-			{ isIOS === true ? <source src={`http://127.0.0.1:8003/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} /> :
-			<source src={`http://127.0.0.1:8003/storage/${player_webm_video}`} type={`video/webm`} /> }
+			{ isIOS === true ? <source src={`${API_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} /> :
+			<source src={`${API_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} /> }
 
 			{/* { isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
 			<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} /> } */}
