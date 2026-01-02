@@ -47,6 +47,7 @@ const Page = ({
 	const [selectedTeamName, setTeamname] = useState(teamName ? teamName.replace(" ", "_").toLowerCase() : 'red_devils');
 	const isKioskMode = IS_KIOSK_MODE;
 	const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
+	const userCameraType = localStorage.getItem(Locals.CAMERA_TYPE);
 	const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
 
 	useEffect(() => {
@@ -215,13 +216,10 @@ const Page = ({
 			const HeaderHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
             const HeadingHeight = document.querySelector('.question-section')?.clientHeight ?? 72;
             const FixedBottomContainer = document.querySelector('.fixed-bottom-container')?.clientHeight ?? 150;
-			
-            setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
-        }, 1000)
+            setMaxListHeight((windowSizes.height - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
+        }, 300)
     }, [windowSizes])
-
-
-	const renderShirts = [0, 1, 2, 3].map((number) => {
+	const renderShirts = [0, 1, 2, 3].map((number) => {	
 		return (
 			<span className="tshirt" key={`tshirt_${number}`}>
 				{selectedArtists[number] ? 
@@ -236,15 +234,22 @@ const Page = ({
 			</span>
 		)
 	})
-
+	const handleBack = () => {
+		if (!isKioskMode) {
+			if(userCameraType === CameraTypes.SELFIE){
+				navigate(PageRoutes.HandType);
+			} else {
+				navigate(PageRoutes.CameraType);
+			}
+		} else {
+			navigate(PageRoutes.TEAM);
+		}
+	};
+	
 	return (
 		<section className="proximus-form-section artist-screen">
 			<div className="arrow">
-				{isKioskMode ? (
-					<BackArrow onClick={() => navigate(PageRoutes.TEAM)} />
-				) : (
-					<BackArrow onClick={() => navigate(-1)} />
-				)}
+				<BackArrow onClick={handleBack} />
 			</div>
 			<div className="container">
 				<div className="question-section">
@@ -254,7 +259,7 @@ const Page = ({
 					<h3 className="question">{t('choose_artist.portrait_title')}</h3>
 					}
 				</div>
-				<div className={`players-section-wrapper ${selectedCameraType}`} style={{maxHeight: maxListheight}}>
+				<div className={`players-section-wrapper  ${selectedCameraType} ${selectedCameraType === 'portrait' ? 'pb-170' : ''} ${selectedCameraType === 'selfie' ? 'pb-15' : ''}`}>
 
 					{!(isLoading || isLoadingMedia ) && canBeSelect.length === 0 &&
 						<div className="text-center">

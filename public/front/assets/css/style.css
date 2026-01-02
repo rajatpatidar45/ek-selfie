@@ -105,6 +105,18 @@ a:hover {
     left: 0px !important;
   }
 
+.portrait-video video:last-of-type {
+    left: 0px !important;
+  }
+  .pb-170 {
+    padding-bottom: 225px !important;
+    min-height: unset !important;
+  }
+
+  .pb-15{
+    padding-bottom: 15px !important;
+  }
+ 
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */
@@ -714,9 +726,7 @@ a:hover {
         gap: 15px !important;
         justify-content: center !important;
     }
-    .thankyou-page{
-        display: unset !important;
-    }
+   
     .thankyou-page .qr-code{
         width: 30%;
         /* width: 256px; */
@@ -1180,7 +1190,7 @@ a:hover {
     }
 
     .players-section {
-        gap: 30px;
+        gap: 50px;
         padding: 0px 40px;
     }
 
@@ -1757,6 +1767,9 @@ a:hover {
             width: 170px;
             height: 170px;
         }
+    .pb-170 {
+        padding-bottom: 150px !important;
+    }
     }
 
     @media (max-width: 768px) {
@@ -1778,6 +1791,9 @@ a:hover {
         height: 165px;
         margin-top: 3px;
      } */
+    .pb-170 {
+        padding-bottom: 115px !important;
+    }
     }
 
     @media (max-width: 480px) {
@@ -1988,8 +2004,8 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    height: 800px !important;
-    width: 535px !important;
+    height: 750px !important;
+    width: 500px !important;
   }
   .upload-category .category-img
    {
@@ -2007,6 +2023,6 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    width: 680px !important;
+    width: 675px !important;
   }
 }
