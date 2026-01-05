@@ -180,7 +180,8 @@ class VideoController extends Controller
         $handType = $request->hand_type;
 
         $positionOverride = null;
-        if (in_array($cameraType, ['selfie', 'portrait'], true)) {
+        // Position override only applies for selfie mode (handedness)
+        if ($cameraType === 'selfie' && $handType) {
             $positionOverride = $handType === 'left' ? 5 : ($handType === 'right' ? 6 : null);
         }
 

@@ -490,8 +490,8 @@ const LiveViewVideoPage = () => {
 				{/* { isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4`} /> :
 					<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} />
 				} */}
-				{ isIOS === true ? <source src={`http://127.0.0.1:8003/storage/${player_mp4_video}`} type={`video/mp4`} /> :
-					<source src={`http://127.0.0.1:8003/storage/${player_webm_video}`} type={`video/webm`} />
+				{ isIOS === true ? <source src={`${API_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4`} /> :
+					<source src={`${API_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} />
 				}
 
 				{/*isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :*/}

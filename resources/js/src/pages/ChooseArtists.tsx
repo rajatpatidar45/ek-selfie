@@ -148,7 +148,9 @@ const Page = ({
 			if (prev.includes(artist)) {
 				return prev.filter(a => a !== artist);
 			}
-			// If less than 4, add
+			if (selectedCameraType === CameraTypes.SELFIE) {
+				return [artist];
+			}
 			if (prev.length < 4) {
 				return [...prev, artist];
 			}
@@ -265,8 +267,8 @@ const Page = ({
 					}
 				</div>
 				<div className={`players-section-wrapper  ${selectedCameraType} ${selectedCameraType === 'portrait' ? 'pb-170' : ''} ${selectedCameraType === 'selfie' ? 'pb-15' : ''}`}>
-
-					{!(isLoading || isLoadingMedia ) && canBeSelect.length === 0 &&
+					{/* {!(isLoading || isLoadingMedia ) && canBeSelect.length === 0 && */}
+					{!(isLoading || isLoadingMedia ) && (artistState?.artists?.length ?? 0) === 0 &&
 						<div className="text-center">
 							{t('choose_artist.not_available')}
 						</div>
@@ -325,7 +327,7 @@ const Page = ({
 			</div>
 
 			<div className="fixed-bottom-container">
-				{((artistState?.artists?.length ?? 0) > 0) && (
+				{((artistState?.artists?.length ?? 0) > 0) && selectedArtists.length > 0 && (
 					<div className="player-btn text-center">
 						<button type="button" onClick={() => handleTakePhoto3()} className="main-btn">
 							{'select Background'}
