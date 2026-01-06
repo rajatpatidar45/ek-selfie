@@ -56,7 +56,7 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 				if (hints.platformVersion) {
 					const version = parseInt(hints.platformVersion.split('.')[0], 10);
 					console.log(`Android Version (Client Hints): ${version}`);
-					return version >= 10;
+					return version >= 14;
 				}
 			}
 		}
@@ -72,7 +72,7 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 		
 		// Modern Chrome shows "Android 10" for all 10+ devices (privacy feature)
 		// So if we see Android 10, assume it's actually 10 or higher
-		return version >= 10;
+		return version >= 14;
 	}
 
 	console.log('Android Version: Could not detect');
@@ -93,7 +93,7 @@ export function isStableAndroid(): boolean {
 	console.log(`Android Version (Sync): ${version}`);
 	
 	// Assume Android 10 shown by modern browsers means 10+
-	return version >= 10;
+	return version >= 14;
 }
 
 const Layout = ({
@@ -195,7 +195,7 @@ const Layout = ({
 		const isAndroid = /Android/.test(ua);
 		
 		const deviceType = isIOS ? 'iOS' : isAndroid ? 'Android' : 'Mobile';
-		const minVersion = isIOS ? '18' : '10';
+		const minVersion = isIOS ? '18' : '14';
 		
 		return (
 			<div style={{
