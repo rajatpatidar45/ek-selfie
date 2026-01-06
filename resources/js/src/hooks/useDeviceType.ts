@@ -1,4 +1,3 @@
-
 // export function deviceType() {
 //   const PRO = import.meta.env.VITE_APP_PROFILE
 //   return {
@@ -40,4 +39,16 @@ export function deviceOsType() {
     (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
   return { isIOS };
+}
+
+export function isStableIOS(): boolean {
+  const ua = navigator.userAgent || "";
+
+  const isIOS = /iPhone|iPad|iPod/.test(ua);
+  if (!isIOS) return false;
+
+  const match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
+  if (!match) return false;
+
+  return parseInt(match[1], 10) >= 18;
 }

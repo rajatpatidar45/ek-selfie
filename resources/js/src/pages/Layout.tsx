@@ -9,6 +9,19 @@ import { withCameraPermission } from '../HOC/withCameraPermission'
 import { deviceType } from '../hooks/useDeviceType'
 import { MobileSupportOnly, SplashPage } from './SplashPage'
 
+// iOS Stability Check Function
+export function isStableIOS(): boolean {
+	const ua = navigator.userAgent || "";
+
+	const isIOS = /iPhone|iPad|iPod/.test(ua);
+	if (!isIOS) return false;
+
+	const match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
+	if (!match) return false;
+
+	return parseInt(match[1], 10) >= 18;
+}
+
 const Layout = ({
 	cameraStatus,
 	settingLoading,
@@ -21,10 +34,24 @@ const Layout = ({
 	const [label, setLabel] 	= useState<string>('Loader...')
 	const [loading, setLoading] = useState<boolean>(true)
 	const [showLandscapePrevented, setLandscapePrevented] = useState<boolean>(true)
+	const [showIOSWarning, setShowIOSWarning] = useState<boolean>(false)
 
 	const { isMobile } = deviceType()
 	const location = useLocation();
 	const { t } = useTranslation();
+
+	// iOS Stability Check
+	useEffect(() => {
+		const ua = navigator.userAgent || "";
+		const isIOS = /iPhone|iPad|iPod/.test(ua);
+		const isStable = isStableIOS();
+		
+		console.log(`isStableIOS: ${isStable}`);
+		
+		if (isIOS && !isStable) {
+			setShowIOSWarning(true);
+		}
+	}, []);
 
 	useEffect(() => {
 		if (cameraStatus === CameraStatus.CHECKING) {
@@ -81,9 +108,64 @@ const Layout = ({
 		/>
 	)
 
+	if (showIOSWarning) {
+		return (
+			<div style={{
+				position: 'fixed',
+				top: 0,
+				left: 0,
+				right: 0,
+				bottom: 0,
+				backgroundColor: '#fff',
+				display: 'flex',
+				flexDirection: 'column',
+				alignItems: 'center',
+				justifyContent: 'center',
+				padding: '20px',
+				textAlign: 'center',
+				zIndex: 9999
+			}}>
+				<div style={{
+					maxWidth: '400px',
+					width: '100%'
+				}}>
+					<div style={{
+						fontSize: '64px',
+						marginBottom: '20px'
+					}}>
+						⚠️
+					</div>
+					<h2 style={{
+						color: '#d32f2f',
+						marginBottom: '16px',
+						fontSize: '24px',
+						fontWeight: 'bold'
+					}}>
+						iOS Version Not Supported
+					</h2>
+					<p style={{
+						color: '#666',
+						fontSize: '16px',
+						lineHeight: '1.6',
+						marginBottom: '24px'
+					}}>
+						Your iOS version is not supported by this app. Please update your device to iOS 18 or higher for the best experience.
+					</p>
+				
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<>
-			<div id={`landscape-screen`}className={`${showLandscapePrevented ? 'active' : 'inactive'} `} style={{display: !showLandscapePrevented ? 'none' : ''}}>
+			<div 
+				id={`landscape-screen`}
+				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
+				style={{
+					display: !showLandscapePrevented ? 'none' : ''
+				}}
+			>
 				<h5>This app works only on mobile and tablet devices</h5>
 				{!showLandscapePrevented && 'landscape notice'}
 				<p>Please go back to portrait mode for the best experience.</p>
