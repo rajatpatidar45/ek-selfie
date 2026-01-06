@@ -1,84 +1,28 @@
-
-// export function deviceType() {
-//   const PRO = import.meta.env.VITE_APP_PROFILE
-//   return {
-//     isMobile: PRO == 'mock' ? true : navigator.userAgent.match(/(iPad)|(iPhone)|(iPod)|(android)|(webOS)/i),
-//   }
-// }
-
-// export function deviceOsType() {
-//   return {
-//     isIOS: navigator.userAgent.match(/(iPad)|(iPhone)|(iPod)/i) ? true : false,
-//   }
-// }
-
 import Bowser from "bowser";
 
-const browser = Bowser.getParser(window.navigator.userAgent);
-const isMobile = browser.getPlatform().type === "mobile";
-
-// Check Tablet (iPad falls here)
-const isTablet = browser.getPlatform().type === "tablet";
-
-// Specific check for iPad (handles iPadOS Safari also reporting as macOS)
-const isIpad = browser.getPlatform().type === "tablet" &&
-               (navigator.userAgent.includes("iPad") ||
-                navigator.maxTouchPoints > 1);
-
-export function deviceType() {
-    const PRO = import.meta.env.VITE_APP_PROFILE;
-    return {
-      isMobile: PRO == 'mock' ? true : isIpad || isMobile || isTablet,
-    };
-}
-
-export function deviceOsType() {
+function getIOSVersion(): number | null {
   const ua = navigator.userAgent || "";
-  const isIOS =
-    /(iPad|iPhone|iPod)/i.test(ua) ||
-    (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
-
-  return { isIOS };
-}
-
-// iOS Version detection
-export function getIOSVersion(): number | null {
-  const ua = navigator.userAgent || "";
+  const match = ua.match(/OS (\d+)_(\d+)_?(\d+)?/);
   
-  // iPhone/iPod version pattern
-  const iPhoneMatch = ua.match(/OS (\d+)_(\d+)_?(\d+)?/);
-  if (iPhoneMatch) {
-    return parseInt(iPhoneMatch[1], 10);
-  }
-  
-  // iPad version pattern (iPadOS)
-  const iPadMatch = ua.match(/Version\/(\d+\.\d+)/);
-  if (iPadMatch && isIPadOS()) {
-    // For iPad, we need to check OS version differently
-    const versionMatch = ua.match(/OS (\d+)_(\d+)_?(\d+)?/);
-    if (versionMatch) {
-      return parseInt(versionMatch[1], 10);
-    }
+  if (match) {
+    return parseInt(match[1], 10);
   }
   
   return null;
 }
 
-// Helper function to check if it's iPadOS
 function isIPadOS(): boolean {
   const ua = navigator.userAgent || "";
   return ua.includes("iPad") || 
          (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
 }
 
-// Check if iOS version is 18 or above
-export function isIOSVersion18OrAbove(): boolean {
-  const version = getIOSVersion();
-  return version !== null && version >= 18;
+function isIOS(): boolean {
+  const ua = navigator.userAgent || "";
+  return /(iPad|iPhone|iPod)/i.test(ua) || isIPadOS();
 }
 
-// Get complete iOS version as string (e.g., "18.1.2")
-export function getIOSVersionString(): string | null {
+function getIOSVersionString(): string | null {
   const ua = navigator.userAgent || "";
   const match = ua.match(/OS (\d+_\d+(?:_\d+)?)/);
   
@@ -89,39 +33,226 @@ export function getIOSVersionString(): string | null {
   return null;
 }
 
-// Combined device and OS check
+export function checkIOSVersionSupport(): boolean {
+  if (!isIOS()) {
+    // Non-iOS devices are supported
+    return true;
+  }
+
+  const iosVersion = getIOSVersion();
+  
+  // If iOS 18 or above, allow access
+  if (iosVersion !== null && iosVersion >= 18) {
+    return true;
+  }
+
+  // If iOS below 18, block access
+  return false;
+}
+
 export function getDeviceInfo() {
   const ua = navigator.userAgent || "";
-  const isIOS =
-    /(iPad|iPhone|iPod)/i.test(ua) ||
-    (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
-  
+  const isIOSDevice = isIOS();
   const iosVersion = getIOSVersion();
-  const isVersion18Plus = isIOSVersion18OrAbove();
+  const versionString = getIOSVersionString();
   
   return {
-    isIOS,
+    isIOS: isIOSDevice,
     iosVersion,
-    isVersion18Plus,
-    iosVersionString: getIOSVersionString(),
-    isMobile: isMobile || isIpad,
+    iosVersionString: versionString,
+    isSupported: checkIOSVersionSupport()
   };
 }
 
-// Usage example:
-
-const device = getDeviceInfo();
-
-if (!device.isIOS || !device.isVersion18Plus) {
-  // Show error or redirect
-  console.log("iOS 18 or above required");
+// Call this in your main app entry point
+export function initIOSVersionCheck() {
+  const deviceInfo = getDeviceInfo();
+  
+  if (!deviceInfo.isSupported) {
+    // Show error page aur website block karo
+    showUnsupportedVersionError(deviceInfo);
+    return false;
+  }
+  
+  // Website load karo
+  return true;
 }
 
-console.log(device);
-// Output: {
-//   isIOS: true,
-//   iosVersion: 18,
-//   isVersion18Plus: true,
-//   iosVersionString: "18.1.2",
-//   isMobile: true
-// }
+function showUnsupportedVersionError(deviceInfo: any) {
+  const errorHTML = `
+    <!DOCTYPE html>
+    <html lang="hi">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Unsupported iOS Version</title>
+      <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+        
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+        }
+        
+        .error-container {
+          background: white;
+          border-radius: 16px;
+          padding: 40px 30px;
+          max-width: 400px;
+          width: 100%;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+          text-align: center;
+        }
+        
+        .error-icon {
+          width: 80px;
+          height: 80px;
+          background: #fee;
+          border-radius: 50%;
+          margin: 0 auto 20px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 40px;
+        }
+        
+        h1 {
+          color: #222;
+          font-size: 24px;
+          margin-bottom: 12px;
+          font-weight: 700;
+        }
+        
+        .version-info {
+          background: #fef3f3;
+          border-left: 4px solid #e74c3c;
+          padding: 16px;
+          border-radius: 8px;
+          margin: 20px 0;
+          text-align: left;
+        }
+        
+        .version-info p {
+          color: #555;
+          font-size: 14px;
+          margin: 8px 0;
+          line-height: 1.5;
+        }
+        
+        .current-version {
+          font-weight: 600;
+          color: #e74c3c;
+          font-size: 16px;
+        }
+        
+        .message {
+          color: #666;
+          font-size: 15px;
+          line-height: 1.6;
+          margin: 20px 0;
+        }
+        
+        .update-steps {
+          background: #f0f4ff;
+          padding: 16px;
+          border-radius: 8px;
+          text-align: left;
+          margin: 20px 0;
+        }
+        
+        .update-steps h3 {
+          color: #333;
+          font-size: 14px;
+          margin-bottom: 12px;
+          font-weight: 600;
+        }
+        
+        .update-steps ol {
+          margin-left: 20px;
+          color: #666;
+          font-size: 13px;
+          line-height: 1.8;
+        }
+        
+        .update-steps li {
+          margin: 8px 0;
+        }
+        
+        .button {
+          width: 100%;
+          padding: 14px;
+          background: #667eea;
+          color: white;
+          border: none;
+          border-radius: 8px;
+          font-size: 16px;
+          font-weight: 600;
+          cursor: pointer;
+          margin-top: 20px;
+          transition: background 0.3s;
+        }
+        
+        .button:active {
+          background: #5568d3;
+        }
+        
+        .footer {
+          color: #999;
+          font-size: 12px;
+          margin-top: 16px;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        
+        <h1>Unsupported iOS Version</h1>
+        
+        <div class="version-info">
+          <p>❌ Aapka Device Supported Nahi Hai</p>
+          <p style="margin-top: 12px;">
+            <span class="current-version">Current: iOS ${deviceInfo.iosVersionString}</span>
+          </p>
+          <p style="margin-top: 8px; color: #e74c3c; font-weight: 600;">
+            Required: iOS 18+
+          </p>
+        </div>
+        
+        <p class="message">
+          Yeh website iOS 18 aur usse uper ke versions mein hi kaam karti hai. Aapka device update karna padega.
+        </p>
+        
+        <div class="update-steps">
+          <h3>📱 Update Kaise Karein:</h3>
+          <ol>
+            <li><strong>Settings</strong> kholen</li>
+            <li><strong>General</strong> mein jayen</li>
+            <li><strong>Software Update</strong> par tap karein</li>
+            <li>Latest version download aur install karein</li>
+            <li>Update ke baad website dobara kholen</li>
+          </ol>
+        </div>
+        
+        <button class="button" onclick="location.reload()">🔄 Dobara Check Karein</button>
+        
+        <p class="footer">Agar problem rahe toh support se contact karein</p>
+      </div>
+    </body>
+    </html>
+  `;
+  
+  // Replace entire page with error
+  document.open();
+  document.write(errorHTML);
+  document.close();
+}
