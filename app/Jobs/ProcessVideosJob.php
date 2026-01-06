@@ -1051,7 +1051,8 @@ class ProcessVideosJob implements ShouldQueue
                 '-tile-rows',
                 '1',
                 '-threads',
-                '8',
+                '2',
+                // '8',
                 $videoFullPath,
                 // PNG snapshot output (seek per-output)
                 '-ss',
