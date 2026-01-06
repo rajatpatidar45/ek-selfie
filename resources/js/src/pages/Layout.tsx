@@ -108,55 +108,62 @@ const Layout = ({
 		/>
 	)
 
+	if (showIOSWarning) {
+		return (
+			<div style={{
+				position: 'fixed',
+				top: 0,
+				left: 0,
+				right: 0,
+				bottom: 0,
+				backgroundColor: '#fff',
+				display: 'flex',
+				flexDirection: 'column',
+				alignItems: 'center',
+				justifyContent: 'center',
+				padding: '20px',
+				textAlign: 'center',
+				zIndex: 9999
+			}}>
+				<div style={{
+					maxWidth: '400px',
+					width: '100%'
+				}}>
+					<div style={{
+						fontSize: '64px',
+						marginBottom: '20px'
+					}}>
+						⚠️
+					</div>
+					<h2 style={{
+						color: '#d32f2f',
+						marginBottom: '16px',
+						fontSize: '24px',
+						fontWeight: 'bold'
+					}}>
+						iOS Version Not Supported
+					</h2>
+					<p style={{
+						color: '#666',
+						fontSize: '16px',
+						lineHeight: '1.6',
+						marginBottom: '24px'
+					}}>
+						Your iOS version is not supported by this app. Please update your device to iOS 18 or higher for the best experience.
+					</p>
+				
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<>
-			{/* iOS Version Warning */}
-			{showIOSWarning && (
-				<div style={{
-					position: 'fixed',
-					top: 0,
-					left: 0,
-					right: 0,
-					backgroundColor: '#fff3cd',
-					border: '1px solid #ffc107',
-					padding: '12px 16px',
-					zIndex: 9999,
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'space-between',
-					boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-				}}>
-					<div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-						<span style={{ fontSize: '20px', marginRight: '10px' }}>⚠️</span>
-						<div>
-							<strong style={{ display: 'block', color: '#856404' }}>iOS Version Warning</strong>
-							<span style={{ fontSize: '14px', color: '#856404' }}>
-								Your iOS version may not be fully supported. Please update to iOS 18+ for the best experience.
-							</span>
-						</div>
-					</div>
-					<button
-						onClick={() => setShowIOSWarning(false)}
-						style={{
-							background: 'none',
-							border: 'none',
-							fontSize: '20px',
-							cursor: 'pointer',
-							padding: '0 8px',
-							color: '#856404'
-						}}
-					>
-						×
-					</button>
-				</div>
-			)}
-
 			<div 
 				id={`landscape-screen`}
 				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
 				style={{
-					display: !showLandscapePrevented ? 'none' : '',
-					marginTop: showIOSWarning ? '60px' : '0'
+					display: !showLandscapePrevented ? 'none' : ''
 				}}
 			>
 				<h5>This app works only on mobile and tablet devices</h5>
