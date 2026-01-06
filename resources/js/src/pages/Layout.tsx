@@ -22,6 +22,19 @@ export function isStableIOS(): boolean {
 	return parseInt(match[1], 10) >= 18;
 }
 
+// Android Stability Check Function
+export function isStableAndroid(): boolean {
+	const ua = navigator.userAgent || "";
+
+	const isAndroid = /Android/.test(ua);
+	if (!isAndroid) return false;
+
+	const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
+	if (!match) return false;
+
+	return parseInt(match[1], 10) >= 8;
+}
+
 const Layout = ({
 	cameraStatus,
 	settingLoading,
@@ -40,15 +53,23 @@ const Layout = ({
 	const location = useLocation();
 	const { t } = useTranslation();
 
-	// iOS Stability Check
+	// Mobile OS Stability Check
 	useEffect(() => {
 		const ua = navigator.userAgent || "";
 		const isIOS = /iPhone|iPad|iPod/.test(ua);
-		const isStable = isStableIOS();
+		const isAndroid = /Android/.test(ua);
 		
-		console.log(`isStableIOS: ${isStable}`);
+		let isStable = false;
 		
-		if (isIOS && !isStable) {
+		if (isIOS) {
+			isStable = isStableIOS();
+			console.log(`isStableIOS: ${isStable}`);
+		} else if (isAndroid) {
+			isStable = isStableAndroid();
+			console.log(`isStableAndroid: ${isStable}`);
+		}
+		
+		if ((isIOS || isAndroid) && !isStable) {
 			setShowIOSWarning(true);
 		}
 	}, []);
@@ -81,24 +102,6 @@ const Layout = ({
 		}
 	}, [location]);
 
-	// if (!isMobile && translation) {
-	// 	return (
-	// 		<>
-	// 			{ showLandscapePrevented &&
-	// 				<div id="landscape-screen">
-	// 					<h3>Please rotate your device</h3>
-	// 					<p>We don't support landscape mode yet. Please go back to portrait mode for the best experience.</p>
-	// 				</div>
-	// 			}
-	// 			<MobileSupportOnly
-	// 				color={'white'}
-	// 				logo={appSettings?.main_logo}
-	// 				text={translation?.launch?.desktop_not_support_msg}
-	// 			/>
-	// 		</>
-	// 	)
-	// }
-
 	const NoCameraComponent = (
 		<SplashPage
 			isAnimating={true}
@@ -109,6 +112,13 @@ const Layout = ({
 	)
 
 	if (showIOSWarning) {
+		const ua = navigator.userAgent || "";
+		const isIOS = /iPhone|iPad|iPod/.test(ua);
+		const isAndroid = /Android/.test(ua);
+		
+		const deviceType = isIOS ? 'iOS' : isAndroid ? 'Android' : 'Mobile';
+		const minVersion = isIOS ? '18' : '8';
+		
 		return (
 			<div style={{
 				position: 'fixed',
@@ -141,7 +151,7 @@ const Layout = ({
 						fontSize: '24px',
 						fontWeight: 'bold'
 					}}>
-						iOS Version Not Supported
+						{deviceType} Version Not Supported
 					</h2>
 					<p style={{
 						color: '#666',
@@ -149,7 +159,7 @@ const Layout = ({
 						lineHeight: '1.6',
 						marginBottom: '24px'
 					}}>
-						Your iOS version is not supported by this app. Please update your device to iOS 18 or higher for the best experience.
+						Your {deviceType} version is not supported by this app. Please update your device to {deviceType} {minVersion} or higher for the best experience.
 					</p>
 				
 				</div>
