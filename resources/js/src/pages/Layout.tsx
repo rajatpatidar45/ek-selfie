@@ -12,17 +12,74 @@ import { MobileSupportOnly, SplashPage } from './SplashPage'
 // iOS Stability Check Function
 export function isStableIOS(): boolean {
 	const ua = navigator.userAgent || "";
+	console.log(`User Agents: ${ua}`);
 
 	const isIOS = /iPhone|iPad|iPod/.test(ua);
 	if (!isIOS) return false;
 
-	const match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
-	if (!match) return false;
+	// Try multiple patterns for iOS version detection
+	// Pattern 1: OS 14_5_1 (most reliable)
+	let match = ua.match(/OS (\d+)_/);
+	if (match) {
+		const version = parseInt(match[1], 10);
+		console.log(`iOS Version (OS pattern): ${version}`);
+		return version >= 18;
+	}
 
-	return parseInt(match[1], 10) >= 18;
+	// Pattern 2: Version/14.0 (Safari)
+	match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
+	if (match) {
+		const version = parseInt(match[1], 10);
+		console.log(`iOS Version (Version pattern): ${version}`);
+		return version >= 18;
+	}
+
+	console.log('iOS Version: Could not detect');
+	return false;
 }
 
-// Android Stability Check Function
+// Android Stability Check Function - Async version with Client Hints
+export async function isStableAndroidAsync(): Promise<boolean> {
+	const ua = navigator.userAgent || "";
+
+	const isAndroid = /Android/.test(ua);
+	if (!isAndroid) return false;
+
+	try {
+		// Try User-Agent Client Hints API (modern browsers)
+		if ('userAgentData' in navigator) {
+			const uaData = (navigator as any).userAgentData;
+			
+			if (uaData && typeof uaData.getHighEntropyValues === 'function') {
+				const hints = await uaData.getHighEntropyValues(['platformVersion']);
+				
+				if (hints.platformVersion) {
+					const version = parseInt(hints.platformVersion.split('.')[0], 10);
+					console.log(`Android Version (Client Hints): ${version}`);
+					return version >= 10;
+				}
+			}
+		}
+	} catch (error) {
+		console.warn('Client Hints API failed:', error);
+	}
+
+	// Fallback to User Agent string
+	const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
+	if (match) {
+		const version = parseInt(match[1], 10);
+		console.log(`Android Version (UA String): ${version}`);
+		
+		// Modern Chrome shows "Android 10" for all 10+ devices (privacy feature)
+		// So if we see Android 10, assume it's actually 10 or higher
+		return version >= 10;
+	}
+
+	console.log('Android Version: Could not detect');
+	return false;
+}
+
+// Synchronous fallback for Android
 export function isStableAndroid(): boolean {
 	const ua = navigator.userAgent || "";
 
@@ -32,7 +89,11 @@ export function isStableAndroid(): boolean {
 	const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
 	if (!match) return false;
 
-	return parseInt(match[1], 10) >= 10;
+	const version = parseInt(match[1], 10);
+	console.log(`Android Version (Sync): ${version}`);
+	
+	// Assume Android 10 shown by modern browsers means 10+
+	return version >= 10;
 }
 
 const Layout = ({
@@ -53,25 +114,42 @@ const Layout = ({
 	const location = useLocation();
 	const { t } = useTranslation();
 
-	// Mobile OS Stability Check
+	// Mobile OS Stability Check - with async Android detection
 	useEffect(() => {
-		const ua = navigator.userAgent || "";
-		const isIOS = /iPhone|iPad|iPod/.test(ua);
-		const isAndroid = /Android/.test(ua);
-		
-		let isStable = false;
-		
-		if (isIOS) {
-			isStable = isStableIOS();
-			console.log(`isStableIOS: ${isStable}`);
-		} else if (isAndroid) {
-			isStable = isStableAndroid();
-			console.log(`isStableAndroid: ${isStable}`);
-		}
-		
-		if ((isIOS || isAndroid) && !isStable) {
-			setShowIOSWarning(true);
-		}
+		const checkMobileStability = async () => {
+			const ua = navigator.userAgent || "";
+			const isIOS = /iPhone|iPad|iPod/.test(ua);
+			const isAndroid = /Android/.test(ua);
+			
+			let isStable = false;
+			
+			if (isIOS) {
+				isStable = isStableIOS();
+				console.log(`isStableIOS: ${isStable}`);
+			} else if (isAndroid) {
+				// Try async detection first
+				try {
+					isStable = await isStableAndroidAsync();
+					console.log(`isStableAndroid (async): ${isStable}`);
+				} catch (error) {
+					// Fallback to sync detection
+					isStable = isStableAndroid();
+					console.log(`isStableAndroid (sync fallback): ${isStable}`);
+				}
+			}
+			
+			// Only show warning if explicitly unsupported
+			// Don't show warning if we can't detect version
+			if ((isIOS || isAndroid) && !isStable) {
+				const match = ua.match(/Android (\d+)|OS (\d+)_/);
+				if (match) {
+					// We have a version number and it's below threshold
+					setShowIOSWarning(true);
+				}
+			}
+		};
+
+		checkMobileStability();
 	}, []);
 
 	useEffect(() => {
@@ -146,7 +224,7 @@ const Layout = ({
 						⚠️
 					</div>
 					<h2 style={{
-						color: '#d32f2f',
+						color: '#000',
 						marginBottom: '16px',
 						fontSize: '24px',
 						fontWeight: 'bold'
