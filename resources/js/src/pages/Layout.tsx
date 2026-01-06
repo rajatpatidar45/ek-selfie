@@ -32,7 +32,7 @@ export function isStableAndroid(): boolean {
 	const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
 	if (!match) return false;
 
-	return parseInt(match[1], 10) >= 8;
+	return parseInt(match[1], 10) >= 10;
 }
 
 const Layout = ({
