@@ -117,7 +117,7 @@ const Layout = ({
 		const isAndroid = /Android/.test(ua);
 		
 		const deviceType = isIOS ? 'iOS' : isAndroid ? 'Android' : 'Mobile';
-		const minVersion = isIOS ? '18' : '8';
+		const minVersion = isIOS ? '18' : '10';
 		
 		return (
 			<div style={{
