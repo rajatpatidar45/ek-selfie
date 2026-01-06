@@ -12,6 +12,7 @@ import { MobileSupportOnly, SplashPage } from './SplashPage'
 // iOS Stability Check Function
 export function isStableIOS(): boolean {
 	const ua = navigator.userAgent || "";
+	console.log(`User Agent: ${ua}`);
 
 	const isIOS = /iPhone|iPad|iPod/.test(ua);
 	if (!isIOS) return false;
