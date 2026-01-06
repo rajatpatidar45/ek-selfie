@@ -32,7 +32,7 @@ export function isStableAndroid(): boolean {
 	const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
 	if (!match) return false;
 
-	return parseInt(match[1], 10) >= 8;
+	return parseInt(match[1], 10) >= 10;
 }
 
 const Layout = ({
@@ -117,7 +117,7 @@ const Layout = ({
 		const isAndroid = /Android/.test(ua);
 		
 		const deviceType = isIOS ? 'iOS' : isAndroid ? 'Android' : 'Mobile';
-		const minVersion = isIOS ? '18' : '8';
+		const minVersion = isIOS ? '18' : '10';
 		
 		return (
 			<div style={{
