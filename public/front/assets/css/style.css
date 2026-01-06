@@ -116,7 +116,47 @@ a:hover {
   .pb-15{
     padding-bottom: 15px !important;
   }
- 
+
+    .device-not-supported {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        text-align: center;
+        z-index: 9999;
+    }
+
+    .device-not-supported__content {
+        max-width: 400px;
+        width: 100%;
+    }
+
+    .device-not-supported__icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+    }
+
+    .device-not-supported__title {
+        color: #000;
+        margin-bottom: 16px;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .device-not-supported__text {
+        color: #666;
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+    
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */
