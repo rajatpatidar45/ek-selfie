@@ -9,6 +9,19 @@ import { withCameraPermission } from '../HOC/withCameraPermission'
 import { deviceType } from '../hooks/useDeviceType'
 import { MobileSupportOnly, SplashPage } from './SplashPage'
 
+// iOS Stability Check Function
+export function isStableIOS(): boolean {
+	const ua = navigator.userAgent || "";
+
+	const isIOS = /iPhone|iPad|iPod/.test(ua);
+	if (!isIOS) return false;
+
+	const match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
+	if (!match) return false;
+
+	return parseInt(match[1], 10) >= 18;
+}
+
 const Layout = ({
 	cameraStatus,
 	settingLoading,
@@ -21,10 +34,24 @@ const Layout = ({
 	const [label, setLabel] 	= useState<string>('Loader...')
 	const [loading, setLoading] = useState<boolean>(true)
 	const [showLandscapePrevented, setLandscapePrevented] = useState<boolean>(true)
+	const [showIOSWarning, setShowIOSWarning] = useState<boolean>(false)
 
 	const { isMobile } = deviceType()
 	const location = useLocation();
 	const { t } = useTranslation();
+
+	// iOS Stability Check
+	useEffect(() => {
+		const ua = navigator.userAgent || "";
+		const isIOS = /iPhone|iPad|iPod/.test(ua);
+		const isStable = isStableIOS();
+		
+		console.log(`isStableIOS: ${isStable}`);
+		
+		if (isIOS && !isStable) {
+			setShowIOSWarning(true);
+		}
+	}, []);
 
 	useEffect(() => {
 		if (cameraStatus === CameraStatus.CHECKING) {
@@ -83,7 +110,55 @@ const Layout = ({
 
 	return (
 		<>
-			<div id={`landscape-screen`}className={`${showLandscapePrevented ? 'active' : 'inactive'} `} style={{display: !showLandscapePrevented ? 'none' : ''}}>
+			{/* iOS Version Warning */}
+			{showIOSWarning && (
+				<div style={{
+					position: 'fixed',
+					top: 0,
+					left: 0,
+					right: 0,
+					backgroundColor: '#fff3cd',
+					border: '1px solid #ffc107',
+					padding: '12px 16px',
+					zIndex: 9999,
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'space-between',
+					boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+				}}>
+					<div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+						<span style={{ fontSize: '20px', marginRight: '10px' }}>⚠️</span>
+						<div>
+							<strong style={{ display: 'block', color: '#856404' }}>iOS Version Warning</strong>
+							<span style={{ fontSize: '14px', color: '#856404' }}>
+								Your iOS version may not be fully supported. Please update to iOS 18+ for the best experience.
+							</span>
+						</div>
+					</div>
+					<button
+						onClick={() => setShowIOSWarning(false)}
+						style={{
+							background: 'none',
+							border: 'none',
+							fontSize: '20px',
+							cursor: 'pointer',
+							padding: '0 8px',
+							color: '#856404'
+						}}
+					>
+						×
+					</button>
+				</div>
+			)}
+
+			<div 
+				id={`landscape-screen`}
+				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
+				style={{
+					display: !showLandscapePrevented ? 'none' : '',
+					marginTop: showIOSWarning ? '60px' : '0'
+				}}
+			>
 				<h5>This app works only on mobile and tablet devices</h5>
 				{!showLandscapePrevented && 'landscape notice'}
 				<p>Please go back to portrait mode for the best experience.</p>
