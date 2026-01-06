@@ -17,23 +17,97 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     const { originalHeight, originalWidth } = useWindowSize();
     const handtype = localStorage.getItem(Locals.HAND_TYPE);  
 
+async function getBestStream({ facingMode }) {
+  // 1) Safe initial request (avoid IPC by not forcing dimensions up front)
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      facingMode,
+      resizeMode: "none",
+      frameRate: { ideal: 30 }
+    },
+    audio: false
+  });
+
+  const track = stream.getVideoTracks()[0];
+
+  const caps = track.getCapabilities?.() || {};
+  const initialSettings = track.getSettings?.() || {};
+
+  console.log("[Camera Capabilities]", caps);
+  console.log("[Camera Initial Settings]", initialSettings);
+
+  // 2) Compute "nice" target values from caps (cap to something stable)
+  const targetWidth =
+    typeof caps.width === "object"
+      ? Math.min(caps.width.max, 1920) : initialSettings.width;
+
+  const targetHeight =
+    typeof caps.height === "object"
+      ? Math.min(caps.height.max, 1080)
+      : initialSettings.height;
+
+  const targetFps =
+    typeof caps.frameRate === "object"
+      ? Math.min(caps.frameRate.max, 30)
+      : initialSettings.frameRate;
+
+  console.log("[Camera Targets]", { targetWidth, targetHeight, targetFps });
+
+  // 3) Try to upgrade (best-effort)
+  // IMPORTANT: applyConstraints may fail on some Androids; keep it guarded.
+  try {
+    const nextConstraints = {
+      resizeMode: "none",
+      ...(targetWidth ? { width: { ideal: targetWidth } } : {}),
+      ...(targetHeight ? { height: { ideal: targetHeight } } : {}),
+      ...(targetFps ? { frameRate: { ideal: targetFps } } : {})
+    };
+
+    await track.applyConstraints(nextConstraints);
+  } catch (e) {
+    console.warn("[applyConstraints rejected]", e?.name || e);
+  }
+
+  // 4) Log final negotiated settings (THIS is what determines quality)
+  const finalSettings = track.getSettings?.() || {};
+  console.log(
+    "[Camera Final Settings]",
+    `${finalSettings.width}x${finalSettings.height}`,
+    "fps:",
+    finalSettings.frameRate
+  );
+
+  return stream;
+}
+
+
+
+
     useEffect(() => {
         async function initCamera() {
             try {
+                const { isIOS } = deviceOsType();
+                const isSelfie = selectedCameraType == CameraTypes.SELFIE || isKioskMode;
+                const facingMode = isSelfie ? "user" : "environment";
                 
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: {
-                        // width: { ideal: 4032 },
-                        // height: { ideal: 3024 },
-                        facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? "user" : "environment"
-                    }
-                });
+                // const stream = await navigator.mediaDevices.getUserMedia({
+                //     video: {
+                //         // width: { ideal: 4032 },
+                //         // height: { ideal: 3024 },
+                //         facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? "user" : "environment"
+                //     }
+                // });
+                const stream = isIOS
+                    ? await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false })
+                    : await getBestStream({ facingMode });
 
                 videoRef.current.srcObject = stream;
 
                 await new Promise<void>(resolve => {
                     videoRef.current!.onloadedmetadata = () => resolve();
                 });
+
+                await videoRef.current.play().catch(() => {});
                 
                 const track = stream.getVideoTracks()[0];
                 const caps = track.getCapabilities();
@@ -89,6 +163,51 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
         initCamera();
     }, []);
 
+    function waitForVideoFrame(video) {
+        return new Promise((resolve, reject) => {
+            if (!video) return reject(new Error("No video element"));
+
+            const ok =
+            video.readyState >= 2 && // HAVE_CURRENT_DATA
+            video.videoWidth > 0 &&
+            video.videoHeight > 0;
+
+            if (ok) return resolve();
+
+            const onReady = () => {
+            const okNow =
+                video.readyState >= 2 &&
+                video.videoWidth > 0 &&
+                video.videoHeight > 0;
+            if (okNow) {
+                cleanup();
+                resolve();
+            }
+            };
+
+            const onError = (e) => {
+            cleanup();
+            reject(e);
+            };
+
+            const cleanup = () => {
+            video.removeEventListener("loadeddata", onReady);
+            video.removeEventListener("canplay", onReady);
+            video.removeEventListener("playing", onReady);
+            video.removeEventListener("error", onError);
+            };
+
+            video.addEventListener("loadeddata", onReady);
+            video.addEventListener("canplay", onReady);
+            video.addEventListener("playing", onReady);
+            video.addEventListener("error", onError);
+
+            // Kick playback (Android sometimes needs an explicit play call)
+            video.play?.().catch(() => {});
+        });
+    }
+
+
     async function captureFromVideo() {
         const isLandscapeUI = originalWidth > originalHeight;
         const video = videoRef.current;
@@ -97,6 +216,8 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
         if (!ctx) return null;
+
+        await waitForVideoFrame(video); 
 
         const srcW = video.videoWidth;
         const srcH = video.videoHeight;
@@ -154,8 +275,9 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
         console.log("Taking high-quality photo...");
 
         try {
+            const {isIOS} = deviceOsType();
             let blob;
-            if (imageCapture) {
+            if (imageCapture && isIOS) {
                 blob = await imageCapture.takePhoto();
                 console.log("Photo captured using ImageCapture API");
             } else {
@@ -166,7 +288,6 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
             let desiredWidth = originalWidth;
             let desiredHeight = selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
 
-            const {isIOS} = deviceOsType();
             const bitmap = await createImageBitmap(blob);
             console.log("Captured:", bitmap.width, bitmap.height, "Resizing to:", desiredWidth, desiredHeight);
 
