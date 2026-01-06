@@ -41,14 +41,27 @@ export function deviceOsType() {
   return { isIOS };
 }
 
-export function isStableIOS(): boolean {
+export function isStableMobile(): boolean {
   const ua = navigator.userAgent || "";
 
+  // iOS check - iOS 18+
   const isIOS = /iPhone|iPad|iPod/.test(ua);
-  if (!isIOS) return false;
+  if (isIOS) {
+    const match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
+    if (match) {
+      return parseInt(match[1], 10) >= 18;
+    }
+    return false;
+  }
 
-  const match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
-  if (!match) return false;
+  // Android check - Android 10+
+  const isAndroid = /Android/.test(ua);
+  if (isAndroid) {
+    const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
+    if (match) {
+      return parseInt(match[1], 10) >= 10;
+    }
+  }
 
-  return parseInt(match[1], 10) >= 18;
+  return false;
 }
