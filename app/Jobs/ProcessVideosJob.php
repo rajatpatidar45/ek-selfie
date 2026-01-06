@@ -1052,8 +1052,7 @@ class ProcessVideosJob implements ShouldQueue
                 '-tile-rows',
                 '1',
                 '-threads',
-                '2',
-                // '8',
+                '4',
                 $videoFullPath,
                 // PNG snapshot output (seek per-output)
                 '-ss',
@@ -1102,7 +1101,7 @@ class ProcessVideosJob implements ShouldQueue
                 'media_id' => $this->mediaId,
                 'locale'   => 'en',
                 'webm'     => $videoPath,
-                'mp4'      => 'abcd',
+                'mp4'      => null,
                 'snapshot' => $snapshotPath,                  // added
             ]
         ]);

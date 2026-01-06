@@ -182,7 +182,7 @@ class VideoController extends Controller
         $positionOverride = null;
         // Position override only applies for selfie mode (handedness)
         if ($cameraType === 'selfie' && $handType) {
-            $positionOverride = $handType === 'left' ? 5 : ($handType === 'right' ? 6 : null);
+            $positionOverride = $handType === 'left' ? 6 : ($handType === 'right' ? 5 : null);
         }
 
         $second = $cameraType == 'portrait' ? 6 : 4;
@@ -246,6 +246,7 @@ class VideoController extends Controller
             $image = Media::where('id', $media_id)->value('overlay_image');
             $capture_second = Media::where('id', $media_id)->value('capture_second');
             $webm_media = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNotNull('asset_mp4')->first();
+            $webm_media_without_mp4 = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNull('asset_mp4')->first();
             if ($webm_media) {
                 $webm_media_array = $webm_media->toArray();
                 $webm_media_array['overlay_image'] = $image;
@@ -255,6 +256,14 @@ class VideoController extends Controller
                     'message' => 'Video already processed',
                     'media_id' => $media_id,
                     'video' => $webm_media_array
+                ]);
+            }
+            if ($webm_media_without_mp4) {
+                return response()->json([
+                    'status' => 'processing_running',
+                    'message' => 'Video processing already in progress',
+                    'message_2' => 'asset_webm is ready but asset_mp4 is not ready',
+                    'media_id' => $media_id,
                 ]);
             }
             return response()->json([
