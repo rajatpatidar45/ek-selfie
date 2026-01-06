@@ -33,7 +33,8 @@ class ProcessVideosJob implements ShouldQueue
     public $screenshotSecond;
 
     // Unlimited timeout for long ffmpeg
-    // public $timeout = 300;
+    public $timeout = 1800;
+    public $tries = 1;
 
     public function __construct($video1Path, $video2Path, $video3Path, $video4Path, $jobId, $mediaId, $screenshotSecond)
     {
