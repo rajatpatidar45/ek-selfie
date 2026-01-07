@@ -38,18 +38,19 @@ async function getBestStream({ facingMode }) {
 
   // 2) Compute "nice" target values from caps (cap to something stable)
   const targetWidth =
-    typeof caps.width === "object"
-      ? Math.min(caps.width.max, 1920) : initialSettings.width;
+    caps.width && typeof caps.width === "object"
+      ? Math.min(caps.width.max ?? 1920, 1920)
+      : undefined;
 
   const targetHeight =
-    typeof caps.height === "object"
-      ? Math.min(caps.height.max, 1080)
-      : initialSettings.height;
+    caps.height && typeof caps.height === "object"
+      ? Math.min(caps.height.max ?? 1080, 1080)
+      : undefined;
 
   const targetFps =
-    typeof caps.frameRate === "object"
-      ? Math.min(caps.frameRate.max, 30)
-      : initialSettings.frameRate;
+    caps.frameRate && typeof caps.frameRate === "object"
+      ? Math.min(caps.frameRate.max ?? 30, 30)
+      : 30;
 
   console.log("[Camera Targets]", { targetWidth, targetHeight, targetFps });
 
