@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, version } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -33,7 +33,7 @@ export function isStableIOS(): boolean {
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`iOS Version (OS pattern): ${version}`);
-		return version >= 18;
+		return version >= 20;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -41,7 +41,7 @@ export function isStableIOS(): boolean {
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`iOS/iPadOS Version (Version pattern): ${version}`);
-		return version >= 18;
+		return version >= 20;
 	}
 
 	// Pattern 3: For iPadOS that reports as Mac
@@ -240,7 +240,7 @@ const Layout = ({
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
 		
-		const minVersion = isIOS ? '18' : '10';
+		const minVersion = isIOS ? '20' : '10';
 		
 		return (
 			
@@ -248,10 +248,11 @@ const Layout = ({
 				<div className="device-not-supported__content">
 					<div className="device-not-supported__icon">⚠️</div>
 					<h2 className="device-not-supported__title">
-					{deviceType} Version Not Supported
+					{deviceType} {version} Version Not Supported
 					</h2>
 					<p className="device-not-supported__text">
-					Your {deviceType} version is not supported by this app. Please update your device to {isIOS ? 'iOS/iPadOS' : 'Android'} {minVersion} or higher for the best experience.
+					Your current {deviceType} version is not supported by this app.
+					Please update your device to {isIOS ? 'iOS/iPadOS' : 'Android'} {minVersion} or later to continue and get the best experience.
 					</p>
 				</div>
 			</div>
