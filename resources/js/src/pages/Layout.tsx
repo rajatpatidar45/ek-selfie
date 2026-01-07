@@ -33,7 +33,12 @@ export function isStableIOS(): boolean {
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`iOS Version (OS pattern): ${version}`);
-		return version >= 18;
+		// iPhone/iPod needs iOS 18+
+		if (isIPhone) {
+			return version >= 18;
+		}
+		// iPad needs iPadOS 13+ (but this pattern rarely appears for iPad)
+		return version >= 13;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -41,15 +46,20 @@ export function isStableIOS(): boolean {
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`iOS/iPadOS Version (Version pattern): ${version}`);
-		return version >= 18;
+		// iPhone/iPod needs iOS 18+
+		if (isIPhone) {
+			return version >= 18;
+		}
+		// iPad needs iPadOS 13+
+		return version >= 13;
 	}
 
-	// Pattern 3: For iPadOS that reports as Mac
-	// Check if it's likely iPadOS based on touch support
+	// Pattern 3: For iPadOS 13+ that reports as Mac
+	// iPadOS 13+ always reports as Mac, so if we detect iPad via touch, it's 13+
 	if (isIPad && !match) {
-		console.log('iPadOS detected (via MacIntel), assuming modern version');
-		// If we detect iPad but can't get version, assume it's recent
-		// (iPadOS 13+ reports as Mac, so likely modern)
+		console.log('iPadOS detected (via MacIntel with touch) - assuming iPadOS 13+');
+		// If it's reporting as Mac with touch support, it's iPadOS 13 or higher
+		// (This behavior started with iPadOS 13)
 		return true;
 	}
 
@@ -170,6 +180,10 @@ const Layout = ({
 					match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
 					if (match) {
 						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+					} else if (isIPad) {
+						// iPadOS that reports as Mac without version info
+						// This happens with iPadOS 13+, so it's actually supported
+						currentVersion = '13+';
 					}
 				}
 				
@@ -215,7 +229,8 @@ const Layout = ({
 			}
 			
 			// Only show warning if explicitly unsupported
-			if ((isIOS || isAndroid) && !isStable && currentVersion !== 'Unknown') {
+			if ((isIOS || isAndroid) && !isStable) {
+				// Show warning even if version is Unknown for iPadOS
 				setShowIOSWarning(true);
 			}
 		};
@@ -276,56 +291,45 @@ const Layout = ({
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
 		
-		const minVersion = isIOS ? '18' : '10';
+		const minVersion = isIOS ? (isIPad ? '13' : '18') : '10';
 		
 		return (
-		<div className="device-not-supported">
-			<div className="device-not-supported__content">
-				<div className="device-not-supported__icon" role="img" aria-label="Warning icon">
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						width="100"
-						height="100"
-						viewBox="0 0 48 48"
-						xmlSpace="preserve"
-					>
-						<defs>
-							<linearGradient id="warning-bg" x1="12.134" x2="42.027" y1="20.336" y2="41.389">
-								<stop offset="0" stopColor="#fed200" />
-								<stop offset="1" stopColor="#f59815" />
-							</linearGradient>
-
-							<linearGradient id="warning-dark" x1="20.318" x2="27.55" y1="15.588" y2="26.115">
-								<stop offset="0" stopColor="#3e4154" />
-								<stop offset="1" stopColor="#1b2129" />
-							</linearGradient>
-
-							<linearGradient id="warning-dot" xlinkHref="#warning-dark" x1="21.779" x2="26.076" y1="32.279" y2="36.576" />
-						</defs>
-
-						<path
-							fill="url(#warning-bg)"
-							d="m44.5 34.5-16.17-28a5 5 0 0 0-8.66 0L3.5 34.5A5 5 0 0 0 7.834 42h32.332a5 5 0 0 0 4.33-7.5z"
-						/>
-						<path
-							fill="url(#warning-dark)"
-							d="M24 30a2.1 2.1 0 0 0 2.1-1.9l1.18-11.8a3 3 0 0 0-2.99-3.3h-.58a3 3 0 0 0-2.985 3.3l1.18 11.8A2.1 2.1 0 0 0 24 30z"
-						/>
-						<circle cx="24" cy="34.5" r="3.5" fill="url(#warning-dot)" />
-					</svg>
+			<div className="proximus-section.bg-overlay">
+				<div className="device-not-supported">
+					<div className="device-not-supported__content">
+						<div
+						className="device-not-supported__icon"
+						role="img"
+						aria-label="Warning icon"
+						>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 486.463 486.463"
+								className="warning-svg"
+							>
+								<g>
+									<path d="M243.225 333.382c-13.6 0-25 11.4-25 25s11.4 25 25 25c13.1 0 25-11.4 24.4-24.4.6-14.3-10.7-25.6-24.4-25.6z"/>
+									<path d="M474.625 421.982c15.7-27.1 15.8-59.4.2-86.4l-156.6-271.2c-15.5-27.3-43.5-43.5-74.9-43.5s-59.4 16.3-74.9 43.4l-156.8 271.5c-15.6 27.3-15.5 59.8.3 86.9 15.6 26.8 43.5 42.9 74.7 42.9h312.8c31.3 0 59.4-16.3 75.2-43.6zm-34-19.6c-8.7 15-24.1 23.9-41.3 23.9h-312.8c-17 0-32.3-8.7-40.8-23.4-8.6-14.9-8.7-32.7-.1-47.7l156.8-271.4c8.5-14.9 23.7-23.7 40.9-23.7 17.1 0 32.4 8.9 40.9 23.8l156.7 271.4c8.4 14.6 8.3 32.2-.3 47.1z"/>
+									<path d="M237.025 157.882c-11.9 3.4-19.3 14.2-19.3 27.3.6 7.9 1.1 15.9 1.7 23.8 1.7 30.1 3.4 59.6 5.1 89.7.6 10.2 8.5 17.6 18.7 17.6s18.2-7.9 18.7-18.2c0-6.2 0-11.9.6-18.2 1.1-19.3 2.3-38.6 3.4-57.9.6-12.5 1.7-25 2.3-37.5 0-4.5-.6-8.5-2.3-12.5-5.1-11.2-17-16.9-28.9-14.1z"/>
+								</g>
+							</svg>
+						</div>
+						<h2 className="device-not-supported__title">
+						{deviceType} Version Not Supported
+						</h2>
+						<p className="device-not-supported__text">
+						This app doesn’t support your current
+						<span className="highlight"> {deviceType} {detectedVersion}</span>.
+						<br />
+						To continue using the app smoothly, please upgrade your device to
+						<span className="highlight">
+							{' '}
+							{isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion} or higher
+						</span>.
+						</p>
+					</div>
 				</div>
-				<h2 className="device-not-supported__title">
-					{deviceType} Version Not Supported
-				</h2>
-
-				<p className="device-not-supported__text">
-					This app doesn’t support your current {deviceType} {detectedVersion} version.
-					<br />
-					To continue using the app smoothly, please upgrade your device to{' '}
-					{isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion} or higher.
-				</p>
 			</div>
-		</div>
 		);
 	}
 

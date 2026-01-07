@@ -117,45 +117,90 @@ a:hover {
     padding-bottom: 15px !important;
   }
 
-    .device-not-supported {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-color: #fff;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-        text-align: center;
-        z-index: 9999;
-    }
+        .device-not-supported {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #f2f2f7;
+            color: #1c1c1e;
+        }
 
-    .device-not-supported__content {
-        max-width: 400px;
-        width: 100%;
-    }
+        .device-not-supported__content {
+            max-width: 400px;
+            padding: 36px 28px;
+            text-align: center;
+            background: #fff;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+            animation: fadeSlide 0.8s ease-out forwards;
+        }
 
-    .device-not-supported__icon {
-        font-size: 64px;
-        margin-bottom: 20px;
-    }
+        .device-not-supported__icon {
+            margin: 0 auto 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            animation: bounce 1.5s infinite;
+        }
+        .device-not-supported__title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            font-family: var(--primary-extrabold);
+        }
 
-    .device-not-supported__title {
-        color: #000;
-        margin-bottom: 16px;
-        font-size: 24px;
-        font-weight: bold;
-    }
+        .device-not-supported__text {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #6e6e73;
+            font-family: var(--primary-light);
+        }
 
-    .device-not-supported__text {
-        color: #666;
-        font-size: 16px;
-        line-height: 1.6;
-        margin-bottom: 24px;
-    }
+        .highlight {
+            color: #1c1c1e;
+            font-weight: 600;
+            font-family: var(--primary-extrabold);
+        }
+        .warning-svg{
+            width: 120px;
+        }
+        /* Animations */
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes shine {
+            0% {
+                transform: rotate(45deg) translateX(-100%);
+            }
+
+            100% {
+                transform: rotate(45deg) translateX(100%);
+            }
+        }
     
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
