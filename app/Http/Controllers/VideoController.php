@@ -315,7 +315,14 @@ class VideoController extends Controller
     {
         $assets = MediaAsset::whereNotNull('asset_webm')
             ->whereNull('asset_mp4')
-            ->get();
+            ->get()
+            ->map(function ($asset) {
+                // Return fully-qualified URL for the stored WebM asset
+                if ($asset->asset_webm) {
+                    $asset->asset_webm = config('app.url') . Storage::url($asset->asset_webm);
+                }
+                return $asset;
+            });
 
         if ($assets->isEmpty()) {
             return response()->json([
