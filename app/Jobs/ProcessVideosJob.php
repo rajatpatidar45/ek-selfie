@@ -955,7 +955,160 @@ class ProcessVideosJob implements ShouldQueue
     //     // Storage::disk('public')->delete($movPath);         // optional cleanup
     // }
 
-     //for local file path, video and snapshot both with codex 
+     //for local file path, video and snapshot both with codex   // 20260107-width=original
+    // public function handle(MediaService $mediaService)
+    // {
+    //     Log::info('we are inside the job now');
+    //     $startTime = microtime(true);
+
+    //     // Collect non-empty videos (order preserved)
+    //     $videos = array_values(array_filter([
+    //         $this->video1Path,
+    //         $this->video2Path,
+    //         $this->video3Path,
+    //         $this->video4Path,
+    //     ]));
+
+    //     if (count($videos) === 0) {
+    //         Log::warning('Video not available');
+    //         return;
+    //     }
+
+    //     Log::info('Job Started', [
+    //         'videos' => $videos,
+    //         'count'  => count($videos),
+    //     ]);
+
+    //     Storage::disk('public')->makeDirectory('videos');
+    //     Storage::disk('public')->makeDirectory('snapshots');
+
+    //     $timestamp = time();
+    //     $finalWebm = "merged_{$timestamp}.webm";
+    //     $videoPath = "videos/$finalWebm";
+    //     $snapshotPath = "snapshots/snap_{$timestamp}.png";
+
+    //     $videoFullPath = Storage::disk('public')->path($videoPath);
+    //     $snapshotFullPath = Storage::disk('public')->path($snapshotPath);
+
+    //     // Resolve absolute paths for ffmpeg (keep as-is if already absolute/URL)
+    //     $inputPaths = array_map(function ($video) {
+    //         return Storage::disk('public')->exists($video)
+    //             ? Storage::disk('public')->path($video)
+    //             : $video;
+    //     }, $videos);
+
+    //     // Build filter: overlay all inputs, keep RGBA, then split to WEBM + PNG frame
+    //     $filters = [];
+    //     foreach ($inputPaths as $index => $unused) {
+    //         $filters[] = "[{$index}:v]format=rgba[v{$index}]";
+    //     }
+
+    //     if (count($inputPaths) > 1) {
+    //         $filters[] = "[v0][v1]overlay=0:0[o1]";
+    //         for ($i = 2; $i < count($inputPaths); $i++) {
+    //             $prev = 'o' . ($i - 1);
+    //             $filters[] = "[{$prev}][v{$i}]overlay=0:0[o{$i}]";
+    //         }
+    //         $lastOutput = 'o' . (count($inputPaths) - 1);
+    //     } else {
+    //         $lastOutput = 'v0';
+    //     }
+
+    //     $screenshotSecond = max(0, (float) ($this->screenshotSecond ?? 0));
+    //     $filters[] = "[{$lastOutput}]format=rgba[merged]";
+    //     $filters[] = "[merged]split=2[webm][pngsrc]";
+
+    //     $filterComplex = implode(';', $filters);
+
+    //     $ffmpegBinary = config('ffmpeg.ffmpeg.binaries') ?? 'ffmpeg';
+
+    //     $command = array_merge(
+    //         [$ffmpegBinary, '-y'],
+    //         collect($inputPaths)->flatMap(function ($path) {
+    //             return ['-i', $path];
+    //         })->toArray(),
+    //         [
+    //             '-filter_complex',
+    //             $filterComplex,
+    //             // WEBM output
+    //             '-map',
+    //             '[webm]',
+    //             '-c:v',
+    //             'libvpx-vp9',
+    //             '-pix_fmt',
+    //             'yuva420p',
+    //             '-crf',
+    //             '32',
+    //             '-b:v',
+    //             '0',
+    //             '-cpu-used',
+    //             '6',
+    //             '-deadline',
+    //             'realtime',
+    //             '-row-mt',
+    //             '1',
+    //             '-tile-columns',
+    //             '2',
+    //             '-tile-rows',
+    //             '1',
+    //             '-threads',
+    //             '4',
+    //             $videoFullPath,
+    //             // PNG snapshot output (seek per-output)
+    //             '-ss',
+    //             $screenshotSecond,
+    //             // PNG snapshot output
+    //             '-map',
+    //             '[pngsrc]',
+    //             '-frames:v',
+    //             '1',
+    //             '-c:v',
+    //             'png',
+    //             '-pix_fmt',
+    //             'rgba',
+    //             $snapshotFullPath,
+    //         ]
+    //     );
+
+    //     $process = new Process($command);
+    //     $process->setTimeout(0);
+    //     $process->run();
+
+    //     if (!$process->isSuccessful()) {
+    //         Log::error('ffmpeg merge failed', [
+    //             'error' => $process->getErrorOutput(),
+    //             'command' => $command,
+    //         ]);
+    //         throw new \RuntimeException('ffmpeg merge failed: ' . $process->getErrorOutput());
+    //     }
+
+    //     $mediaService->updateMediaScreenshots($this->mediaId, '/storage/' . $snapshotPath);
+
+    //     $duration = round(microtime(true) - $startTime, 2);
+
+    //     Log::info('Job Finished', [
+    //         'file' => "storage/videos/$finalWebm",
+    //         'duration_seconds' => $duration,
+    //     ]);
+
+    //     // ConvertedVideo::create([
+    //     //     'job_id' => $this->jobId,
+    //     //     'webm_file_path' => "videos/$finalWebm"
+    //     // ]);
+    //     $mediaService->updateVideos([
+    //         [
+    //             'job_id'   => $this->jobId,
+    //             'media_id' => $this->mediaId,
+    //             'locale'   => 'en',
+    //             'webm'     => $videoPath,
+    //             'mp4'      => null,
+    //             'snapshot' => $snapshotPath,                  // added
+    //         ]
+    //     ]);
+    //     // Storage::disk('public')->delete($movPath);         // optional cleanup
+    // }
+
+    //for local file path, video and snapshot both with codex   // 20260107-width=original
     public function handle(MediaService $mediaService)
     {
         Log::info('we are inside the job now');
@@ -997,10 +1150,13 @@ class ProcessVideosJob implements ShouldQueue
                 : $video;
         }, $videos);
 
+        // $targetFps = 15;
+        $maxWidth = 720;
+
         // Build filter: overlay all inputs, keep RGBA, then split to WEBM + PNG frame
         $filters = [];
         foreach ($inputPaths as $index => $unused) {
-            $filters[] = "[{$index}:v]format=rgba[v{$index}]";
+            $filters[] = "[{$index}:v]format=rgba,scale=w='min(iw\\,{$maxWidth})':h=-2:flags=fast_bilinear[v{$index}]";
         }
 
         if (count($inputPaths) > 1) {
@@ -1038,7 +1194,7 @@ class ProcessVideosJob implements ShouldQueue
                 '-pix_fmt',
                 'yuva420p',
                 '-crf',
-                '32',
+                '36',
                 '-b:v',
                 '0',
                 '-cpu-used',
