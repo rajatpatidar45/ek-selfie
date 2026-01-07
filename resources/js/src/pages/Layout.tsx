@@ -1,4 +1,4 @@
-import React, { useEffect, useState, version } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -33,7 +33,7 @@ export function isStableIOS(): boolean {
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`iOS Version (OS pattern): ${version}`);
-		return version >= 20;
+		return version >= 18;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -41,7 +41,7 @@ export function isStableIOS(): boolean {
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`iOS/iPadOS Version (Version pattern): ${version}`);
-		return version >= 20;
+		return version >= 18;
 	}
 
 	// Pattern 3: For iPadOS that reports as Mac
@@ -95,7 +95,8 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`Android Version (UA String): ${version}`);
-
+		
+		// Modern Chrome shows "Android 10" for all 10+ devices (privacy feature)
 		// So if we see Android 10, assume it's actually 10 or higher
 		return version >= 10;
 	}
@@ -120,7 +121,7 @@ export function isStableAndroid(): boolean {
 
 	const version = parseInt(match[1], 10);
 	console.log(`Android Version (Sync): ${version}`);
-
+	
 	// Assume Android 10 shown by modern browsers means 10+
 	return version >= 10;
 }
@@ -138,6 +139,7 @@ const Layout = ({
 	const [loading, setLoading] = useState<boolean>(true)
 	const [showLandscapePrevented, setLandscapePrevented] = useState<boolean>(true)
 	const [showIOSWarning, setShowIOSWarning] = useState<boolean>(false)
+	const [detectedVersion, setDetectedVersion] = useState<string>('Unknown')
 
 	const { isMobile } = deviceType()
 	const location = useLocation();
@@ -157,30 +159,64 @@ const Layout = ({
 			console.log(`Device detection - iOS: ${isIOS}, iPad: ${isIPad}, Android: ${isAndroid}, Android Tablet: ${isAndroidTablet}`);
 			
 			let isStable = false;
+			let currentVersion = 'Unknown';
 			
 			if (isIOS) {
+				// Detect iOS version
+				let match = ua.match(/OS (\d+)_(\d+)?/);
+				if (match) {
+					currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+				} else {
+					match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
+					if (match) {
+						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+					}
+				}
+				
 				isStable = isStableIOS();
-				console.log(`isStableIOS/iPadOS: ${isStable}`);
+				console.log(`isStableIOS/iPadOS: ${isStable}, Version: ${currentVersion}`);
+				setDetectedVersion(currentVersion);
 			} else if (isAndroid) {
-				// Try async detection first
+				// Try async detection first for version
+				try {
+					if ('userAgentData' in navigator) {
+						const uaData = (navigator as any).userAgentData;
+						
+						if (uaData && typeof uaData.getHighEntropyValues === 'function') {
+							const hints = await uaData.getHighEntropyValues(['platformVersion']);
+							
+							if (hints.platformVersion) {
+								currentVersion = hints.platformVersion;
+							}
+						}
+					}
+				} catch (error) {
+					console.warn('Client Hints API failed for version:', error);
+				}
+				
+				// Fallback to UA string for version
+				if (currentVersion === 'Unknown') {
+					const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
+					if (match) {
+						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+					}
+				}
+				
+				// Check stability
 				try {
 					isStable = await isStableAndroidAsync();
-					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (async): ${isStable}`);
+					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (async): ${isStable}, Version: ${currentVersion}`);
 				} catch (error) {
-					// Fallback to sync detection
 					isStable = isStableAndroid();
-					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (sync fallback): ${isStable}`);
+					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (sync fallback): ${isStable}, Version: ${currentVersion}`);
 				}
+				
+				setDetectedVersion(currentVersion);
 			}
 			
 			// Only show warning if explicitly unsupported
-			// Don't show warning if we can't detect version
-			if ((isIOS || isAndroid) && !isStable) {
-				const match = ua.match(/Android (\d+)|OS (\d+)_|Version\/(\d+)/);
-				if (match) {
-					// We have a version number and it's below threshold
-					setShowIOSWarning(true);
-				}
+			if ((isIOS || isAndroid) && !isStable && currentVersion !== 'Unknown') {
+				setShowIOSWarning(true);
 			}
 		};
 
@@ -240,19 +276,18 @@ const Layout = ({
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
 		
-		const minVersion = isIOS ? '20' : '10';
+		const minVersion = isIOS ? '18' : '10';
 		
 		return (
-			
 			<div className="device-not-supported">
 				<div className="device-not-supported__content">
 					<div className="device-not-supported__icon">⚠️</div>
 					<h2 className="device-not-supported__title">
-					{deviceType} {version} Version Not Supported
+					{deviceType} {detectedVersion} Version Not Supported
 					</h2>
 					<p className="device-not-supported__text">
-					Your current {deviceType} version is not supported by this app.
-					Please update your device to {isIOS ? 'iOS/iPadOS' : 'Android'} {minVersion} or later to continue and get the best experience.
+					Your current {deviceType} {detectedVersion} version is not supported by this app.
+					Please update your device to {isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion} or later to continue and get the best experience.
 					</p>
 				</div>
 			</div>
