@@ -279,20 +279,53 @@ const Layout = ({
 		const minVersion = isIOS ? '18' : '10';
 		
 		return (
-			<div className="device-not-supported">
-				<div className="device-not-supported__content">
-					<div className="device-not-supported__icon">
-						<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" x="0" y="0" viewBox="0 0 48 48" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><linearGradient id="b" x1="12.134" x2="42.027" y1="20.336" y2="41.389" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fed200"></stop><stop offset="1" stop-color="#f59815"></stop></linearGradient><linearGradient id="a" x1="20.318" x2="27.55" y1="15.588" y2="26.115" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3e4154"></stop><stop offset="1" stop-color="#1b2129"></stop></linearGradient><linearGradient xlink:href="#a" id="c" x1="21.779" x2="26.076" y1="32.279" y2="36.576"></linearGradient><path fill="url(#b)" d="m44.5 34.5-16.17-28a5 5 0 0 0-8.66 0L3.5 34.5A5 5 0 0 0 7.834 42h32.332a5 5 0 0 0 4.33-7.5z" opacity="1" data-original="url(#b)" class=""></path><path fill="url(#a)" d="M24 30a2.1 2.1 0 0 0 2.1-1.9l1.18-11.8a3 3 0 0 0-2.99-3.3h-.58a3 3 0 0 0-2.985 3.3l1.18 11.8A2.1 2.1 0 0 0 24 30z" opacity="1" data-original="url(#a)"></path><circle cx="24" cy="34.5" r="3.5" fill="url(#c)" opacity="1" data-original="url(#c)"></circle></g></svg>
-					</div>
-					<h2 className="device-not-supported__title">
-					{deviceType} Version Not Supported
-					</h2>
-					<p className="device-not-supported__text">
-					This app doesn’t support your current {deviceType} {detectedVersion} version.
-					To continue using the app smoothly, please upgrade your device to {isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion} or higher.
-					</p>
+		<div className="device-not-supported">
+			<div className="device-not-supported__content">
+				<div className="device-not-supported__icon" role="img" aria-label="Warning icon">
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						width="100"
+						height="100"
+						viewBox="0 0 48 48"
+						xmlSpace="preserve"
+					>
+						<defs>
+							<linearGradient id="warning-bg" x1="12.134" x2="42.027" y1="20.336" y2="41.389">
+								<stop offset="0" stopColor="#fed200" />
+								<stop offset="1" stopColor="#f59815" />
+							</linearGradient>
+
+							<linearGradient id="warning-dark" x1="20.318" x2="27.55" y1="15.588" y2="26.115">
+								<stop offset="0" stopColor="#3e4154" />
+								<stop offset="1" stopColor="#1b2129" />
+							</linearGradient>
+
+							<linearGradient id="warning-dot" xlinkHref="#warning-dark" x1="21.779" x2="26.076" y1="32.279" y2="36.576" />
+						</defs>
+
+						<path
+							fill="url(#warning-bg)"
+							d="m44.5 34.5-16.17-28a5 5 0 0 0-8.66 0L3.5 34.5A5 5 0 0 0 7.834 42h32.332a5 5 0 0 0 4.33-7.5z"
+						/>
+						<path
+							fill="url(#warning-dark)"
+							d="M24 30a2.1 2.1 0 0 0 2.1-1.9l1.18-11.8a3 3 0 0 0-2.99-3.3h-.58a3 3 0 0 0-2.985 3.3l1.18 11.8A2.1 2.1 0 0 0 24 30z"
+						/>
+						<circle cx="24" cy="34.5" r="3.5" fill="url(#warning-dot)" />
+					</svg>
 				</div>
+				<h2 className="device-not-supported__title">
+					{deviceType} Version Not Supported
+				</h2>
+
+				<p className="device-not-supported__text">
+					This app doesn’t support your current {deviceType} {detectedVersion} version.
+					<br />
+					To continue using the app smoothly, please upgrade your device to{' '}
+					{isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion} or higher.
+				</p>
 			</div>
+		</div>
 		);
 	}
 
