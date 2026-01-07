@@ -294,42 +294,38 @@ const Layout = ({
 		const minVersion = isIOS ? (isIPad ? '13' : '18') : '10';
 		
 		return (
-			<div className="proximus-section.bg-overlay">
-				<div className="device-not-supported">
-					<div className="device-not-supported__content">
-						<div
-						className="device-not-supported__icon"
-						role="img"
-						aria-label="Warning icon"
-						>
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								viewBox="0 0 486.463 486.463"
-								className="warning-svg"
-							>
-								<g>
-									<path d="M243.225 333.382c-13.6 0-25 11.4-25 25s11.4 25 25 25c13.1 0 25-11.4 24.4-24.4.6-14.3-10.7-25.6-24.4-25.6z"/>
-									<path d="M474.625 421.982c15.7-27.1 15.8-59.4.2-86.4l-156.6-271.2c-15.5-27.3-43.5-43.5-74.9-43.5s-59.4 16.3-74.9 43.4l-156.8 271.5c-15.6 27.3-15.5 59.8.3 86.9 15.6 26.8 43.5 42.9 74.7 42.9h312.8c31.3 0 59.4-16.3 75.2-43.6zm-34-19.6c-8.7 15-24.1 23.9-41.3 23.9h-312.8c-17 0-32.3-8.7-40.8-23.4-8.6-14.9-8.7-32.7-.1-47.7l156.8-271.4c8.5-14.9 23.7-23.7 40.9-23.7 17.1 0 32.4 8.9 40.9 23.8l156.7 271.4c8.4 14.6 8.3 32.2-.3 47.1z"/>
-									<path d="M237.025 157.882c-11.9 3.4-19.3 14.2-19.3 27.3.6 7.9 1.1 15.9 1.7 23.8 1.7 30.1 3.4 59.6 5.1 89.7.6 10.2 8.5 17.6 18.7 17.6s18.2-7.9 18.7-18.2c0-6.2 0-11.9.6-18.2 1.1-19.3 2.3-38.6 3.4-57.9.6-12.5 1.7-25 2.3-37.5 0-4.5-.6-8.5-2.3-12.5-5.1-11.2-17-16.9-28.9-14.1z"/>
-								</g>
-							</svg>
-						</div>
-						<h2 className="device-not-supported__title">
-						{deviceType} Version Not Supported
-						</h2>
-						<p className="device-not-supported__text">
-						This app doesn’t support your current
-						<span className="highlight"> {deviceType} {detectedVersion}</span>.
+			<main className="page">
+				<section className="card" role="alert">
+					<svg
+					xmlns="http://www.w3.org/2000/svg"
+					width="70"
+					height="70"
+					viewBox="0 0 511.994 511.994"
+					aria-hidden="true"
+					>
+						<g>
+							<path
+							d="M502.088 403.136 327.042 100.008c-4.509-7.838-14.53-10.527-22.377-6-7.838 4.518-10.527 14.539-6 22.377l175.037 303.119c5.663 9.835 7.092 18.622 3.923 24.116-3.178 5.503-11.503 8.654-22.847 8.654l-397.569-.027c-11.353 0-19.678-3.151-22.847-8.645-3.169-5.485-1.74-14.273 3.932-24.09L237.074 75.19c5.681-9.817 12.577-15.453 18.915-15.453 6.338 0 13.234 5.636 18.906 15.453 4.518 7.846 14.548 10.509 22.385 5.991s10.518-14.548 5.991-22.385c-11.69-20.22-28.918-31.83-47.292-31.83-18.356 0-35.593 11.601-47.292 31.839L9.917 403.136c-11.681 20.238-13.11 40.963-3.932 56.86 9.178 15.897 27.844 25.013 51.224 25.013l397.56.018c23.362 0 42.037-9.116 51.224-25.004 9.196-15.906 7.767-36.641-3.905-56.887z"
+							fill="#ffffff"
+							/>
+							<path
+							d="M255.98 345.725c9.054 0 16.394-7.332 16.385-16.376V159.434c0-9.054-7.332-16.385-16.385-16.385-9.054 0-16.385 7.332-16.385 16.385V329.34c0 9.054 7.332 16.385 16.385 16.385zM255.98 416.654c12.285 0 22.181-9.95 22.181-22.199 0-12.24-9.897-22.181-22.181-22.181-12.276 0-22.172 9.941-22.172 22.181 0 12.249 9.897 22.199 22.172 22.199z"
+							fill="#ffffff"
+							/>
+						</g>
+					</svg>
+					<h1 className="headline">Attention {deviceType} Users</h1>
+					<p className="note">
+						Dear Customer,
 						<br />
-						To continue using the app smoothly, please upgrade your device to
-						<span className="highlight">
-							{' '}
-							{isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion} or higher
-						</span>.
-						</p>
-					</div>
-				</div>
-			</div>
+						This app doesn’t support your current <strong>{deviceType} {detectedVersion}</strong> Version
+					</p>
+					<p className="sub">
+						To continue using the app smoothly, please upgrade your device Version to
+						<strong>{isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion} or higher</strong>.
+					</p>
+				</section>
+			</main>
 		);
 	}
 
