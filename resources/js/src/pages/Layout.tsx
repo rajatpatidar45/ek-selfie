@@ -82,7 +82,7 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 					if (hints.model) {
 						console.log(`Device Model: ${hints.model}`);
 					}
-					return version >= 9;
+					return version >= 10;
 				}
 			}
 		}
@@ -95,9 +95,9 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`Android Version (UA String): ${version}`);
-		
-		// So if we see Android 9, assume it's actually 9 or higher
-		return version >= 9;
+
+		// So if we see Android 10, assume it's actually 10 or higher
+		return version >= 10;
 	}
 
 	console.log('Android Version: Could not detect');
@@ -121,8 +121,8 @@ export function isStableAndroid(): boolean {
 	const version = parseInt(match[1], 10);
 	console.log(`Android Version (Sync): ${version}`);
 
-	// Assume Android 9 shown by modern browsers means 9+
-	return version >= 9;
+	// Assume Android 10 shown by modern browsers means 10+
+	return version >= 10;
 }
 
 const Layout = ({
@@ -240,7 +240,7 @@ const Layout = ({
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
 		
-		const minVersion = isIOS ? '18' : '9';
+		const minVersion = isIOS ? '18' : '10';
 		
 		return (
 			
