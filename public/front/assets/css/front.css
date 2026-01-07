@@ -923,7 +923,7 @@ body {
 .wearing-page .card {
   width: min(560px, 100%);
   text-align: center;
-  padding: 36px 28px;
+  padding: 30px 15px;
   background: #101317;
   border: 1px solid #1f2937;
   border-radius: 24px;
@@ -936,26 +936,27 @@ body {
 }
 .wearing-page .headline {
   margin: 0 0 12px;
-  font-size: clamp(26px, 2.8vw + 1rem, 36px);
+  font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.02em;
   padding-top: 20px;
   font-family: var(--primary-extrabold);
+  color: var(--color-white);
 }
 .wearing-page .note {
   margin: 12px auto 6px;
-  max-width: 60ch;
-  font-size: 16px;
-  font-family: var(--primary-regular);
-  color: #e2e8f0;
+    font-size: 18px;
+    font-family: var(--primary-regular);
+    color: #ababab;
 }
 .wearing-page .note strong {
   font-weight: 800;
+  color: #fff;
 }
 .wearing-page .sub {
   margin: 8px 0;
-  color: #a3b3c8;
-  font-size: 15px;
+  color: #ababab;
+  font-size: 18px;
   font-family: var(--primary-regular);
 }
 @keyframes reveal {
