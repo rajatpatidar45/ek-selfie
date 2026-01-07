@@ -318,13 +318,13 @@ const Layout = ({
 					</div>
 					<h1 className="headline">Attention {deviceType} Users</h1>
 					<p className="note">
-						Dear Customer,
+						Dear User,
 						<br />
-						This app doesn’t support your current <strong>{deviceType} {detectedVersion}</strong> Version
+						This app does not support <strong>{deviceType} {detectedVersion}</strong> Version
 					</p>
 					<p className="sub">
-						To continue using the app smoothly, please upgrade your device Version to
-						<strong> {isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion}++</strong>.
+						Please upgrade to 
+						<strong className='text-white'> {isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion}++</strong> to continue.
 					</p>
 				</section>
 			</main>
