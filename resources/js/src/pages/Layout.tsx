@@ -160,13 +160,55 @@ const Layout = ({
 		const checkMobileStability = async () => {
 			const ua = navigator.userAgent || "";
 			
-			// First check if it's actually a mobile/tablet device
-			const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-			const hasTouch = navigator.maxTouchPoints > 0;
+			// Detailed logging for debugging
+			console.log('=== Device Detection Debug ===');
+			console.log('User Agent:', ua);
+			console.log('Platform:', navigator.platform);
+			console.log('Max Touch Points:', navigator.maxTouchPoints);
+			console.log('Screen Width:', window.screen.width);
+			console.log('Screen Height:', window.screen.height);
+			console.log('Window Width:', window.innerWidth);
+			console.log('Window Height:', window.innerHeight);
 			
-			// Desktop check - if no touch and not mobile UA, skip validation
-			if (!isMobileDevice && !hasTouch) {
-				console.log('Desktop detected - skipping mobile OS check');
+			// Check for Chrome DevTools device emulation
+			const isDevToolsEmulation = (
+				// Chrome DevTools adds this property
+				(window as any).__playwright || 
+				(window as any).__puppeteer ||
+				// Check if window size doesn't match screen size (common in emulation)
+				(Math.abs(window.innerWidth - window.screen.width) > 100) ||
+				// Check for desktop platforms with mobile UA (clear sign of emulation)
+				(/Win32|Win64|MacIntel|Linux x86_64/.test(navigator.platform) && 
+				 /Android/.test(ua) && 
+				 window.innerWidth > 500)
+			);
+			
+			console.log('DevTools Emulation Detected:', isDevToolsEmulation);
+			
+			if (isDevToolsEmulation) {
+				console.log('⚠️ Chrome DevTools mobile emulation detected - skipping validation');
+				console.log('=== End Debug ===');
+				return;
+			}
+			
+			// First check if it's actually a mobile/tablet device
+			const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+			const hasTouch = navigator.maxTouchPoints > 0;
+			const isMobileScreen = window.innerWidth <= 1024; // Use innerWidth instead of screen.width
+			
+			console.log('Is Mobile UA:', isMobileUA);
+			console.log('Has Touch:', hasTouch);
+			console.log('Is Mobile Screen:', isMobileScreen);
+			
+			// Desktop check - require both mobile UA AND (touch OR small screen)
+			if (!isMobileUA) {
+				console.log('❌ No mobile UA detected - skipping validation (DESKTOP)');
+				return;
+			}
+			
+			// If has mobile UA but no touch and large screen, likely desktop emulation
+			if (isMobileUA && !hasTouch && !isMobileScreen) {
+				console.log('❌ Mobile UA but no touch + large screen - skipping (DESKTOP EMULATION)');
 				return;
 			}
 			
@@ -177,13 +219,7 @@ const Layout = ({
 			const isAndroid = /Android/.test(ua);
 			const isAndroidTablet = isAndroid && !/Mobile/.test(ua);
 			
-			// Double check - if Android detected but no touch support, likely desktop Chrome
-			if (isAndroid && !hasTouch && navigator.platform !== 'Linux armv8l' && navigator.platform !== 'Linux armv7l') {
-				console.log('Android detected but no touch support - likely desktop, skipping check');
-				return;
-			}
-			
-			console.log(`Device detection - iOS: ${isIOS}, iPad: ${isIPad}, Android: ${isAndroid}, Android Tablet: ${isAndroidTablet}, Touch: ${hasTouch}`);
+			console.log(`✅ Mobile device detected - iOS: ${isIOS}, iPad: ${isIPad}, Android: ${isAndroid}, Android Tablet: ${isAndroidTablet}`);
 			
 			let isStable = false;
 			let currentVersion = 'Unknown';
@@ -205,7 +241,7 @@ const Layout = ({
 				}
 				
 				isStable = isStableIOS();
-				console.log(`isStableIOS/iPadOS: ${isStable}, Version: ${currentVersion}`);
+				console.log(`iOS/iPadOS Check - Stable: ${isStable}, Version: ${currentVersion}`);
 				setDetectedVersion(currentVersion);
 			} else if (isAndroid) {
 				// Try async detection first for version
@@ -236,10 +272,10 @@ const Layout = ({
 				// Check stability
 				try {
 					isStable = await isStableAndroidAsync();
-					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (async): ${isStable}, Version: ${currentVersion}`);
+					console.log(`Android Check - Stable: ${isStable}, Version: ${currentVersion}, Tablet: ${isAndroidTablet}`);
 				} catch (error) {
 					isStable = isStableAndroid();
-					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (sync fallback): ${isStable}, Version: ${currentVersion}`);
+					console.log(`Android Check (sync) - Stable: ${isStable}, Version: ${currentVersion}`);
 				}
 				
 				setDetectedVersion(currentVersion);
@@ -247,9 +283,13 @@ const Layout = ({
 			
 			// Only show warning if explicitly unsupported
 			if ((isIOS || isAndroid) && !isStable) {
-				// Show warning even if version is Unknown for iPadOS
+				console.log('⚠️ SHOWING WARNING - Device not supported');
 				setShowIOSWarning(true);
+			} else {
+				console.log('✅ Device is supported or not mobile');
 			}
+			
+			console.log('=== End Debug ===');
 		};
 
 		checkMobileStability();
