@@ -42,7 +42,9 @@ export const ThankYouPage = () => {
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
     // const [latestUpload, setLatestUpload] = useState<any>(null);
     const standard_background = localStorage.getItem('standard_background');
+    console.log({state});
     if(!state || !state.capturedUrl){
+        console.log('No capturedUrl found in state, redirecting to FunFactor page');
         navigate(PageRoutes.FunFactor);
     }
 
