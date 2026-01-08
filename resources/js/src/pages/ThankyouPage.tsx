@@ -42,11 +42,6 @@ export const ThankYouPage = () => {
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
     // const [latestUpload, setLatestUpload] = useState<any>(null);
     const standard_background = localStorage.getItem('standard_background');
-    console.log({state});
-    if(!state || !state.capturedUrl){
-        console.log('No capturedUrl found in state, redirecting to FunFactor page');
-        navigate(PageRoutes.FunFactor);
-    }
 
 
     useEffect(() => {
@@ -74,6 +69,9 @@ export const ThankYouPage = () => {
     useEffect(() => {
         // Check if the flag exists in localStorage to prevent rerun
         const hasRunBefore = localStorage.getItem('effectRanOnce');
+        if(!state.capturedUrl){
+            navigate(PageRoutes.FunFactor);
+        }
  
         if (!hasRunBefore && state.capturedUrl) {
             // const blob = state.blob;
