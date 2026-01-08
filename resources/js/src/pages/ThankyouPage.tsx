@@ -42,6 +42,9 @@ export const ThankYouPage = () => {
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
     // const [latestUpload, setLatestUpload] = useState<any>(null);
     const standard_background = localStorage.getItem('standard_background');
+    if(!state || !state.capturedUrl){
+        navigate(PageRoutes.FunFactor);
+    }
 
 
     useEffect(() => {
