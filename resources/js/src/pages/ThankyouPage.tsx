@@ -42,6 +42,7 @@ export const ThankYouPage = () => {
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
     // const [latestUpload, setLatestUpload] = useState<any>(null);
     const standard_background = localStorage.getItem('standard_background');
+    const captureUrl = state?.capturedUrl;
 
 
     useEffect(() => {
@@ -67,12 +68,16 @@ export const ThankYouPage = () => {
     }, [isIOS]);
 
     useEffect(() => {
+        if(!captureUrl){
+            navigate(PageRoutes.FunFactor);
+            return;
+        }
         // Check if the flag exists in localStorage to prevent rerun
         const hasRunBefore = localStorage.getItem('effectRanOnce');
  
-        if (!hasRunBefore && state.capturedUrl) {
+        if (!hasRunBefore && captureUrl) {
             // const blob = state.blob;
-            const capturedUrl = state.capturedUrl;
+            const capturedUrl = captureUrl;
             const sendImage = state.sendImage;
             console.log('inside thankyou page', capturedUrl);
 
@@ -206,7 +211,7 @@ export const ThankYouPage = () => {
             setUploadingIssue(uploadingIssue);
         }
 
-    }, [state.capturedUrl]); // Runs only when state.blob is initially set now capturedUrl
+    }, [captureUrl]); // Runs only when state.blob is initially set now capturedUrl
 
 
     const handleRetry = () => {
