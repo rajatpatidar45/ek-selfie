@@ -104,7 +104,7 @@
                                     value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}"
                                     name="assets_webm[{{ $lang }}]"
                                     placeholder="Webm Cloudinary URL for Android"
-                                    required
+                                
                                 />
                                 @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_webm']))
                                     @php 
@@ -134,7 +134,7 @@
                                     value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}"
                                     name="assets_mp4[{{ $lang }}]"
                                     placeholder="Mp4 Cloudinary URL for IOS" 
-                                    required
+                                
                                 />
                                 @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_mp4']))
                                     <div class="input-group-text videoPreview" data-asset="{{ $media_assets[$lang]['asset_mp4'] }}">

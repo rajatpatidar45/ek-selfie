@@ -1,4 +1,3 @@
-
 // export function deviceType() {
 //   const PRO = import.meta.env.VITE_APP_PROFILE
 //   return {

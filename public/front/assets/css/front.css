@@ -906,6 +906,69 @@ body {
 .share-text{
     color: #fff;
 }
+
+.wearing-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding-inline: 24px;
+  padding-block: calc(32px + env(safe-area-inset-top)) calc(32px + env(safe-area-inset-bottom));
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)),
+    var(--welcome-background-image);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: bottom center;
+}
+.wearing-page .card {
+    width: min(560px, 100%);
+    text-align: center;
+    padding: 20px 15px;
+    background: #12171f8c;
+    border: 1px solid #363e4a;
+    border-radius: 24px;
+    box-shadow: 0 24px 48px rgb(2 6 23 / 14%), 0 1px 0 rgb(16 24 40 / 6%);
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    animation: reveal 520ms ease-out 100ms forwards;
+}
+.wearing-page .headline {
+  margin: 0 0 12px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  padding-top: 20px;
+  font-family: var(--primary-extrabold);
+  color: var(--color-white);
+}
+.wearing-page .note {
+    margin: 12px auto 6px;
+    font-size: 21px;
+    font-family: var(--primary-regular);
+    color: #ababab;
+}
+.wearing-page .note strong {
+  font-weight: 800;
+  color: #fff;
+}
+.wearing-page .sub {
+  margin: 0px 0;
+  color: #ababab;
+  font-size: 21px;
+  font-family: var(--primary-regular);
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wearing-page .card {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
 @media (min-width: 768px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
     top: -4%;

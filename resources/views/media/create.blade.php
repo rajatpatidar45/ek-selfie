@@ -73,7 +73,7 @@
                     <label>Select Players</label>
                     <select class="select2 form-select @error('players') is-invalid @enderror" name="players[]" multiple="multiple" required>
                         @foreach ($artists as $artist)
-                            <option value="{{ $artist->id }}">{{ $artist->name }}</option>
+                            <option value="{{ $artist->id }}{{ $artist->name }}">{{ $artist->name }}</option>
                         @endforeach
                     </select>
                     <span class="error invalid-feedback">@error('players') {{ $message }} @enderror</span>
@@ -96,7 +96,7 @@
                         </div>
                         <div class="col-5 text-center mb-3 form-group asset_media">
                             <div class="input-group @error('asset.{{$lang}}.webm') is-invalid @enderror">
-                                <input required type="text" class="video-input form-control" name="assets_webm[{{$lang}}]" placeholder="Webm Cloudinary URL for Android" />
+                                <input type="text" class="video-input form-control" name="assets_webm[{{$lang}}]" placeholder="Webm Cloudinary URL for Android" />
                                 <div class="input-group-text upload-widget" data-video-type="webm">
                                     Upload
                                 </div>
@@ -105,7 +105,7 @@
                         </div>
                         <div class="col-5 text-center mb-0 form-group asset_media_ios">
                             <div class="input-group @error('asset.{{$lang}}.mp4') is-invalid @enderror">
-                                <input required type="text" class="video-input form-control" name="assets_mp4[{{$lang}}]" placeholder="Mp4 Cloudinary URL for IOS" />
+                                <input type="text" class="video-input form-control" name="assets_mp4[{{$lang}}]" placeholder="Mp4 Cloudinary URL for IOS" />
                                 <div class="input-group-text upload-widget" data-video-type="mp4">
                                     Upload
                                 </div>
@@ -141,56 +141,56 @@
                 }
             })
 
-            $('body').on('submit', '#media_form', function(e){
-                e.preventDefault();
+            // $('body').on('submit', '#media_form', function(e){
+            //     e.preventDefault();
                 
-                const action = $(this).attr('action');
-                var formData = new FormData(this);
-                const submitButton = $(this).find('button[type="submit"]')
-                submitButton.attr('disabled', 'disabled');
-                $.ajax({
-                    beforeSend: function (xhr){
-                        xhr.setRequestHeader("Accept","application/json");
-                    }, 
-                    // headers: {
-                    //     "Accept": "application/json"
-                    // },
-                    type: 'post',
-                    url : action,
-                    data: formData,
-                    contentType: false, // NEEDED, DON'T OMIT THIS (requires jQuery 1.6+)
-                    processData: false,
-                    success: function(res){
-                        window.location.href = res.redirect
-                    },
-                    error: function(err){
-                        submitButton.removeAttr('disabled');
+            //     const action = $(this).attr('action');
+            //     var formData = new FormData(this);
+            //     const submitButton = $(this).find('button[type="submit"]')
+            //     submitButton.attr('disabled', 'disabled');
+            //     $.ajax({
+            //         beforeSend: function (xhr){
+            //             xhr.setRequestHeader("Accept","application/json");
+            //         }, 
+            //         // headers: {
+            //         //     "Accept": "application/json"
+            //         // },
+            //         type: 'post',
+            //         url : action,
+            //         data: formData,
+            //         contentType: false, // NEEDED, DON'T OMIT THIS (requires jQuery 1.6+)
+            //         processData: false,
+            //         success: function(res){
+            //             window.location.href = res.redirect
+            //         },
+            //         error: function(err){
+            //             submitButton.removeAttr('disabled');
 
-                        if(err.status === 422){
+            //             if(err.status === 422){
                            
-                            const response = JSON.parse(err.responseText);
-                            $('.form-control').removeClass('is-invalid');
-                            $('.select-image-wrapper .invalid-feedback').css('display','none');
+            //                 const response = JSON.parse(err.responseText);
+            //                 $('.form-control').removeClass('is-invalid');
+            //                 $('.select-image-wrapper .invalid-feedback').css('display','none');
 
-                            if(response.errors){
-                                const errors = response.errors
-                                for (const [key, value] of Object.entries(errors)) {
-                                    if(key.startsWith("overlay_")){
-                                        const div_id = '#'+key
-                                        $('.select-image-wrapper '+ div_id).first().addClass('is-invalid');
-                                        $('.select-image-wrapper').find('.invalid-feedback').first().text(value[0]);
-                                        $('.select-image-wrapper').find('.invalid-feedback').first().css('display','block');
-                                    }else{
-                                        // console.log(`${key}: ${value}`);
-                                        $('[name="'+key+'"]').addClass('is-invalid');
-                                        $('[name="'+key+'"]').next('.invalid-feedback').text(value[0]);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                })
-            })
+            //                 if(response.errors){
+            //                     const errors = response.errors
+            //                     for (const [key, value] of Object.entries(errors)) {
+            //                         if(key.startsWith("overlay_")){
+            //                             const div_id = '#'+key
+            //                             $('.select-image-wrapper '+ div_id).first().addClass('is-invalid');
+            //                             $('.select-image-wrapper').find('.invalid-feedback').first().text(value[0]);
+            //                             $('.select-image-wrapper').find('.invalid-feedback').first().css('display','block');
+            //                         }else{
+            //                             // console.log(`${key}: ${value}`);
+            //                             $('[name="'+key+'"]').addClass('is-invalid');
+            //                             $('[name="'+key+'"]').next('.invalid-feedback').text(value[0]);
+            //                         }
+            //                     }
+            //                 }
+            //             }
+            //         }
+            //     })
+            // })
         });
     </script>
 @endpush

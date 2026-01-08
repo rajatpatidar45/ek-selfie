@@ -108,6 +108,15 @@ a:hover {
 .portrait-video video:last-of-type {
     left: 0px !important;
   }
+  .pb-170 {
+    padding-bottom: 225px !important;
+    min-height: unset !important;
+  }
+
+  .pb-15{
+    padding-bottom: 15px !important;
+  }
+
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */
@@ -848,6 +857,63 @@ a:hover {
 }
 
 /* model css end  */
+/* modal css start chooseArtists */
+
+.modal-overlay-artist-page {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999999999999999;
+}
+
+.modal-overlay-artist-page .modal-container {
+  background: #fff;
+  border-radius: 10px;
+  width: 360px;
+  max-width: 90%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  position: relative;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-overlay-artist-page .modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  cursor: pointer;
+  color: #666;
+}
+
+.modal-overlay-artist-page .modal-close:hover {
+  color: #000;
+}
+
+.modal-overlay-artist-page .modal-content {
+  padding: 40px 24px 20px;
+  color: #333;
+  font-size: 18px;
+  text-align: center;
+}
+
+.modal-overlay-artist-page .modal-footer {
+  padding: 16px 24px;
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid #eee;
+}
+
+.modal-overlay-artist-page .main-btn {
+    font-size: 18px;
+    padding: 10px 20px;
+    min-width: 100px;
+}
+/* modal css end chooseArtists */
 
 }
 
@@ -1758,6 +1824,9 @@ a:hover {
             width: 170px;
             height: 170px;
         }
+    .pb-170 {
+        padding-bottom: 150px !important;
+    }
     }
 
     @media (max-width: 768px) {
@@ -1779,6 +1848,9 @@ a:hover {
         height: 165px;
         margin-top: 3px;
      } */
+    .pb-170 {
+        padding-bottom: 115px !important;
+    }
     }
 
     @media (max-width: 480px) {
@@ -2011,4 +2083,3 @@ a:hover {
     width: 675px !important;
   }
 }
-

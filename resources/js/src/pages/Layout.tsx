@@ -9,6 +9,133 @@ import { withCameraPermission } from '../HOC/withCameraPermission'
 import { deviceType } from '../hooks/useDeviceType'
 import { MobileSupportOnly, SplashPage } from './SplashPage'
 
+// iOS/iPadOS Stability Check Function
+export function isStableIOS(): boolean {
+	const ua = navigator.userAgent || "";
+	console.log(`User Agent: ${ua}`);
+
+	// Check for iPhone/iPod
+	const isIPhone = /iPhone|iPod/.test(ua);
+	
+	// Check for iPad (including iPadOS 13+ which reports as Mac)
+	const isIPad = /iPad/.test(ua) || 
+		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+	const isIOS = isIPhone || isIPad;
+	
+	if (!isIOS) return false;
+
+	console.log(`Device detected: ${isIPhone ? 'iPhone/iPod' : 'iPad'}`);
+
+	// Try multiple patterns for iOS version detection
+	// Pattern 1: OS 14_5_1 (most reliable for iPhone)
+	let match = ua.match(/OS (\d+)_/);
+	if (match) {
+		const version = parseInt(match[1], 10);
+		console.log(`iOS Version (OS pattern): ${version}`);
+		// iPhone/iPod needs iOS 18+
+		if (isIPhone) {
+			return version >= 18;
+		}
+		// iPad needs iPadOS 13+ (but this pattern rarely appears for iPad)
+		return version >= 13;
+	}
+
+	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
+	match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
+	if (match) {
+		const version = parseInt(match[1], 10);
+		console.log(`iOS/iPadOS Version (Version pattern): ${version}`);
+		// iPhone/iPod needs iOS 18+
+		if (isIPhone) {
+			return version >= 18;
+		}
+		// iPad needs iPadOS 13+
+		return version >= 13;
+	}
+
+	// Pattern 3: For iPadOS 13+ that reports as Mac
+	// iPadOS 13+ always reports as Mac, so if we detect iPad via touch, it's 13+
+	if (isIPad && !match) {
+		console.log('iPadOS detected (via MacIntel with touch) - assuming iPadOS 13+');
+		// If it's reporting as Mac with touch support, it's iPadOS 13 or higher
+		// (This behavior started with iPadOS 13)
+		return true;
+	}
+
+	console.log('iOS/iPadOS Version: Could not detect');
+	return false;
+}
+
+// Android Stability Check Function - Async version with Client Hints
+export async function isStableAndroidAsync(): Promise<boolean> {
+	const ua = navigator.userAgent || "";
+
+	const isAndroid = /Android/.test(ua);
+	if (!isAndroid) return false;
+
+	// Detect if it's a tablet
+	const isTablet = !/Mobile/.test(ua) && /Android/.test(ua);
+	console.log(`Android device type: ${isTablet ? 'Tablet' : 'Phone'}`);
+
+	try {
+		// Try User-Agent Client Hints API (modern browsers)
+		if ('userAgentData' in navigator) {
+			const uaData = (navigator as any).userAgentData;
+			
+			if (uaData && typeof uaData.getHighEntropyValues === 'function') {
+				const hints = await uaData.getHighEntropyValues(['platformVersion', 'model']);
+				
+				if (hints.platformVersion) {
+					const version = parseInt(hints.platformVersion.split('.')[0], 10);
+					console.log(`Android Version (Client Hints): ${version}`);
+					if (hints.model) {
+						console.log(`Device Model: ${hints.model}`);
+					}
+					return version >= 10;
+				}
+			}
+		}
+	} catch (error) {
+		console.warn('Client Hints API failed:', error);
+	}
+
+	// Fallback to User Agent string
+	const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
+	if (match) {
+		const version = parseInt(match[1], 10);
+		console.log(`Android Version (UA String): ${version}`);
+		
+		// Modern Chrome shows "Android 10" for all 10+ devices (privacy feature)
+		// So if we see Android 10, assume it's actually 10 or higher
+		return version >= 10;
+	}
+
+	console.log('Android Version: Could not detect');
+	return false;
+}
+
+// Synchronous fallback for Android
+export function isStableAndroid(): boolean {
+	const ua = navigator.userAgent || "";
+
+	const isAndroid = /Android/.test(ua);
+	if (!isAndroid) return false;
+
+	// Detect if it's a tablet
+	const isTablet = !/Mobile/.test(ua) && /Android/.test(ua);
+	console.log(`Android device type (Sync): ${isTablet ? 'Tablet' : 'Phone'}`);
+
+	const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
+	if (!match) return false;
+
+	const version = parseInt(match[1], 10);
+	console.log(`Android Version (Sync): ${version}`);
+	
+	// Assume Android 10 shown by modern browsers means 10+
+	return version >= 10;
+}
+
 const Layout = ({
 	cameraStatus,
 	settingLoading,
@@ -21,10 +148,95 @@ const Layout = ({
 	const [label, setLabel] 	= useState<string>('Loader...')
 	const [loading, setLoading] = useState<boolean>(true)
 	const [showLandscapePrevented, setLandscapePrevented] = useState<boolean>(true)
+	const [showIOSWarning, setShowIOSWarning] = useState<boolean>(false)
+	const [detectedVersion, setDetectedVersion] = useState<string>('Unknown')
 
 	const { isMobile } = deviceType()
 	const location = useLocation();
 	const { t } = useTranslation();
+
+	// Mobile OS Stability Check - with async Android detection
+	useEffect(() => {
+		const checkMobileStability = async () => {
+			const ua = navigator.userAgent || "";
+			const isIPhone = /iPhone|iPod/.test(ua);
+			const isIPad = /iPad/.test(ua) || 
+				(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+			const isIOS = isIPhone || isIPad;
+			const isAndroid = /Android/.test(ua);
+			const isAndroidTablet = isAndroid && !/Mobile/.test(ua);
+			
+			console.log(`Device detection - iOS: ${isIOS}, iPad: ${isIPad}, Android: ${isAndroid}, Android Tablet: ${isAndroidTablet}`);
+			
+			let isStable = false;
+			let currentVersion = 'Unknown';
+			
+			if (isIOS) {
+				// Detect iOS version
+				let match = ua.match(/OS (\d+)_(\d+)?/);
+				if (match) {
+					currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+				} else {
+					match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
+					if (match) {
+						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+					} else if (isIPad) {
+						// iPadOS that reports as Mac without version info
+						// This happens with iPadOS 13+, so it's actually supported
+						currentVersion = '13+';
+					}
+				}
+				
+				isStable = isStableIOS();
+				console.log(`isStableIOS/iPadOS: ${isStable}, Version: ${currentVersion}`);
+				setDetectedVersion(currentVersion);
+			} else if (isAndroid) {
+				// Try async detection first for version
+				try {
+					if ('userAgentData' in navigator) {
+						const uaData = (navigator as any).userAgentData;
+						
+						if (uaData && typeof uaData.getHighEntropyValues === 'function') {
+							const hints = await uaData.getHighEntropyValues(['platformVersion']);
+							
+							if (hints.platformVersion) {
+								currentVersion = hints.platformVersion;
+							}
+						}
+					}
+				} catch (error) {
+					console.warn('Client Hints API failed for version:', error);
+				}
+				
+				// Fallback to UA string for version
+				if (currentVersion === 'Unknown') {
+					const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
+					if (match) {
+						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+					}
+				}
+				
+				// Check stability
+				try {
+					isStable = await isStableAndroidAsync();
+					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (async): ${isStable}, Version: ${currentVersion}`);
+				} catch (error) {
+					isStable = isStableAndroid();
+					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (sync fallback): ${isStable}, Version: ${currentVersion}`);
+				}
+				
+				setDetectedVersion(currentVersion);
+			}
+			
+			// Only show warning if explicitly unsupported
+			if ((isIOS || isAndroid) && !isStable) {
+				// Show warning even if version is Unknown for iPadOS
+				setShowIOSWarning(true);
+			}
+		};
+
+		checkMobileStability();
+	}, []);
 
 	useEffect(() => {
 		if (cameraStatus === CameraStatus.CHECKING) {
@@ -54,24 +266,6 @@ const Layout = ({
 		}
 	}, [location]);
 
-	// if (!isMobile && translation) {
-	// 	return (
-	// 		<>
-	// 			{ showLandscapePrevented &&
-	// 				<div id="landscape-screen">
-	// 					<h3>Please rotate your device</h3>
-	// 					<p>We don't support landscape mode yet. Please go back to portrait mode for the best experience.</p>
-	// 				</div>
-	// 			}
-	// 			<MobileSupportOnly
-	// 				color={'white'}
-	// 				logo={appSettings?.main_logo}
-	// 				text={translation?.launch?.desktop_not_support_msg}
-	// 			/>
-	// 		</>
-	// 	)
-	// }
-
 	const NoCameraComponent = (
 		<SplashPage
 			isAnimating={true}
@@ -81,9 +275,71 @@ const Layout = ({
 		/>
 	)
 
+	if (showIOSWarning) {
+		const ua = navigator.userAgent || "";
+		const isIPhone = /iPhone|iPod/.test(ua);
+		const isIPad = /iPad/.test(ua) || 
+			(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+		const isIOS = isIPhone || isIPad;
+		const isAndroid = /Android/.test(ua);
+		const isAndroidTablet = isAndroid && !/Mobile/.test(ua);
+		
+		let deviceType = 'Mobile';
+		if (isIOS) {
+			deviceType = isIPad ? 'iPadOS' : 'iOS';
+		} else if (isAndroid) {
+			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
+		}
+		
+		const minVersion = isIOS ? (isIPad ? '13' : '18') : '10';
+		
+		return (
+			<main className="wearing-page">
+				<section className="card" role="alert">
+					<div className='text-center'>
+						<svg
+						xmlns="http://www.w3.org/2000/svg"
+						width="70"
+						height="70"
+						viewBox="0 0 511.994 511.994"
+						aria-hidden="true"
+						>
+							<g>
+								<path
+								d="M502.088 403.136 327.042 100.008c-4.509-7.838-14.53-10.527-22.377-6-7.838 4.518-10.527 14.539-6 22.377l175.037 303.119c5.663 9.835 7.092 18.622 3.923 24.116-3.178 5.503-11.503 8.654-22.847 8.654l-397.569-.027c-11.353 0-19.678-3.151-22.847-8.645-3.169-5.485-1.74-14.273 3.932-24.09L237.074 75.19c5.681-9.817 12.577-15.453 18.915-15.453 6.338 0 13.234 5.636 18.906 15.453 4.518 7.846 14.548 10.509 22.385 5.991s10.518-14.548 5.991-22.385c-11.69-20.22-28.918-31.83-47.292-31.83-18.356 0-35.593 11.601-47.292 31.839L9.917 403.136c-11.681 20.238-13.11 40.963-3.932 56.86 9.178 15.897 27.844 25.013 51.224 25.013l397.56.018c23.362 0 42.037-9.116 51.224-25.004 9.196-15.906 7.767-36.641-3.905-56.887z"
+								fill="#ffffff"
+								/>
+								<path
+								d="M255.98 345.725c9.054 0 16.394-7.332 16.385-16.376V159.434c0-9.054-7.332-16.385-16.385-16.385-9.054 0-16.385 7.332-16.385 16.385V329.34c0 9.054 7.332 16.385 16.385 16.385zM255.98 416.654c12.285 0 22.181-9.95 22.181-22.199 0-12.24-9.897-22.181-22.181-22.181-12.276 0-22.172 9.941-22.172 22.181 0 12.249 9.897 22.199 22.172 22.199z"
+								fill="#ffffff"
+								/>
+							</g>
+						</svg>
+					</div>
+					<h1 className="headline">Attention {deviceType} Users</h1>
+					<p className="note">
+						Dear User,
+						<br />
+						This app does not support <strong>{deviceType} {detectedVersion}</strong> Version
+					</p>
+					<p className="sub">
+						Please upgrade to 
+						<strong className='text-white'> {isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion}++</strong> to continue.
+					</p>
+				</section>
+			</main>
+		);
+	}
+
 	return (
 		<>
-			<div id={`landscape-screen`}className={`${showLandscapePrevented ? 'active' : 'inactive'} `} style={{display: !showLandscapePrevented ? 'none' : ''}}>
+			<div 
+				id={`landscape-screen`}
+				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
+				style={{
+					display: !showLandscapePrevented ? 'none' : ''
+				}}
+			>
 				<h5>This app works only on mobile and tablet devices</h5>
 				{!showLandscapePrevented && 'landscape notice'}
 				<p>Please go back to portrait mode for the best experience.</p>

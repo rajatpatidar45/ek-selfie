@@ -147,9 +147,9 @@ export class FilterApi {
   }
 }
 export class BackgroundApi {
-  static getBackgrounds(bg_type: string, mediaId: number): Promise<ResponseWrapper<Array<Filter>>> {
+  static getBackgrounds(bg_type: string): Promise<ResponseWrapper<Array<Filter>>> {
     return PROXClient.client()
-      .get<ResponseWrapper<Array<Filter>>>('/backgrounds', { params: { bg_type, mediaId } })
+      .get<ResponseWrapper<Array<Filter>>>('/backgrounds', { params: { bg_type } })
       .then((r) => Promise.resolve(r.data))
   }
 }

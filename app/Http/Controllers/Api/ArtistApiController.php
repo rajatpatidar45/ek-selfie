@@ -16,7 +16,7 @@ class ArtistApiController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Artist::query()->with('assets');
+        $query = Artist::query()->with('assets')->orderByDesc('created_at');
 
         if($request->has('team_id') && !empty($request->team_id)){
             $query->where(['team_id' => $request->team_id, 'is_active' => true]);

@@ -101,6 +101,7 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
         Route::get('/combination-data/{player_id}/{type}', [AdminsController::class, 'combinationData'])->name('analytics.data');
         Route::get('/export-stats', [AdminsController::class, 'export'])->name('analytics.export');
     });
+    Route::get('/video', [VideoController::class, 'indexAction'])->name('video.index');
 
     /** Admins */
     Route::post('/admin/store', [App\Http\Controllers\AdminsController::class, 'store'])->name('admin.store');

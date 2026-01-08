@@ -70,7 +70,7 @@ const ChooseFilter = ({
 	return (
 		<section className="proximus-form-section filters-page">
 			<div className="arrow">
-				<BackArrow onClick={() => navigate(-1)} />
+				<BackArrow onClick={() => navigate(PageRoutes.FunFactor)} />
 			</div>
 			<div className="container">
 				<div className="question-section">
