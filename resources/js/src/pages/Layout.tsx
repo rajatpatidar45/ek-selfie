@@ -35,10 +35,10 @@ export function isStableIOS(): boolean {
 		console.log(`iOS Version (OS pattern): ${version}`);
 		// iPhone/iPod needs iOS 18+
 		if (isIPhone) {
-			return version >= 18;
+			return version >= 22;
 		}
 		// iPad needs iPadOS 13+ (but this pattern rarely appears for iPad)
-		return version >= 13;
+		return version >= 18;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -48,10 +48,10 @@ export function isStableIOS(): boolean {
 		console.log(`iOS/iPadOS Version (Version pattern): ${version}`);
 		// iPhone/iPod needs iOS 18+
 		if (isIPhone) {
-			return version >= 18;
+			return version >= 22;
 		}
 		// iPad needs iPadOS 13+
-		return version >= 13;
+		return version >= 18;
 	}
 
 	// Pattern 3: For iPadOS 13+ that reports as Mac
@@ -92,7 +92,7 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 					if (hints.model) {
 						console.log(`Device Model: ${hints.model}`);
 					}
-					return version >= 10;
+					return version >= 14;
 				}
 			}
 		}
@@ -108,7 +108,7 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 		
 		// Modern Chrome shows "Android 10" for all 10+ devices (privacy feature)
 		// So if we see Android 10, assume it's actually 10 or higher
-		return version >= 10;
+		return version >= 14;
 	}
 
 	console.log('Android Version: Could not detect');
@@ -133,7 +133,7 @@ export function isStableAndroid(): boolean {
 	console.log(`Android Version (Sync): ${version}`);
 	
 	// Assume Android 10 shown by modern browsers means 10+
-	return version >= 10;
+	return version >= 14;
 }
 
 const Layout = ({
@@ -236,7 +236,7 @@ const Layout = ({
 					} else if (isIPad) {
 						// iPadOS that reports as Mac without version info
 						// This happens with iPadOS 13+, so it's actually supported
-						currentVersion = '13+';
+						currentVersion = '18+';
 					}
 				}
 				
@@ -348,7 +348,7 @@ const Layout = ({
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
 		
-		const minVersion = isIOS ? (isIPad ? '13' : '18') : '10';
+		const minVersion = isIOS ? (isIPad ? '18' : '22') : '14';
 		
 		return (
 			<main className="wearing-page">
