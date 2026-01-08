@@ -74,10 +74,6 @@ export const ThankYouPage = () => {
         }
         // Check if the flag exists in localStorage to prevent rerun
         const hasRunBefore = localStorage.getItem('effectRanOnce');
-        if(state.capturedUrl == null){
-            console.log('No capturedUrl found, navigating to FunFactor');
-            navigate(PageRoutes.FunFactor);
-        }
  
         if (!hasRunBefore && captureUrl) {
             // const blob = state.blob;

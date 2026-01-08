@@ -159,6 +159,17 @@ const Layout = ({
 	useEffect(() => {
 		const checkMobileStability = async () => {
 			const ua = navigator.userAgent || "";
+			
+			// First check if it's actually a mobile/tablet device
+			const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+			const hasTouch = navigator.maxTouchPoints > 0;
+			
+			// Desktop check - if no touch and not mobile UA, skip validation
+			if (!isMobileDevice && !hasTouch) {
+				console.log('Desktop detected - skipping mobile OS check');
+				return;
+			}
+			
 			const isIPhone = /iPhone|iPod/.test(ua);
 			const isIPad = /iPad/.test(ua) || 
 				(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -166,7 +177,13 @@ const Layout = ({
 			const isAndroid = /Android/.test(ua);
 			const isAndroidTablet = isAndroid && !/Mobile/.test(ua);
 			
-			console.log(`Device detection - iOS: ${isIOS}, iPad: ${isIPad}, Android: ${isAndroid}, Android Tablet: ${isAndroidTablet}`);
+			// Double check - if Android detected but no touch support, likely desktop Chrome
+			if (isAndroid && !hasTouch && navigator.platform !== 'Linux armv8l' && navigator.platform !== 'Linux armv7l') {
+				console.log('Android detected but no touch support - likely desktop, skipping check');
+				return;
+			}
+			
+			console.log(`Device detection - iOS: ${isIOS}, iPad: ${isIPad}, Android: ${isAndroid}, Android Tablet: ${isAndroidTablet}, Touch: ${hasTouch}`);
 			
 			let isStable = false;
 			let currentVersion = 'Unknown';
