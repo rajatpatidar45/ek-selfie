@@ -1151,12 +1151,13 @@ class ProcessVideosJob implements ShouldQueue
         }, $videos);
 
         // $targetFps = 15;
-        $maxWidth = 720;
+        // $maxWidth = 720;
 
         // Build filter: overlay all inputs, keep RGBA, then split to WEBM + PNG frame
         $filters = [];
         foreach ($inputPaths as $index => $unused) {
-            $filters[] = "[{$index}:v]format=rgba,scale=w='min(iw\\,{$maxWidth})':h=-2:flags=fast_bilinear[v{$index}]";
+            // $filters[] = "[{$index}:v]format=rgba,scale=w='min(iw\\,{$maxWidth})':h=-2:flags=fast_bilinear[v{$index}]";
+            $filters[] = "[{$index}:v]format=rgba[v{$index}]";
         }
 
         if (count($inputPaths) > 1) {
