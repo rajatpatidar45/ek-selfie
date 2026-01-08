@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Spinner } from './common/Spinner'
 import { useDispatch } from 'react-redux'
 import { StatsApi } from '../Apis/PROXClient';
+import TagManager from 'react-gtm-module';
 const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, handleSharePhoto = () => {}, imageName="", sendImage=null }) => {
 
     const navigate = useNavigate()
@@ -81,8 +82,14 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {}, han
             standard_background: localStorage.getItem('standard_background') ?? null,
         };
         StatsApi.sendStats(payload)
-          .then((res) => {
-            console.log(res);
+            .then((res) => {
+                TagManager.dataLayer({
+                    dataLayer: {
+                        event: 'total_images_captured',
+                        label: 'Image Captured Success Event.',
+                    }
+                });
+                console.log(res);
             })
             .catch((err) => {
                 console.error(err);

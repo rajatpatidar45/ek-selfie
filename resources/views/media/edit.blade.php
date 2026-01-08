@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="col-8 m-auto">
+<div class="col-12 m-auto">
     <div class="card">
         <div class="card-body">
             <form method="post" action="{{ route('media.update', ['media' => $media->id]) }}" enctype="multipart/form-data" class="row" id="media_form">
@@ -98,8 +98,8 @@
                         <div class="col-2 text-center form-group">
                             <input type="text" name="asset_locale[]" class="form-control" value="{{ $lang  }}" readonly />
                         </div>
-                        <div class="col-5 text-center asset_media" id="asset_{{$lang}}_webm">
-                            <div class="form-group input-group">
+                        <div class="col-5 asset_media" id="asset_{{$lang}}_webm">
+                            <div class="form-group input-group mb-0">
                                 <input type="text" class="video-input form-control @error('asset.{{$lang}}.webm') is-invalid @enderror"
                                     value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}"
                                     name="assets_webm[{{ $lang }}]"
@@ -124,12 +124,12 @@
                                     $path = $media_assets[$lang]['asset_webm'];
                                     $fileName = basename($path);
                                 @endphp
-                                <span class="">{{ $fileName }}</span>
+                                <small class=""><b>Name :</b> {{ $fileName }}</small>
                             @endif
                         </div>                        
 
-                        <div class="col-5 text-center  asset_media_ios" id="asset_{{$lang}}_mp4">
-                            <div class="form-group input-group">
+                        <div class="col-5  asset_media_ios" id="asset_{{$lang}}_mp4">
+                            <div class="form-group input-group mb-0">
                                 <input type="text" class="video-input form-control @error('asset.{{$lang}}.mp4') is-invalid @enderror" 
                                     value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}"
                                     name="assets_mp4[{{ $lang }}]"
@@ -151,7 +151,7 @@
                                     $path = $media_assets[$lang]['asset_mp4'];
                                     $fileName = basename($path);
                                 @endphp
-                                <span class="file_name">{{ $fileName }}</span>
+                                <small class=""><b>Name :</b> {{ $fileName }}</small>
                             @endif
                         </div>
                     </div>

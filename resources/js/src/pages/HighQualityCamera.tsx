@@ -1,0 +1,404 @@
+import React, { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
+import { IS_KIOSK_MODE } from "../helpers/constants";
+import { CameraTypes } from "../models/RootEnum";
+import { Locals } from "../helpers/Storage";
+import { useWindowSize } from "../hooks/useWidnowSize";
+import { read } from "@popperjs/core";
+import { deviceOsType } from "../hooks/useDeviceType";
+
+const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
+    const videoRef = useRef(null);
+    const [imageCapture, setImageCapture] = useState(null);
+    const [error, setError] = useState(null);
+    const [finalImage, setFinalImage] = useState(null);
+    const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
+    const [selectedCameraType] = useState(localCameraType);
+    const isKioskMode = IS_KIOSK_MODE;
+    const { originalHeight, originalWidth } = useWindowSize();
+    const handtype = localStorage.getItem(Locals.HAND_TYPE);  
+
+async function getBestStream({ facingMode }) {
+  // 1) Safe initial request (avoid IPC by not forcing dimensions up front)
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      facingMode,
+      resizeMode: "none",
+      frameRate: { ideal: 30 }
+    },
+    audio: false
+  });
+
+  const track = stream.getVideoTracks()[0];
+
+  const caps = track.getCapabilities?.() || {};
+  const initialSettings = track.getSettings?.() || {};
+
+  console.log("[Camera Capabilities]", caps);
+  console.log("[Camera Initial Settings]", initialSettings);
+
+  // 2) Compute "nice" target values from caps (cap to something stable)
+  const targetWidth =
+    caps.width && typeof caps.width === "object"
+      ? Math.min(caps.width.max ?? 1920, 1920)
+      : undefined;
+
+  const targetHeight =
+    caps.height && typeof caps.height === "object"
+      ? Math.min(caps.height.max ?? 1080, 1080)
+      : undefined;
+
+  const targetFps =
+    caps.frameRate && typeof caps.frameRate === "object"
+      ? Math.min(caps.frameRate.max ?? 30, 30)
+      : 30;
+
+  console.log("[Camera Targets]", { targetWidth, targetHeight, targetFps });
+
+  // 3) Try to upgrade (best-effort)
+  // IMPORTANT: applyConstraints may fail on some Androids; keep it guarded.
+  try {
+    const nextConstraints = {
+      resizeMode: "none",
+      ...(targetWidth ? { width: { ideal: targetWidth } } : {}),
+      ...(targetHeight ? { height: { ideal: targetHeight } } : {}),
+      ...(targetFps ? { frameRate: { ideal: targetFps } } : {})
+    };
+
+    await track.applyConstraints(nextConstraints);
+  } catch (e) {
+    console.warn("[applyConstraints rejected]", e?.name || e);
+  }
+
+  // 4) Log final negotiated settings (THIS is what determines quality)
+  const finalSettings = track.getSettings?.() || {};
+  console.log(
+    "[Camera Final Settings]",
+    `${finalSettings.width}x${finalSettings.height}`,
+    "fps:",
+    finalSettings.frameRate
+  );
+
+  return stream;
+}
+
+
+
+
+    useEffect(() => {
+        async function initCamera() {
+            try {
+                const { isIOS } = deviceOsType();
+                const isSelfie = selectedCameraType == CameraTypes.SELFIE || isKioskMode;
+                const facingMode = isSelfie ? "user" : "environment";
+                
+                // const stream = await navigator.mediaDevices.getUserMedia({
+                //     video: {
+                //         // width: { ideal: 4032 },
+                //         // height: { ideal: 3024 },
+                //         facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? "user" : "environment"
+                //     }
+                // });
+                const stream = isIOS
+                    ? await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false })
+                    : await getBestStream({ facingMode });
+
+                videoRef.current.srcObject = stream;
+
+                await new Promise<void>(resolve => {
+                    videoRef.current!.onloadedmetadata = () => resolve();
+                });
+
+                await videoRef.current.play().catch(() => {});
+                
+                const track = stream.getVideoTracks()[0];
+                const caps = track.getCapabilities();
+                console.log({caps});
+                const settings = track.getSettings();
+
+                const maxWidth =
+                    // settings.width;
+                    // typeof caps.width === "object" ? caps.width.max : undefined;
+                    typeof caps.width === "object" ? Math.min(caps.width.max, 1920) : settings.width;
+                console.log({maxWidth});
+                const maxHeight =
+                    // settings.height;
+                    // typeof caps.height === "object" ? caps.height.max : undefined;
+                    typeof caps.height === "object" ? Math.min(caps.height.max, 1080) : settings.height;
+                console.log({maxHeight});
+                const maxFrameRate =
+                    // settings.frameRate;
+                    // typeof caps.frameRate === "object" ? caps.frameRate.max : undefined;
+                    typeof caps.frameRate === "object" ? Math.min(caps.frameRate.max, 30) : settings.frameRate;
+                console.log({maxFrameRate});
+
+                try {
+                    await track.applyConstraints({
+                        ...(maxWidth && { width: {ideal: maxWidth} }),
+                        ...(maxHeight && { height: {ideal: maxHeight} }),
+                        ...(maxFrameRate && { frameRate: {ideal: maxFrameRate} })
+                    });
+                } catch (e) {
+                    console.warn("Max constraints rejected, falling back:", e);
+                }
+                
+                console.log(
+                "[Camera Settings]",
+                `Resolution: ${settings.width}x${settings.height}`,
+                `FrameRate: ${settings.frameRate}`
+                );
+
+                if ("ImageCapture" in window) {
+                    const capture = new ImageCapture(track);
+                    setImageCapture(capture);
+                    console.log("ImageCapture initialized");
+                } else {
+                    setImageCapture(null);
+                    console.log("ImageCapture API not supported");
+                }
+            } catch (err) {
+                console.error(err);
+                setError("Unable to access camera");
+            }
+        }
+
+        initCamera();
+    }, []);
+
+    function waitForVideoFrame(video) {
+        return new Promise((resolve, reject) => {
+            if (!video) return reject(new Error("No video element"));
+
+            const ok =
+            video.readyState >= 2 && // HAVE_CURRENT_DATA
+            video.videoWidth > 0 &&
+            video.videoHeight > 0;
+
+            if (ok) return resolve();
+
+            const onReady = () => {
+            const okNow =
+                video.readyState >= 2 &&
+                video.videoWidth > 0 &&
+                video.videoHeight > 0;
+            if (okNow) {
+                cleanup();
+                resolve();
+            }
+            };
+
+            const onError = (e) => {
+            cleanup();
+            reject(e);
+            };
+
+            const cleanup = () => {
+            video.removeEventListener("loadeddata", onReady);
+            video.removeEventListener("canplay", onReady);
+            video.removeEventListener("playing", onReady);
+            video.removeEventListener("error", onError);
+            };
+
+            video.addEventListener("loadeddata", onReady);
+            video.addEventListener("canplay", onReady);
+            video.addEventListener("playing", onReady);
+            video.addEventListener("error", onError);
+
+            // Kick playback (Android sometimes needs an explicit play call)
+            video.play?.().catch(() => {});
+        });
+    }
+
+
+    async function captureFromVideo() {
+        const isLandscapeUI = originalWidth > originalHeight;
+        const video = videoRef.current;
+        if (!video) return null;
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return null;
+
+        await waitForVideoFrame(video); 
+
+        const srcW = video.videoWidth;
+        const srcH = video.videoHeight;
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        // iPad / iOS selfie: mirror ONLY
+        if (selectedCameraType === CameraTypes.SELFIE) {
+            if (!isKioskMode && isLandscapeUI) {
+                canvas.width = srcH;
+                canvas.height = srcW;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const scale = Math.max(
+                    canvas.width / srcH,
+                    canvas.height / srcW
+                );
+
+                const drawW = srcW * scale;
+                const drawH = srcH * scale;
+
+                ctx.save();
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate(handtype === "left" ? Math.PI / 2 : -Math.PI / 2);
+                // ctx.scale(1, -1);
+                ctx.drawImage(video, -drawW / 2, -drawH / 2, drawW, drawH);
+                ctx.restore();
+            } else{
+                canvas.width = srcW;
+                canvas.height = srcH;
+
+                ctx.save();
+                ctx.translate(canvas.width, 0);
+                ctx.scale(-1, 1);
+                ctx.drawImage(video, 0, 0, srcW, srcH);
+                ctx.restore();
+            }
+        } else {
+            canvas.width = srcW;
+            canvas.height = srcH;
+
+            ctx.drawImage(video, 0, 0, srcW, srcH);
+        }
+
+        return new Promise((resolve) => {
+            canvas.toBlob((blob) => resolve(blob), "image/jpeg", 1);
+        });
+    }
+
+
+    async function takePhoto() {
+        // if (!imageCapture) return;
+        console.log("Taking high-quality photo...");
+
+        try {
+            const {isIOS} = deviceOsType();
+            let blob;
+            if (imageCapture && isIOS) {
+                blob = await imageCapture.takePhoto();
+                console.log("Photo captured using ImageCapture API");
+            } else {
+                blob = await captureFromVideo();
+                console.log("Photo captured from video element");
+            }
+            // Resize blob to desired dimensions using canvas
+            let desiredWidth = originalWidth;
+            let desiredHeight = selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
+
+            const bitmap = await createImageBitmap(blob);
+            console.log("Captured:", bitmap.width, bitmap.height, "Resizing to:", desiredWidth, desiredHeight);
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            if (ctx) {
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                // Mirror image if facingMode is 'user'
+                if (selectedCameraType == CameraTypes.SELFIE && isIOS) {
+                    if (isKioskMode) {
+                        canvas.width = desiredWidth;
+                        canvas.height = desiredHeight;
+                        ctx.save();
+                        ctx.translate(desiredWidth, 0);
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                        ctx.restore();
+                    } else {
+                        // iOS selfie needs rotation
+                        canvas.width = desiredWidth;
+                        canvas.height = desiredHeight;
+
+                        ctx.setTransform(1, 0, 0, 1, 0, 0);
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                        const srcW = bitmap.width;
+                        const srcH = bitmap.height;
+
+                        const rotatedW = srcH;
+                        const rotatedH = srcW;
+
+                        const scale = Math.max(
+                            canvas.width / rotatedW,
+                            canvas.height / rotatedH
+                        );
+
+                        const drawW = srcW * scale;
+                        const drawH = srcH * scale;
+
+                        ctx.save();
+                        ctx.translate(canvas.width / 2, canvas.height / 2);
+                        ctx.rotate(handtype === "left" ? Math.PI / 2 : -Math.PI / 2);
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(
+                            bitmap,
+                            -drawW / 2,
+                            -drawH / 2,
+                            drawW,
+                            drawH
+                        );
+                        ctx.restore();
+                    }
+                } else if (selectedCameraType == CameraTypes.SELFIE && !isIOS) {
+                    canvas.width = desiredWidth;
+                    canvas.height = desiredHeight;
+                    ctx.save();
+                    ctx.translate(desiredWidth, 0);
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                    ctx.restore();
+                } else {
+                    canvas.width = desiredWidth;
+                    canvas.height = desiredHeight;
+                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                }
+            }
+            canvas.toBlob((resizedBlob) => {
+                if (resizedBlob) {
+                    onPhotoCaptured?.(resizedBlob);
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        setFinalImage(reader.result);
+                    };
+                    reader.readAsDataURL(resizedBlob);
+                    console.log("High-quality photo taken and resized.");
+                }
+            }, 'image/jpeg', 1);
+        } catch (err) {
+            console.error("Error taking high-quality photo:", err);
+        }
+    }
+
+    // Expose method to parent
+    useImperativeHandle(ref, () => ({
+        takePhoto,
+        reset: () => {
+            setFinalImage(null);
+            setError(null);
+            setImageCapture(null);
+            if (videoRef.current) {
+                videoRef.current.srcObject = null;
+            }
+        }
+    }));
+
+    return (
+        <>
+        <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            style={{ display: "none" }}
+        />
+        <img src={finalImage} alt="High Quality Camera" style={{ display: "none" }} />
+        </>
+    );
+});
+
+export default HighQualityCamera;
+
