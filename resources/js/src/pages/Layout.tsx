@@ -33,8 +33,8 @@ export function isStableIOS(): boolean {
 		if (isIPhone) {
 			return version >= 18;
 		}
-		// iPad needs iPadOS 13+ (but this pattern rarely appears for iPad)
-		return version >= 13;
+		// iPad needs iPadOS 16+ (but this pattern rarely appears for iPad)
+		return version >= 16;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -46,16 +46,16 @@ export function isStableIOS(): boolean {
 		if (isIPhone) {
 			return version >= 18;
 		}
-		// iPad needs iPadOS 13+
-		return version >= 13;
+		// iPad needs iPadOS 16+
+		return version >= 16;
 	}
 
-	// Pattern 3: For iPadOS 13+ that reports as Mac
-	// iPadOS 13+ always reports as Mac, so if we detect iPad via touch, it's 13+
+	// Pattern 3: For iPadOS 16+ that reports as Mac
+	// iPadOS 17+ always reports as Mac, so if we detect iPad via touch, it's 16+
 	if (isIPad && !match) {
-		// console.log('iPadOS detected (via MacIntel with touch) - assuming iPadOS 13+');
-		// If it's reporting as Mac with touch support, it's iPadOS 13 or higher
-		// (This behavior started with iPadOS 13)
+		// console.log('iPadOS detected (via MacIntel with touch) - assuming iPadOS 16+');
+		// If it's reporting as Mac with touch support, it's iPadOS 16 or higher
+		// (This behavior started with iPadOS 16)
 		return true;
 	}
 
@@ -230,8 +230,8 @@ const Layout = ({
 						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
 					} else if (isIPad) {
 						// iPadOS that reports as Mac without version info
-						// This happens with iPadOS 13+, so it's actually supported
-						currentVersion = '13+';
+						// This happens with iPadOS 16+, so it's actually supported
+						currentVersion = '16+';
 					}
 				}
 				
@@ -341,8 +341,8 @@ const Layout = ({
 		} else if (isAndroid) {
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
-		
-		const minVersion = isIOS ? (isIPad ? '18' : '22') : '14';
+
+		const minVersion = isIOS ? (isIPad ? '16' : '18') : '10';
 		
 		return (
 			<main className="wearing-page">
