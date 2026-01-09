@@ -304,7 +304,7 @@ async function getBestStream({ facingMode }) {
         ctx.save();
 
         if (needsRotate90) {
-            // Left hand 
+            // Left hand
             ctx.translate(dWidth / 2, dHeight / 2);
             ctx.rotate(Math.PI / 2);
 
@@ -322,12 +322,9 @@ async function getBestStream({ facingMode }) {
         } else {
             // Right hand
             ctx.translate(dWidth / 2, dHeight / 2);
-            ctx.rotate(-Math.PI / 2);
             ctx.scale(-1, 1);
 
-            const rotatedW = srcH;
-            const rotatedH = srcW;
-            const scale = Math.max(dWidth / rotatedW, dHeight / rotatedH);
+            const scale = Math.max(dWidth / srcW, dHeight / srcH);
             const drawW = srcW * scale;
             const drawH = srcH * scale;
 
