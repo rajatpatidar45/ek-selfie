@@ -28,8 +28,13 @@ export function isStableIOS(): boolean {
 	console.log(`Device detected: ${isIPhone ? 'iPhone/iPod' : 'iPad'}`);
 
 	// Try multiple patterns for iOS version detection
-	// Pattern 1: OS 14_5_1 (most reliable for iPhone)
-	let match = ua.match(/OS (\d+)_/);
+	// Pattern 1: OS 14_5_1 or CPU OS 18_5 (works for both iPhone and iPad)
+	let match = ua.match(/(?:iPhone|iPad|iPod).*?(?:OS|CPU OS) (\d+)_/);
+	if (!match) {
+		// Fallback for just OS pattern
+		match = ua.match(/OS (\d+)_/);
+	}
+	
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`iOS Version (OS pattern): ${version}`);
@@ -37,8 +42,8 @@ export function isStableIOS(): boolean {
 		if (isIPhone) {
 			return version >= 18;
 		}
-		// iPad needs iPadOS 13+ (but this pattern rarely appears for iPad)
-		return version >= 13;
+		// iPad needs iPadOS 13+
+		return version >= 19;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -51,7 +56,7 @@ export function isStableIOS(): boolean {
 			return version >= 18;
 		}
 		// iPad needs iPadOS 13+
-		return version >= 13;
+		return version >= 19;
 	}
 
 	// Pattern 3: For iPadOS 13+ that reports as Mac
@@ -192,11 +197,20 @@ const Layout = ({
 			}
 			
 			// First check if it's actually a mobile/tablet device
-			const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+			// Enhanced iPad detection for Safari (which doesn't have mobile keywords in UA)
+			const isIPadSafari = (
+				navigator.platform === 'MacIntel' && 
+				/Safari/.test(ua) && 
+				!/Chrome/.test(ua) && 
+				navigator.maxTouchPoints > 0
+			) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+			
+			const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || isIPadSafari;
 			const hasTouch = navigator.maxTouchPoints > 0;
 			const isMobileScreen = window.innerWidth <= 1024; // Use innerWidth instead of screen.width
 			
 			console.log('Is Mobile UA:', isMobileUA);
+			console.log('Is iPad Safari:', isIPadSafari);
 			console.log('Has Touch:', hasTouch);
 			console.log('Is Mobile Screen:', isMobileScreen);
 			
@@ -235,17 +249,24 @@ const Layout = ({
 			
 			if (isIOS) {
 				// Detect iOS version
-				let match = ua.match(/OS (\d+)_(\d+)?/);
+				// Try Pattern 1: iPhone/iPad CPU OS pattern
+				let match = ua.match(/(?:iPhone|iPad|iPod).*?(?:OS|CPU OS) (\d+)_(\d+)?/);
+				if (!match) {
+					// Fallback: just OS pattern
+					match = ua.match(/OS (\d+)_(\d+)?/);
+				}
+				
 				if (match) {
 					currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
 				} else {
+					// Try Version pattern (Safari)
 					match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
 					if (match) {
 						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
 					} else if (isIPad) {
 						// iPadOS that reports as Mac without version info
 						// This happens with iPadOS 13+, so it's actually supported
-						currentVersion = '13+';
+						currentVersion = '19+';
 					}
 				}
 				
@@ -357,7 +378,7 @@ const Layout = ({
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
 		
-		const minVersion = isIOS ? (isIPad ? '13' : '18') : '10';
+		const minVersion = isIOS ? (isIPad ? '19' : '18') : '10';
 		
 		return (
 			<main className="wearing-page">
@@ -382,7 +403,7 @@ const Layout = ({
 							</g>
 						</svg>
 					</div>
-					<h1 className="headline">Attention {deviceType} Users</h1>
+					<h1 className="headline">Attention {deviceType} User</h1>
 					<p className="note">
 						Dear User,
 						<br />
