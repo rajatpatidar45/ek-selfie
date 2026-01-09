@@ -99,6 +99,6 @@ class SyncPlayerVideos extends Command
             'dry_run' => (bool) $this->option('dry-run'),
         ]);
 
-        return 0;
+        return 0; 
     }
 }
