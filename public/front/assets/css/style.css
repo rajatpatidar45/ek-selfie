@@ -100,12 +100,7 @@ a:hover {
 .players-section{
     padding-top: 5px;
 }
-
-.portrait-video video:last-of-type {
-    left: 0px !important;
-  }
-
-.portrait-video video:last-of-type {
+.portrait-video video {
     left: 0px !important;
   }
   .pb-170 {
