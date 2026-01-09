@@ -304,8 +304,7 @@ async function getBestStream({ facingMode }) {
         ctx.save();
 
         if (needsRotate90) {
-            // rotate 90deg then mirror
-            // after rotation, drawing space becomes (srcH x srcW)
+            // Left hand 
             ctx.translate(dWidth / 2, dHeight / 2);
             ctx.rotate(Math.PI / 2);
 
@@ -321,11 +320,14 @@ async function getBestStream({ facingMode }) {
 
             ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
         } else {
-            // no rotation, just mirror + cover-crop
+            // Right hand
             ctx.translate(dWidth / 2, dHeight / 2);
+            ctx.rotate(-Math.PI / 2);
             ctx.scale(-1, 1);
 
-            const scale = Math.max(dWidth / srcW, dHeight / srcH);
+            const rotatedW = srcH;
+            const rotatedH = srcW;
+            const scale = Math.max(dWidth / rotatedW, dHeight / rotatedH);
             const drawW = srcW * scale;
             const drawH = srcH * scale;
 
@@ -396,7 +398,7 @@ async function getBestStream({ facingMode }) {
 
                         ctx.save();
                         ctx.translate(canvas.width / 2, canvas.height / 2);
-                        ctx.rotate(handtype === "left" ? Math.PI / 2 : -Math.PI / 2);
+                        ctx.rotate(handtype === "left" ? -Math.PI / 2 : -Math.PI / 2);
                         ctx.scale(-1, 1);
                         ctx.drawImage(
                             bitmap,
