@@ -270,6 +270,29 @@ async function getBestStream({ facingMode }) {
         });
     }
 
+    function drawCoverIOSPortrait(ctx, img, dx, dy, dWidth, dHeight) {
+        const sWidth = img.width;
+        const sHeight = img.height;
+
+        const srcRatio = sWidth / sHeight;
+        const dstRatio = dWidth / dHeight;
+
+        let sx = 0, sy = 0, sw = sWidth, sh = sHeight;
+
+        if (srcRatio > dstRatio) {
+            // source is wider -> crop left/right
+            sw = Math.round(sHeight * dstRatio);
+            sx = Math.round((sWidth - sw) / 2);
+        } else {
+            // source is taller -> crop top/bottom
+            sh = Math.round(sWidth / dstRatio);
+            sy = Math.round((sHeight - sh) / 2);
+        }
+
+        ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dWidth, dHeight);
+    }
+
+
 
     async function takePhoto() {
         // if (!imageCapture) return;
@@ -354,7 +377,8 @@ async function getBestStream({ facingMode }) {
                 } else {
                     canvas.width = desiredWidth;
                     canvas.height = desiredHeight;
-                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                    // ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                    drawCoverIOSPortrait(ctx, bitmap, 0, 0, desiredWidth, desiredHeight);
                 }
             }
             canvas.toBlob((resizedBlob) => {
