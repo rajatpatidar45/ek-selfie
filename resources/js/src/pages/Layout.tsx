@@ -28,8 +28,13 @@ export function isStableIOS(): boolean {
 	console.log(`Device detected: ${isIPhone ? 'iPhone/iPod' : 'iPad'}`);
 
 	// Try multiple patterns for iOS version detection
-	// Pattern 1: OS 14_5_1 (most reliable for iPhone)
-	let match = ua.match(/OS (\d+)_/);
+	// Pattern 1: OS 14_5_1 or CPU OS 18_5 (works for both iPhone and iPad)
+	let match = ua.match(/(?:iPhone|iPad|iPod).*?(?:OS|CPU OS) (\d+)_/);
+	if (!match) {
+		// Fallback for just OS pattern
+		match = ua.match(/OS (\d+)_/);
+	}
+	
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`iOS Version (OS pattern): ${version}`);
@@ -37,7 +42,7 @@ export function isStableIOS(): boolean {
 		if (isIPhone) {
 			return version >= 18;
 		}
-		// iPad needs iPadOS 13+ (but this pattern rarely appears for iPad)
+		// iPad needs iPadOS 13+
 		return version >= 19;
 	}
 
@@ -244,10 +249,17 @@ const Layout = ({
 			
 			if (isIOS) {
 				// Detect iOS version
-				let match = ua.match(/OS (\d+)_(\d+)?/);
+				// Try Pattern 1: iPhone/iPad CPU OS pattern
+				let match = ua.match(/(?:iPhone|iPad|iPod).*?(?:OS|CPU OS) (\d+)_(\d+)?/);
+				if (!match) {
+					// Fallback: just OS pattern
+					match = ua.match(/OS (\d+)_(\d+)?/);
+				}
+				
 				if (match) {
 					currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
 				} else {
+					// Try Version pattern (Safari)
 					match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
 					if (match) {
 						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
