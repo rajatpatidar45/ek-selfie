@@ -19,6 +19,11 @@ class Artist extends Model
         return $this->hasMany(ArtistAsset::class,'artist_id');
     }
 
+    public function videos()
+    {
+        return $this->hasMany(Video::class, 'artist_id');
+    }
+
     public function team()
     {
         return $this->belongsTo(Team::class);

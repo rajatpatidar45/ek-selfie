@@ -8,6 +8,7 @@ use App\Http\Controllers\CombinationController;
 use App\Http\Controllers\FilterController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\VideosController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
@@ -84,6 +85,16 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
         Route::get('/{media}/edit', [MediaController::class, 'editAction'])->name('media.edit');
         Route::post('/{media}/update', [MediaController::class, 'updateAction'])->middleware('header-policy')->name('media.update');
         Route::post('/{media}/delete', [MediaController::class, 'deleteAction'])->name('media.delete');
+    });
+
+     /*************** Media2 (Videos) related path ****************/
+    Route::group(['prefix' => 'videos'], function() {
+        Route::get('/', [VideosController::class, 'indexAction'])->name('videos.index');
+        Route::get('/create', [VideosController::class, 'createAction'])->name('videos.create');
+        Route::post('/store', [VideosController::class, 'storeAction'])->middleware('header-policy')->name('videos.store');
+        Route::get('/{video}/edit', [VideosController::class, 'editAction'])->name('videos.edit');
+        Route::post('/{video}/update', [VideosController::class, 'updateAction'])->middleware('header-policy')->name('videos.update');
+        Route::post('/{video}/delete', [VideosController::class, 'deleteAction'])->name('videos.delete');
     });
 
      /*************** Background related path ****************/

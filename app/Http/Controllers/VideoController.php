@@ -156,13 +156,13 @@ class VideoController extends Controller
     {
         Log::info('getVideos request received', $request->all());
         $validator = Validator::make($request->all(), [
-            'player1' => 'required|string',
+            'player1' => 'required|integer',
             'position1' => 'required|integer',
-            'player2' => 'nullable|string',
+            'player2' => 'nullable|integer',
             'position2' => 'nullable|integer',
-            'player3' => 'nullable|string',
+            'player3' => 'nullable|integer',
             'position3' => 'nullable|integer',
-            'player4' => 'nullable|string',
+            'player4' => 'nullable|integer',
             'position4' => 'nullable|integer',
             'capture_second' => 'nullable|integer',
             'camera_type' => 'nullable|string',
@@ -197,37 +197,39 @@ class VideoController extends Controller
                 continue;
             }
 
-            $player = $request->input("player$i");
+            $playerId = $request->input("player$i");
             $position = $request->input("position$i");
             $position = $positionOverride ?? $position;
 
-            $videoUrl = Video::where('name', $player)
+            $playerName = Artist::where('id', $playerId)->value('name');
+            if (!$playerName) {
+                Log::error("Artist not found", ['player_id' => $playerId]);
+                return response()->json([
+                    'status' => false,
+                    'message' => "Artist not found for player id {$playerId}",
+                ], 404);
+            }
+
+            $playerSlug = Str::slug($playerName, '_');
+
+            $videoUrl = Video::where('name', $playerSlug)
                 ->where('position', $position)
                 ->value('url');
 
             if (!$videoUrl) {
-                Log::error("Video not found", ['player' => $player, 'position' => $position]);
+                Log::error("Video not found", ['player' => $playerSlug, 'position' => $position]);
                 return response()->json([
                     'status' => false,
-                    'message' => "Video not found for {$player} position {$position}",
-                ], 404);
-            }
-
-            $artistId = Artist::where('name', $player)->value('id');
-            if (!$artistId) {
-                Log::error("Artist not found", ['player' => $player]);
-                return response()->json([
-                    'status' => false,
-                    'message' => "Artist not found for {$player}",
+                    'message' => "Video not found for {$playerSlug} position {$position}",
                 ], 404);
             }
 
             $videoUrls[] = $videoUrl;
-            $nameParts[] = "{$player}_{$position}";
+            $nameParts[] = "{$playerSlug}_{$position}";
 
             $players[] = [
-                'id' => $artistId,
-                'name' => $player,
+                'id' => $playerId,
+                'name' => $playerSlug,
                 'position' => $position,
             ];
         }

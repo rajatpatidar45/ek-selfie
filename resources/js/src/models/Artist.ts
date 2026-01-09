@@ -23,6 +23,14 @@ export interface Asset {
   locale?:string|null
 }
 
+export interface Video {
+  id: number | null,
+  name: string | null,
+  position: number | string | null,
+  url: string | null,
+  artist_id?: number | null
+}
+
 export interface Artist {
   id: number | null,
   name: string | null,
@@ -30,5 +38,6 @@ export interface Artist {
   tshirt_thumbnail: string | null,
   background_thumbnail: string | null,
   fullimage: string | null,
-  assets: Array<Asset> | null
+  assets: Array<Asset> | null,
+  videos?: Array<Video> | null
 }
