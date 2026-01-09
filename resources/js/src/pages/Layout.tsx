@@ -17,7 +17,7 @@ export function isStableIOS(): boolean {
 	// Check for iPhone/iPod
 	const isIPhone = /iPhone|iPod/.test(ua);
 	
-	// Check for iPad (including iPadOS 13+ which reports as Mac)
+	// Check for iPad (including iPadOS 15+ which reports as Mac)
 	const isIPad = /iPad/.test(ua) || 
 		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -33,12 +33,12 @@ export function isStableIOS(): boolean {
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`iOS Version (OS pattern): ${version}`);
-		// iPhone/iPod needs iOS 22+
+		// iPhone/iPod needs iOS 18+
 		if (isIPhone) {
-			return version >= 22;
+			return version >= 18;
 		}
-		// iPad needs iPadOS 19+
-		return version >= 19;
+		// iPad needs iPadOS 15+
+		return version >= 15;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -46,19 +46,19 @@ export function isStableIOS(): boolean {
 	if (match) {
 		const version = parseInt(match[1], 10);
 		console.log(`iOS/iPadOS Version (Version pattern): ${version}`);
-		// iPhone/iPod needs iOS 22+
+		// iPhone/iPod needs iOS 18+
 		if (isIPhone) {
-			return version >= 22;
+			return version >= 18;
 		}
-		// iPad needs iPadOS 19+
-		return version >= 19;
+		// iPad needs iPadOS 15+
+		return version >= 15;
 	}
 
 	// Pattern 3: For iPadOS 13+ that reports as Mac
-	// We need to check if it's 19+ but can't detect version reliably
+	// We need to check if it's 15+ but can't detect version reliably
 	if (isIPad && !match) {
 		console.log('iPadOS detected (via MacIntel with touch) but version unknown - blocking for safety');
-		// Cannot confirm it's iPadOS 19+, so block it
+		// Cannot confirm it's iPadOS 15+, so block it
 		return false;
 	}
 
@@ -91,7 +91,7 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 					if (hints.model) {
 						console.log(`Device Model: ${hints.model}`);
 					}
-					return version >= 14;
+					return version >= 10;
 				}
 			}
 		}
@@ -105,11 +105,11 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 		const version = parseInt(match[1], 10);
 		console.log(`Android Version (UA String): ${version}`);
 		
-		// Check for Android 14+
-		return version >= 14;
+		// Check for Android 10+
+		return version >= 10;
 	}
 
-	console.log('Android Version: Could not detect');
+	// console.log('Android Version: Could not detect');
 	return false;
 }
 
@@ -130,8 +130,8 @@ export function isStableAndroid(): boolean {
 	const version = parseInt(match[1], 10);
 	console.log(`Android Version (Sync): ${version}`);
 	
-	// Check for Android 14+
-	return version >= 14;
+	// Check for Android 10+
+	return version >= 10;
 }
 
 const Layout = ({
@@ -315,7 +315,7 @@ const Layout = ({
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
 		
-		const minVersion = isIOS ? (isIPad ? '19' : '22') : '14';
+		const minVersion = isIOS ? (isIPad ? '15' : '18') : '10';
 		
 		return (
 			<main className="wearing-page">
