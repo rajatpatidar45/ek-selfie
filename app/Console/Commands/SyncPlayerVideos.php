@@ -69,7 +69,7 @@ class SyncPlayerVideos extends Command
                 continue;
             }
 
-            $url = "player_media/{$filename}";
+            $url = "player_videos/{$filename}";
             if (Video::where('url', $url)->exists()) {
                 $skipped++;
                 continue;
