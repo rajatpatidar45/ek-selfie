@@ -38,7 +38,7 @@ export function isStableIOS(): boolean {
 			return version >= 18;
 		}
 		// iPad needs iPadOS 13+ (but this pattern rarely appears for iPad)
-		return version >= 13;
+		return version >= 19;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -51,7 +51,7 @@ export function isStableIOS(): boolean {
 			return version >= 18;
 		}
 		// iPad needs iPadOS 13+
-		return version >= 13;
+		return version >= 19;
 	}
 
 	// Pattern 3: For iPadOS 13+ that reports as Mac
@@ -192,11 +192,20 @@ const Layout = ({
 			}
 			
 			// First check if it's actually a mobile/tablet device
-			const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+			// Enhanced iPad detection for Safari (which doesn't have mobile keywords in UA)
+			const isIPadSafari = (
+				navigator.platform === 'MacIntel' && 
+				/Safari/.test(ua) && 
+				!/Chrome/.test(ua) && 
+				navigator.maxTouchPoints > 0
+			) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+			
+			const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || isIPadSafari;
 			const hasTouch = navigator.maxTouchPoints > 0;
 			const isMobileScreen = window.innerWidth <= 1024; // Use innerWidth instead of screen.width
 			
 			console.log('Is Mobile UA:', isMobileUA);
+			console.log('Is iPad Safari:', isIPadSafari);
 			console.log('Has Touch:', hasTouch);
 			console.log('Is Mobile Screen:', isMobileScreen);
 			
@@ -245,7 +254,7 @@ const Layout = ({
 					} else if (isIPad) {
 						// iPadOS that reports as Mac without version info
 						// This happens with iPadOS 13+, so it's actually supported
-						currentVersion = '13+';
+						currentVersion = '19+';
 					}
 				}
 				
@@ -357,7 +366,7 @@ const Layout = ({
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
 		
-		const minVersion = isIOS ? (isIPad ? '13' : '18') : '10';
+		const minVersion = isIOS ? (isIPad ? '19' : '18') : '10';
 		
 		return (
 			<main className="wearing-page">
@@ -382,7 +391,7 @@ const Layout = ({
 							</g>
 						</svg>
 					</div>
-					<h1 className="headline">Attention {deviceType} Users</h1>
+					<h1 className="headline">Attention {deviceType} User</h1>
 					<p className="note">
 						Dear User,
 						<br />
