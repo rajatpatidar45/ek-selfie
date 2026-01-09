@@ -291,8 +291,49 @@ async function getBestStream({ facingMode }) {
 
         ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dWidth, dHeight);
     }
+    
+    function drawAndroidSelfie(ctx, img, dWidth, dHeight) {
+        const srcW = img.width;
+        const srcH = img.height;
 
+        const srcIsLandscape = srcW > srcH;
+        const dstIsLandscape = dWidth > dHeight;
 
+        const needsRotate90 = srcIsLandscape !== dstIsLandscape;
+
+        ctx.save();
+
+        if (needsRotate90) {
+            // rotate 90deg then mirror
+            // after rotation, drawing space becomes (srcH x srcW)
+            ctx.translate(dWidth / 2, dHeight / 2);
+            ctx.rotate(Math.PI / 2);
+
+            // mirror (front camera)
+            ctx.scale(-1, 1);
+
+            // cover-crop to fill destination without stretching
+            const rotatedW = srcH;
+            const rotatedH = srcW;
+            const scale = Math.max(dWidth / rotatedW, dHeight / rotatedH);
+            const drawW = srcW * scale;
+            const drawH = srcH * scale;
+
+            ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        } else {
+            // no rotation, just mirror + cover-crop
+            ctx.translate(dWidth / 2, dHeight / 2);
+            ctx.scale(-1, 1);
+
+            const scale = Math.max(dWidth / srcW, dHeight / srcH);
+            const drawW = srcW * scale;
+            const drawH = srcH * scale;
+
+            ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        }
+
+        ctx.restore();
+    }
 
     async function takePhoto() {
         // if (!imageCapture) return;
@@ -369,11 +410,12 @@ async function getBestStream({ facingMode }) {
                 } else if (selectedCameraType == CameraTypes.SELFIE && !isIOS) {
                     canvas.width = desiredWidth;
                     canvas.height = desiredHeight;
-                    ctx.save();
-                    ctx.translate(desiredWidth, 0);
-                    ctx.scale(-1, 1);
-                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
-                    ctx.restore();
+                    drawAndroidSelfie(ctx, bitmap, desiredWidth, desiredHeight);
+                    // ctx.save();
+                    // ctx.translate(desiredWidth, 0);
+                    // ctx.scale(-1, 1);
+                    // ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
+                    // ctx.restore();
                 } else if (selectedCameraType == CameraTypes.PORTRAIT && isIOS) {
                     canvas.width = desiredWidth;
                     canvas.height = desiredHeight;
