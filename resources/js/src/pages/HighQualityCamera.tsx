@@ -304,9 +304,8 @@ async function getBestStream({ facingMode }) {
         ctx.save();
 
         if (needsRotate90) {
-            // Left hand
             ctx.translate(dWidth / 2, dHeight / 2);
-            ctx.rotate(Math.PI / 2);
+            ctx.rotate(handtype === "left" ? Math.PI / 2 : -Math.PI / 2);
 
             // mirror (front camera)
             ctx.scale(-1, 1);
@@ -320,7 +319,6 @@ async function getBestStream({ facingMode }) {
 
             ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
         } else {
-            // Right hand
             ctx.translate(dWidth / 2, dHeight / 2);
             ctx.scale(-1, 1);
 
