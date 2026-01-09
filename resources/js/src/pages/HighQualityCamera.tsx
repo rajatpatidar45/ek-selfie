@@ -398,7 +398,7 @@ async function getBestStream({ facingMode }) {
 
                         ctx.save();
                         ctx.translate(canvas.width / 2, canvas.height / 2);
-                        ctx.rotate(handtype === "left" ? -Math.PI / 2 : -Math.PI / 2);
+                        ctx.rotate(handtype === "left" ? Math.PI / 2 : -Math.PI / 2);
                         ctx.scale(-1, 1);
                         ctx.drawImage(
                             bitmap,
