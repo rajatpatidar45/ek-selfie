@@ -38,7 +38,7 @@ export function isStableIOS(): boolean {
 			return version >= 18;
 		}
 		// iPad needs iPadOS 13+ (but this pattern rarely appears for iPad)
-		return version >= 20;
+		return version >= 13;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -51,7 +51,7 @@ export function isStableIOS(): boolean {
 			return version >= 18;
 		}
 		// iPad needs iPadOS 13+
-		return version >= 20;
+		return version >= 13;
 	}
 
 	// Pattern 3: For iPadOS 13+ that reports as Mac
@@ -245,7 +245,7 @@ const Layout = ({
 					} else if (isIPad) {
 						// iPadOS that reports as Mac without version info
 						// This happens with iPadOS 13+, so it's actually supported
-						currentVersion = '20+';
+						currentVersion = '13+';
 					}
 				}
 				
@@ -357,7 +357,7 @@ const Layout = ({
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
 		
-		const minVersion = isIOS ? (isIPad ? '20' : '18') : '10';
+		const minVersion = isIOS ? (isIPad ? '13' : '18') : '10';
 		
 		return (
 			<main className="wearing-page">
