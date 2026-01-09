@@ -374,11 +374,15 @@ async function getBestStream({ facingMode }) {
                     ctx.scale(-1, 1);
                     ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
                     ctx.restore();
-                } else {
+                } else if (selectedCameraType == CameraTypes.PORTRAIT && isIOS) {
                     canvas.width = desiredWidth;
                     canvas.height = desiredHeight;
                     // ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
                     drawCoverIOSPortrait(ctx, bitmap, 0, 0, desiredWidth, desiredHeight);
+                } else {
+                    canvas.width = desiredWidth;
+                    canvas.height = desiredHeight;
+                    ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, desiredWidth, desiredHeight);
                 }
             }
             canvas.toBlob((resizedBlob) => {
