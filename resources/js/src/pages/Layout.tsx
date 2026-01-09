@@ -25,24 +25,19 @@ export function isStableIOS(): boolean {
 	
 	if (!isIOS) return false;
 
-	// console.log(`Device detected: ${isIPhone ? 'iPhone/iPod' : 'iPad'}`);
+	console.log(`Device detected: ${isIPhone ? 'iPhone/iPod' : 'iPad'}`);
 
 	// Try multiple patterns for iOS version detection
-	// Pattern 1: OS 14_5_1 or CPU OS 18_5 (works for both iPhone and iPad)
-	let match = ua.match(/(?:iPhone|iPad|iPod).*?(?:OS|CPU OS) (\d+)_/);
-	if (!match) {
-		// Fallback for just OS pattern
-		match = ua.match(/OS (\d+)_/);
-	}
-	
+	// Pattern 1: OS 14_5_1 (most reliable for iPhone)
+	let match = ua.match(/OS (\d+)_/);
 	if (match) {
 		const version = parseInt(match[1], 10);
-		// console.log(`iOS Version (OS pattern): ${version}`);
-		// iPhone/iPod needs iOS 18+
+		console.log(`iOS Version (OS pattern): ${version}`);
+		// iPhone/iPod needs iOS 22+
 		if (isIPhone) {
-			return version >= 20;
+			return version >= 22;
 		}
-		// iPad needs iPadOS 16+
+		// iPad needs iPadOS 19+
 		return version >= 19;
 	}
 
@@ -50,25 +45,24 @@ export function isStableIOS(): boolean {
 	match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
 	if (match) {
 		const version = parseInt(match[1], 10);
-		// console.log(`iOS/iPadOS Version (Version pattern): ${version}`);
-		// iPhone/iPod needs iOS 18+
+		console.log(`iOS/iPadOS Version (Version pattern): ${version}`);
+		// iPhone/iPod needs iOS 22+
 		if (isIPhone) {
-			return version >= 20;
+			return version >= 22;
 		}
-		// iPad needs iPadOS 16+
+		// iPad needs iPadOS 19+
 		return version >= 19;
 	}
 
-	// Pattern 3: For iPadOS 16+ that reports as Mac
-	// iPadOS 16+ always reports as Mac, so if we detect iPad via touch, it's 16+
+	// Pattern 3: For iPadOS 13+ that reports as Mac
+	// We need to check if it's 19+ but can't detect version reliably
 	if (isIPad && !match) {
-		// console.log('iPadOS detected (via MacIntel with touch) - assuming iPadOS 16+');
-		// If it's reporting as Mac with touch support, it's iPadOS 16 or higher
-		// (This behavior started with iPadOS 16)
-		return true;
+		console.log('iPadOS detected (via MacIntel with touch) but version unknown - blocking for safety');
+		// Cannot confirm it's iPadOS 19+, so block it
+		return false;
 	}
 
-	// console.log('iOS/iPadOS Version: Could not detect');
+	console.log('iOS/iPadOS Version: Could not detect');
 	return false;
 }
 
@@ -81,7 +75,7 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 
 	// Detect if it's a tablet
 	const isTablet = !/Mobile/.test(ua) && /Android/.test(ua);
-	// console.log(`Android device type: ${isTablet ? 'Tablet' : 'Phone'}`);
+	console.log(`Android device type: ${isTablet ? 'Tablet' : 'Phone'}`);
 
 	try {
 		// Try User-Agent Client Hints API (modern browsers)
@@ -93,30 +87,29 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 				
 				if (hints.platformVersion) {
 					const version = parseInt(hints.platformVersion.split('.')[0], 10);
-					// console.log(`Android Version (Client Hints): ${version}`);
+					console.log(`Android Version (Client Hints): ${version}`);
 					if (hints.model) {
-						// console.log(`Device Model: ${hints.model}`);
+						console.log(`Device Model: ${hints.model}`);
 					}
 					return version >= 14;
 				}
 			}
 		}
 	} catch (error) {
-		// console.warn('Client Hints API failed:', error);
+		console.warn('Client Hints API failed:', error);
 	}
 
 	// Fallback to User Agent string
 	const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
 	if (match) {
 		const version = parseInt(match[1], 10);
-		// console.log(`Android Version (UA String): ${version}`);
+		console.log(`Android Version (UA String): ${version}`);
 		
-		// Modern Chrome shows "Android 10" for all 10+ devices (privacy feature)
-		// So if we see Android 10, assume it's actually 10 or higher
+		// Check for Android 14+
 		return version >= 14;
 	}
 
-	// console.log('Android Version: Could not detect');
+	console.log('Android Version: Could not detect');
 	return false;
 }
 
@@ -129,15 +122,15 @@ export function isStableAndroid(): boolean {
 
 	// Detect if it's a tablet
 	const isTablet = !/Mobile/.test(ua) && /Android/.test(ua);
-	// console.log(`Android device type (Sync): ${isTablet ? 'Tablet' : 'Phone'}`);
+	console.log(`Android device type (Sync): ${isTablet ? 'Tablet' : 'Phone'}`);
 
 	const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
 	if (!match) return false;
 
 	const version = parseInt(match[1], 10);
-	// console.log(`Android Version (Sync): ${version}`);
+	console.log(`Android Version (Sync): ${version}`);
 	
-	// Assume Android 10 shown by modern browsers means 10+
+	// Check for Android 14+
 	return version >= 14;
 }
 
@@ -165,108 +158,52 @@ const Layout = ({
 		const checkMobileStability = async () => {
 			const ua = navigator.userAgent || "";
 			
-			// // Detailed logging for debugging
-			// console.log('=== Device Detection Debug ===');
-			// console.log('User Agent:', ua);
-			// console.log('Platform:', navigator.platform);
-			// console.log('Max Touch Points:', navigator.maxTouchPoints);
-			// console.log('Screen Width:', window.screen.width);
-			// console.log('Screen Height:', window.screen.height);
-			// console.log('Window Width:', window.innerWidth);
-			// console.log('Window Height:', window.innerHeight);
+			// First, check if it's actually a desktop/laptop
+			const isDesktop = /Windows NT|Macintosh|Linux x86_64|X11/.test(ua) && 
+				!/Android|Mobile|Tablet/.test(ua) && 
+				navigator.maxTouchPoints <= 1;
 			
-			// Check for Chrome DevTools device emulation
-			const isDevToolsEmulation = (
-				// Chrome DevTools adds this property
-				(window as any).__playwright || 
-				(window as any).__puppeteer ||
-				// Check if window size doesn't match screen size (common in emulation)
-				(Math.abs(window.innerWidth - window.screen.width) > 100) ||
-				// Check for desktop platforms with mobile UA (clear sign of emulation)
-				(/Win32|Win64|MacIntel|Linux x86_64/.test(navigator.platform) && 
-				 /Android/.test(ua) && 
-				 window.innerWidth > 500)
-			);
-			// console.log('DevTools Emulation Detected:', isDevToolsEmulation);
-			if (isDevToolsEmulation) {
-				// console.log('⚠️ Chrome DevTools mobile emulation detected - skipping validation');
-				return;
-			}
-			
-			// First check if it's actually a mobile/tablet device
-			// Enhanced iPad detection for Safari (which doesn't have mobile keywords in UA)
-			const isIPadSafari = (
-				navigator.platform === 'MacIntel' && 
-				/Safari/.test(ua) && 
-				!/Chrome/.test(ua) && 
-				navigator.maxTouchPoints > 0
-			) || (/Macintosh/.test(ua) && 'ontouchend' in document);
-			
-			const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || isIPadSafari;
-			const hasTouch = navigator.maxTouchPoints > 0;
-			const isMobileScreen = window.innerWidth <= 1024; // Use innerWidth instead of screen.width
-			
-			// console.log('Is Mobile UA:', isMobileUA);
-			// console.log('Is iPad Safari:', isIPadSafari);
-			// console.log('Has Touch:', hasTouch);
-			// console.log('Is Mobile Screen:', isMobileScreen);
-			
-			// Desktop check - require both mobile UA AND (touch OR small screen)
-			if (!isMobileUA) {
-				// console.log('❌ No mobile UA detected - skipping validation (DESKTOP)');
-				return;
-			}
-			
-			// If has mobile UA but no touch and large screen, likely desktop emulation
-			if (isMobileUA && !hasTouch && !isMobileScreen) {
-				// console.log('❌ Mobile UA but no touch + large screen - skipping (DESKTOP EMULATION)');
-				return;
+			if (isDesktop) {
+				console.log('Desktop device detected - skipping mobile OS check');
+				return; // Don't check mobile OS versions for desktop
 			}
 			
 			const isIPhone = /iPhone|iPod/.test(ua);
 			const isIPad = /iPad/.test(ua) || 
-				// iPadOS 13+ in desktop mode (Chrome/Firefox)
-				(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
-				// iPadOS Safari detection
-				(navigator.platform === 'MacIntel' && 
-				 /Safari/.test(ua) && 
-				 !/Chrome/.test(ua) && 
-				 navigator.maxTouchPoints > 0) ||
-				// Alternative: Mac with touch events
-				(/Macintosh/.test(ua) && 'ontouchend' in document);
-			
+				(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 			const isIOS = isIPhone || isIPad;
 			const isAndroid = /Android/.test(ua);
 			const isAndroidTablet = isAndroid && !/Mobile/.test(ua);
-			// console.log(`✅ Mobile device detected - iOS: ${isIOS}, iPad: ${isIPad}, Android: ${isAndroid}, Android Tablet: ${isAndroidTablet}`);
+			
+			console.log(`Device detection - iOS: ${isIOS}, iPad: ${isIPad}, Android: ${isAndroid}, Android Tablet: ${isAndroidTablet}`);
+			
+			// Extra safety: if neither iOS nor Android, skip check
+			if (!isIOS && !isAndroid) {
+				console.log('Not a mobile device - skipping OS version check');
+				return;
+			}
+			
 			let isStable = false;
 			let currentVersion = 'Unknown';
 			
 			if (isIOS) {
 				// Detect iOS version
-				// Try Pattern 1: iPhone/iPad CPU OS pattern
-				let match = ua.match(/(?:iPhone|iPad|iPod).*?(?:OS|CPU OS) (\d+)_(\d+)?/);
-				if (!match) {
-					// Fallback: just OS pattern
-					match = ua.match(/OS (\d+)_(\d+)?/);
-				}
-				
+				let match = ua.match(/OS (\d+)_(\d+)?/);
 				if (match) {
 					currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
 				} else {
-					// Try Version pattern (Safari)
 					match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
 					if (match) {
 						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
 					} else if (isIPad) {
 						// iPadOS that reports as Mac without version info
-						// This happens with iPadOS 13+, so it's actually supported
-						currentVersion = '19+';
+						// Cannot confirm version, so mark as unknown
+						currentVersion = 'Unknown';
 					}
 				}
 				
 				isStable = isStableIOS();
-				// console.log(`iOS/iPadOS Check - Stable: ${isStable}, Version: ${currentVersion}`);
+				console.log(`isStableIOS/iPadOS: ${isStable}, Version: ${currentVersion}`);
 				setDetectedVersion(currentVersion);
 			} else if (isAndroid) {
 				// Try async detection first for version
@@ -297,14 +234,22 @@ const Layout = ({
 				// Check stability
 				try {
 					isStable = await isStableAndroidAsync();
-					// console.log(`Android Check - Stable: ${isStable}, Version: ${currentVersion}, Tablet: ${isAndroidTablet}`);
+					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (async): ${isStable}, Version: ${currentVersion}`);
 				} catch (error) {
 					isStable = isStableAndroid();
-					// console.log(`Android Check (sync) - Stable: ${isStable}, Version: ${currentVersion}`);
+					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (sync fallback): ${isStable}, Version: ${currentVersion}`);
 				}
+				
 				setDetectedVersion(currentVersion);
 			}
+			
+			// Only show warning if explicitly unsupported
+			if ((isIOS || isAndroid) && !isStable) {
+				// Show warning even if version is Unknown for iPadOS
+				setShowIOSWarning(true);
+			}
 		};
+
 		checkMobileStability();
 	}, []);
 
@@ -360,7 +305,9 @@ const Layout = ({
 		} else if (isAndroid) {
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
-		const minVersion = isIOS ? (isIPad ? '19' : '20') : '14';
+		
+		const minVersion = isIOS ? (isIPad ? '19' : '22') : '14';
+		
 		return (
 			<main className="wearing-page">
 				<section className="card" role="alert">
