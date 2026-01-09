@@ -158,13 +158,22 @@ const Layout = ({
 		const checkMobileStability = async () => {
 			const ua = navigator.userAgent || "";
 			
-			// First, check if it's actually a desktop/laptop
-			const isDesktop = /Windows NT|Macintosh|Linux x86_64|X11/.test(ua) && 
-				!/Android|Mobile|Tablet/.test(ua) && 
-				navigator.maxTouchPoints <= 1;
+			// Enhanced desktop detection
+			const isDesktop = 
+				// Check 1: Traditional desktop OS patterns
+				(/Windows NT|Macintosh|Linux x86_64|X11/.test(ua) && 
+				 !/Android|Mobile|Tablet/.test(ua) && 
+				 navigator.maxTouchPoints <= 1) ||
+				// Check 2: Large screen size (desktop/laptop typical resolution)
+				(window.screen.width >= 1024 && window.screen.height >= 768 && 
+				 navigator.maxTouchPoints <= 1) ||
+				// Check 3: Chrome DevTools detection
+				(/Chrome/.test(ua) && window.innerWidth >= 800 && 
+				 !('ontouchstart' in window) && navigator.maxTouchPoints === 0);
 			
 			if (isDesktop) {
 				console.log('Desktop device detected - skipping mobile OS check');
+				console.log(`Screen: ${window.screen.width}x${window.screen.height}, Touch points: ${navigator.maxTouchPoints}`);
 				return; // Don't check mobile OS versions for desktop
 			}
 			
