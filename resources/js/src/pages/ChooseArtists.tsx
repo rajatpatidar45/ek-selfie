@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
@@ -50,6 +50,11 @@ const Page = ({
 	const userCameraType = localStorage.getItem(Locals.CAMERA_TYPE);
 	const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
 
+	const hasVideoForPosition = (artist: Artist, position: number) => {
+		const videos = artist.videos ?? [];
+		return videos.some((video) => String(video.position) === String(position));
+	};
+
 	useEffect(() => {
 		setLoading(artistState?.loading ?? false)
 	}, [artistState])
@@ -69,12 +74,6 @@ const Page = ({
 			})
 
 			//console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
-			// const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
-			// const canBeSelectIds = availablemediaItemsAfterFilter.filter(c=> c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
-			const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
-			//console.log("canBeSelectIds", canBeSelectIds);
-			setCanBeSelect(canBeSelectIds ?? []);
-
 			setMedias(resMedias ?? [])
 			setLoadingMedia(false)
 		}).catch((err)=>{
@@ -82,6 +81,38 @@ const Page = ({
 			setLoadingMedia(false)
 		})
 	}, [])
+
+	useEffect(() => {
+		const allArtists = artistState?.artists ?? [];
+		const nextPosition = selectedCameraType === CameraTypes.SELFIE
+			? 1
+			: Math.min(selectedArtists.length + 1, 4);
+
+		if (selectedCameraType !== CameraTypes.SELFIE && selectedArtists.length >= 4) {
+			setCanBeSelect([]);
+			return;
+		}
+
+		const eligibleIds = allArtists
+			.filter((artist) => hasVideoForPosition(artist, nextPosition))
+			.map((artist) => artist.id)
+			.filter((id): id is number => typeof id === 'number');
+
+		setCanBeSelect(eligibleIds);
+	}, [artistState?.artists, selectedArtists, selectedCameraType])
+
+	const visibleArtists = useMemo(() => {
+		const allArtists = artistState?.artists ?? [];
+		const selectedIds = new Set(selectedArtists.map((artist) => artist.id));
+		const eligibleArtists = allArtists.filter((artist) =>
+			canBeSelect.includes((artist.id ?? -1) as number)
+		);
+
+		return [
+			...selectedArtists,
+			...eligibleArtists.filter((artist) => !selectedIds.has(artist.id)),
+		];
+	}, [artistState?.artists, selectedArtists, canBeSelect])
 
 	const Loading = <Loader text={t('choose_artist.loading')} />
 
@@ -98,12 +129,6 @@ const Page = ({
 
 			return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
 		});
-
-		/** Storing in the state all players ids which is making combinations to selectedArtists */
-		// const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
-		// const canBeSelectIds = availablemediaItemsAfterFilter.filter(c => c.overlay_image != null && c.overlay_image !== '').map(ac => ac.players_ids).flat(1);
-		const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
-		setCanBeSelect(canBeSelectIds ?? []);
 
 		/** Finding first media where criteria met. */
 		const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {
@@ -149,9 +174,16 @@ const Page = ({
 				return prev.filter(a => a !== artist);
 			}
 			if (selectedCameraType === CameraTypes.SELFIE) {
+				if (!hasVideoForPosition(artist, 1)) {
+					return prev;
+				}
 				return [artist];
 			}
 			if (prev.length < 4) {
+				const requiredPosition = prev.length + 1;
+				if (!hasVideoForPosition(artist, requiredPosition)) {
+					return prev;
+				}
 				return [...prev, artist];
 			}
 			// Otherwise, do nothing
@@ -178,7 +210,7 @@ const Page = ({
 	const handleTakePhoto3 = async () => {
 		const payload: any = {};
 		selectedArtists.forEach((player, idx) => {
-			payload[`player${idx + 1}`] = player.name;
+			payload[`player${idx + 1}`] = player.id;
 			payload[`position${idx + 1}`] = idx + 1;
 		});
 
@@ -268,7 +300,7 @@ const Page = ({
 				</div>
 				<div className={`players-section-wrapper  ${selectedCameraType} ${selectedCameraType === 'portrait' ? 'pb-170' : ''} ${selectedCameraType === 'selfie' ? 'pb-15' : ''}`}>
 					{/* {!(isLoading || isLoadingMedia ) && canBeSelect.length === 0 && */}
-					{!(isLoading || isLoadingMedia ) && (artistState?.artists?.length ?? 0) === 0 &&
+					{!(isLoading || isLoadingMedia ) && visibleArtists.length === 0 &&
 						<div className="text-center">
 							{t('choose_artist.not_available')}
 						</div>
@@ -278,7 +310,7 @@ const Page = ({
 					:
 						<div className="players-section">
 
-							{artistState?.artists?.map((a, i) => (
+							{visibleArtists.map((a, i) => (
 								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? '' : ''}`}
 								// <div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''}`}
 									key={`artist_${i}`}
@@ -327,7 +359,7 @@ const Page = ({
 			</div>
 
 			<div className="fixed-bottom-container">
-				{((artistState?.artists?.length ?? 0) > 0) && selectedArtists.length > 0 && (
+				{(visibleArtists.length > 0) && selectedArtists.length > 0 && (
 					<div className="player-btn text-center">
 						<button type="button" onClick={() => handleTakePhoto3()} className="main-btn">
 							{'select Background'}
@@ -340,7 +372,7 @@ const Page = ({
 					</div>
 				)} */}
 
-				{selectedCameraType === 'portrait' && (artistState?.artists?.length ?? 0) > 0 &&
+				{selectedCameraType === 'portrait' && (visibleArtists.length > 0) &&
 					<div className="player-tshirt">
 						{renderShirts}
 					</div>

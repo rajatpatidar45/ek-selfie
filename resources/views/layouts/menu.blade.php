@@ -51,6 +51,13 @@
 </li>
 
 <li class="nav-item">
+    <a href="{{ route('videos.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'videos') !== false ? 'active' : '' }}">
+        <i class="nav-icon fas fa-video"></i>
+        <p>Videos</p>
+    </a>
+</li>
+
+<li class="nav-item">
     <a href="{{ route('background.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'background') !== false ? 'active' : '' }}">
         <i class="nav-icon fas fa-images"></i>
         <p>Backgrounds</p>
