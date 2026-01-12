@@ -372,6 +372,10 @@ async function getBestStream({ facingMode }) {
         try {
             const {isIOS} = deviceOsType();
             let blob;
+            
+            const video = videoRef.current;
+            await waitForVideoFrame(video);
+
             if (imageCapture && isIOS) {
                 blob = await imageCapture.takePhoto();
                 console.log("Photo captured using ImageCapture API");
