@@ -251,6 +251,8 @@ async function getBestStream({ facingMode }) {
             } else{
                 canvas.width = srcW;
                 canvas.height = srcH;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
 
                 ctx.save();
                 ctx.translate(canvas.width, 0);
@@ -261,6 +263,8 @@ async function getBestStream({ facingMode }) {
         } else {
             canvas.width = srcW;
             canvas.height = srcH;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             ctx.drawImage(video, 0, 0, srcW, srcH);
         }
@@ -364,6 +368,9 @@ async function getBestStream({ facingMode }) {
                     if (isKioskMode) {
                         canvas.width = desiredWidth;
                         canvas.height = desiredHeight;
+                        ctx.setTransform(1, 0, 0, 1, 0, 0);
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        
                         ctx.save();
                         ctx.translate(desiredWidth, 0);
                         ctx.scale(-1, 1);
@@ -450,7 +457,10 @@ async function getBestStream({ facingMode }) {
             if (videoRef.current) {
                 videoRef.current.srcObject = null;
             }
-        }
+        },
+        // onRetryClick: () => {
+        //     console.log("Retry clicked in HighQualityCamera");
+        // }
     }));
 
     return (
