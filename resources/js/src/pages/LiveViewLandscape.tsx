@@ -1,7 +1,7 @@
 /* eslint-disable  liveviewlandscapepage */
 import _ from 'lodash'
 import mergeImages from 'merge-images'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Webcam from 'react-webcam'
 import { CameraState, useCamera } from '../hooks/useCamera'
 import { Utils } from '../utils/Utils'
@@ -467,7 +467,6 @@ const LiveViewLandscape = () => {
 				)
 			)}
 			<HighQualityCamera
-				key={cameraKey}
 				ref={hqCameraRef}
 				onPhotoCaptured={(blob) => {
 					if (blob) {
@@ -498,7 +497,7 @@ const LiveViewLandscape = () => {
 		component = <></>
 	}
 
-	const handleRefresh = () => {
+	const handleRefresh = useCallback(() => {
 		localStorage.setItem('filter_mode', 'false');
 		setRawImage(null);
 		setShowLoader(false);
@@ -510,8 +509,8 @@ const LiveViewLandscape = () => {
 			selectedRef.current.currentTime = 0;
 			selectedRef.current?.load();
 		}
-		setCameraKey(prev => prev + 1);
-	}
+		// setCameraKey(prev => prev + 1);
+	}, [hqCameraRef])
 
 	return (
 		<section className="proximus-photo-section live-view-page h-100vh selfie-page">

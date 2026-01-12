@@ -1,7 +1,7 @@
 /* eslint-disable   liveviewvieopage */
 import _ from 'lodash'
 import mergeImages from 'merge-images'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Webcam from 'react-webcam'
 import { CameraState, useCamera } from '../hooks/useCamera'
 import { FacingMode } from '../models/FacingMode'
@@ -467,7 +467,6 @@ const LiveViewVideoPage = () => {
 				)
 			)}
 			<HighQualityCamera
-				key={cameraKey}
 				ref={hqCameraRef}
 				onPhotoCaptured={(blob) => {
 					if (blob) {
@@ -522,7 +521,7 @@ const LiveViewVideoPage = () => {
 		component = <></>
 	}
 
-	const handleRefresh = () => {
+	const handleRefresh = useCallback(() => {
 		setRawImage(null);
 		setCapturedUrl("");
 		setSendImage(null);
@@ -533,9 +532,8 @@ const LiveViewVideoPage = () => {
 			selectedRef.current.currentTime = 0;
 			selectedRef.current.load();
 		}
-		// Force remount of HighQualityCamera
-		setCameraKey(prev => prev + 1);
-	}
+		// setCameraKey(prev => prev + 1);
+	}, [hqCameraRef])
 
 	return (
 		<section className="proximus-photo-section live-view-page video-page-height">

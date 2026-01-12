@@ -8,6 +8,7 @@ import { deviceOsType } from "../hooks/useDeviceType";
 
 const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     const videoRef = useRef(null);
+    const streamRef = useRef(null); 
     const [imageCapture, setImageCapture] = useState(null);
     const [error, setError] = useState(null);
     const [finalImage, setFinalImage] = useState(null);
@@ -86,6 +87,8 @@ async function getBestStream({ facingMode }) {
 
     useEffect(() => {
         async function initCamera() {
+            if ( videoRef.current && videoRef.current.srcObject != null) return;
+            console.info(" Initializing high-quality camera...");
             try {
                 const { isIOS } = deviceOsType();
                 const isSelfie = selectedCameraType == CameraTypes.SELFIE || isKioskMode;
@@ -102,10 +105,24 @@ async function getBestStream({ facingMode }) {
                     ? await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false })
                     : await getBestStream({ facingMode });
 
-                videoRef.current.srcObject = stream;
+                // videoRef.current.srcObject = stream;
+
+                // streamRef  = stream;
+                // await new Promise<void>(resolve => {
+                //     videoRef.current!.onloadedmetadata = () => resolve();
+                // });
+
+                streamRef.current = stream;
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                }
 
                 await new Promise<void>(resolve => {
-                    videoRef.current!.onloadedmetadata = () => resolve();
+                    if (videoRef.current) {
+                        videoRef.current.onloadedmetadata = () => resolve();
+                    } else {
+                        resolve();
+                    }
                 });
 
                 await videoRef.current.play().catch(() => {});
@@ -162,6 +179,19 @@ async function getBestStream({ facingMode }) {
         }
 
         initCamera();
+        return () => {
+            let stream = streamRef.current;
+            if (!stream && videoRef.current && videoRef.current.srcObject) {
+                stream = videoRef.current.srcObject;
+            }
+            if (stream && typeof stream.getTracks === 'function') {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            if (videoRef.current) {
+                videoRef.current.srcObject = null;
+            }
+            streamRef.current = null;
+        };
     }, []);
 
     function waitForVideoFrame(video) {
@@ -207,7 +237,6 @@ async function getBestStream({ facingMode }) {
             video.play?.().catch(() => {});
         });
     }
-
 
     async function captureFromVideo() {
         const isLandscapeUI = originalWidth > originalHeight;
@@ -454,13 +483,7 @@ async function getBestStream({ facingMode }) {
             setFinalImage(null);
             setError(null);
             setImageCapture(null);
-            if (videoRef.current) {
-                videoRef.current.srcObject = null;
-            }
         },
-        // onRetryClick: () => {
-        //     console.log("Retry clicked in HighQualityCamera");
-        // }
     }));
 
     return (
