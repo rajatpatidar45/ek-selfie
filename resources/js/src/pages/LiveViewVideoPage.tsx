@@ -574,7 +574,8 @@ const LiveViewVideoPage = () => {
 				onMergedUrl={handleMergedUrl}
 				onVideoRecorded={(blob) => {
 					if (blob) {
-						const file = new File([blob], 'user_video.webm', { type: blob.type || 'video/webm' });
+						const ext = blob.type === 'video/mp4' ? 'mp4' : 'webm';
+						const file = new File([blob], `user_video.${ext}`, { type: blob.type });
 						setUserVideoBlob(file);
 					}
 				}}
