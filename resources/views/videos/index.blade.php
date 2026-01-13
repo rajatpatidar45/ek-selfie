@@ -62,7 +62,7 @@
         function ConfirmForDelete(url) {
             Swal.fire({
                 title: "Are you sure?",
-                text: "You won't be able to revert this!",
+                text: "This will delete the video and all related combinations.",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#3085d6",
@@ -76,7 +76,10 @@
                         type: "POST",
                         data: {_token},
                         success: function(res){
-                            window.location.reload();
+                            const message = res && res.message ? res.message : "Video deleted successfully";
+                            Swal.fire("Deleted!", message, "success").then(() => {
+                                window.location.reload();
+                            });
                         },
                         error: function(err){
                             Swal.fire("Something went wrong!", "", "error");

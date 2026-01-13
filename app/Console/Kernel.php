@@ -18,6 +18,14 @@ class Kernel extends ConsoleKernel
         $schedule->command('videos:sync-player-folder')
             ->everyMinute()
             ->withoutOverlapping();
+
+        $schedule->command('videos:sync-webm-folder')
+            ->everyMinute()
+            ->withoutOverlapping();
+
+        $schedule->command('videos:sync-png-images')
+            ->everyMinute()
+            ->withoutOverlapping();
     }
 
     /**

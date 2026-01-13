@@ -4,36 +4,16 @@
 <div class="col-8 m-auto">
     <div class="card">
         <div class="card-body">
-            <form method="post" action="{{ route('videos.update', ['video' => $video->id]) }}" class="row">
+            <form method="post" action="{{ route('videos.update', ['video' => $video->id]) }}" class="row" enctype="multipart/form-data">
                 @csrf
                 <div class="col-6 form-group">
                     <label>Person</label>
-                    <select class="form-select @error('artist_name') is-invalid @enderror" name="artist_name" required>
-                        <option value="" disabled>Select person</option>
-                        @foreach ($artists as $artist)
-                            @php
-                                $selected = old('artist_name', $selected_artist_name) === $artist->name;
-                            @endphp
-                            <option value="{{ $artist->name }}" {{ $selected ? 'selected' : '' }}>
-                                {{ $artist->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <span class="error invalid-feedback">@error('artist_name') {{ $message }} @enderror</span>
+                    <input type="text" class="form-control" value="{{ $video->display_name ?? $video->name }}" readonly>
                 </div>
 
                 <div class="col-6 form-group">
                     <label>Position</label>
-                    <select class="form-select @error('position') is-invalid @enderror" name="position" required>
-                        <option value="" disabled>Select position</option>
-                        <option value="1" {{ (string) $video->position === '1' ? 'selected' : '' }}>1 - Stand left</option>
-                        <option value="2" {{ (string) $video->position === '2' ? 'selected' : '' }}>2 - Stand right</option>
-                        <option value="3" {{ (string) $video->position === '3' ? 'selected' : '' }}>3 - Sit left position</option>
-                        <option value="4" {{ (string) $video->position === '4' ? 'selected' : '' }}>4 - Sit right position</option>
-                        <option value="5" {{ (string) $video->position === '5' ? 'selected' : '' }}>5 - Hand position left</option>
-                        <option value="6" {{ (string) $video->position === '6' ? 'selected' : '' }}>6 - Hand position right</option>
-                    </select>
-                    <span class="error invalid-feedback">@error('position') {{ $message }} @enderror</span>
+                    <input type="text" class="form-control" value="{{ $video->position }}" readonly>
                 </div>
 
                 <div class="col-12 form-group">
@@ -47,6 +27,18 @@
                         @endif
                     </div>
                     <small class="form-text text-muted">Generated automatically from person + position</small>
+                </div>
+
+                <div class="col-12 form-group mt-2">
+                    <label>Replace Video (MOV only)</label>
+                    <input type="file" name="video" class="form-control @error('video') is-invalid @enderror" accept="video/quicktime,.mov">
+                    <small class="form-text text-muted">Max size: 500 MB</small>
+                    <span class="error invalid-feedback">@error('video') {{ $message }} @enderror</span>
+                </div>
+                <div class="col-12 mt-2">
+                    <small class="form-text text-muted">
+                        Note: Updating this video will delete all related combinations.
+                    </small>
                 </div>
 
                 <div class="form-group text-center mt-3">

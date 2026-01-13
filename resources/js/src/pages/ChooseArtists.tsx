@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
+import { Spinner } from '../components/common/Spinner'
 // import { useTranslation } from '../hooks/useTranslation'
 import { CameraTypes, FunFactors, PageRoutes } from '../models/RootEnum'
 import type { ArtistState } from '../redux/slices/ArtistSlice'
@@ -29,6 +30,7 @@ const Page = ({
 
 	const [isLoading, setLoading] = useState(false)
 	const [isLoadingMedia, setLoadingMedia] = useState(false)
+	const [isSubmitting, setSubmitting] = useState(false)
 	const [selectedArtists, setSelectedArtists] = useState<Artist[]>([])
 	const [canBeSelect, setCanBeSelect] = useState<number[]>([])
 
@@ -49,6 +51,8 @@ const Page = ({
 	const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
 	const userCameraType = localStorage.getItem(Locals.CAMERA_TYPE);
 	const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
+	const selectedArtistRef = useRef<HTMLDivElement | null>(null);
+	const prevSelectedIdsRef = useRef<number[]>([]);
 
 	const hasVideoForPosition = (artist: Artist, position: number) => {
 		const videos = artist.videos ?? [];
@@ -194,6 +198,22 @@ const Page = ({
 		console.log("Selected Artists:", selectedArtists);
 	}, [selectedArtists]);
 
+	useEffect(() => {
+		const currentIds = selectedArtists.map((artist) => artist.id).filter(Boolean) as number[];
+		const prevIds = prevSelectedIdsRef.current;
+		const added = currentIds.length > prevIds.length;
+
+		prevSelectedIdsRef.current = currentIds;
+
+		if (!added || !selectedArtistRef.current) {
+			return;
+		}
+
+		requestAnimationFrame(() => {
+			selectedArtistRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+		});
+	}, [selectedArtists]);
+
 	const handleTakePhoto2 = () => {
 		selectedArtists.forEach(player => {
 			TagManager.dataLayer({
@@ -208,6 +228,10 @@ const Page = ({
 	}
 
 	const handleTakePhoto3 = async () => {
+		if (isSubmitting) {
+			return;
+		}
+		setSubmitting(true);
 		const payload: any = {};
 		selectedArtists.forEach((player, idx) => {
 			payload[`player${idx + 1}`] = player.id;
@@ -246,6 +270,8 @@ const Page = ({
 			navigate(PageRoutes.Background);
 		} catch (error) {
 			// handle error
+		} finally {
+			setSubmitting(false);
 		}
 	}
 	
@@ -284,6 +310,16 @@ const Page = ({
 			navigate(PageRoutes.TEAM);
 		}
 	};
+
+	const formatArtistName = (name: string | null) => {
+		if (!name) return '';
+		return name
+			.split('_')
+			.map((part) =>
+				part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ''
+			)
+			.join(' ');
+	};
 	
 	return (
 		<section className="proximus-form-section artist-screen">
@@ -314,6 +350,7 @@ const Page = ({
 								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? '' : ''}`}
 								// <div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''}`}
 									key={`artist_${i}`}
+									ref={selectedArtists[0]?.id === a.id ? selectedArtistRef : null}
 									onClick={() => handleChooseArtist(a)}
 								>
 									<div className="select">
@@ -348,7 +385,7 @@ const Page = ({
 									</div>
 									{/* <CheckPlayer /> */}
 									<div className="head-div">
-										<p className="player-head">{a.name}</p>
+										<p className="player-head">{formatArtistName(a.name)}</p>
 									</div>
 								</div>
 							))}
@@ -361,7 +398,7 @@ const Page = ({
 			<div className="fixed-bottom-container">
 				{(visibleArtists.length > 0) && selectedArtists.length > 0 && (
 					<div className="player-btn text-center">
-						<button type="button" onClick={() => handleTakePhoto3()} className="main-btn">
+						<button type="button" onClick={() => handleTakePhoto3()} className="main-btn" disabled={isSubmitting}>
 							{'select Background'}
 						</button>
 					</div>
@@ -396,6 +433,13 @@ const Page = ({
 							OK
 						</button>
 						</div>
+					</div>
+				</div>
+			)}
+			{isSubmitting && (
+				<div className="modal-overlay-artist-page">
+					<div className="">
+						<Spinner animating={true} color="white" height="2rem" />
 					</div>
 				</div>
 			)}

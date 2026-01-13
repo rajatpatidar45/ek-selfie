@@ -32,23 +32,28 @@ class SyncPlayerVideos extends Command
     public function handle()
     {
         $disk = Storage::disk('public');
-        $folder = 'player_videos';
+        $sourceFolder = 'mov_videos';
+        $targetFolder = 'player_videos';
 
-        if (!$disk->exists($folder)) {
-            $this->warn("Folder not found: {$folder}");
+        if (!$disk->exists($sourceFolder)) {
+            $this->warn("Folder not found: {$sourceFolder}");
             return 0;
         }
 
-        $files = $disk->files($folder);
+        $files = $disk->files($sourceFolder);
         if (empty($files)) {
             $this->info('No files found.');
             return 0;
         }
 
+        $disk->makeDirectory($targetFolder);
+
         $created = 0;
         $skipped = 0;
         $missingArtist = 0;
         $invalid = 0;
+        $moved = 0;
+        $targetExists = 0;
         $missingArtistNames = [];
 
         foreach ($files as $path) {
@@ -69,33 +74,51 @@ class SyncPlayerVideos extends Command
                 continue;
             }
 
-            $url = "player_videos/{$filename}";
+            $url = "{$targetFolder}/{$filename}";
             if (Video::where('url', $url)->exists()) {
                 $skipped++;
-                continue;
+            } else {
+                if (!$this->option('dry-run')) {
+                    Video::create([
+                        'name' => $name,
+                        'position' => $position,
+                        'url' => $url,
+                        'artist_id' => $artistId,
+                    ]);
+                }
+
+                $created++;
             }
 
+            $targetPath = "{$targetFolder}/{$filename}";
             if (!$this->option('dry-run')) {
-                Video::create([
-                    'name' => $name,
-                    'position' => $position,
-                    'url' => $url,
-                    'artist_id' => $artistId,
-                ]);
+                if ($disk->exists($targetPath)) {
+                    $targetExists++;
+                } elseif ($disk->move($path, $targetPath)) {
+                    $moved++;
+                }
+            } else {
+                if ($disk->exists($targetPath)) {
+                    $targetExists++;
+                } else {
+                    $moved++;
+                }
             }
-
-            $created++;
         }
 
-        $summary = "Created: {$created}; Skipped: {$skipped}; Missing artist: {$missingArtist}; Invalid: {$invalid}";
+        $summary = "Created: {$created}; Moved: {$moved}; Target exists: {$targetExists}; "
+            . "Skipped: {$skipped}; Missing artist: {$missingArtist}; Invalid: {$invalid}";
         $this->info($summary);
         Log::info('videos:sync-player-folder summary', [
             'created' => $created,
+            'moved' => $moved,
+            'target_exists' => $targetExists,
             'skipped' => $skipped,
             'missing_artist' => $missingArtist,
             'missing_artist_names' => array_values(array_unique($missingArtistNames)),
             'invalid' => $invalid,
-            'folder' => $folder,
+            'source_folder' => $sourceFolder,
+            'target_folder' => $targetFolder,
             'dry_run' => (bool) $this->option('dry-run'),
         ]);
 
