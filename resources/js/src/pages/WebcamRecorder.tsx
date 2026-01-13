@@ -40,7 +40,9 @@ export default function WebcamRecorder({ start, stop, reset, media_url, facingMo
 			}
 		};
 		recorder.onstop = () => {
-			const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+			// Use the same mimeType as used for MediaRecorder
+			const blobType = mimeType;
+			const blob = new Blob(recordedChunksRef.current, { type: blobType });
 			if (blob.size === 0) {
 				console.error("❌ Empty recorded video blob!");
 				return;
