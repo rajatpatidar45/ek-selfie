@@ -1133,15 +1133,11 @@ class ProcessVideosJob implements ShouldQueue
         ]);
 
         Storage::disk('public')->makeDirectory('videos');
-        Storage::disk('public')->makeDirectory('snapshots');
 
         $timestamp = time();
         $finalWebm = "merged_{$timestamp}.webm";
         $videoPath = "videos/$finalWebm";
-        $snapshotPath = "snapshots/snap_{$timestamp}.png";
-
         $videoFullPath = Storage::disk('public')->path($videoPath);
-        $snapshotFullPath = Storage::disk('public')->path($snapshotPath);
 
         // Resolve absolute paths for ffmpeg (keep as-is if already absolute/URL)
         $inputPaths = array_map(function ($video) {
@@ -1171,9 +1167,7 @@ class ProcessVideosJob implements ShouldQueue
             $lastOutput = 'v0';
         }
 
-        $screenshotSecond = max(0, (float) ($this->screenshotSecond ?? 0));
-        $filters[] = "[{$lastOutput}]format=rgba[merged]";
-        $filters[] = "[merged]split=2[webm][pngsrc]";
+        $filters[] = "[{$lastOutput}]format=yuva420p[webm]";
 
         $filterComplex = implode(';', $filters);
 
@@ -1211,19 +1205,6 @@ class ProcessVideosJob implements ShouldQueue
                 '-threads',
                 '4',
                 $videoFullPath,
-                // PNG snapshot output (seek per-output)
-                '-ss',
-                $screenshotSecond,
-                // PNG snapshot output
-                '-map',
-                '[pngsrc]',
-                '-frames:v',
-                '1',
-                '-c:v',
-                'png',
-                '-pix_fmt',
-                'rgba',
-                $snapshotFullPath,
             ]
         );
 
@@ -1238,8 +1219,6 @@ class ProcessVideosJob implements ShouldQueue
             ]);
             throw new \RuntimeException('ffmpeg merge failed: ' . $process->getErrorOutput());
         }
-
-        $mediaService->updateMediaScreenshots($this->mediaId, '/storage/' . $snapshotPath);
 
         $duration = round(microtime(true) - $startTime, 2);
 
@@ -1259,7 +1238,6 @@ class ProcessVideosJob implements ShouldQueue
                 'locale'   => 'en',
                 'webm'     => $videoPath,
                 'mp4'      => null,
-                'snapshot' => $snapshotPath,                  // added
             ]
         ]);
         // Storage::disk('public')->delete($movPath);         // optional cleanup
@@ -1867,3 +1845,5 @@ class ProcessVideosJob implements ShouldQueue
     //     ]);
     // }
 }
+
+

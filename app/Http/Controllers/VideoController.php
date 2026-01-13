@@ -185,11 +185,12 @@ class VideoController extends Controller
             $positionOverride = $handType === 'left' ? 6 : ($handType === 'right' ? 5 : null);
         }
 
-        $second = $cameraType == 'portrait' ? 6 : 4;
+        $second = $cameraType == 'portrait' ? 6 : 6;
         $screenshotSecond = $request->capture_second ?? $second;
         $screenshotSecond = $screenshotSecond == 0 ? $second : $screenshotSecond;
         $players = [];
         $videoUrls = [];
+        $imageUrls = [];
         $nameParts = [];
 
         for ($i = 1; $i <= 4; $i++) {
@@ -212,11 +213,11 @@ class VideoController extends Controller
 
             $playerSlug = Str::slug($playerName, '_');
 
-            $videoUrl = Video::where('name', $playerSlug)
+            $video = Video::where('name', $playerSlug)
                 ->where('position', $position)
-                ->value('url');
+                ->first(['url', 'image_url']);
 
-            if (!$videoUrl) {
+            if (!$video || !$video->url) {
                 Log::error("Video not found", ['player' => $playerSlug, 'position' => $position]);
                 return response()->json([
                     'status' => false,
@@ -224,7 +225,16 @@ class VideoController extends Controller
                 ], 404);
             }
 
-            $videoUrls[] = $videoUrl;
+            if (empty($video->image_url)) {
+                Log::error("Image not found", ['player' => $playerSlug, 'position' => $position]);
+                return response()->json([
+                    'status' => false,
+                    'message' => "Image not found for {$playerSlug} position {$position}",
+                ], 404);
+            }
+
+            $videoUrls[] = $video->url;
+            $imageUrls[] = $video->image_url;
             $nameParts[] = "{$playerSlug}_{$position}";
 
             $players[] = [
@@ -246,6 +256,13 @@ class VideoController extends Controller
         if ($media_id) {
             // let  locale = localStorage.getItem('SelectedMedia') || 'en';
             $image = Media::where('id', $media_id)->value('overlay_image');
+            if (empty($image)) {
+                $overlayPath = $mediaService->mergeOverlayImages($imageUrls);
+                if ($overlayPath) {
+                    $mediaService->updateMediaScreenshots($media_id, '/storage/' . $overlayPath);
+                    $image = '/storage/' . $overlayPath;
+                }
+            }
             $capture_second = Media::where('id', $media_id)->value('capture_second');
             $webm_media = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNotNull('asset_mp4')->first();
             $webm_media_without_mp4 = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNull('asset_mp4')->first();
@@ -286,6 +303,11 @@ class VideoController extends Controller
             ],
             'players' => $players,
         ]);
+
+        $overlayPath = $mediaService->mergeOverlayImages($imageUrls);
+        if ($overlayPath) {
+            $mediaService->updateMediaScreenshots($media->id, '/storage/' . $overlayPath);
+        }
 
         $jobId = (string) Str::uuid();
 

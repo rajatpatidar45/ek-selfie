@@ -12,6 +12,7 @@ class Video extends Model
         'name',
         'position',
         'url',
+        'image_url',
         'artist_id',
     ];
 
