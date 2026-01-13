@@ -21,6 +21,7 @@ import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, API_BASE_URL } from
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
+import WebcamRecorder from './WebcamRecorder'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -92,6 +93,12 @@ const LiveViewLandscape = () => {
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 	const standard_background = localStorage.getItem('standard_background');
+	const [start, setStart] = useState<boolean>(false);
+	const [stop, setStop] = useState<boolean>(false);
+	const [reset, setReset] = useState<boolean>(false);
+	const [mergedVideoUrl, setMergedVideoUrl] = useState<string>("");
+	const [showMergedModal, setShowMergedModal] = useState<boolean>(false);
+	const [userVideoBlob, setUserVideoBlob] = useState<Blob | null>(null);
 
 	const logImageState = (
 		label: string,
@@ -174,14 +181,14 @@ const LiveViewLandscape = () => {
 	}, [orientation])
 
 	useEffect(() => {
-  window.addEventListener('orientationchange', updateOrientation);
-  window.addEventListener('resize', updateOrientation); // ✅ extra safety for old iPads
+		window.addEventListener('orientationchange', updateOrientation);
+		window.addEventListener('resize', updateOrientation); // ✅ extra safety for old iPads
 
-  return () => {
-    window.removeEventListener('orientationchange', updateOrientation);
-    window.removeEventListener('resize', updateOrientation);
-  };
-}, []);
+		return () => {
+			window.removeEventListener('orientationchange', updateOrientation);
+			window.removeEventListener('resize', updateOrientation);
+		};
+	}, []);
 
 	useEffect(() => {
 		setTimeout(() => {
@@ -217,12 +224,15 @@ const LiveViewLandscape = () => {
 
 	const webcamRef = React.useRef<Webcam>(null)
 
-	const capture = React.useCallback(() => {
+	const capture = React.useCallback(async (start, end) => {
 		if (hasCaptured) return;
 		setHasCaptured(true);
+		start && start();  // to start recording video
+
 		if (hqCameraRef.current) {
 			hqCameraRef.current.takePhoto();
 		}
+		end && end(); // to stop recording video
 	}, [webcamRef, frame, hasCaptured]);
 
 	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
@@ -428,6 +438,9 @@ const LiveViewLandscape = () => {
 			<video poster={'/front/assets/img/loader-5.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
 				style={{position: 'absolute', zIndex: 1, left: 0}}
 				ref={selectedRef}
+				onPlay={() => {
+					setStart(true);  
+				}}
 				onTimeUpdate={(res) => {
 					const currentTime = res.target.currentTime;
 					if (!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)) {
@@ -436,6 +449,7 @@ const LiveViewLandscape = () => {
 				}}
 				onEnded={() => {
 					setShowLoader(true);
+					setStop(true); 
   				}}
 				preload="auto"
 			>
@@ -509,12 +523,38 @@ const LiveViewLandscape = () => {
 			selectedRef.current.currentTime = 0;
 			selectedRef.current?.load();
 		}
+		setReset(true);
 		// setCameraKey(prev => prev + 1);
 	}, [hqCameraRef])
 
+	let video;
+	{isIOS ?
+		video = selectedMedia?.asset_ios 	
+		:
+		video = selectedMedia?.asset_path 
+	}
+
+	const handleMergedUrl = (url: string) => {
+		setMergedVideoUrl(url);
+		setShowMergedModal(true);
+	};
+
 	return (
 		<section className="proximus-photo-section live-view-page h-100vh selfie-page">
-
+			<WebcamRecorder
+				start={start}
+				stop={stop}
+				reset={reset}
+				media_url={video ?? undefined}
+				facingMode={'user'}
+				onMergedUrl={handleMergedUrl}
+				onVideoRecorded={(blob) => {
+					if (blob) {
+						const file = new File([blob], 'user_video.webm', { type: blob.type || 'video/webm' });
+						setUserVideoBlob(file);
+					}
+				}}
+			/>
 			<LogoHeader showBackIcon />
 			{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
@@ -534,11 +574,11 @@ const LiveViewLandscape = () => {
 				</div>
 				<div className="bottom-actions" style={{width: 220}}>
 					<LogoHeader />
-					<CapturePictureActions sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+					<CapturePictureActions userVideoBlob={userVideoBlob} sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 				</div>
 			</div>}
 
-			<CapturePictureActions sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+			<CapturePictureActions userVideoBlob={userVideoBlob} sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 		</section>
 	)
 }
