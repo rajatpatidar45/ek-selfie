@@ -219,6 +219,12 @@ class VideosController extends Controller
                 $disk->delete($video->url);
             }
         }
+        if (!empty($video->image_url)) {
+            $disk = Storage::disk('public');
+            if ($disk->exists($video->image_url)) {
+                $disk->delete($video->image_url);
+            }
+        }
         $video->delete();
         Session::flash('success', 'Video deleted successfully');
         if ($request->ajax() || $request->wantsJson()) {

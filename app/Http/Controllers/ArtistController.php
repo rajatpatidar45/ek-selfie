@@ -6,17 +6,28 @@ use App\Http\Requests\ArtistStoreRequest;
 use App\Http\Requests\ArtistUpdateRequest;
 use App\Models\Artist;
 use App\Models\ArtistAsset;
+use App\Models\Media;
+use App\Models\MediaAsset;
+use App\Models\MediaToken;
+use App\Models\ModelMeta;
 use App\Models\Team;
+use App\Models\Video;
+use App\Services\ArtistVideoUploadService;
 use App\Services\ImageUploadService;
 use App\Utils\Constants;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 
 class ArtistController extends Controller
 {
     protected $_imageUploadService ;
-    public function __construct(ImageUploadService $imageUploadService){
+    protected ArtistVideoUploadService $artistVideoUploadService;
+
+    public function __construct(ImageUploadService $imageUploadService, ArtistVideoUploadService $artistVideoUploadService){
         $this->_imageUploadService = $imageUploadService;
+        $this->artistVideoUploadService = $artistVideoUploadService;
     }
 
     /**
@@ -52,6 +63,10 @@ class ArtistController extends Controller
                 })
                 ->addColumn('team', function ($row){
                     return $row->team ? $row->team->name : '';
+                })
+                ->editColumn('name', function ($row){
+                    $name = $row->getRawOriginal('name') ?? $row->name;
+                    return Str::title(str_replace('_', ' ', (string) $name));
                 })
                 ->addColumn('is_active', function ($row){
                     return $row->is_active == true ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-danger">No</span>';
@@ -115,17 +130,39 @@ class ArtistController extends Controller
     }
 
     public function edit(Artist $artist){
+        $artist->load(['videos' => function ($query) {
+            $query->orderBy('position');
+        }]);
         $response['teams'] = Team::all();
         $response['artist'] = $artist;
         $response['images'] = ArtistAsset::where('artist_id', $artist->id)->get(); 
+        $response['videos'] = $artist->videos->keyBy('position');
         return view('artist.edit', $response);
     }
 
     /**update artist */
     public function update(ArtistUpdateRequest $request, $artist_id){
         
+        set_time_limit(0);
+        Log::info('inside update artist');
+
         $artist = Artist::find($artist_id);
+        $batchId = uniqid('artist_video_', true);
+        $requestStart = microtime(true);
         $data = $request->validated();
+        $videoFiles = $this->artistVideoUploadService->extractUploadedVideos($request);
+        if (!empty($videoFiles)) {
+            $request->validate([
+                'videos' => ['nullable', 'array'],
+                'videos.*' => ['nullable', 'file', 'mimetypes:video/quicktime', 'mimes:mov', 'max:512000'],
+            ]);
+        }
+
+        Log::info('Artist update request received', [
+            'artist_id' => $artist->id,
+            'video_count' => count($videoFiles),
+            'batch_id' => $batchId,
+        ]);
 
         $data['thumbnail'] = $artist->thumbnail;
         $removable_photos = [];
@@ -166,6 +203,33 @@ class ArtistController extends Controller
                 $this->_imageUploadService->removeFile($photo_path);
             }
         }
+
+        $positionedVideos = $this->artistVideoUploadService->mapVideoFilesToPositions($videoFiles);
+        if (is_string($positionedVideos)) {
+            Log::warning('Artist video filename validation failed', [
+                'artist_id' => $artist->id,
+                'batch_id' => $batchId,
+                'error' => $positionedVideos,
+            ]);
+            return redirect()->back()->withInput()->withErrors([
+                'videos' => $positionedVideos,
+            ]);
+        }
+
+        $results = [];
+        $videoResponse = $this->processArtistVideoUploads($positionedVideos, $artist, $data['name'] ?? null, [
+            'artist_id' => $artist->id,
+            'batch_id' => $batchId,
+        ], $results);
+            if ($videoResponse) {
+            return $videoResponse->with('video_results', $results);
+            }
+
+        Log::info('Artist update request finished', [
+            'artist_id' => $artist->id,
+            'batch_id' => $batchId,
+            'duration_ms' => (int) round((microtime(true) - $requestStart) * 1000),
+        ]);
            
         // if($artist_assest){
         //     foreach($artist_assest as $key => $image){
@@ -191,7 +255,9 @@ class ArtistController extends Controller
         //     }
         // }
 
-        return redirect()->route('artists.index')->with('success',"Artist updated successfully!");
+        return redirect()->route('artist.edit', [$artist->id])
+            ->with('success',"Artist updated successfully!")
+            ->with('video_results', $results);
     }
 
     public function delete(Artist $artist){
@@ -210,5 +276,114 @@ class ArtistController extends Controller
         $artist->delete();
         
         return redirect()->back()->with('success',"Artist deleted successfully");
+    }
+
+    private function processArtistVideoUploads(array $videoFiles, Artist $artist, ?string $nameOverride, array $context = [], array &$results = [])
+    {
+        if (empty($videoFiles)) {
+            return null;
+        }
+
+        $normalizedName = $this->artistVideoUploadService->normalizeName($nameOverride ?? $artist->name);
+        $existingVideos = $artist->videos()->get()->keyBy('position');
+        foreach ($videoFiles as $position => $file) {
+            $position = (int) $position;
+            if ($position < 1 || $position > 6) {
+                continue;
+            }
+
+            $video = $existingVideos->get($position);
+            if (!$video) {
+                Log::info('Artist video create started', $context + [
+                    'position' => $position,
+                ]);
+                $duplicateExists = Video::query()
+                    ->where('name', $normalizedName)
+                    ->where('position', $position)
+                    ->exists();
+                if ($duplicateExists) {
+                    $results[$position] = [
+                        'status' => 'failed',
+                        'message' => "Video for position {$position} already exists for this artist.",
+                    ];
+                    return redirect()->back()->withInput()->withErrors([
+                        'videos' => "Video for position {$position} already exists for this artist.",
+                    ]);
+                }
+
+                $createError = $this->artistVideoUploadService->createArtistVideo($artist, $normalizedName, $position, $file, $context);
+                if ($createError) {
+                    $results[$position] = [
+                        'status' => 'failed',
+                        'message' => $createError,
+                    ];
+                    return redirect()->back()->withInput()->withErrors([
+                        'videos' => $createError,
+                    ]);
+                }
+                $results[$position] = [
+                    'status' => 'created',
+                    'message' => "Uploaded new video for position {$position}.",
+                ];
+                Log::info('Artist video create finished', $context + [
+                    'position' => $position,
+                ]);
+                continue;
+            }
+
+            Log::info('Artist video replace started', $context + [
+                'position' => $position,
+                'video_id' => $video->id,
+            ]);
+            $replaceResult = $this->artistVideoUploadService->replaceArtistVideo($video, $file, $context);
+            if (!empty($replaceResult['error'])) {
+                $results[$position] = [
+                    'status' => 'failed',
+                    'message' => $replaceResult['error'],
+                ];
+                return redirect()->back()->withInput()->withErrors([
+                    'videos' => $replaceResult['error'],
+                ]);
+            }
+            if (!empty($replaceResult['replaced'])) {
+                $this->deleteMediaCombinationsForToken($video->name . '_' . $video->position);
+                $results[$position] = [
+                    'status' => 'updated',
+                    'message' => "Replaced video for position {$position}.",
+                ];
+            }
+            Log::info('Artist video replace finished', $context + [
+                'position' => $position,
+                'video_id' => $video->id,
+            ]);
+        }
+
+        return null;
+    }
+
+    private function deleteMediaCombinationsForToken(string $token): void
+    {
+        $mediaIds = MediaToken::where('token', $token)->pluck('media_id');
+        $medias = $mediaIds->isEmpty()
+            ? collect()
+            : Media::whereIn('id', $mediaIds)->get(['id', 'name']);
+
+        if ($medias->isEmpty()) {
+            return;
+        }
+
+        $mediaIds = $medias->pluck('id')->all();
+        MediaAsset::whereIn('media_id', $mediaIds)->delete();
+        ModelMeta::whereIn('model_id', $mediaIds)
+            ->where('model_type', Media::class)
+            ->where('key', 'players')
+            ->delete();
+        Media::whereIn('id', $mediaIds)->delete();
+
+        Log::info('Deleted media combinations after artist video update', [
+            'token' => $token,
+            'count' => count($mediaIds),
+            'names' => $medias->pluck('name')->all(),
+        ]);
     }
 }
