@@ -1,6 +1,7 @@
 @if (session()->has('success'))
-    <div class="alert alert-success" style="color:var(--light-color)">
+    <div class="alert alert-success alert-dismissible fade show" style="color:var(--light-color)" role="alert">
         {{ session()->get('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 @endif
 @if ($errors->any())
