@@ -451,52 +451,76 @@ class ArtistVideoUploadService
 
     private function storeExtractedImage($disk, ?string $imageTempPath, string $imagePath, array $context = []): ?string
     {
-        if (empty($imageTempPath) || !is_file($imageTempPath)) {
-            Log::error('Artist video image temp file missing', $context + [
+        try {
+            if (empty($imageTempPath) || !is_file($imageTempPath)) {
+                Log::error('Artist video image temp file missing', $context + [
+                    'temp' => $imageTempPath,
+                    'target' => $imagePath,
+                ]);
+                return null;
+            }
+
+            $disk->makeDirectory(self::IMAGE_DIRECTORY);
+            $imageDirPath = $disk->path(self::IMAGE_DIRECTORY);
+            Log::info('Artist video image temp info', $context + [
                 'temp' => $imageTempPath,
-                'target' => $imagePath,
+                'temp_readable' => is_readable($imageTempPath),
+                'temp_size' => @filesize($imageTempPath),
+                'image_dir' => $imageDirPath,
+                'image_dir_writable' => is_writable($imageDirPath),
             ]);
-            return null;
-        }
-
-        $disk->makeDirectory(self::IMAGE_DIRECTORY);
-        $tempFilename = 'tmp_' . uniqid('image_', true) . '.png';
-        $tempStoragePath = self::IMAGE_DIRECTORY . '/' . $tempFilename;
-        $storedTempPath = $disk->putFileAs(self::IMAGE_DIRECTORY, new File($imageTempPath), $tempFilename);
-        @unlink($imageTempPath);
-
-        if (!$storedTempPath) {
-            Log::error('Artist video image temp upload failed', $context + [
-                'target' => $imagePath,
-                'temp' => $tempStoragePath,
-            ]);
-            return null;
-        }
-
-        $backupPath = null;
-        if ($disk->exists($imagePath)) {
-            $backupPath = $imagePath . '.bak_' . uniqid('', true);
-            $disk->move($imagePath, $backupPath);
-        }
-
-        $moved = $disk->move($tempStoragePath, $imagePath);
-        if (!$moved) {
-            if ($disk->exists($tempStoragePath)) {
-                $disk->delete($tempStoragePath);
+            $tempFilename = 'tmp_' . uniqid('image_', true) . '.png';
+            $tempStoragePath = self::IMAGE_DIRECTORY . '/' . $tempFilename;
+            $storedTempPath = $disk->putFileAs(self::IMAGE_DIRECTORY, new File($imageTempPath), $tempFilename);
+            if (!$storedTempPath) {
+                $stream = @fopen($imageTempPath, 'rb');
+                if ($stream) {
+                    $storedTempPath = $disk->put($tempStoragePath, $stream) ? $tempStoragePath : null;
+                    fclose($stream);
+                }
             }
+            if ($storedTempPath) {
+                @unlink($imageTempPath);
+            }
+
+            if (!$storedTempPath) {
+                Log::error('Artist video image temp upload failed', $context + [
+                    'target' => $imagePath,
+                    'temp' => $tempStoragePath,
+                ]);
+                return null;
+            }
+
+            $backupPath = null;
+            if ($disk->exists($imagePath)) {
+                $backupPath = $imagePath . '.bak_' . uniqid('', true);
+                $disk->move($imagePath, $backupPath);
+            }
+
+            $moved = $disk->move($tempStoragePath, $imagePath);
+            if (!$moved) {
+                if ($disk->exists($tempStoragePath)) {
+                    $disk->delete($tempStoragePath);
+                }
+                if ($backupPath && $disk->exists($backupPath)) {
+                    $disk->move($backupPath, $imagePath);
+                }
+                Log::error('Artist video image replace failed', $context + [
+                    'target' => $imagePath,
+                ]);
+                return null;
+            }
+
             if ($backupPath && $disk->exists($backupPath)) {
-                $disk->move($backupPath, $imagePath);
+                $disk->delete($backupPath);
             }
-            Log::error('Artist video image replace failed', $context + [
-                'target' => $imagePath,
+
+            return $imagePath;
+        } catch (\Throwable $exception) {
+            Log::error('Artist video image upload exception', $context + [
+                'error' => $exception->getMessage(),
             ]);
             return null;
         }
-
-        if ($backupPath && $disk->exists($backupPath)) {
-            $disk->delete($backupPath);
-        }
-
-        return $imagePath;
     }
 }
