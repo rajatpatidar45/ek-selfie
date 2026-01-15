@@ -185,7 +185,7 @@ class VideoController extends Controller
             $positionOverride = $handType === 'left' ? 6 : ($handType === 'right' ? 5 : null);
         }
 
-        $second = $cameraType == 'portrait' ? 6 : 6;
+        $second = $cameraType == 'portrait' ? 11 : 11;
         $screenshotSecond = $request->capture_second ?? $second;
         $screenshotSecond = $screenshotSecond == 0 ? $second : $screenshotSecond;
         $players = [];

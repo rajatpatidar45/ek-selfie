@@ -61,99 +61,127 @@ class SyncWebmVideos extends Command
         $missingArtistNames = [];
 
         foreach ($files as $path) {
-            $filename = pathinfo($path, PATHINFO_BASENAME);
-            if (!preg_match('/\.webm$/i', $filename)) {
-                $invalid++;
-                continue;
-            }
-
-            $baseName = pathinfo($filename, PATHINFO_FILENAME);
-            $players = $this->parsePlayersFromFilename($baseName);
-            if (empty($players)) {
-                $invalid++;
-                continue;
-            }
-
-            $playerRecords = [];
-            $missingForFile = [];
-
-            foreach ($players as $player) {
-                $artistId = Artist::where('name', $player['name'])->value('id');
-                if (!$artistId) {
-                    $missingForFile[] = $player['name'];
+            try {
+                $filename = pathinfo($path, PATHINFO_BASENAME);
+                if (!preg_match('/\.webm$/i', $filename)) {
+                    $invalid++;
                     continue;
                 }
 
-                $playerRecords[] = [
-                    'id' => $artistId,
-                    'name' => $player['name'],
-                    'position' => $player['position'],
-                ];
-            }
-
-            $cameraSettings = $this->resolveCameraSettings($players);
-            if ($cameraSettings === null) {
-                $invalid++;
-                continue;
-            }
-
-            if (!empty($missingForFile)) {
-                $missingArtist++;
-                $missingArtistNames = array_merge($missingArtistNames, $missingForFile);
-                continue;
-            }
-
-            $media = Media::where('name', $baseName)->first();
-
-            if (!$media && !$this->option('dry-run')) {
-                $media = $mediaService->store([
-                    'media' => [
-                        'name' => $baseName,
-                        'asset_type' => 'video',
-                        'overlay_image' => null,
-                        'capture_second' => $cameraSettings['capture_second'],
-                        'camera_type' => $cameraSettings['camera_type'],
-                        'is_active' => true,
-                        'hand_type' => null,
-                    ],
-                    'players' => $playerRecords,
-                ]);
-                $createdMedia++;
-            } elseif (!$media) {
-                $createdMedia++;
-            }
-
-            if ($media) {
-                $targetPath = "{$targetFolder}/{$filename}";
-                $hasAsset = MediaAsset::where('media_id', $media->id)
-                    ->where('locale', 'en')
-                    ->where('asset_webm', $targetPath)
-                    ->exists();
-
-                if (!$hasAsset && !$this->option('dry-run')) {
-                    $mediaService->updateVideos([
-                        [
-                            'job_id' => (string) Str::uuid(),
-                            'media_id' => $media->id,
-                            'locale' => 'en',
-                            'webm' => $targetPath,
-                            'mp4' => null,
-                        ],
-                    ]);
-                    $createdAssets++;
-                } elseif (!$hasAsset) {
-                    $createdAssets++;
-                } else {
-                    $skipped++;
+                $baseName = pathinfo($filename, PATHINFO_FILENAME);
+                $players = $this->parsePlayersFromFilename($baseName);
+                if (empty($players)) {
+                    $invalid++;
+                    continue;
                 }
 
-                if (!$this->option('dry-run')) {
-                    if ($disk->exists($targetPath)) {
-                        $targetExists++;
-                    } elseif ($disk->move($path, $targetPath)) {
-                        $moved++;
+                $playerRecords = [];
+                $missingForFile = [];
+
+                foreach ($players as $player) {
+                    $artistId = Artist::where('name', $player['name'])->value('id');
+                    if (!$artistId) {
+                        $missingForFile[] = $player['name'];
+                        continue;
+                    }
+
+                    $playerRecords[] = [
+                        'id' => $artistId,
+                        'name' => $player['name'],
+                        'position' => $player['position'],
+                    ];
+                }
+
+                $cameraSettings = $this->resolveCameraSettings($players);
+                if ($cameraSettings === null) {
+                    $invalid++;
+                    continue;
+                }
+
+                if (!empty($missingForFile)) {
+                    $missingArtist++;
+                    $missingArtistNames = array_merge($missingArtistNames, $missingForFile);
+                    continue;
+                }
+
+                $media = Media::where('name', $baseName)->first();
+
+                if (!$media && !$this->option('dry-run')) {
+                    $media = $mediaService->store([
+                        'media' => [
+                            'name' => $baseName,
+                            'asset_type' => 'video',
+                            'overlay_image' => null,
+                            'capture_second' => $cameraSettings['capture_second'],
+                            'camera_type' => $cameraSettings['camera_type'],
+                            'is_active' => true,
+                            'hand_type' => null,
+                        ],
+                        'players' => $playerRecords,
+                    ]);
+                    $createdMedia++;
+                } elseif (!$media) {
+                    $createdMedia++;
+                }
+
+                if ($media) {
+                    $targetPath = "{$targetFolder}/{$filename}";
+                    $hasAsset = MediaAsset::where('media_id', $media->id)
+                        ->where('locale', 'en')
+                        ->where('asset_webm', $targetPath)
+                        ->exists();
+
+                    if ($hasAsset) {
+                        $skipped++;
+                        continue;
+                    }
+
+                    $targetReady = false;
+
+                    if (!$this->option('dry-run')) {
+                        if ($disk->exists($targetPath)) {
+                            $targetExists++;
+                            continue;
+                        } elseif ($disk->move($path, $targetPath)) {
+                            $targetReady = true;
+                        } else {
+                            $targetReady = false;
+                        }
+                    }
+
+                    if ($this->option('dry-run')) {
+                        $createdAssets++;
+                    } elseif ($targetReady) {
+                        try {
+                            $mediaService->updateVideos([
+                                [
+                                    'job_id' => (string) Str::uuid(),
+                                    'media_id' => $media->id,
+                                    'locale' => 'en',
+                                    'webm' => $targetPath,
+                                    'mp4' => null,
+                                ],
+                            ]);
+                            $createdAssets++;
+                            $moved++;
+                        } catch (\Throwable $e) {
+                            if ($disk->exists($targetPath) && !$disk->exists($path)) {
+                                $disk->move($targetPath, $path);
+                            }
+                            Log::warning('videos:sync-webm-folder failed to create asset after move', [
+                                'media_id' => $media->id,
+                                'source_path' => $path,
+                                'target_path' => $targetPath,
+                                'message' => $e->getMessage(),
+                            ]);
+                        }
                     }
                 }
+            } catch (\Throwable $e) {
+                Log::warning('videos:sync-webm-folder failed to process file', [
+                    'source_path' => $path,
+                    'message' => $e->getMessage(),
+                ]);
             }
         }
 
@@ -229,14 +257,14 @@ class SyncWebmVideos extends Command
         if ($hasSelfie) {
             return [
                 'camera_type' => 'selfie',
-                'capture_second' => 6,
+                'capture_second' => 11,
             ];
         }
 
         if ($hasPortrait) {
             return [
                 'camera_type' => 'portrait',
-                'capture_second' => 6,
+                'capture_second' => 11,
             ];
         }
 

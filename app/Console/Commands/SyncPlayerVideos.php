@@ -54,6 +54,9 @@ class SyncPlayerVideos extends Command
         $invalid = 0;
         $moved = 0;
         $targetExists = 0;
+        $createFailed = 0;
+        $moveFailed = 0;
+        $rolledBack = 0;
         $missingArtistNames = [];
 
         foreach ($files as $path) {
@@ -74,28 +77,53 @@ class SyncPlayerVideos extends Command
                 continue;
             }
 
+            $targetPath = "{$targetFolder}/{$filename}";
+            if ($disk->exists($targetPath)) {
+                $targetExists++;
+                continue;
+            }
+
             $url = "{$targetFolder}/{$filename}";
             if (Video::where('url', $url)->exists()) {
                 $skipped++;
+                continue;
             } else {
-                if (!$this->option('dry-run')) {
-                    Video::create([
-                        'name' => $name,
-                        'position' => $position,
-                        'url' => $url,
-                        'artist_id' => $artistId,
-                    ]);
+                $video = null;
+                if ($this->option('dry-run')) {
+                    $created++;
+                } else {
+                    try {
+                        $video = Video::create([
+                            'name' => $name,
+                            'position' => $position,
+                            'url' => $url,
+                            'artist_id' => $artistId,
+                        ]);
+                        $created++;
+                    } catch (\Throwable $e) {
+                        $createFailed++;
+                        Log::warning('videos:sync-player-folder create failed', [
+                            'filename' => $filename,
+                            'name' => $name,
+                            'position' => $position,
+                            'artist_id' => $artistId,
+                            'error' => $e->getMessage(),
+                        ]);
+                        continue;
+                    }
                 }
-
-                $created++;
             }
 
-            $targetPath = "{$targetFolder}/{$filename}";
             if (!$this->option('dry-run')) {
-                if ($disk->exists($targetPath)) {
-                    $targetExists++;
-                } elseif ($disk->move($path, $targetPath)) {
+                if ($disk->move($path, $targetPath)) {
                     $moved++;
+                } else {
+                    $moveFailed++;
+                    if (isset($video) && $video) {
+                        $video->delete();
+                        $created--;
+                        $rolledBack++;
+                    }
                 }
             } else {
                 if ($disk->exists($targetPath)) {
@@ -107,7 +135,8 @@ class SyncPlayerVideos extends Command
         }
 
         $summary = "Created: {$created}; Moved: {$moved}; Target exists: {$targetExists}; "
-            . "Skipped: {$skipped}; Missing artist: {$missingArtist}; Invalid: {$invalid}";
+            . "Skipped: {$skipped}; Missing artist: {$missingArtist}; Invalid: {$invalid}; "
+            . "Create failed: {$createFailed}; Move failed: {$moveFailed}; Rolled back: {$rolledBack}";
         $this->info($summary);
         Log::info('videos:sync-player-folder summary', [
             'created' => $created,
@@ -117,6 +146,9 @@ class SyncPlayerVideos extends Command
             'missing_artist' => $missingArtist,
             'missing_artist_names' => array_values(array_unique($missingArtistNames)),
             'invalid' => $invalid,
+            'create_failed' => $createFailed,
+            'move_failed' => $moveFailed,
+            'rolled_back' => $rolledBack,
             'source_folder' => $sourceFolder,
             'target_folder' => $targetFolder,
             'dry_run' => (bool) $this->option('dry-run'),

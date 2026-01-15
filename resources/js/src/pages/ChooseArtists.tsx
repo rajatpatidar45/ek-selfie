@@ -107,16 +107,20 @@ const Page = ({
 
 	const visibleArtists = useMemo(() => {
 		const allArtists = artistState?.artists ?? [];
-		const selectedIds = new Set(selectedArtists.map((artist) => artist.id));
 		const eligibleArtists = allArtists.filter((artist) =>
 			canBeSelect.includes((artist.id ?? -1) as number)
 		);
 
+		if (selectedCameraType === CameraTypes.SELFIE) {
+			return eligibleArtists;
+		}
+
+		const selectedIds = new Set(selectedArtists.map((artist) => artist.id));
 		return [
 			...selectedArtists,
 			...eligibleArtists.filter((artist) => !selectedIds.has(artist.id)),
 		];
-	}, [artistState?.artists, selectedArtists, canBeSelect])
+	}, [artistState?.artists, selectedArtists, canBeSelect, selectedCameraType])
 
 	const Loading = <Loader text={t('choose_artist.loading')} />
 
@@ -178,6 +182,9 @@ const Page = ({
 				return prev.filter(a => a !== artist);
 			}
 			if (selectedCameraType === CameraTypes.SELFIE) {
+				if (prev.length > 0) {
+					return prev;
+				}
 				if (!hasVideoForPosition(artist, 1)) {
 					return prev;
 				}
@@ -199,6 +206,9 @@ const Page = ({
 	}, [selectedArtists]);
 
 	useEffect(() => {
+		if (selectedCameraType === CameraTypes.SELFIE) {
+			return;
+		}
 		const currentIds = selectedArtists.map((artist) => artist.id).filter(Boolean) as number[];
 		const prevIds = prevSelectedIdsRef.current;
 		const added = currentIds.length > prevIds.length;
@@ -233,15 +243,24 @@ const Page = ({
 		}
 		setSubmitting(true);
 		const payload: any = {};
+		const isSelfie = selectedCameraType === CameraTypes.SELFIE;
+		const selfiePosition =
+			selectedHandType === 'left' ? 6 : selectedHandType === 'right' ? 5 : 1;
+
 		selectedArtists.forEach((player, idx) => {
+			if (isSelfie && idx > 0) {
+				return;
+			}
 			payload[`player${idx + 1}`] = player.id;
-			payload[`position${idx + 1}`] = idx + 1;
+			payload[`position${idx + 1}`] = isSelfie ? selfiePosition : idx + 1;
 		});
 
-		// Optionally fill missing players/positions with empty values
-		for (let i = selectedArtists.length + 1; i <= 4; i++) {
-			payload[`player${i}`] = '';
-			payload[`position${i}`] = i;
+		if (!isSelfie) {
+			// Optionally fill missing players/positions with empty values
+			for (let i = selectedArtists.length + 1; i <= 4; i++) {
+				payload[`player${i}`] = '';
+				payload[`position${i}`] = i;
+			}
 		}
 		payload['camera_type'] = localStorage.getItem(Locals.CAMERA_TYPE) ?? 'portrait';
 		payload['hand_type'] = localStorage.getItem(Locals.HAND_TYPE) ?? 'left';

@@ -52,7 +52,7 @@ class SyncPngImages extends Command
         $missingVideo = 0;
         $invalid = 0;
         $moved = 0;
-        $targetExists = 0;
+        $targetReplaced = 0;
         $missingVideoNames = [];
 
         foreach ($files as $path) {
@@ -76,12 +76,20 @@ class SyncPngImages extends Command
                 continue;
             }
 
+            if (!empty($video->image_url)) {
+                $skipped++;
+                continue;
+            }
+
             $targetPath = "{$targetFolder}/{$filename}";
 
             if (!$this->option('dry-run')) {
                 if ($disk->exists($targetPath)) {
-                    $targetExists++;
-                } elseif ($disk->move($path, $targetPath)) {
+                    $disk->delete($targetPath);
+                    $targetReplaced++;
+                }
+
+                if ($disk->move($path, $targetPath)) {
                     $moved++;
                 }
 
@@ -93,22 +101,18 @@ class SyncPngImages extends Command
                     $skipped++;
                 }
             } else {
-                if ($video->image_url !== $targetPath) {
-                    $updated++;
-                } else {
-                    $skipped++;
-                }
+                $updated++;
             }
         }
 
-        $summary = "Updated: {$updated}; Moved: {$moved}; Target exists: {$targetExists}; "
+        $summary = "Updated: {$updated}; Moved: {$moved}; Target replaced: {$targetReplaced}; "
             . "Skipped: {$skipped}; Missing video: {$missingVideo}; Invalid: {$invalid}";
 
         $this->info($summary);
         Log::info('videos:sync-png-images summary', [
             'updated' => $updated,
             'moved' => $moved,
-            'target_exists' => $targetExists,
+            'target_replaced' => $targetReplaced,
             'skipped' => $skipped,
             'missing_video' => $missingVideo,
             'missing_video_names' => array_values(array_unique($missingVideoNames)),
