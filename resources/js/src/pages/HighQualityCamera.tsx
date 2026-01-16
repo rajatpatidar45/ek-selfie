@@ -6,15 +6,6 @@ import { useWindowSize } from "../hooks/useWidnowSize";
 import { read } from "@popperjs/core";
 import { deviceOsType } from "../hooks/useDeviceType";
 
-
-const SHUTTER_SOUND_URL = "/audio/camera-shutter-sound.mp3";
-let shutterAudio = null;
-if (typeof window !== 'undefined') {
-    shutterAudio = new window.Audio(SHUTTER_SOUND_URL);
-    shutterAudio.preload = 'auto';
-    shutterAudio.load();
-}
-
 const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     const videoRef = useRef(null);
     const streamRef = useRef(null); 
@@ -382,10 +373,6 @@ async function getBestStream({ facingMode }) {
         try {
             if (ENABLE_FLASH_EFFECT === true) {
                 setShowFlash(true);
-                if (shutterAudio) {
-                    shutterAudio.currentTime = 0;
-                    shutterAudio.play().catch(() => {});
-                }
                 setTimeout(() => setShowFlash(false), 500);
             }
 
