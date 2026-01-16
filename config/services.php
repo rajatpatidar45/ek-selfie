@@ -24,6 +24,7 @@ return [
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],
+    'token_issue_api_key' => env('TOKEN_ISSUE_API_KEY'),
 
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),

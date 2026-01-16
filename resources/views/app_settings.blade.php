@@ -115,6 +115,50 @@
                                 <!-- /.card-body -->
                             </div>
                             <!-- /.card -->
+
+                            <div class="card card-secondary">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <p class="mb-3"><b>Portrait gifs</b></p>
+                                        </div>
+                                        <div class="col-4 text-center">
+                                            <x-select-image-component name="portrait_right_gif" url="{{ $settings['portrait_right_gif'] ?? '/images/placeholder-2-3.svg'}}">
+                                                Portrait right gif
+                                            </x-select-image-component>
+                                        </div>
+                                        <div class="col-4 text-center">
+                                            <x-select-image-component name="portrait_middle_gif" url="{{ $settings['portrait_middle_gif'] ?? '/images/placeholder-2-3.svg'}}">
+                                                Portrait middle gif
+                                            </x-select-image-component>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
+                            <!-- /.card -->
+
+                            <div class="card card-secondary">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <p class="mb-3"><b>Selfie gifs</b></p>
+                                        </div>
+                                        <div class="col-4 text-center">
+                                            <x-select-image-component name="selfie_left_gif" url="{{ $settings['selfie_left_gif'] ?? '/images/placeholder-3-2.svg'}}">
+                                                Selfie left gif
+                                            </x-select-image-component>
+                                        </div>
+                                        <div class="col-4 text-center">
+                                            <x-select-image-component name="selfie_right_gif" url="{{ $settings['selfie_right_gif'] ?? '/images/placeholder-3-2.svg'}}">
+                                                Selfie right gif
+                                            </x-select-image-component>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
+                            <!-- /.card -->
                         </div>
                         <div class="col-6">
                             {{-- <div class="card card-primary">
@@ -291,6 +335,27 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="card card-secondary">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <p class="mb-3"><b>Overlays</b></p>
+                                                </div>
+                                                <div class="col-4 text-center">
+                                                    <x-select-image-component name="portrait_overlay_image" url="{{ $settings['portrait_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
+                                                        Portrait overlay
+                                                    </x-select-image-component>
+                                                </div>
+                                                <div class="col-4 text-center">
+                                                    <x-select-image-component name="selfie_overlay_image" url="{{ $settings['selfie_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
+                                                        Selfie overlay
+                                                    </x-select-image-component>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- /.card-body -->
+                                    </div>
+                                    <!-- /.card -->
                                 </div>
                             </div>
                         </div>
