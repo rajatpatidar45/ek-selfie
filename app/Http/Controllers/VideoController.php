@@ -339,8 +339,10 @@ class VideoController extends Controller
     {
         $assets = MediaAsset::whereNotNull('asset_webm')
             ->whereNull('asset_mp4')
-            ->get()
-            ->map(function ($asset) {
+            ->orderBy('id')
+            ->paginate(100);
+            
+        $assets->getCollection()->transform(function ($asset) {
                 // Return fully-qualified URL for the stored WebM asset
                 if ($asset->asset_webm) {
                     $asset->asset_webm = config('app.url') . Storage::url($asset->asset_webm);
@@ -348,7 +350,7 @@ class VideoController extends Controller
                 return $asset;
             });
 
-        if ($assets->isEmpty()) {
+        if ($assets->count() === 0) {
             return response()->json([
                 'success' => true,
                 'status' => 'all_mp4_ready',
@@ -360,7 +362,7 @@ class VideoController extends Controller
             'success' => true,
             'status' => 'mp4_not_ready',
             'count' => $assets->count(),
-            'data' => $assets
+            'data' => $assets->items()
         ]);
 
         // return response()->json([

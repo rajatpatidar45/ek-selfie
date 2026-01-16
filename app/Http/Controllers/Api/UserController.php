@@ -78,4 +78,51 @@ class UserController extends Controller
     
     } 
 
+    public function token(Request $request)
+    {
+        $apiKey = $request->header('X-API-KEY');
+        $expectedKey = config('services.token_issue_api_key');
+
+        if (!$expectedKey) {
+            return response()->json([
+                'message' => 'API key not configured',
+            ], 500);
+        }
+
+        if (!$apiKey) {
+            return response()->json([
+                'message' => 'API key required',
+            ], 401);
+        }
+
+        if (!is_string($apiKey) || !hash_equals($expectedKey, $apiKey)) {
+            return response()->json([
+                'message' => 'API key invalid',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'email' => 'required|email|max:255',
+            'name' => 'nullable|string|max:255|in:token',
+        ]);
+
+        $user = User::where('email', $validated['email'])->first();
+
+        if (!$user) {
+            $user = User::create([
+                'name' => $validated['name'] ?? 'User',
+                'email' => $validated['email'],
+                'password' => Str::random(11),
+            ]);
+        }
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'access_token' => $token,
+            'token_type' => 'Bearer',
+            'user_id' => $user->id,
+            'message' => 'token issued',
+        ]);
+    }
 }
