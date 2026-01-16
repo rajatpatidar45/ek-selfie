@@ -575,11 +575,11 @@ const LiveViewLandscape = () => {
 				</div>
 				<div className="bottom-actions" style={{width: 220}}>
 					<LogoHeader />
-					<CapturePictureActions userVideoBlob={userVideoBlob} sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+					<CapturePictureActions sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 				</div>
 			</div>}
 
-			<CapturePictureActions userVideoBlob={userVideoBlob} sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+				<CapturePictureActions sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 		</section>
 	)
 }

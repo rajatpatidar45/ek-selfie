@@ -43,11 +43,6 @@ export const ThankYouPage = () => {
     // const [latestUpload, setLatestUpload] = useState<any>(null);
     const standard_background = localStorage.getItem('standard_background');
     const captureUrl = state?.capturedUrl;
-    const playerMediaId = JSON.parse(localStorage.getItem('player_video') ?? '{}')?.data?.video?.id;
-    const userVideoBlob = state?.userVideoBlob;
-    // const userVideoUrl = localStorage.getItem(Locals.USER_VIDEO_URL) ?? '';
-    // console.log({userVideoUrl});
-    // console.log({playerMediaId});
 
 
     useEffect(() => {
@@ -128,8 +123,6 @@ export const ThankYouPage = () => {
                 const registration_data = JSON.parse(localStorage.getItem(Locals.REGISTRATION_DATA) || '{}');
                 const event_id = registration_data?.event_id ?? '';
                 const mail_recipient_id = registration_data?.id ?? '';
-                const user_video_blob = userVideoBlob;
-                const player_video_id = playerMediaId ?? '';
 
                 const formdata = new FormData();
                 // formdata.append('file', newFile);
@@ -161,8 +154,6 @@ export const ThankYouPage = () => {
                 formdata.append('bytes', latestUpload?.bytes || '');
                 formdata.append('width', latestUpload?.width || '');
                 formdata.append('resource_type', latestUpload?.resource_type || filetype);
-                formdata.append('user_video_url', user_video_blob,);
-                formdata.append('player_video_id', player_video_id);
                 // console.log('we are sending formdata to backend(mediaObject)', formdata);
                 for (let [key, value] of formdata.entries()) {
                     console.log(`${key}:`, value);

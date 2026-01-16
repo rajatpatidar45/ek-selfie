@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
-import { IS_KIOSK_MODE } from "../helpers/constants";
+import { ENABLE_FLASH_EFFECT, IS_KIOSK_MODE } from "../helpers/constants";
 import { CameraTypes } from "../models/RootEnum";
 import { Locals } from "../helpers/Storage";
 import { useWindowSize } from "../hooks/useWidnowSize";
@@ -12,6 +12,7 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     const [imageCapture, setImageCapture] = useState(null);
     const [error, setError] = useState(null);
     const [finalImage, setFinalImage] = useState(null);
+    const [showFlash, setShowFlash] = useState(false); // Flash effect state
     const localCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? CameraTypes.PORTRAIT;
     const [selectedCameraType] = useState(localCameraType);
     const isKioskMode = IS_KIOSK_MODE;
@@ -370,6 +371,11 @@ async function getBestStream({ facingMode }) {
         console.log("Taking high-quality photo...");
 
         try {
+            if (ENABLE_FLASH_EFFECT === "true"){
+                setShowFlash(true); // Show flash effect
+                setTimeout(() => setShowFlash(false), 500); // Hide after 1 second
+            }
+
             const {isIOS} = deviceOsType();
             let blob;
             
@@ -503,6 +509,22 @@ async function getBestStream({ facingMode }) {
             style={{ display: "none" }}
         />
         <img src={finalImage} alt="High Quality Camera" style={{ display: "none" }} />
+        {showFlash && (
+            <div
+                style={{
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    background: 'white',
+                    opacity: 1,
+                    zIndex: 9999,
+                    pointerEvents: 'none',
+                    transition: 'opacity 0.3s',
+                }}
+            />
+        )}
         </>
     );
 });

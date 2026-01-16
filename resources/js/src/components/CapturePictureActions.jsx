@@ -7,7 +7,7 @@ import { Spinner } from './common/Spinner'
 import { useDispatch } from 'react-redux'
 import { StatsApi } from '../Apis/PROXClient';
 import TagManager from 'react-gtm-module';
-const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {},  handleSharePhoto = () => {}, imageName="", sendImage=null, userVideoBlob=null }) => {
+const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {},  handleSharePhoto = () => {}, imageName="", sendImage=null }) => {
 
     const navigate = useNavigate()
     const { t } = useTranslation();
@@ -98,7 +98,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {},  ha
         // const blob = await data.blob()
         
         // navigate(PageRoutes.ThankYou, {replace : true, state: { blob }});
-        navigate(PageRoutes.ThankYou, {replace : true, state: { capturedUrl, imageName, sendImage, userVideoBlob }});
+        navigate(PageRoutes.ThankYou, {replace : true, state: { capturedUrl, imageName, sendImage }});
 
         // setUploading(true);
 
