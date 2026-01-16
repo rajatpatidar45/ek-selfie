@@ -371,7 +371,7 @@ async function getBestStream({ facingMode }) {
         console.log("Taking high-quality photo...");
 
         try {
-            if (ENABLE_FLASH_EFFECT === true){
+            if (ENABLE_FLASH_EFFECT == true){
                 setShowFlash(true); // Show flash effect
                 setTimeout(() => setShowFlash(false), 500); // Hide after 1 second
             }
