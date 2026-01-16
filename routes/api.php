@@ -35,6 +35,7 @@ Route::get('get-fields', [GuestcamClientController::class, "getFields"]);
 Route::post('client-media', [GuestcamClientController::class, "mediaObjects"]);
 Route::group(['middleware' => 'XssSanitizer'], function() {
     Route::post('user-register', [GuestcamClientController::class, "register"]);
+    Route::post('token', [UserController::class, "token"]);
 });
 
 Route::get('artists', [ArtistApiController::class, "index"]);
@@ -65,3 +66,5 @@ Route::get('player-media-count/{player_id}/{type}', [StatController::class, 'get
 Route::get('/check-webm', [VideoController::class, 'checkWebmSupport']);
 Route::post('/update-mp4', [VideoController::class, 'mp4Callback']);
 Route::post('/get-videos', [VideoController::class, 'getVideos'])->name('get.videos');
+Route::get('app_settings/value', [AppSettingsController::class, "show"]);
+Route::get('app_settings/gif', [AppSettingsController::class, "gif"]);

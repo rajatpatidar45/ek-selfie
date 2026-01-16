@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AppSettings;
 use App\Utils\Constants;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 
 class AppSettingsController extends Controller
 {
@@ -28,4 +30,122 @@ class AppSettingsController extends Controller
         return $settings;
     }
 
+    public function show(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'keys' => 'nullable|array|min:1',
+            'keys.*' => 'string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+        try {
+            $data = $validator->validated();
+            $keys = $data['keys'] ?? [];
+            if (count($keys) === 0) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Validation error',
+                    'errors' => ['keys' => ['At least one key is required.']],
+                ], 422);
+            }
+
+            $settings = AppSettings::whereIn('key', $keys)->pluck('value', 'key')->toArray();
+            if (empty($settings)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Setting not found',
+                ], 404);
+            }
+
+            $values = [];
+            foreach ($settings as $key => $value) {
+                $values[$key] = config('app.url') . '/storage/' . $value;
+            }
+
+            return response()->json([
+                'status' => true,
+                'values' => $values,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Unexpected error',
+            ], 500);
+        }
+    }
+
+    public function gif(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'camera_type' => 'required|in:portrait,selfie',
+            'position' => 'nullable|in:middle,right',
+            'hand_type' => 'nullable|in:left,right',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $data = $validator->validated();
+            $key = null;
+
+            if ($data['camera_type'] === 'portrait') {
+                if (empty($data['position'])) {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'Validation error',
+                        'errors' => ['position' => ['The position field is required.']],
+                    ], 422);
+                }
+
+                $key = $data['position'] === 'right'
+                    ? Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF
+                    : Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF;
+            }
+
+            if ($data['camera_type'] === 'selfie') {
+                if (empty($data['hand_type'])) {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'Validation error',
+                        'errors' => ['hand_type' => ['The hand_type field is required.']],
+                    ], 422);
+                }
+
+                $key = $data['hand_type'] === 'left'
+                    ? Constants::APP_SETTINGS_SELFIE_LEFT_GIF
+                    : Constants::APP_SETTINGS_SELFIE_RIGHT_GIF;
+            }
+
+            $value = $key ? AppSettings::where('key', $key)->value('value') : null;
+            if ($value === null) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Setting not found',
+                ], 404);
+            }
+
+            return response()->json([
+                'status' => true,
+                'key' => $key,
+                'value' => config('app.url') . Storage::url($value),
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Unexpected error',
+            ], 500);
+        }
+    }
 }
