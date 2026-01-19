@@ -25,6 +25,7 @@ class Constants
     const APP_SETTINGS_PORTRAIT_MIDDLE_GIF = "portrait_middle_gif";
     const APP_SETTINGS_SELFIE_LEFT_GIF = "selfie_left_gif";
     const APP_SETTINGS_SELFIE_RIGHT_GIF = "selfie_right_gif";
+    const SELFIE_GIF_LOCALES = ['en', 'nl', 'fr', 'de'];
 
     /**Artist */
     const ARTIST_IMAGES = "artist_images";

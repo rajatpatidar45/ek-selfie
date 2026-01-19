@@ -174,12 +174,12 @@ label.mb-2.mt-2.facingmode{
                                 <div class="row">
                                     @php
                                         $videoLabels = [
-                                            1 => 'Portrait Left (Standing)',
-                                            2 => 'Portrait Right (Standing)',
-                                            3 => 'Portrait Left (Sitting)',
-                                            4 => 'Portrait Right (Sitting)',
-                                            5 => 'Selfie Left',
-                                            6 => 'Selfie Right',
+                                            1 => 'Portrait Position 1',
+                                            2 => 'Portrait Position 2',
+                                            3 => 'Portrait Position 3',
+                                            4 => 'Portrait Position 4',
+                                            5 => 'Selfie Position 1',
+                                            6 => 'Selfie Position 2',
                                         ];
                                     @endphp
                                     @foreach (range(1, 6) as $position)
@@ -216,7 +216,7 @@ label.mb-2.mt-2.facingmode{
                                 <div class="form-group mt-3">
                                     <label>
                                         Upload videos (MOV only)
-                                        <span class="ms-2 text-muted" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-html="true" title="1.mov → Portrait Left (Standing)<br>2.mov → Portrait Right (Standing)<br>3.mov → Portrait Left (Sitting)<br>4.mov → Portrait Right (Sitting)<br>5.mov → Selfie Left<br>6.mov → Selfie Right">
+                                        <span class="ms-2 text-muted" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-html="true" title="1.mov - Portrait Position 1<br>2.mov - Portrait Position 2<br>3.mov - Portrait Position 3<br>4.mov - Portrait Position 4<br>5.mov - Selfie Position 1<br>6.mov - Selfie Position 2">
                                             <i class="fa fa-info-circle"></i>
                                         </span>
                                     </label>
@@ -225,7 +225,8 @@ label.mb-2.mt-2.facingmode{
                                             name="videos[]"
                                             id="videoFiles"
                                             class="video-dropzone-input @error('videos') is-invalid @enderror @error('videos.*') is-invalid @enderror"
-                                            accept="video/quicktime,.mov">
+                                            accept="video/quicktime,.mov"
+                                            multiple>
                                         <div class="video-dropzone-title">Drop videos here or click to upload</div>
                                         <div class="video-dropzone-sub">Name files 1.mov to 6.mov to map positions</div>
                                     </div>
@@ -237,7 +238,7 @@ label.mb-2.mt-2.facingmode{
                                 <div class="form-group mt-4">
                                     <label>
                                         Upload images (PNG only)
-                                        <span class="ms-2 text-muted" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-html="true" title="1.png - Portrait Left (Standing)<br>2.png - Portrait Right (Standing)<br>3.png - Portrait Left (Sitting)<br>4.png - Portrait Right (Sitting)<br>5.png - Selfie Left<br>6.png - Selfie Right">
+                                        <span class="ms-2 text-muted" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-html="true" title="1.png - Portrait Position 1<br>2.png - Portrait Position 2<br>3.png - Portrait Position 3<br>4.png - Portrait Position 4<br>5.png - Selfie Position 1<br>6.png - Selfie Position 2">
                                             <i class="fa fa-info-circle"></i>
                                         </span>
                                     </label>
@@ -246,7 +247,8 @@ label.mb-2.mt-2.facingmode{
                                             name="images[]"
                                             id="imageFiles"
                                             class="video-dropzone-input @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"
-                                            accept="image/png,.png">
+                                            accept="image/png,.png"
+                                            multiple>
                                         <div class="video-dropzone-title">Drop images here or click to upload</div>
                                         <div class="video-dropzone-sub">Name files 1.png to 6.png to map positions</div>
                                     </div>
@@ -254,6 +256,10 @@ label.mb-2.mt-2.facingmode{
                                     <div id="imageDropzoneError" class="text-danger small mt-2" style="display:none;"></div>
                                     <span class="error invalid-feedback">@error('images') {{ $message }} @enderror</span>
                                     <span class="error invalid-feedback">@error('images.*') {{ $message }} @enderror</span>
+                                </div>
+                                <div id="mediaUploadResults" class="alert alert-info mt-3" style="display:none;">
+                                    <strong>Upload results:</strong>
+                                    <ul class="mb-0" id="mediaUploadResultsList"></ul>
                                 </div>
                             </div>
                         </div>
@@ -450,18 +456,12 @@ label.mb-2.mt-2.facingmode{
                 $btn.find('.spinner-border').addClass('d-none');
                 $btn.find('.submit-text').text('Update');
             };
+            window.resetArtistSubmitButton = resetSubmitButton;
 
             resetSubmitButton();
 
             $(window).on('pageshow', function() {
                 resetSubmitButton();
-            });
-
-            $('.artist-form').on('submit', function() {
-                const $btn = $(this).find('button[type="submit"]');
-                $btn.prop('disabled', true);
-                $btn.find('.spinner-border').removeClass('d-none');
-                $btn.find('.submit-text').text('Updating...');
             });
         });
 
@@ -497,15 +497,34 @@ label.mb-2.mt-2.facingmode{
     </script>
     <script>
         (function() {
-            const dropzone = document.getElementById('videoDropzone');
-            const input = document.getElementById('videoFiles');
-            const list = document.getElementById('videoDropzoneList');
-            const errorBox = document.getElementById('videoDropzoneError');
-            if (!dropzone || !input || !list) {
-                return;
-            }
+            const state = {
+                videos: {},
+                images: {},
+            };
+            const existingVideoPositions = new Set(@json($videos->keys()->values()));
+            const uploadUrl = "{{ route('artist.uploadMedia', [$artist->id]) }}";
+            const csrfToken = $('input[name="_token"]').val();
 
-            const showError = (message) => {
+            const parsePosition = (fileName, extension) => {
+                const name = (fileName || '').trim();
+                const lower = name.toLowerCase();
+                const suffix = '.' + extension;
+                if (!lower.endsWith(suffix)) {
+                    return null;
+                }
+                const base = lower.slice(0, -suffix.length).trim();
+                if (!/^\d+$/.test(base)) {
+                    return null;
+                }
+                const position = parseInt(base, 10);
+                if (position < 1 || position > 6) {
+                    return null;
+                }
+                return position;
+            };
+
+            const showError = (kind, message) => {
+                const errorBox = document.getElementById(kind === 'video' ? 'videoDropzoneError' : 'imageDropzoneError');
                 if (!errorBox) {
                     return;
                 }
@@ -513,9 +532,18 @@ label.mb-2.mt-2.facingmode{
                 errorBox.style.display = message ? 'block' : 'none';
             };
 
-            const renderList = (files) => {
+            const renderList = (kind) => {
+                const list = document.getElementById(kind === 'video' ? 'videoDropzoneList' : 'imageDropzoneList');
+                if (!list) {
+                    return;
+                }
                 list.innerHTML = '';
-                if (!files || files.length === 0) {
+                const files = state[kind + 's'];
+                const positions = Object.keys(files)
+                    .map((pos) => parseInt(pos, 10))
+                    .sort((a, b) => a - b);
+
+                if (positions.length === 0) {
                     const empty = document.createElement('div');
                     empty.className = 'text-muted small';
                     empty.textContent = 'No files selected.';
@@ -523,222 +551,230 @@ label.mb-2.mt-2.facingmode{
                     return;
                 }
 
-                Array.from(files).forEach((file) => {
+                positions.forEach((position) => {
                     const pill = document.createElement('div');
                     pill.className = 'video-dropzone-pill';
-                    pill.textContent = file.name;
+                    pill.dataset.position = position;
+                    pill.dataset.kind = kind;
+                    pill.textContent = files[position].name;
                     list.appendChild(pill);
                 });
             };
 
-            const validateFileNames = (files) => {
+            const addFiles = (kind, files) => {
                 if (!files || files.length === 0) {
-                    return true;
+                    renderList(kind);
+                    showError(kind, '');
+                    return;
                 }
-                const used = new Set();
-                for (const file of Array.from(files)) {
-                    const name = (file.name || '').trim();
-                    const lower = name.toLowerCase();
-                    if (!lower.endsWith('.mov')) {
-                        showError('Use filenames 1.mov to 6.mov to map positions 1 to 6.');
-                        return false;
+                const extension = kind === 'video' ? 'mov' : 'png';
+                const target = state[kind + 's'];
+                let hasError = false;
+                Array.from(files).forEach((file) => {
+                    const position = parsePosition(file.name, extension);
+                    if (!position) {
+                        showError(kind, `Use filenames 1.${extension} to 6.${extension} to map positions 1 to 6.`);
+                        hasError = true;
+                        return;
                     }
-                    const base = lower.replace(/\.mov$/, '').trim();
-                    if (!/^\d+$/.test(base)) {
-                        showError('Use filenames 1.mov to 6.mov to map positions 1 to 6.');
-                        return false;
+                    if (target[position]) {
+                        showError(kind, 'Only one file per position is allowed. Please upload unique names 1 to 6.');
+                        hasError = true;
+                        return;
                     }
-                    const pos = parseInt(base, 10);
-                    if (pos < 1 || pos > 6) {
-                        showError('Use filenames 1.mov to 6.mov to map positions 1 to 6.');
-                        return false;
-                    }
-                    if (used.has(pos)) {
-                        showError('Only one file per position is allowed. Please upload unique names 1 to 6.');
-                        return false;
-                    }
-                    used.add(pos);
+                    target[position] = file;
+                });
+
+                if (!hasError) {
+                    showError(kind, '');
                 }
-                showError('');
+                renderList(kind);
+            };
+
+            const setupDropzone = (kind) => {
+                const dropzone = document.getElementById(kind === 'video' ? 'videoDropzone' : 'imageDropzone');
+                const input = document.getElementById(kind === 'video' ? 'videoFiles' : 'imageFiles');
+                if (!dropzone || !input) {
+                    return;
+                }
+
+                dropzone.addEventListener('click', () => input.click());
+                input.addEventListener('change', () => {
+                    addFiles(kind, input.files);
+                    input.value = '';
+                });
+                dropzone.addEventListener('dragover', (event) => {
+                    event.preventDefault();
+                    dropzone.classList.add('dragover');
+                });
+                dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+                dropzone.addEventListener('drop', (event) => {
+                    event.preventDefault();
+                    dropzone.classList.remove('dragover');
+                    addFiles(kind, event.dataTransfer.files);
+                    input.value = '';
+                });
+            };
+
+            setupDropzone('video');
+            setupDropzone('image');
+
+            const getPositionsToUpload = () => {
+                const positions = new Set();
+                Object.keys(state.videos).forEach((pos) => positions.add(parseInt(pos, 10)));
+                Object.keys(state.images).forEach((pos) => positions.add(parseInt(pos, 10)));
+                return Array.from(positions).sort((a, b) => a - b);
+            };
+
+            const validatePairs = (positions) => {
+                for (const position of positions) {
+                    const hasVideo = !!state.videos[position];
+                    const hasImage = !!state.images[position];
+                    if (hasVideo && !hasImage) {
+                        showError('video', `PNG image required for video position ${position}.`);
+                        return false;
+                    }
+                    if (!hasVideo && hasImage && !existingVideoPositions.has(position)) {
+                        showError('image', `Video for position ${position} does not exist yet.`);
+                        return false;
+                    }
+                }
+                showError('video', '');
+                showError('image', '');
                 return true;
             };
 
-            const setFiles = (files) => {
-                if (!files || files.length === 0) {
-                    renderList(files);
-                    showError('');
-                    return;
-                }
-                if (files.length > 1) {
-                    showError('Only one file is allowed.');
-                }
-                const selectedFiles = Array.from(files).slice(0, 1);
-                files = selectedFiles;
-                if (!validateFileNames(files)) {
-                    input.value = '';
-                    renderList([]);
-                    return;
-                }
-                showError('');
-                const dt = new DataTransfer();
-                Array.from(files).forEach((file) => dt.items.add(file));
-                input.files = dt.files;
-                renderList(input.files);
+            const updateSubmitButton = (text) => {
+                const $btn = $('.artist-form').find('button[type="submit"]');
+                $btn.prop('disabled', true);
+                $btn.find('.spinner-border').removeClass('d-none');
+                $btn.find('.submit-text').text(text);
             };
 
-            renderList(input.files);
-
-            dropzone.addEventListener('click', () => input.click());
-            input.addEventListener('change', () => {
-                const selectedFiles = Array.from(input.files || []).slice(0, 1);
-                if (selectedFiles.length > 1) {
-                    showError('Only one file is allowed.');
-                }
-                if (validateFileNames(selectedFiles)) {
-                    showError('');
-                    renderList(selectedFiles);
-                } else {
-                    input.value = '';
-                    renderList([]);
-                }
-                const dt = new DataTransfer();
-                selectedFiles.forEach((file) => dt.items.add(file));
-                input.files = dt.files;
-            });
-            dropzone.addEventListener('dragover', (event) => {
-                event.preventDefault();
-                dropzone.classList.add('dragover');
-            });
-            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-            dropzone.addEventListener('drop', (event) => {
-                event.preventDefault();
-                dropzone.classList.remove('dragover');
-                setFiles(event.dataTransfer.files);
-            });
-        })();
-    </script>
-    <script>
-        (function() {
-            const dropzone = document.getElementById('imageDropzone');
-            const input = document.getElementById('imageFiles');
-            const list = document.getElementById('imageDropzoneList');
-            const errorBox = document.getElementById('imageDropzoneError');
-            if (!dropzone || !input || !list) {
-                return;
-            }
-
-            const showError = (message) => {
-                if (!errorBox) {
+            const renderUploadResults = (results) => {
+                const container = document.getElementById('mediaUploadResults');
+                const list = document.getElementById('mediaUploadResultsList');
+                if (!container || !list) {
                     return;
                 }
-                errorBox.textContent = message || '';
-                errorBox.style.display = message ? 'block' : 'none';
-            };
-
-            const renderList = (files) => {
                 list.innerHTML = '';
-                if (!files || files.length === 0) {
-                    const empty = document.createElement('div');
-                    empty.className = 'text-muted small';
-                    empty.textContent = 'No files selected.';
-                    list.appendChild(empty);
+                if (!results || results.length === 0) {
+                    container.style.display = 'none';
                     return;
                 }
 
-                Array.from(files).forEach((file) => {
-                    const pill = document.createElement('div');
-                    pill.className = 'video-dropzone-pill';
-                    pill.textContent = file.name;
-                    list.appendChild(pill);
+                results.forEach((result) => {
+                    const item = document.createElement('li');
+                    const label = result.position ? `Position ${result.position}` : 'Upload';
+                    item.textContent = `${label}: ${result.message}`;
+                    list.appendChild(item);
+                });
+                container.style.display = 'block';
+            };
+
+            const uploadPosition = (position) => {
+                const formData = new FormData();
+                formData.append('_token', csrfToken);
+                formData.append('position', position);
+                if (state.videos[position]) {
+                    formData.append('video', state.videos[position]);
+                }
+                if (state.images[position]) {
+                    formData.append('image', state.images[position]);
+                }
+
+                return new Promise((resolve, reject) => {
+                    $.ajax({
+                        url: uploadUrl,
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            resolve(response);
+                        },
+                        error: function(xhr) {
+                            const message = xhr && xhr.responseJSON && xhr.responseJSON.message
+                                ? xhr.responseJSON.message
+                                : 'Upload failed. Please try again.';
+                            reject(message);
+                        },
+                    });
                 });
             };
 
-            const validateFileNames = (files) => {
-                if (!files || files.length === 0) {
-                    return true;
+            const uploadAll = async (positions) => {
+                const results = [];
+                for (let index = 0; index < positions.length; index += 1) {
+                    const position = positions[index];
+                    updateSubmitButton(`Uploading ${index + 1}/${positions.length}...`);
+                    try {
+                        const response = await uploadPosition(position);
+                        results.push({
+                            position,
+                            status: response && response.status ? response.status : 'uploaded',
+                            message: response && response.message ? response.message : 'Uploaded successfully.',
+                        });
+                        delete state.videos[position];
+                        delete state.images[position];
+                    } catch (message) {
+                        results.push({
+                            position,
+                            status: 'failed',
+                            message: message || 'Upload failed.',
+                        });
+                    }
                 }
-                const used = new Set();
-                for (const file of Array.from(files)) {
-                    const name = (file.name || '').trim();
-                    const lower = name.toLowerCase();
-                    if (!lower.endsWith('.png')) {
-                        showError('Use filenames 1.png to 6.png to map positions 1 to 6.');
-                        return false;
-                    }
-                    const base = lower.replace(/\.png$/, '').trim();
-                    if (!/^\d+$/.test(base)) {
-                        showError('Use filenames 1.png to 6.png to map positions 1 to 6.');
-                        return false;
-                    }
-                    const pos = parseInt(base, 10);
-                    if (pos < 1 || pos > 6) {
-                        showError('Use filenames 1.png to 6.png to map positions 1 to 6.');
-                        return false;
-                    }
-                    if (used.has(pos)) {
-                        showError('Only one file per position is allowed. Please upload unique names 1 to 6.');
-                        return false;
-                    }
-                    used.add(pos);
-                }
-                showError('');
-                return true;
+                return results;
             };
 
-            const setFiles = (files) => {
-                if (!files || files.length === 0) {
-                    renderList(files);
-                    showError('');
+            $('.artist-form').on('submit.artistUpload', async function(event) {
+                const positions = getPositionsToUpload();
+                if (positions.length === 0) {
+                    const $btn = $(this).find('button[type="submit"]');
+                    $btn.prop('disabled', true);
+                    $btn.find('.spinner-border').removeClass('d-none');
+                    $btn.find('.submit-text').text('Updating...');
                     return;
                 }
-                if (files.length > 1) {
-                    showError('Only one file is allowed.');
-                }
-                const selectedFiles = Array.from(files).slice(0, 1);
-                files = selectedFiles;
-                if (!validateFileNames(files)) {
-                    input.value = '';
-                    renderList([]);
+
+                event.preventDefault();
+                if (!validatePairs(positions)) {
+                    if (typeof window.resetArtistSubmitButton === 'function') {
+                        window.resetArtistSubmitButton();
+                    }
                     return;
                 }
-                showError('');
-                const dt = new DataTransfer();
-                Array.from(files).forEach((file) => dt.items.add(file));
-                input.files = dt.files;
-                renderList(input.files);
-            };
 
-            renderList(input.files);
+                try {
+                    const results = await uploadAll(positions);
+                    const failed = results.filter((item) => item.status === 'failed');
+                    if (failed.length > 0) {
+                        renderUploadResults(results);
+                        if (typeof window.resetArtistSubmitButton === 'function') {
+                            window.resetArtistSubmitButton();
+                        }
+                        renderList('video');
+                        renderList('image');
+                        return;
+                    }
 
-            dropzone.addEventListener('click', () => input.click());
-            input.addEventListener('change', () => {
-                const selectedFiles = Array.from(input.files || []).slice(0, 1);
-                if (selectedFiles.length > 1) {
-                    showError('Only one file is allowed.');
+                    renderUploadResults([]);
+                } catch (message) {
+                    showError('video', message);
+                    if (typeof window.resetArtistSubmitButton === 'function') {
+                        window.resetArtistSubmitButton();
+                    }
+                    return;
                 }
-                if (validateFileNames(selectedFiles)) {
-                    showError('');
-                    renderList(selectedFiles);
-                } else {
-                    input.value = '';
-                    renderList([]);
-                }
-                const dt = new DataTransfer();
-                selectedFiles.forEach((file) => dt.items.add(file));
-                input.files = dt.files;
-            });
-            dropzone.addEventListener('dragover', (event) => {
-                event.preventDefault();
-                dropzone.classList.add('dragover');
-            });
-            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-            dropzone.addEventListener('drop', (event) => {
-                event.preventDefault();
-                dropzone.classList.remove('dragover');
-                setFiles(event.dataTransfer.files);
-                if (typeof window.updateVideoImagePairError === 'function') {
-                    window.updateVideoImagePairError(event.dataTransfer.files);
-                }
+
+                renderList('video');
+                renderList('image');
+
+                updateSubmitButton('Updating...');
+                const $form = $(this);
+                $form.off('submit.artistUpload');
+                $form.trigger('submit');
             });
         })();
     </script>

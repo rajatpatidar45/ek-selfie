@@ -55,6 +55,7 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
     Route::get('/artist/{artist}', [ArtistController::class, 'view'])->name('artist.view');
     Route::get('/artist/{artist}/edit', [ArtistController::class, 'edit'])->name('artist.edit');
     Route::post('/artist/{artist_id}/update', [ArtistController::class, 'update'])->middleware('header-policy')->name('artist.update');
+    Route::post('/artist/{artist_id}/upload-media', [ArtistController::class, 'uploadMedia'])->middleware('header-policy')->name('artist.uploadMedia');
     Route::get('/artist/{artist}/delete', [ArtistController::class, 'delete'])->name('artist.delete');
 
     /**************** Filters routes ********************/
