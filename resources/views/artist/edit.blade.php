@@ -696,7 +696,7 @@ label.mb-2.mt-2.facingmode{
                         error: function(xhr) {
                             const message = xhr && xhr.responseJSON && xhr.responseJSON.message
                                 ? xhr.responseJSON.message
-                                : 'Upload failed. Please try again.';
+                                : (xhr && xhr.status ? `Upload failed (HTTP ${xhr.status}).` : 'Upload failed.');
                             reject(message);
                         },
                     });

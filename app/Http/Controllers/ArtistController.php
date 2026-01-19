@@ -296,119 +296,137 @@ class ArtistController extends Controller
 
     public function uploadMedia(Request $request, $artist_id)
     {
-        $artist = Artist::findOrFail($artist_id);
-        $request->validate([
-            'position' => ['required', 'integer', 'min:1', 'max:6'],
-            'video' => ['nullable', 'file', 'mimetypes:video/quicktime', 'mimes:mov', 'max:512000'],
-            'image' => ['nullable', 'file', 'mimetypes:image/png', 'mimes:png', 'max:51200'],
-        ]);
+        try {
+            $artist = Artist::findOrFail($artist_id);
+            $request->validate([
+                'position' => ['required', 'integer', 'min:1', 'max:6'],
+                'video' => ['nullable', 'file', 'mimetypes:video/quicktime', 'mimes:mov', 'max:512000'],
+                'image' => ['nullable', 'file', 'mimetypes:image/png', 'mimes:png', 'max:51200'],
+            ]);
 
-        $position = (int) $request->input('position');
-        $videoFile = $request->file('video');
-        $imageFile = $request->file('image');
-        if (!$videoFile && !$imageFile) {
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'No files uploaded.',
-            ], 422);
-        }
+            $position = (int) $request->input('position');
+            $videoFile = $request->file('video');
+            $imageFile = $request->file('image');
+            Log::info('Artist media upload received', [
+                'artist_id' => $artist->id,
+                'position' => $position,
+                'has_video' => (bool) $videoFile,
+                'has_image' => (bool) $imageFile,
+            ]);
 
-        if ($videoFile && !$imageFile) {
-            return response()->json([
-                'status' => 'failed',
-                'message' => "PNG image required for video position {$position}.",
-            ], 422);
-        }
-
-        $context = [
-            'artist_id' => $artist->id,
-            'batch_id' => uniqid('artist_video_', true),
-        ];
-        $normalizedName = $this->artistVideoUploadService->normalizeName($artist->name);
-        $video = $artist->videos()->where('position', $position)->first();
-
-        if (!$videoFile && $imageFile) {
-            if (!$video) {
+            if (!$videoFile && !$imageFile) {
                 return response()->json([
                     'status' => 'failed',
-                    'message' => "Video for position {$position} does not exist yet.",
+                    'message' => 'No files uploaded.',
                 ], 422);
             }
 
-            $imageResult = $this->artistVideoUploadService->updateArtistVideoImage(
+            if ($videoFile && !$imageFile) {
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => "PNG image required for video position {$position}.",
+                ], 422);
+            }
+
+            $context = [
+                'artist_id' => $artist->id,
+                'batch_id' => uniqid('artist_video_', true),
+            ];
+            $normalizedName = $this->artistVideoUploadService->normalizeName($artist->name);
+            $video = $artist->videos()->where('position', $position)->first();
+
+            if (!$videoFile && $imageFile) {
+                if (!$video) {
+                    return response()->json([
+                        'status' => 'failed',
+                        'message' => "Video for position {$position} does not exist yet.",
+                    ], 422);
+                }
+
+                $imageResult = $this->artistVideoUploadService->updateArtistVideoImage(
+                    $video,
+                    $imageFile,
+                    $context + ['position' => $position, 'video_id' => $video->id]
+                );
+                if (!empty($imageResult['error'])) {
+                    return response()->json([
+                        'status' => 'failed',
+                        'message' => $imageResult['error'],
+                    ], 422);
+                }
+
+                return response()->json([
+                    'status' => 'updated',
+                    'position' => $position,
+                    'message' => "Updated image for position {$position}.",
+                ]);
+            }
+
+            if (!$video) {
+                $duplicateExists = Video::query()
+                    ->where('name', $normalizedName)
+                    ->where('position', $position)
+                    ->exists();
+                if ($duplicateExists) {
+                    return response()->json([
+                        'status' => 'failed',
+                        'message' => "Video for position {$position} already exists for this artist.",
+                    ], 422);
+                }
+
+                $createError = $this->artistVideoUploadService->createArtistVideo(
+                    $artist,
+                    $normalizedName,
+                    $position,
+                    $videoFile,
+                    $imageFile,
+                    $context + ['position' => $position]
+                );
+                if ($createError) {
+                    return response()->json([
+                        'status' => 'failed',
+                        'message' => $createError,
+                    ], 422);
+                }
+
+                return response()->json([
+                    'status' => 'created',
+                    'position' => $position,
+                    'message' => "Uploaded new video for position {$position}.",
+                ]);
+            }
+
+            $replaceResult = $this->artistVideoUploadService->replaceArtistVideo(
                 $video,
+                $videoFile,
                 $imageFile,
                 $context + ['position' => $position, 'video_id' => $video->id]
             );
-            if (!empty($imageResult['error'])) {
+            if (!empty($replaceResult['error'])) {
                 return response()->json([
                     'status' => 'failed',
-                    'message' => $imageResult['error'],
+                    'message' => $replaceResult['error'],
                 ], 422);
+            }
+            if (!empty($replaceResult['replaced'])) {
+                $this->deleteMediaCombinationsForToken($video->name . '_' . $video->position);
             }
 
             return response()->json([
                 'status' => 'updated',
                 'position' => $position,
-                'message' => "Updated image for position {$position}.",
+                'message' => "Replaced video for position {$position}.",
             ]);
-        }
-
-        if (!$video) {
-            $duplicateExists = Video::query()
-                ->where('name', $normalizedName)
-                ->where('position', $position)
-                ->exists();
-            if ($duplicateExists) {
-                return response()->json([
-                    'status' => 'failed',
-                    'message' => "Video for position {$position} already exists for this artist.",
-                ], 422);
-            }
-
-            $createError = $this->artistVideoUploadService->createArtistVideo(
-                $artist,
-                $normalizedName,
-                $position,
-                $videoFile,
-                $imageFile,
-                $context + ['position' => $position]
-            );
-            if ($createError) {
-                return response()->json([
-                    'status' => 'failed',
-                    'message' => $createError,
-                ], 422);
-            }
-
-            return response()->json([
-                'status' => 'created',
-                'position' => $position,
-                'message' => "Uploaded new video for position {$position}.",
+        } catch (\Throwable $exception) {
+            Log::error('Artist media upload failed', [
+                'artist_id' => $artist_id,
+                'error' => $exception->getMessage(),
             ]);
-        }
-
-        $replaceResult = $this->artistVideoUploadService->replaceArtistVideo(
-            $video,
-            $videoFile,
-            $imageFile,
-            $context + ['position' => $position, 'video_id' => $video->id]
-        );
-        if (!empty($replaceResult['error'])) {
             return response()->json([
                 'status' => 'failed',
-                'message' => $replaceResult['error'],
-            ], 422);
+                'message' => 'Upload failed. Please try again.',
+            ], 500);
         }
-        if (!empty($replaceResult['replaced'])) {
-            $this->deleteMediaCombinationsForToken($video->name . '_' . $video->position);
-        }
-
-        return response()->json([
-            'status' => 'updated',
-            'position' => $position,
-            'message' => "Replaced video for position {$position}.",
-        ]);
     }
 
     public function delete(Artist $artist){
