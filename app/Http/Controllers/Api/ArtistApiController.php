@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Artist;
+use App\Models\PlayerMediaCount;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -23,6 +24,21 @@ class ArtistApiController extends Controller
         }
 
         $response = $query->get();
+
+        $artistIds = $response->pluck('id')->filter()->values();
+        $selectedCounts = PlayerMediaCount::whereIn('player_id', $artistIds)
+            ->where('created_at', '>=', now()->subDays(30))
+            ->selectRaw('player_id, COUNT(*) as total')
+            ->groupBy('player_id')
+            ->pluck('total', 'player_id');
+
+        $response = $response
+            ->map(function ($artist) use ($selectedCounts) {
+                $artist->setAttribute('selected_count', (int) ($selectedCounts[$artist->id] ?? 0));
+                return $artist;
+            })
+            ->sortByDesc('selected_count')
+            ->values();
 
         return response()->json($response);
     }
