@@ -101,6 +101,7 @@ const LiveViewLandscape = () => {
 	const [showMergedModal, setShowMergedModal] = useState<boolean>(false);
 	const [userVideoBlob, setUserVideoBlob] = useState<Blob | null>(null);
 	const [gifImageData, setGifImageData] = useState<any>(null);
+	const [videoLoaded, setVideoLoaded] = useState<boolean>(false);
 
 	const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 	const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -475,8 +476,10 @@ const LiveViewLandscape = () => {
 					setShowLoader(true);
 					setStop(true); 
   				}}
-				preload="auto"
-			>
+				preload="auto" onLoadedData={() => {
+                    console.log('Data is loaded!')
+                    setVideoLoaded(true)
+                }}			>
 				{isIOS ?
 					<source src={`${API_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} />
 					:
@@ -594,7 +597,7 @@ const LiveViewLandscape = () => {
                     <BackArrowLight onClick={() => navigate(-1)} />
                 </div>
 				<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-					<img src={gifImageData}  className={selectedCameraType === CameraTypes.SELFIE ? (selectedHandType === HandTypes.LEFT ? 'image-left' : 'image-right') : ''}/>
+				{videoLoaded && gifImageData && <img src={gifImageData}  className={selectedCameraType === CameraTypes.SELFIE ? (selectedHandType === HandTypes.LEFT ? 'image-left' : 'image-right') : ''}/>}
 					{RenderWebcam}
 					{component}
 				</div>

@@ -108,6 +108,7 @@ const LiveViewVideoPage = () => {
 	const [showMergedModal, setShowMergedModal] = useState<boolean>(false);
 	const [userVideoBlob, setUserVideoBlob] = useState<File | null>(null);
 	const [gifImageData, setGifImageData] = useState<any>(null);
+	const [videoLoaded, setVideoLoaded] = useState<boolean>(false);
 	
 		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -481,6 +482,7 @@ const LiveViewVideoPage = () => {
                 preload="auto"
 				onLoadedData={() => {
                     console.log('Data is loaded!')
+                    setVideoLoaded(true)
                 }}
 			>
 
@@ -610,7 +612,7 @@ const LiveViewVideoPage = () => {
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-					<img src={gifImageData} className={playerCount === 1 ? 'position-right' : 'position-center'} alt='gif-image'/>
+				{videoLoaded && gifImageData && <img src={gifImageData} className={playerCount === 1 ? 'position-right' : 'position-center'} alt='gif-image'/>}
 					{RenderWebcam}
 					{component}
 					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
