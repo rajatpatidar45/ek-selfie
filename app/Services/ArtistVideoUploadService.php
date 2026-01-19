@@ -28,6 +28,20 @@ class ArtistVideoUploadService
         return $videoFiles;
     }
 
+    public function extractUploadedImages(Request $request): array
+    {
+        $imageFiles = $request->file('images', []);
+        if (empty($imageFiles)) {
+            return [];
+        }
+
+        if (!is_array($imageFiles)) {
+            return [$imageFiles];
+        }
+
+        return $imageFiles;
+    }
+
     public function mapVideoFilesToPositions(array $videoFiles): array|string
     {
         if (empty($videoFiles)) {
@@ -66,6 +80,44 @@ class ArtistVideoUploadService
         return $positionedVideos;
     }
 
+    public function mapImageFilesToPositions(array $imageFiles): array|string
+    {
+        if (empty($imageFiles)) {
+            return [];
+        }
+
+        $positionedImages = [];
+        foreach ($imageFiles as $file) {
+            if (!$file) {
+                continue;
+            }
+
+            $extension = strtolower((string) pathinfo($file->getClientOriginalName(), PATHINFO_EXTENSION));
+            if ($extension !== 'png') {
+                return 'Use filenames 1.png to 6.png to map positions 1 to 6.';
+            }
+
+            $basename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+            $basename = trim($basename ?? '');
+            if (!ctype_digit($basename)) {
+                return 'Use filenames 1.png to 6.png to map positions 1 to 6.';
+            }
+
+            $position = (int) $basename;
+            if ($position < 1 || $position > 6) {
+                return 'Use filenames 1.png to 6.png to map positions 1 to 6.';
+            }
+
+            if (array_key_exists($position, $positionedImages)) {
+                return 'Only one file per position is allowed. Please upload unique names 1 to 6.';
+            }
+
+            $positionedImages[$position] = $file;
+        }
+
+        return $positionedImages;
+    }
+
     public function normalizeName(string $name): string
     {
         $name = trim($name);
@@ -73,7 +125,7 @@ class ArtistVideoUploadService
         return strtolower($name ?? '');
     }
 
-    public function createArtistVideo(Artist $artist, string $normalizedName, int $position, $file, array $context = []): ?string
+    public function createArtistVideo(Artist $artist, string $normalizedName, int $position, $file, $imageFile = null, array $context = []): ?string
     {
         $disk = Storage::disk('public');
         $videoPath = $this->buildVideoUrl($normalizedName, $position);
@@ -82,35 +134,41 @@ class ArtistVideoUploadService
         }
 
         $imagePath = $this->buildVideoImageUrl($normalizedName, $position);
-        try {
-            $imageTempPath = $this->extractVideoPng($file, $context + ['position' => $position]);
-        } catch (\Throwable $exception) {
-            Log::error('Artist video image extraction failed', $context + [
-                'position' => $position,
-                'error' => $exception->getMessage(),
-            ]);
-            return 'Video image extraction failed. Please try again.';
+        $inputPath = $file->getRealPath();
+        if (!$inputPath || !is_file($inputPath)) {
+            return 'Uploaded video file is not available.';
         }
+        // try {
+        //     $imageTempPath = $this->extractVideoPng($file, $context + ['position' => $position]);
+        // } catch (\Throwable $exception) {
+        //     Log::error('Artist video image extraction failed', $context + [
+        //         'position' => $position,
+        //         'error' => $exception->getMessage(),
+        //     ]);
+        //     return 'Video image extraction failed. Please try again.';
+        // }
 
-        try {
-            $compressedPath = $this->compressVideoFile($file, $context + ['position' => $position]);
-        } catch (\Throwable $exception) {
-            if (!empty($imageTempPath) && is_file($imageTempPath)) {
-                @unlink($imageTempPath);
-            }
-            Log::error('Artist video compression failed', $context + [
-                'position' => $position,
-                'error' => $exception->getMessage(),
-            ]);
-            return 'Video compression failed. Please try again.';
-        }
+        // try {
+        //     $compressedPath = $this->compressVideoFile($file, $context + ['position' => $position]);
+        // } catch (\Throwable $exception) {
+        //     if (!empty($imageTempPath) && is_file($imageTempPath)) {
+        //         @unlink($imageTempPath);
+        //     }
+        //     Log::error('Artist video compression failed', $context + [
+        //         'position' => $position,
+        //         'error' => $exception->getMessage(),
+        //     ]);
+        //     return 'Video compression failed. Please try again.';
+        // }
+        $imageTempPath = null;
+        $compressedPath = $inputPath;
         $disk->makeDirectory(self::STORAGE_DIRECTORY);
         Log::info('Artist video upload started', $context + [
             'position' => $position,
             'target' => $videoPath,
         ]);
         $storedPath = $disk->putFileAs(self::STORAGE_DIRECTORY, new File($compressedPath), basename($videoPath));
-        if (is_file($compressedPath)) {
+        if ($compressedPath !== $inputPath && is_file($compressedPath)) {
             @unlink($compressedPath);
         }
         if (!$storedPath) {
@@ -124,38 +182,38 @@ class ArtistVideoUploadService
             return "Video upload failed for position {$position}. Please try again.";
         }
 
-        $imageStoredPath = $this->storeExtractedImage($disk, $imageTempPath, $imagePath, $context + [
-            'position' => $position,
-        ]);
-        if (!$imageStoredPath) {
-            if ($disk->exists($videoPath)) {
-                $disk->delete($videoPath);
-            }
-            Log::error('Artist video image upload failed', $context + [
+        $imageStoredPath = null;
+        if ($imageFile) {
+            $imageStoredPath = $this->storeUploadedImage($disk, $imageFile, $imagePath, $context + [
                 'position' => $position,
-                'target' => $imagePath,
             ]);
-            return 'Video image upload failed. Please try again.';
+            if (!$imageStoredPath) {
+                if ($disk->exists($videoPath)) {
+                    $disk->delete($videoPath);
+                }
+                Log::error('Artist video image upload failed', $context + [
+                    'position' => $position,
+                    'target' => $imagePath,
+                ]);
+                return 'Video image upload failed. Please try again.';
+            }
+            Log::info('Artist video image upload finished', $context + [
+                'position' => $position,
+                'target' => $imageStoredPath,
+            ]);
         }
-        Log::info('Artist video image upload finished', $context + [
-            'position' => $position,
-            'target' => $imageStoredPath,
-        ]);
 
         try {
             Video::create([
                 'name' => $normalizedName,
                 'position' => $position,
                 'url' => $videoPath,
-                'image_url' => $imagePath,
+                'image_url' => $imageStoredPath,
                 'artist_id' => $artist->id,
             ]);
         } catch (\Throwable $exception) {
             if ($disk->exists($videoPath)) {
                 $disk->delete($videoPath);
-            }
-            if ($disk->exists($imagePath)) {
-                $disk->delete($imagePath);
             }
             Log::error('Artist video database insert failed', $context + [
                 'position' => $position,
@@ -172,7 +230,7 @@ class ArtistVideoUploadService
         return null;
     }
 
-    public function replaceArtistVideo(Video $video, $file, array $context = []): array
+    public function replaceArtistVideo(Video $video, $file, $imageFile = null, array $context = []): array
     {
         $disk = Storage::disk('public');
         $disk->makeDirectory(self::STORAGE_DIRECTORY);
@@ -180,36 +238,45 @@ class ArtistVideoUploadService
             $video->name ?? $this->normalizeName($video->artist?->name ?? ''),
             (int) $video->position
         );
-        try {
-            $imageTempPath = $this->extractVideoPng($file, $context + ['position' => $video->position]);
-        } catch (\Throwable $exception) {
-            Log::error('Artist video image extraction failed', $context + [
-                'position' => $video->position,
-                'video_id' => $video->id,
-                'error' => $exception->getMessage(),
-            ]);
+        $inputPath = $file->getRealPath();
+        if (!$inputPath || !is_file($inputPath)) {
             return [
-                'error' => 'Video image extraction failed. Please try again.',
+                'error' => 'Uploaded video file is not available.',
                 'replaced' => false,
             ];
         }
+        $imageTempPath = null;
+        $compressedPath = $inputPath;
+        // try {
+        //     $imageTempPath = $this->extractVideoPng($file, $context + ['position' => $video->position]);
+        // } catch (\Throwable $exception) {
+        //     Log::error('Artist video image extraction failed', $context + [
+        //         'position' => $video->position,
+        //         'video_id' => $video->id,
+        //         'error' => $exception->getMessage(),
+        //     ]);
+        //     return [
+        //         'error' => 'Video image extraction failed. Please try again.',
+        //         'replaced' => false,
+        //     ];
+        // }
 
-        try {
-            $compressedPath = $this->compressVideoFile($file, $context + ['position' => $video->position]);
-        } catch (\Throwable $exception) {
-            if (!empty($imageTempPath) && is_file($imageTempPath)) {
-                @unlink($imageTempPath);
-            }
-            Log::error('Artist video compression failed', $context + [
-                'position' => $video->position,
-                'video_id' => $video->id,
-                'error' => $exception->getMessage(),
-            ]);
-            return [
-                'error' => 'Video compression failed. Please try again.',
-                'replaced' => false,
-            ];
-        }
+        // try {
+        //     $compressedPath = $this->compressVideoFile($file, $context + ['position' => $video->position]);
+        // } catch (\Throwable $exception) {
+        //     if (!empty($imageTempPath) && is_file($imageTempPath)) {
+        //         @unlink($imageTempPath);
+        //     }
+        //     Log::error('Artist video compression failed', $context + [
+        //         'position' => $video->position,
+        //         'video_id' => $video->id,
+        //         'error' => $exception->getMessage(),
+        //     ]);
+        //     return [
+        //         'error' => 'Video compression failed. Please try again.',
+        //         'replaced' => false,
+        //     ];
+        // }
         $tempFilename = 'tmp_' . uniqid('video_', true) . '.mov';
         Log::info('Artist video temp upload started', $context + [
             'position' => $video->position,
@@ -217,7 +284,7 @@ class ArtistVideoUploadService
             'temp' => $tempFilename,
         ]);
         $storedPath = $disk->putFileAs(self::STORAGE_DIRECTORY, new File($compressedPath), $tempFilename);
-        if (is_file($compressedPath)) {
+        if ($compressedPath !== $inputPath && is_file($compressedPath)) {
             @unlink($compressedPath);
         }
         if (!$storedPath) {
@@ -273,30 +340,33 @@ class ArtistVideoUploadService
             $disk->delete($backupPath);
         }
 
-        $imageStoredPath = $this->storeExtractedImage($disk, $imageTempPath, $imagePath, $context + [
-            'position' => $video->position,
-            'video_id' => $video->id,
-        ]);
-        if (!$imageStoredPath) {
-            Log::error('Artist video image upload failed', $context + [
+        $imageStoredPath = null;
+        if ($imageFile) {
+            $imageStoredPath = $this->storeUploadedImage($disk, $imageFile, $imagePath, $context + [
                 'position' => $video->position,
                 'video_id' => $video->id,
-                'target' => $imagePath,
             ]);
-            return [
-                'error' => 'Video image upload failed. Please try again.',
-                'replaced' => false,
-            ];
+            if (!$imageStoredPath) {
+                Log::error('Artist video image upload failed', $context + [
+                    'position' => $video->position,
+                    'video_id' => $video->id,
+                    'target' => $imagePath,
+                ]);
+                return [
+                    'error' => 'Video image upload failed. Please try again.',
+                    'replaced' => false,
+                ];
+            }
+            Log::info('Artist video image upload finished', $context + [
+                'position' => $video->position,
+                'video_id' => $video->id,
+                'target' => $imageStoredPath,
+            ]);
         }
-        Log::info('Artist video image upload finished', $context + [
-            'position' => $video->position,
-            'video_id' => $video->id,
-            'target' => $imageStoredPath,
-        ]);
 
         $video->update([
             'url' => $finalPath,
-            'image_url' => $imagePath,
+            'image_url' => $imageStoredPath ? $imagePath : $video->image_url,
         ]);
 
         Log::info('Artist video replace finished', $context + [
@@ -310,6 +380,53 @@ class ArtistVideoUploadService
         ];
     }
 
+    public function updateArtistVideoImage(Video $video, $imageFile, array $context = []): array
+    {
+        if (!$imageFile) {
+            return [
+                'error' => 'No image file provided.',
+                'updated' => false,
+            ];
+        }
+
+        $disk = Storage::disk('public');
+        $imagePath = $this->buildVideoImageUrl(
+            $video->name ?? $this->normalizeName($video->artist?->name ?? ''),
+            (int) $video->position
+        );
+
+        $imageStoredPath = $this->storeUploadedImage($disk, $imageFile, $imagePath, $context + [
+            'position' => $video->position,
+            'video_id' => $video->id,
+        ]);
+        if (!$imageStoredPath) {
+            Log::error('Artist video image upload failed', $context + [
+                'position' => $video->position,
+                'video_id' => $video->id,
+                'target' => $imagePath,
+            ]);
+            return [
+                'error' => 'Video image upload failed. Please try again.',
+                'updated' => false,
+            ];
+        }
+
+        $video->update([
+            'image_url' => $imagePath,
+        ]);
+
+        Log::info('Artist video image upload finished', $context + [
+            'position' => $video->position,
+            'video_id' => $video->id,
+            'target' => $imageStoredPath,
+        ]);
+
+        return [
+            'error' => null,
+            'updated' => true,
+        ];
+    }
+
     private function buildVideoUrl(string $normalizedName, int $position): string
     {
         return self::STORAGE_DIRECTORY . '/' . $normalizedName . '_' . $position . '.mov';
@@ -320,133 +437,151 @@ class ArtistVideoUploadService
         return self::IMAGE_DIRECTORY . '/' . $normalizedName . '_' . $position . '.png';
     }
 
-    private function compressVideoFile($file, array $context = []): string
+    // private function compressVideoFile($file, array $context = []): string
+    // {
+    //     $inputPath = $file->getRealPath();
+    //     if (!$inputPath || !is_file($inputPath)) {
+    //         throw new \RuntimeException('Uploaded video file is not available for compression.');
+    //     }
+
+    //     $tempDir = Storage::disk('local')->path('tmp');
+    //     if (!is_dir($tempDir)) {
+    //         Storage::disk('local')->makeDirectory('tmp');
+    //     }
+
+    //     $outputPath = $tempDir . DIRECTORY_SEPARATOR . uniqid('compressed_', true) . '.mov';
+    //     $ffmpegBinary = config('laravel-ffmpeg.ffmpeg.binaries')
+    //         ?? config('ffmpeg.ffmpeg.binaries')
+    //         ?? 'ffmpeg';
+
+    //     $command = [
+    //         $ffmpegBinary,
+    //         '-y',
+    //         '-i',
+    //         $inputPath,
+    //         '-map',
+    //         '0:v:0',
+    //         '-vf',
+    //         'scale=700:-2',
+    //         '-c:v',
+    //         'prores_ks',
+    //         '-profile:v',
+    //         '4',
+    //         '-pix_fmt',
+    //         'yuva444p12le',
+    //         '-an',
+    //         $outputPath,
+    //     ];
+
+    //     $process = new Process($command);
+    //     $process->setTimeout(0);
+    //     $start = microtime(true);
+    //     Log::info('Artist video compression started', $context + [
+    //         'input' => $inputPath,
+    //         'output' => $outputPath,
+    //     ]);
+    //     $process->run();
+
+    //     if (!$process->isSuccessful()) {
+    //         Log::error('Artist video compression failed', $context + [
+    //             'input' => $inputPath,
+    //             'output' => $outputPath,
+    //             'error' => $process->getErrorOutput(),
+    //         ]);
+    //         throw new \RuntimeException('ffmpeg compression failed: ' . $process->getErrorOutput());
+    //     }
+
+    //     if (!is_file($outputPath)) {
+    //         throw new \RuntimeException('Compressed video output not found.');
+    //     }
+
+    //     Log::info('Artist video compression finished', $context + [
+    //         'input' => $inputPath,
+    //         'output' => $outputPath,
+    //         'duration_ms' => (int) round((microtime(true) - $start) * 1000),
+    //     ]);
+    //     @unlink($inputPath);
+    //     return $outputPath;
+    // }
+
+    // private function extractVideoPng($file, array $context = []): string
+    // {
+    //     $inputPath = $file->getRealPath();
+    //     if (!$inputPath || !is_file($inputPath)) {
+    //         throw new \RuntimeException('Uploaded video file is not available for image extraction.');
+    //     }
+
+    //     $tempDir = Storage::disk('local')->path('tmp');
+    //     if (!is_dir($tempDir)) {
+    //         Storage::disk('local')->makeDirectory('tmp');
+    //     }
+
+    //     $outputPath = $tempDir . DIRECTORY_SEPARATOR . uniqid('frame_', true) . '.png';
+    //     $ffmpegBinary = config('laravel-ffmpeg.ffmpeg.binaries')
+    //         ?? config('ffmpeg.ffmpeg.binaries')
+    //         ?? 'ffmpeg';
+
+    //     $command = [
+    //         $ffmpegBinary,
+    //         '-y',
+    //         '-i',
+    //         $inputPath,
+    //         '-ss',
+    //         '8',
+    //         '-frames:v',
+    //         '1',
+    //         '-c:v',
+    //         'png',
+    //         $outputPath,
+    //     ];
+
+    //     $process = new Process($command);
+    //     $process->setTimeout(0);
+    //     $start = microtime(true);
+    //     Log::info('Artist video image extraction started', $context + [
+    //         'input' => $inputPath,
+    //         'output' => $outputPath,
+    //     ]);
+    //     $process->run();
+
+    //     if (!$process->isSuccessful()) {
+    //         Log::error('Artist video image extraction failed', $context + [
+    //             'input' => $inputPath,
+    //             'output' => $outputPath,
+    //             'error' => $process->getErrorOutput(),
+    //         ]);
+    //         throw new \RuntimeException('ffmpeg image extraction failed: ' . $process->getErrorOutput());
+    //     }
+
+    //     if (!is_file($outputPath)) {
+    //         throw new \RuntimeException('Extracted image output not found.');
+    //     }
+
+    //     Log::info('Artist video image extraction finished', $context + [
+    //         'input' => $inputPath,
+    //         'output' => $outputPath,
+    //         'duration_ms' => (int) round((microtime(true) - $start) * 1000),
+    //     ]);
+
+    //     return $outputPath;
+    // }
+
+    private function storeUploadedImage($disk, $file, string $imagePath, array $context = []): ?string
     {
+        if (!$file) {
+            return null;
+        }
+
         $inputPath = $file->getRealPath();
         if (!$inputPath || !is_file($inputPath)) {
-            throw new \RuntimeException('Uploaded video file is not available for compression.');
-        }
-
-        $tempDir = Storage::disk('local')->path('tmp');
-        if (!is_dir($tempDir)) {
-            Storage::disk('local')->makeDirectory('tmp');
-        }
-
-        $outputPath = $tempDir . DIRECTORY_SEPARATOR . uniqid('compressed_', true) . '.mov';
-        $ffmpegBinary = config('laravel-ffmpeg.ffmpeg.binaries')
-            ?? config('ffmpeg.ffmpeg.binaries')
-            ?? 'ffmpeg';
-
-        $command = [
-            $ffmpegBinary,
-            '-y',
-            '-i',
-            $inputPath,
-            '-map',
-            '0:v:0',
-            '-vf',
-            'scale=700:-2',
-            '-c:v',
-            'prores_ks',
-            '-profile:v',
-            '4',
-            '-pix_fmt',
-            'yuva444p12le',
-            '-an',
-            $outputPath,
-        ];
-
-        $process = new Process($command);
-        $process->setTimeout(0);
-        $start = microtime(true);
-        Log::info('Artist video compression started', $context + [
-            'input' => $inputPath,
-            'output' => $outputPath,
-        ]);
-        $process->run();
-
-        if (!$process->isSuccessful()) {
-            Log::error('Artist video compression failed', $context + [
-                'input' => $inputPath,
-                'output' => $outputPath,
-                'error' => $process->getErrorOutput(),
+            Log::error('Artist video image upload input missing', $context + [
+                'temp' => $inputPath,
+                'target' => $imagePath,
             ]);
-            throw new \RuntimeException('ffmpeg compression failed: ' . $process->getErrorOutput());
+            return null;
         }
 
-        if (!is_file($outputPath)) {
-            throw new \RuntimeException('Compressed video output not found.');
-        }
-
-        Log::info('Artist video compression finished', $context + [
-            'input' => $inputPath,
-            'output' => $outputPath,
-            'duration_ms' => (int) round((microtime(true) - $start) * 1000),
-        ]);
-        @unlink($inputPath);
-        return $outputPath;
-    }
-
-    private function extractVideoPng($file, array $context = []): string
-    {
-        $inputPath = $file->getRealPath();
-        if (!$inputPath || !is_file($inputPath)) {
-            throw new \RuntimeException('Uploaded video file is not available for image extraction.');
-        }
-
-        $tempDir = Storage::disk('local')->path('tmp');
-        if (!is_dir($tempDir)) {
-            Storage::disk('local')->makeDirectory('tmp');
-        }
-
-        $outputPath = $tempDir . DIRECTORY_SEPARATOR . uniqid('frame_', true) . '.png';
-        $ffmpegBinary = config('laravel-ffmpeg.ffmpeg.binaries')
-            ?? config('ffmpeg.ffmpeg.binaries')
-            ?? 'ffmpeg';
-
-        $command = [
-            $ffmpegBinary,
-            '-y',
-            '-i',
-            $inputPath,
-            '-ss',
-            '8',
-            '-frames:v',
-            '1',
-            '-c:v',
-            'png',
-            $outputPath,
-        ];
-
-        $process = new Process($command);
-        $process->setTimeout(0);
-        $start = microtime(true);
-        Log::info('Artist video image extraction started', $context + [
-            'input' => $inputPath,
-            'output' => $outputPath,
-        ]);
-        $process->run();
-
-        if (!$process->isSuccessful()) {
-            Log::error('Artist video image extraction failed', $context + [
-                'input' => $inputPath,
-                'output' => $outputPath,
-                'error' => $process->getErrorOutput(),
-            ]);
-            throw new \RuntimeException('ffmpeg image extraction failed: ' . $process->getErrorOutput());
-        }
-
-        if (!is_file($outputPath)) {
-            throw new \RuntimeException('Extracted image output not found.');
-        }
-
-        Log::info('Artist video image extraction finished', $context + [
-            'input' => $inputPath,
-            'output' => $outputPath,
-            'duration_ms' => (int) round((microtime(true) - $start) * 1000),
-        ]);
-
-        return $outputPath;
+        return $this->storeExtractedImage($disk, $inputPath, $imagePath, $context);
     }
 
     private function storeExtractedImage($disk, ?string $imageTempPath, string $imagePath, array $context = []): ?string

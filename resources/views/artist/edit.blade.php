@@ -83,17 +83,25 @@ label.mb-2.mt-2.facingmode{
 <div class="col-12">
     <div class="card">
         <div class="card-body">
-            @if (session('video_results'))
+            @php
+                $videoResults = session('video_results') ?? [];
+                $hasFailedVideo = collect($videoResults)->contains(function ($result) {
+                    return ($result['status'] ?? null) === 'failed';
+                });
+            @endphp
+            @if ($hasFailedVideo)
                 <div class="alert alert-info alert-dismissible fade show" role="alert">
                     <strong>Video upload results:</strong>
                     <ul class="mb-0">
-                        @foreach (session('video_results') as $position => $result)
+                        @foreach ($videoResults as $position => $result)
+                            @if (($result['status'] ?? null) === 'failed')
                             <li>
                                 Position {{ $position }}:
-                                <span class="{{ $result['status'] === 'failed' ? 'text-danger' : 'text-white' }}">
+                                <span class="text-danger">
                                     {{ $result['message'] }}
                                 </span>
                             </li>
+                            @endif
                         @endforeach
                     </ul>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -226,6 +234,28 @@ label.mb-2.mt-2.facingmode{
                                     <div id="videoDropzoneError" class="text-danger small mt-2" style="display:none;"></div>
                                     <span class="error invalid-feedback">@error('videos') {{ $message }} @enderror</span>
                                     <span class="error invalid-feedback">@error('videos.*') {{ $message }} @enderror</span>
+                                </div>
+                                <div class="form-group mt-4">
+                                    <label>
+                                        Upload images (PNG only)
+                                        <span class="ms-2 text-muted" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-html="true" title="1.png - Portrait Left (Standing)<br>2.png - Portrait Right (Standing)<br>3.png - Portrait Left (Sitting)<br>4.png - Portrait Right (Sitting)<br>5.png - Selfie Left<br>6.png - Selfie Right">
+                                            <i class="fa fa-info-circle"></i>
+                                        </span>
+                                    </label>
+                                    <div id="imageDropzone" class="video-dropzone">
+                                        <input type="file"
+                                            name="images[]"
+                                            id="imageFiles"
+                                            class="video-dropzone-input @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"
+                                            accept="image/png,.png"
+                                            multiple>
+                                        <div class="video-dropzone-title">Drop images here or click to upload</div>
+                                        <div class="video-dropzone-sub">Name files 1.png to 6.png to map positions</div>
+                                    </div>
+                                    <div id="imageDropzoneList" class="video-dropzone-list"></div>
+                                    <div id="imageDropzoneError" class="text-danger small mt-2" style="display:none;"></div>
+                                    <span class="error invalid-feedback">@error('images') {{ $message }} @enderror</span>
+                                    <span class="error invalid-feedback">@error('images.*') {{ $message }} @enderror</span>
                                 </div>
                             </div>
                         </div>
@@ -503,30 +533,30 @@ label.mb-2.mt-2.facingmode{
                 });
             };
 
-                const validateFileNames = (files) => {
-                    if (!files || files.length === 0) {
-                        return true;
+            const validateFileNames = (files) => {
+                if (!files || files.length === 0) {
+                    return true;
+                }
+                const used = new Set();
+                for (const file of Array.from(files)) {
+                    const name = (file.name || '').trim();
+                    const lower = name.toLowerCase();
+                    if (!lower.endsWith('.mov')) {
+                        showError('Use filenames 1.mov to 6.mov to map positions 1 to 6.');
+                        return false;
                     }
-                    const used = new Set();
-                    for (const file of Array.from(files)) {
-                        const name = (file.name || '').trim();
-                        const lower = name.toLowerCase();
-                        if (!lower.endsWith('.mov')) {
-                            showError('Use filenames 1.mov to 6.mov to map positions 1 to 6.');
-                            return false;
-                        }
-                        const base = lower.replace(/\.mov$/, '').trim();
-                        if (!/^\d+$/.test(base)) {
-                            showError('Use filenames 1.mov to 6.mov to map positions 1 to 6.');
-                            return false;
-                        }
-                        const pos = parseInt(base, 10);
-                        if (pos < 1 || pos > 6) {
-                            showError('Use filenames 1.mov to 6.mov to map positions 1 to 6.');
-                            return false;
-                        }
-                        if (used.has(pos)) {
-                            showError('Only one file per position is allowed. Please upload unique names 1 to 6.');
+                    const base = lower.replace(/\.mov$/, '').trim();
+                    if (!/^\d+$/.test(base)) {
+                        showError('Use filenames 1.mov to 6.mov to map positions 1 to 6.');
+                        return false;
+                    }
+                    const pos = parseInt(base, 10);
+                    if (pos < 1 || pos > 6) {
+                        showError('Use filenames 1.mov to 6.mov to map positions 1 to 6.');
+                        return false;
+                    }
+                    if (used.has(pos)) {
+                        showError('Only one file per position is allowed. Please upload unique names 1 to 6.');
                         return false;
                     }
                     used.add(pos);
@@ -574,6 +604,119 @@ label.mb-2.mt-2.facingmode{
                 event.preventDefault();
                 dropzone.classList.remove('dragover');
                 setFiles(event.dataTransfer.files);
+            });
+        })();
+    </script>
+    <script>
+        (function() {
+            const dropzone = document.getElementById('imageDropzone');
+            const input = document.getElementById('imageFiles');
+            const list = document.getElementById('imageDropzoneList');
+            const errorBox = document.getElementById('imageDropzoneError');
+            if (!dropzone || !input || !list) {
+                return;
+            }
+
+            const showError = (message) => {
+                if (!errorBox) {
+                    return;
+                }
+                errorBox.textContent = message || '';
+                errorBox.style.display = message ? 'block' : 'none';
+            };
+
+            const renderList = (files) => {
+                list.innerHTML = '';
+                if (!files || files.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'text-muted small';
+                    empty.textContent = 'No files selected.';
+                    list.appendChild(empty);
+                    return;
+                }
+
+                Array.from(files).forEach((file) => {
+                    const pill = document.createElement('div');
+                    pill.className = 'video-dropzone-pill';
+                    pill.textContent = file.name;
+                    list.appendChild(pill);
+                });
+            };
+
+            const validateFileNames = (files) => {
+                if (!files || files.length === 0) {
+                    return true;
+                }
+                const used = new Set();
+                for (const file of Array.from(files)) {
+                    const name = (file.name || '').trim();
+                    const lower = name.toLowerCase();
+                    if (!lower.endsWith('.png')) {
+                        showError('Use filenames 1.png to 6.png to map positions 1 to 6.');
+                        return false;
+                    }
+                    const base = lower.replace(/\.png$/, '').trim();
+                    if (!/^\d+$/.test(base)) {
+                        showError('Use filenames 1.png to 6.png to map positions 1 to 6.');
+                        return false;
+                    }
+                    const pos = parseInt(base, 10);
+                    if (pos < 1 || pos > 6) {
+                        showError('Use filenames 1.png to 6.png to map positions 1 to 6.');
+                        return false;
+                    }
+                    if (used.has(pos)) {
+                        showError('Only one file per position is allowed. Please upload unique names 1 to 6.');
+                        return false;
+                    }
+                    used.add(pos);
+                }
+                showError('');
+                return true;
+            };
+
+            const setFiles = (files) => {
+                if (!files || files.length === 0) {
+                    renderList(files);
+                    showError('');
+                    return;
+                }
+                if (!validateFileNames(files)) {
+                    input.value = '';
+                    renderList([]);
+                    return;
+                }
+                showError('');
+                const dt = new DataTransfer();
+                Array.from(files).forEach((file) => dt.items.add(file));
+                input.files = dt.files;
+                renderList(input.files);
+            };
+
+            renderList(input.files);
+
+            dropzone.addEventListener('click', () => input.click());
+            input.addEventListener('change', () => {
+                if (validateFileNames(input.files)) {
+                    showError('');
+                    renderList(input.files);
+                } else {
+                    input.value = '';
+                    renderList([]);
+                }
+            });
+            dropzone.addEventListener('dragover', (event) => {
+                event.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', (event) => {
+                event.preventDefault();
+                dropzone.classList.remove('dragover');
+                setFiles(event.dataTransfer.files);
+                if (typeof window.updateVideoImagePairError === 'function') {
+                    window.updateVideoImagePairError(event.dataTransfer.files);
+                }
             });
         })();
     </script>

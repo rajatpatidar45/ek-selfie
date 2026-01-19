@@ -151,10 +151,17 @@ class ArtistController extends Controller
         $requestStart = microtime(true);
         $data = $request->validated();
         $videoFiles = $this->artistVideoUploadService->extractUploadedVideos($request);
+        $imageFiles = $this->artistVideoUploadService->extractUploadedImages($request);
         if (!empty($videoFiles)) {
             $request->validate([
                 'videos' => ['nullable', 'array'],
                 'videos.*' => ['nullable', 'file', 'mimetypes:video/quicktime', 'mimes:mov', 'max:512000'],
+            ]);
+        }
+        if (!empty($imageFiles)) {
+            $request->validate([
+                'images' => ['nullable', 'array'],
+                'images.*' => ['nullable', 'file', 'mimetypes:image/png', 'mimes:png', 'max:51200'],
             ]);
         }
 
@@ -216,8 +223,35 @@ class ArtistController extends Controller
             ]);
         }
 
+        $positionedImages = $this->artistVideoUploadService->mapImageFilesToPositions($imageFiles);
+        if (is_string($positionedImages)) {
+            Log::warning('Artist image filename validation failed', [
+                'artist_id' => $artist->id,
+                'batch_id' => $batchId,
+                'error' => $positionedImages,
+            ]);
+            return redirect()->back()->withInput()->withErrors([
+                'images' => $positionedImages,
+            ]);
+        }
+
+        if (!empty($positionedVideos)) {
+            $missingImages = array_diff(array_keys($positionedVideos), array_keys($positionedImages));
+            if (!empty($missingImages)) {
+                $missingList = implode(', ', $missingImages);
+                Log::warning('Artist image required for uploaded videos', [
+                    'artist_id' => $artist->id,
+                    'batch_id' => $batchId,
+                    'missing_positions' => $missingImages,
+                ]);
+                return redirect()->back()->withInput()->withErrors([
+                    'images' => "PNG image required for video positions: {$missingList}.",
+                ]);
+            }
+        }
+
         $results = [];
-        $videoResponse = $this->processArtistVideoUploads($positionedVideos, $artist, $data['name'] ?? null, [
+        $videoResponse = $this->processArtistVideoUploads($positionedVideos, $positionedImages, $artist, $data['name'] ?? null, [
             'artist_id' => $artist->id,
             'batch_id' => $batchId,
         ], $results);
@@ -278,21 +312,63 @@ class ArtistController extends Controller
         return redirect()->back()->with('success',"Artist deleted successfully");
     }
 
-    private function processArtistVideoUploads(array $videoFiles, Artist $artist, ?string $nameOverride, array $context = [], array &$results = [])
+    private function processArtistVideoUploads(array $videoFiles, array $imageFiles, Artist $artist, ?string $nameOverride, array $context = [], array &$results = [])
     {
-        if (empty($videoFiles)) {
+        if (empty($videoFiles) && empty($imageFiles)) {
             return null;
         }
 
         $normalizedName = $this->artistVideoUploadService->normalizeName($nameOverride ?? $artist->name);
         $existingVideos = $artist->videos()->get()->keyBy('position');
-        foreach ($videoFiles as $position => $file) {
+        $positions = array_unique(array_merge(array_keys($videoFiles), array_keys($imageFiles)));
+        foreach ($positions as $position) {
             $position = (int) $position;
             if ($position < 1 || $position > 6) {
                 continue;
             }
 
+            $file = $videoFiles[$position] ?? null;
+            $imageFile = $imageFiles[$position] ?? null;
             $video = $existingVideos->get($position);
+            if ($file && !$imageFile) {
+                $results[$position] = [
+                    'status' => 'failed',
+                    'message' => "PNG image required for video position {$position}.",
+                ];
+                return redirect()->back()->withInput()->withErrors([
+                    'images' => "PNG image required for video position {$position}.",
+                ]);
+            }
+            if (!$file) {
+                if (!$imageFile) {
+                    continue;
+                }
+                if (!$video) {
+                    $results[$position] = [
+                        'status' => 'failed',
+                        'message' => "Video for position {$position} does not exist yet.",
+                    ];
+                    return redirect()->back()->withInput()->withErrors([
+                        'images' => "Video for position {$position} does not exist yet.",
+                    ]);
+                }
+
+                $imageResult = $this->artistVideoUploadService->updateArtistVideoImage($video, $imageFile, $context);
+                if (!empty($imageResult['error'])) {
+                    $results[$position] = [
+                        'status' => 'failed',
+                        'message' => $imageResult['error'],
+                    ];
+                    return redirect()->back()->withInput()->withErrors([
+                        'images' => $imageResult['error'],
+                    ]);
+                }
+                $results[$position] = [
+                    'status' => 'updated',
+                    'message' => "Updated image for position {$position}.",
+                ];
+                continue;
+            }
             if (!$video) {
                 Log::info('Artist video create started', $context + [
                     'position' => $position,
@@ -311,7 +387,7 @@ class ArtistController extends Controller
                     ]);
                 }
 
-                $createError = $this->artistVideoUploadService->createArtistVideo($artist, $normalizedName, $position, $file, $context);
+                $createError = $this->artistVideoUploadService->createArtistVideo($artist, $normalizedName, $position, $file, $imageFile, $context);
                 if ($createError) {
                     $results[$position] = [
                         'status' => 'failed',
@@ -335,7 +411,7 @@ class ArtistController extends Controller
                 'position' => $position,
                 'video_id' => $video->id,
             ]);
-            $replaceResult = $this->artistVideoUploadService->replaceArtistVideo($video, $file, $context);
+            $replaceResult = $this->artistVideoUploadService->replaceArtistVideo($video, $file, $imageFile, $context);
             if (!empty($replaceResult['error'])) {
                 $results[$position] = [
                     'status' => 'failed',
