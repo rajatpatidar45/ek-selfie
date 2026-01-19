@@ -2031,32 +2031,32 @@ a:hover {
     .image-left{
         position: absolute;
         width: 30%;
-        z-index: 999;
+        z-index: 2;
         top: 40%;
         left: 10%;
     }
     .image-right{
         position: absolute;
         width: 30%;
-        z-index: 999;
+        z-index: 2;
         top: 40%;
         right: 10%;
     }
     .position-center {
         width: 30%;
         position: absolute;
-        top: 40%;
+        top: 50%;
         left: 55%;
         transform: translate(-50%, -50%);
-        z-index: 999;
+        z-index: 2;
     }
     .position-right{
         width: 40%;
         position: absolute;
-        top: 50%;
+        top: 58%;
         left: 65%;
         transform: translate(-50%, -50%);
-        z-index: 999;
+        z-index: 2;
     }
 
 @media (min-width: 980px) and (max-width: 1024px) {
