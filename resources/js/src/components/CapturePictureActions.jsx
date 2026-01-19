@@ -28,12 +28,24 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {},  ha
 		if(!capturedUrl.length){
 			return;
 		}
+        const playerVideo = (() => {
+            const raw = localStorage.getItem('player_video');
+            if (!raw) return null;
+            try {
+                return JSON.parse(raw);
+            } catch {
+                return null;
+            }
+        })();
+
+        const mediaFromPlayerVideo = playerVideo?.data?.media_id ?? null;
+
         let payload = {
             filter_mode: localStorage.getItem('filter_mode') ?? '',
             camera_type: localStorage.getItem('CameraType') ?? null,
             hand_type: localStorage.getItem('HandType') ?? null,
-            team_id: localStorage.getItem('teamId') ?? null,
-            team_name: localStorage.getItem('teamName') ?? null,
+            team_id: localStorage.getItem('TeamId') ?? null,
+            team_name: localStorage.getItem('TeamName') ?? null,
             background_id: (() => {
                 const bg = localStorage.getItem('backgroundImage');
                 if (bg) {
@@ -45,28 +57,8 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {},  ha
                 }
                 return null;
             })(),
-            media_name: (() => {
-                const media = localStorage.getItem('SelectedMedia');
-                if (media) {
-                    try {
-                        return JSON.parse(media).name ?? null;
-                    } catch {
-                        return null;
-                    }
-                }
-                return null;
-            })(),
-            media_id: (() => {
-                const media = localStorage.getItem('SelectedMedia');
-                if (media) {
-                    try {
-                        return JSON.parse(media).id ?? null;
-                    } catch {
-                        return null;
-                    }
-                }
-                return null;
-            })(),
+            media_name: null,
+            media_id: mediaFromPlayerVideo,
             filter_name: (() => {
                 const filter = localStorage.getItem('selectedFilter');
                 if (filter) {
