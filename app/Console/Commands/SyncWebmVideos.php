@@ -57,7 +57,7 @@ class SyncWebmVideos extends Command
         $missingArtist = 0;
         $invalid = 0;
         $moved = 0;
-        $targetExists = 0;
+        $targetReplaced = 0;
         $missingArtistNames = [];
 
         foreach ($files as $path) {
@@ -126,10 +126,7 @@ class SyncWebmVideos extends Command
 
                 if ($media) {
                     $targetPath = "{$targetFolder}/{$filename}";
-                    $hasAsset = MediaAsset::where('media_id', $media->id)
-                        ->where('locale', 'en')
-                        ->where('asset_webm', $targetPath)
-                        ->exists();
+                    $hasAsset = MediaAsset::where('media_id', $media->id)->exists();
 
                     if ($hasAsset) {
                         $skipped++;
@@ -139,11 +136,23 @@ class SyncWebmVideos extends Command
                     $targetReady = false;
 
                     if (!$this->option('dry-run')) {
+                        $replaceCandidate = false;
                         if ($disk->exists($targetPath)) {
-                            $targetExists++;
-                            continue;
-                        } elseif ($disk->move($path, $targetPath)) {
+                            if (!$disk->delete($targetPath)) {
+                                Log::warning('videos:sync-webm-folder failed to delete existing target', [
+                                    'source_path' => $path,
+                                    'target_path' => $targetPath,
+                                ]);
+                                continue;
+                            }
+                            $replaceCandidate = true;
+                        }
+
+                        if ($disk->move($path, $targetPath)) {
                             $targetReady = true;
+                            if ($replaceCandidate) {
+                                $targetReplaced++;
+                            }
                         } else {
                             $targetReady = false;
                         }
@@ -186,7 +195,7 @@ class SyncWebmVideos extends Command
         }
 
         $summary = "Media created: {$createdMedia}; Assets created: {$createdAssets}; "
-            . "Moved: {$moved}; Target exists: {$targetExists}; Skipped: {$skipped}; "
+            . "Moved: {$moved}; Target replaced: {$targetReplaced}; Skipped: {$skipped}; "
             . "Missing artist: {$missingArtist}; Invalid: {$invalid}";
 
         $this->info($summary);
@@ -194,7 +203,7 @@ class SyncWebmVideos extends Command
             'created_media' => $createdMedia,
             'created_assets' => $createdAssets,
             'moved' => $moved,
-            'target_exists' => $targetExists,
+            'target_replaced' => $targetReplaced,
             'skipped' => $skipped,
             'missing_artist' => $missingArtist,
             'missing_artist_names' => array_values(array_unique($missingArtistNames)),
