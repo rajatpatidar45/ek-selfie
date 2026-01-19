@@ -203,6 +203,7 @@ const Page = ({
 	}
 	useEffect(() => {
 		console.log("Selected Artists:", selectedArtists);
+		localStorage.setItem('selected_player_count', selectedArtists.length.toString());
 	}, [selectedArtists]);
 
 	useEffect(() => {

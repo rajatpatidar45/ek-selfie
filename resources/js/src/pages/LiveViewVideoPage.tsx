@@ -24,6 +24,7 @@ import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
 import WebcamRecorder from './WebcamRecorder'
+import { GifImageApi } from '../Apis/PROXClient'
 import { set } from 'date-fns'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
@@ -106,6 +107,30 @@ const LiveViewVideoPage = () => {
 	const [mergedVideoUrl, setMergedVideoUrl] = useState<string>("");
 	const [showMergedModal, setShowMergedModal] = useState<boolean>(false);
 	const [userVideoBlob, setUserVideoBlob] = useState<File | null>(null);
+	const [gifImageData, setGifImageData] = useState<any>(null);
+	
+		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
+		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
+		const lang = localStorage.getItem(Locals.SELECTED_LOCALE);
+		const position = 'right';
+	
+		useEffect(() => {
+			const payload = {
+				camera_type: camera_type, 
+				position: position,
+				hand_type: hand_type, 
+				lang: lang
+			};
+			
+			GifImageApi.getGifImage(payload)
+				.then((res) => {
+					setGifImageData(res.data.data.value);
+					console.log("GIF Image Data:", res);	
+				})
+				.catch((err) => {
+					console.error(err);
+				});
+		}, [])
 
 	const logImageState = (
 		label: string,
@@ -563,6 +588,8 @@ const LiveViewVideoPage = () => {
 		setShowMergedModal(true);
 	};
 
+	const playerCount = parseInt(localStorage.getItem('selected_player_count') || '0');
+
 	return (
 		<section className="proximus-photo-section live-view-page video-page-height">
 			<WebcamRecorder
@@ -583,6 +610,7 @@ const LiveViewVideoPage = () => {
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+					<img src={gifImageData} className={playerCount === 1 ? 'position-right' : 'position-center'} alt='gif-image'/>
 					{RenderWebcam}
 					{component}
 					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
