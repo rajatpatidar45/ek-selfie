@@ -225,8 +225,7 @@ label.mb-2.mt-2.facingmode{
                                             name="videos[]"
                                             id="videoFiles"
                                             class="video-dropzone-input @error('videos') is-invalid @enderror @error('videos.*') is-invalid @enderror"
-                                            accept="video/quicktime,.mov"
-                                            multiple>
+                                            accept="video/quicktime,.mov">
                                         <div class="video-dropzone-title">Drop videos here or click to upload</div>
                                         <div class="video-dropzone-sub">Name files 1.mov to 6.mov to map positions</div>
                                     </div>
@@ -247,8 +246,7 @@ label.mb-2.mt-2.facingmode{
                                             name="images[]"
                                             id="imageFiles"
                                             class="video-dropzone-input @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"
-                                            accept="image/png,.png"
-                                            multiple>
+                                            accept="image/png,.png">
                                         <div class="video-dropzone-title">Drop images here or click to upload</div>
                                         <div class="video-dropzone-sub">Name files 1.png to 6.png to map positions</div>
                                     </div>
@@ -571,6 +569,11 @@ label.mb-2.mt-2.facingmode{
                     showError('');
                     return;
                 }
+                if (files.length > 1) {
+                    showError('Only one file is allowed.');
+                }
+                const selectedFiles = Array.from(files).slice(0, 1);
+                files = selectedFiles;
                 if (!validateFileNames(files)) {
                     input.value = '';
                     renderList([]);
@@ -587,13 +590,20 @@ label.mb-2.mt-2.facingmode{
 
             dropzone.addEventListener('click', () => input.click());
             input.addEventListener('change', () => {
-                if (validateFileNames(input.files)) {
+                const selectedFiles = Array.from(input.files || []).slice(0, 1);
+                if (selectedFiles.length > 1) {
+                    showError('Only one file is allowed.');
+                }
+                if (validateFileNames(selectedFiles)) {
                     showError('');
-                    renderList(input.files);
+                    renderList(selectedFiles);
                 } else {
                     input.value = '';
                     renderList([]);
                 }
+                const dt = new DataTransfer();
+                selectedFiles.forEach((file) => dt.items.add(file));
+                input.files = dt.files;
             });
             dropzone.addEventListener('dragover', (event) => {
                 event.preventDefault();
@@ -681,6 +691,11 @@ label.mb-2.mt-2.facingmode{
                     showError('');
                     return;
                 }
+                if (files.length > 1) {
+                    showError('Only one file is allowed.');
+                }
+                const selectedFiles = Array.from(files).slice(0, 1);
+                files = selectedFiles;
                 if (!validateFileNames(files)) {
                     input.value = '';
                     renderList([]);
@@ -697,13 +712,20 @@ label.mb-2.mt-2.facingmode{
 
             dropzone.addEventListener('click', () => input.click());
             input.addEventListener('change', () => {
-                if (validateFileNames(input.files)) {
+                const selectedFiles = Array.from(input.files || []).slice(0, 1);
+                if (selectedFiles.length > 1) {
+                    showError('Only one file is allowed.');
+                }
+                if (validateFileNames(selectedFiles)) {
                     showError('');
-                    renderList(input.files);
+                    renderList(selectedFiles);
                 } else {
                     input.value = '';
                     renderList([]);
                 }
+                const dt = new DataTransfer();
+                selectedFiles.forEach((file) => dt.items.add(file));
+                input.files = dt.files;
             });
             dropzone.addEventListener('dragover', (event) => {
                 event.preventDefault();
