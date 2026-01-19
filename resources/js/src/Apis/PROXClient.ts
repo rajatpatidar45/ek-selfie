@@ -186,3 +186,10 @@ export class StatsApi {
     return PROXClient.client().post('/stats/store', payload)
   }
 }
+
+export class GifImageApi {
+  static getGifImage( payload : {camera_type: string, position: string, hand_type: string, lang: string}): Promise<AxiosResponse<any>> {
+    return PROXClient.client()
+      .get('/app_settings/gif',  payload )
+  }
+}
