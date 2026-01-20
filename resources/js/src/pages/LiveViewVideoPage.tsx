@@ -112,7 +112,7 @@ const LiveViewVideoPage = () => {
 	
 		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
-		const lang = localStorage.getItem(Locals.SELECTED_LOCALE);
+		const locale = localStorage.getItem(Locals.SELECTED_LOCALE);
 		const position = 'right';
 	
 		useEffect(() => {
@@ -120,7 +120,7 @@ const LiveViewVideoPage = () => {
 				camera_type: camera_type, 
 				position: position,
 				hand_type: hand_type, 
-				lang: lang
+				locale: locale
 			};
 			
 			GifImageApi.getGifImage(payload)

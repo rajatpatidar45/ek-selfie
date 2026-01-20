@@ -51,6 +51,20 @@
             height: 100%;
             object-fit: contain;
         }
+
+        .selfie-tabs .nav-link {
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-weight: 600;
+            color: #0d6efd;
+            background: #eef4ff;
+        }
+
+        .selfie-tabs .nav-link.active {
+            color: #ffffff;
+            background: #0d6efd;
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+        }
     </style>
 @endpush
 @section('content')
@@ -120,16 +134,16 @@
                                 <div class="card-body">
                                     <div class="row">
                                         <div class="col-12">
-                                            <p class="mb-3"><b>Portrait gifs</b></p>
+                                            <p class="mb-3"><b>Overlays</b></p>
                                         </div>
                                         <div class="col-4 text-center">
-                                            <x-select-image-component name="portrait_right_gif" url="{{ $settings['portrait_right_gif'] ?? '/images/placeholder-2-3.svg'}}">
-                                                Portrait right gif
+                                            <x-select-image-component name="portrait_overlay_image" url="{{ $settings['portrait_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
+                                                Portrait overlay
                                             </x-select-image-component>
                                         </div>
                                         <div class="col-4 text-center">
-                                            <x-select-image-component name="portrait_middle_gif" url="{{ $settings['portrait_middle_gif'] ?? '/images/placeholder-2-3.svg'}}">
-                                                Portrait middle gif
+                                            <x-select-image-component name="selfie_overlay_image" url="{{ $settings['selfie_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
+                                                Selfie overlay
                                             </x-select-image-component>
                                         </div>
                                     </div>
@@ -141,18 +155,46 @@
                             <div class="card card-secondary">
                                 <div class="card-body">
                                     <div class="row">
+                                        @php $portraitLocales = \App\Utils\Constants::SELFIE_GIF_LOCALES; @endphp
                                         <div class="col-12">
-                                            <p class="mb-3"><b>Selfie gifs</b></p>
+                                            <ul class="nav nav-pills selfie-tabs gap-2" role="tablist">
+                                                <li class="nav-item" role="presentation">
+                                                    <button class="nav-link active" id="portrait-right-tab" data-bs-toggle="tab" data-bs-target="#portrait-right-pane" type="button" role="tab" aria-controls="portrait-right-pane" aria-selected="true">
+                                                        portrait_right_gif
+                                                    </button>
+                                                </li>
+                                                <li class="nav-item" role="presentation">
+                                                    <button class="nav-link" id="portrait-middle-tab" data-bs-toggle="tab" data-bs-target="#portrait-middle-pane" type="button" role="tab" aria-controls="portrait-middle-pane" aria-selected="false">
+                                                        portrait_middle_gif
+                                                    </button>
+                                                </li>
+                                            </ul>
                                         </div>
-                                        <div class="col-4 text-center">
-                                            <x-select-image-component name="selfie_left_gif" url="{{ $settings['selfie_left_gif'] ?? '/images/placeholder-3-2.svg'}}">
-                                                Selfie left gif
-                                            </x-select-image-component>
-                                        </div>
-                                        <div class="col-4 text-center">
-                                            <x-select-image-component name="selfie_right_gif" url="{{ $settings['selfie_right_gif'] ?? '/images/placeholder-3-2.svg'}}">
-                                                Selfie right gif
-                                            </x-select-image-component>
+                                        <div class="col-12">
+                                            <div class="tab-content pt-3">
+                                                <div class="tab-pane fade show active" id="portrait-right-pane" role="tabpanel" aria-labelledby="portrait-right-tab">
+                                                    <div class="row">
+                                                        @foreach ($portraitLocales as $locale)
+                                                            <div class="col-6 text-center">
+                                                                <x-select-image-component name="portrait_right_gif_{{ $locale }}" url="{{ $settings['portrait_right_gif_' . $locale] ?? '/images/placeholder-2-3.svg'}}">
+                                                                    Portrait right gif - {{ $locale }}
+                                                                </x-select-image-component>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+                                                <div class="tab-pane fade" id="portrait-middle-pane" role="tabpanel" aria-labelledby="portrait-middle-tab">
+                                                    <div class="row">
+                                                        @foreach ($portraitLocales as $locale)
+                                                            <div class="col-6 text-center">
+                                                                <x-select-image-component name="portrait_middle_gif_{{ $locale }}" url="{{ $settings['portrait_middle_gif_' . $locale] ?? '/images/placeholder-2-3.svg'}}">
+                                                                    Portrait middle gif - {{ $locale }}
+                                                                </x-select-image-component>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -338,24 +380,51 @@
                                     <div class="card card-secondary">
                                         <div class="card-body">
                                             <div class="row">
+                                                @php $selfieLocales = \App\Utils\Constants::SELFIE_GIF_LOCALES; @endphp
                                                 <div class="col-12">
-                                                    <p class="mb-3"><b>Overlays</b></p>
+                                                    <ul class="nav nav-pills selfie-tabs gap-2" role="tablist">
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link active" id="selfie-right-tab" data-bs-toggle="tab" data-bs-target="#selfie-right-pane" type="button" role="tab" aria-controls="selfie-right-pane" aria-selected="true">
+                                                                selfie_right_gif
+                                                            </button>
+                                                        </li>
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link" id="selfie-left-tab" data-bs-toggle="tab" data-bs-target="#selfie-left-pane" type="button" role="tab" aria-controls="selfie-left-pane" aria-selected="false">
+                                                                selfie_left_gif
+                                                            </button>
+                                                        </li>
+                                                    </ul>
                                                 </div>
-                                                <div class="col-4 text-center">
-                                                    <x-select-image-component name="portrait_overlay_image" url="{{ $settings['portrait_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
-                                                        Portrait overlay
-                                                    </x-select-image-component>
-                                                </div>
-                                                <div class="col-4 text-center">
-                                                    <x-select-image-component name="selfie_overlay_image" url="{{ $settings['selfie_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
-                                                        Selfie overlay
-                                                    </x-select-image-component>
+                                                <div class="col-12">
+                                                    <div class="tab-content pt-3">
+                                                        <div class="tab-pane fade show active" id="selfie-right-pane" role="tabpanel" aria-labelledby="selfie-right-tab">
+                                                            <div class="row">
+                                                                @foreach ($selfieLocales as $locale)
+                                                                    <div class="col-6 text-center">
+                                                                        <x-select-image-component name="selfie_right_gif_{{ $locale }}" url="{{ $settings['selfie_right_gif_' . $locale] ?? '/images/placeholder-3-2.svg'}}">
+                                                                            Selfie right gif - {{ $locale }}
+                                                                        </x-select-image-component>
+                                                                    </div>
+                                                                @endforeach
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="selfie-left-pane" role="tabpanel" aria-labelledby="selfie-left-tab">
+                                                            <div class="row">
+                                                                @foreach ($selfieLocales as $locale)
+                                                                    <div class="col-6 text-center">
+                                                                        <x-select-image-component name="selfie_left_gif_{{ $locale }}" url="{{ $settings['selfie_left_gif_' . $locale] ?? '/images/placeholder-3-2.svg'}}">
+                                                                            Selfie left gif - {{ $locale }}
+                                                                        </x-select-image-component>
+                                                                    </div>
+                                                                @endforeach
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <!-- /.card-body -->
                                     </div>
-                                    <!-- /.card -->
                                 </div>
                             </div>
                         </div>

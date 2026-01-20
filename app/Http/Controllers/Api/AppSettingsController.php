@@ -86,6 +86,7 @@ class AppSettingsController extends Controller
             'camera_type' => 'required|in:portrait,selfie',
             'position' => 'nullable|in:middle,right',
             'hand_type' => 'nullable|in:left,right',
+            'locale' => 'nullable|in:en,nl,fr,de',
         ]);
 
         if ($validator->fails()) {
@@ -99,6 +100,9 @@ class AppSettingsController extends Controller
         try {
             $data = $validator->validated();
             $key = null;
+            $locale = $data['locale'] ?? null;
+            $localeRequested = !empty($locale);
+            $value = null;
 
             if ($data['camera_type'] === 'portrait') {
                 if (empty($data['position'])) {
@@ -109,9 +113,18 @@ class AppSettingsController extends Controller
                     ], 422);
                 }
 
-                $key = $data['position'] === 'right'
+                $baseKey = $data['position'] === 'right'
                     ? Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF
                     : Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF;
+                $key = $baseKey;
+
+                if ($localeRequested) {
+                    $localeKey = $baseKey . '_' . $locale;
+                    $value = AppSettings::where('key', $localeKey)->value('value');
+                    if ($value !== null) {
+                        $key = $localeKey;
+                    }
+                }
             }
 
             if ($data['camera_type'] === 'selfie') {
@@ -123,12 +136,23 @@ class AppSettingsController extends Controller
                     ], 422);
                 }
 
-                $key = $data['hand_type'] === 'left'
+                $baseKey = $data['hand_type'] === 'left'
                     ? Constants::APP_SETTINGS_SELFIE_LEFT_GIF
                     : Constants::APP_SETTINGS_SELFIE_RIGHT_GIF;
+                $key = $baseKey;
+
+                if ($localeRequested) {
+                    $localeKey = $baseKey . '_' . $locale;
+                    $value = AppSettings::where('key', $localeKey)->value('value');
+                    if ($value !== null) {
+                        $key = $localeKey;
+                    }
+                }
             }
 
-            $value = $key ? AppSettings::where('key', $key)->value('value') : null;
+            if ($value === null && !$localeRequested) {
+                $value = $key ? AppSettings::where('key', $key)->value('value') : null;
+            }
             if ($value === null) {
                 return response()->json([
                     'status' => false,

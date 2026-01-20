@@ -24,6 +24,14 @@ class AppSettingController extends Controller
     public function index()
     {
         $settings = AppSettings::pluck('value', 'key')->toArray();
+        $selfieGifKeys = [];
+        $portraitGifKeys = [];
+        foreach (Constants::SELFIE_GIF_LOCALES as $locale) {
+            $selfieGifKeys[] = Constants::APP_SETTINGS_SELFIE_LEFT_GIF . '_' . $locale;
+            $selfieGifKeys[] = Constants::APP_SETTINGS_SELFIE_RIGHT_GIF . '_' . $locale;
+            $portraitGifKeys[] = Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF . '_' . $locale;
+            $portraitGifKeys[] = Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF . '_' . $locale;
+        }
         $assetKeys = [
             Constants::APP_SETTINGS_PORTRAIT_OVERLAY_IMAGE,
             Constants::APP_SETTINGS_SELFIE_OVERLAY_IMAGE,
@@ -31,6 +39,8 @@ class AppSettingController extends Controller
             Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF,
             Constants::APP_SETTINGS_SELFIE_LEFT_GIF,
             Constants::APP_SETTINGS_SELFIE_RIGHT_GIF,
+            ...$selfieGifKeys,
+            ...$portraitGifKeys,
         ];
 
         foreach ($assetKeys as $key) {
@@ -44,7 +54,7 @@ class AppSettingController extends Controller
     }
 
     public function update(Request $request){
-        $this->validate($request, [
+        $validationRules = [
             Constants::APP_SETTINGS_APP_BACKGROUND_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_MAIN_LOGO => ['mimes:jpeg,png,jpg'],
@@ -55,7 +65,14 @@ class AppSettingController extends Controller
             Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_SELFIE_LEFT_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_SELFIE_RIGHT_GIF => ['mimes:gif'],
-        ]);
+        ];
+        foreach (Constants::SELFIE_GIF_LOCALES as $locale) {
+            $validationRules[Constants::APP_SETTINGS_SELFIE_LEFT_GIF . '_' . $locale] = ['mimes:gif'];
+            $validationRules[Constants::APP_SETTINGS_SELFIE_RIGHT_GIF . '_' . $locale] = ['mimes:gif'];
+            $validationRules[Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF . '_' . $locale] = ['mimes:gif'];
+            $validationRules[Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF . '_' . $locale] = ['mimes:gif'];
+        }
+        $this->validate($request, $validationRules);
 
         $requeseted_background_image = $request->file( Constants::APP_SETTINGS_APP_BACKGROUND_IMAGE);
         $requeseted_welcome_background_image = $request->file( Constants::APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE);
@@ -69,6 +86,16 @@ class AppSettingController extends Controller
         $requeseted_portrait_middle_gif = $request->file(Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF);
         $requeseted_selfie_left_gif = $request->file(Constants::APP_SETTINGS_SELFIE_LEFT_GIF);
         $requeseted_selfie_right_gif = $request->file(Constants::APP_SETTINGS_SELFIE_RIGHT_GIF);
+        $requested_selfie_left_gifs = [];
+        $requested_selfie_right_gifs = [];
+        $requested_portrait_right_gifs = [];
+        $requested_portrait_middle_gifs = [];
+        foreach (Constants::SELFIE_GIF_LOCALES as $locale) {
+            $requested_selfie_left_gifs[$locale] = $request->file(Constants::APP_SETTINGS_SELFIE_LEFT_GIF . '_' . $locale);
+            $requested_selfie_right_gifs[$locale] = $request->file(Constants::APP_SETTINGS_SELFIE_RIGHT_GIF . '_' . $locale);
+            $requested_portrait_right_gifs[$locale] = $request->file(Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF . '_' . $locale);
+            $requested_portrait_middle_gifs[$locale] = $request->file(Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF . '_' . $locale);
+        }
 
        
         $background_image_path =$requeseted_background_image? $requeseted_background_image->store('image', 'public'): null;
@@ -83,6 +110,24 @@ class AppSettingController extends Controller
         $portrait_middle_gif_path = $requeseted_portrait_middle_gif ? $requeseted_portrait_middle_gif->store('image', 'public'): null;
         $selfie_left_gif_path = $requeseted_selfie_left_gif ? $requeseted_selfie_left_gif->store('image', 'public'): null;
         $selfie_right_gif_path = $requeseted_selfie_right_gif ? $requeseted_selfie_right_gif->store('image', 'public'): null;
+        $selfie_left_gif_paths = [];
+        $selfie_right_gif_paths = [];
+        $portrait_right_gif_paths = [];
+        $portrait_middle_gif_paths = [];
+        foreach (Constants::SELFIE_GIF_LOCALES as $locale) {
+            $selfie_left_gif_paths[$locale] = $requested_selfie_left_gifs[$locale]
+                ? $requested_selfie_left_gifs[$locale]->store('image', 'public')
+                : null;
+            $selfie_right_gif_paths[$locale] = $requested_selfie_right_gifs[$locale]
+                ? $requested_selfie_right_gifs[$locale]->store('image', 'public')
+                : null;
+            $portrait_right_gif_paths[$locale] = $requested_portrait_right_gifs[$locale]
+                ? $requested_portrait_right_gifs[$locale]->store('image', 'public')
+                : null;
+            $portrait_middle_gif_paths[$locale] = $requested_portrait_middle_gifs[$locale]
+                ? $requested_portrait_middle_gifs[$locale]->store('image', 'public')
+                : null;
+        }
 
         try{
             if(!empty($background_image_path )){ 
@@ -185,6 +230,41 @@ class AppSettingController extends Controller
                     'key' => $key,
                     'value' =>  $selfie_right_gif_path 
                 ]);
+            }
+
+            foreach (Constants::SELFIE_GIF_LOCALES as $locale) {
+                if(!empty($portrait_right_gif_paths[$locale])){
+                    $key = Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF . '_' . $locale;
+                    $this->deleteOldSettingFile($key);
+                    AppSettings::updateOrCreate(['key' => $key], [
+                        'key' => $key,
+                        'value' =>  $portrait_right_gif_paths[$locale]
+                    ]);
+                }
+                if(!empty($portrait_middle_gif_paths[$locale])){
+                    $key = Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF . '_' . $locale;
+                    $this->deleteOldSettingFile($key);
+                    AppSettings::updateOrCreate(['key' => $key], [
+                        'key' => $key,
+                        'value' =>  $portrait_middle_gif_paths[$locale]
+                    ]);
+                }
+                if(!empty($selfie_left_gif_paths[$locale])){
+                    $key = Constants::APP_SETTINGS_SELFIE_LEFT_GIF . '_' . $locale;
+                    $this->deleteOldSettingFile($key);
+                    AppSettings::updateOrCreate(['key' => $key], [
+                        'key' => $key,
+                        'value' =>  $selfie_left_gif_paths[$locale]
+                    ]);
+                }
+                if(!empty($selfie_right_gif_paths[$locale])){
+                    $key = Constants::APP_SETTINGS_SELFIE_RIGHT_GIF . '_' . $locale;
+                    $this->deleteOldSettingFile($key);
+                    AppSettings::updateOrCreate(['key' => $key], [
+                        'key' => $key,
+                        'value' =>  $selfie_right_gif_paths[$locale]
+                    ]);
+                }
             }
 
             if(!empty($request->app_locale)){
