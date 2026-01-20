@@ -22,12 +22,52 @@
     justify-content: space-between; 
     align-items: center;    
 }
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.kiosk-toggle-group {
+    display: inline-flex;
+    border-radius: 0.375rem;
+    overflow: hidden;
+}
+.kiosk-toggle-group .btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    border: 1px solid #dee2e6;
+    background-color: #fff;
+    color: #6c757d;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin: 0;
+    display: inline-block;
+}
+.kiosk-toggle-group .btn + .btn {
+    margin-left: -1px;
+}
+.kiosk-toggle-group .btn.active {
+    background-color: #40c1e1;
+    color: #fff;
+    border-color: #40c1e1;
+}
+.kiosk-toggle-group .btn-left {
+    border-right: none;
+    border-radius: 0.375rem 0 0 0.375rem;
+}
+.kiosk-toggle-group .btn-right {
+    border-radius: 0 0.375rem 0.375rem 0;
+}
 .header p{
     margin-bottom: 0px;
     padding: 15px 10px 15px 20px
 }
 .header .btn{
     margin-right: 20px;
+}
+.header .kiosk-toggle-group .btn{
+    margin-right: 0 !important;
 }
 
 /* Primary Containers Layout (Flexbox) */
@@ -245,6 +285,33 @@
     padding: 10px 15px;
 }
 
+.kiosk-toggle-group .btn:hover{
+    border: 1px solid #dee2e6 !important; 
+}
+.kiosk-toggle-group .btn{
+    padding: 8px 20px;
+    font-size: 14px !important;
+}
+.analytics-page {
+    position: relative;
+}
+.analytics-loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    pointer-events: none;
+}
+.analytics-loader .loader-box {
+    padding: 8px 12px;
+    font-weight: 600;
+    color: #2b6d84;
+}
+
 </style>
 @endpush
 @section('content')
@@ -252,7 +319,20 @@
     <div class="card analytics-page">
            <header class="header">
                <p>Analytics</p>
-               <span class="d-flex align-items-center">
+               <span class="header-actions">
+                    @php
+                        $isKioskMode = request()->boolean('is_kiosk_mode');
+                        $kioskQuery = array_merge(request()->except(['page', 'is_kiosk_mode']), ['is_kiosk_mode' => 1]);
+                        $allQuery = request()->except(['page', 'is_kiosk_mode']);
+                    @endphp
+                    <div class="kiosk-toggle-group" role="group" aria-label="Analytics mode">
+                        <a href="{{ route('analytics.index', $allQuery) }}" class="btn btn-left {{ $isKioskMode ? '' : 'active' }}">
+                            Default
+                        </a>
+                        <a href="{{ route('analytics.index', $kioskQuery) }}" class="btn btn-right {{ $isKioskMode ? 'active' : '' }}">
+                            Kiosk
+                        </a>
+                    </div>
                     <form id="mainForm" action="{{ route('analytics.index') }}" class="card-tools d-flex align-items-center gap-15">
                         <div class="" id="dateRange">
                             <div class="input-group">
@@ -262,14 +342,18 @@
                                 </button>
                             </div>
                             <input type="hidden" id="reportrange" name="dateRange" value="{{ request()->query('dateRange') }}"/>
+                            @if ($isKioskMode)
+                                <input type="hidden" name="is_kiosk_mode" value="1"/>
+                            @endif
                         </div>
                     </form>
-                     <a href="{{ route('analytics.export', request()->query()) }}" class="btn theme-color ml-2">
+                     <a href="{{ route('analytics.export', request()->query()) }}" class="btn theme-color ml-0">
                         Export
                     </a>
                </span>
            </header>
            <div class="primary-containers-wrapper">
+               @if (!request()->boolean('is_kiosk_mode'))
                <div class="card selfie-card">
                    <div class="primary-header">
                        <div class="header-title">
@@ -292,7 +376,7 @@
                                 <tr>
                                     <th>Player</th>
                                     <th>Count</th>
-                                    <th>Combination</th>
+                                    <!-- <th>Combination</th> -->
                                 </tr>
                             </thead>
                             @php
@@ -304,12 +388,12 @@
                                         <tr>
                                             <td>{{ $key }}</td>
                                             <td>{{ data_get($value, 'count', 0) }}</td>
-                                            @php ($selfie_media = data_get($value, 'media_types',0)); @endphp
+                                            <!-- @php ($selfie_media = data_get($value, 'media_types',0)); @endphp
                                             @if ($selfie_media)
                                                 <td><a href="#" class="show-media-details" data_id="{{ $value['player_id'] ?? '' }}" data_type="{{$side}}">{{ $selfie_media }}</a></td>
                                             @else
                                                 <td>0</td>
-                                            @endif
+                                            @endif -->
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -318,6 +402,7 @@
                     </div>
                 </div>
                </div>
+               @endif
        
                <div class="card portrait-card">
                    <div class="card-header">Portrait ({{ $finalStats['camera']['portrait']['total_count'] ?? 0 }})</div>
@@ -406,24 +491,29 @@
                     </table>
                 </div>
             </div>
+        <div class="analytics-loader" id="analytics-loader">
+            <div class="loader-box">Loading analytics...</div>
+        </div>
     </div>
 </div>
 @endsection
 @push('page_scripts')
 <script>
-    $('.btn-left').on('click', function() {
-        $('.btn-right').removeClass('active');
+    $('.selfie-card .button-group .btn-left').on('click', function() {
+        const group = $(this).closest('.button-group');
+        group.find('.btn-right').removeClass('active');
         $(this).addClass('active');
 
-        $('.table-left').removeClass('d-none');     
-        $('.table-right').addClass('d-none');
+        $('.selfie-card .table-left').removeClass('d-none');     
+        $('.selfie-card .table-right').addClass('d-none');
     });
-    $('.btn-right').on('click', function() {
+    $('.selfie-card .button-group .btn-right').on('click', function() {
+        const group = $(this).closest('.button-group');
+        group.find('.btn-left').removeClass('active');
         $(this).addClass('active');
-        $('.btn-left').removeClass('active');
 
-        $('.table-right').removeClass('d-none');
-        $('.table-left').addClass('d-none');
+        $('.selfie-card .table-right').removeClass('d-none');
+        $('.selfie-card .table-left').addClass('d-none');
     });
     // const analyticsUrl = "{{ route('analytics.data', ['player_id' => ':id','type' => ':type']) }}";
     const analyticsUrl = "{{ route('analytics.data', array_merge(['player_id' => ':id', 'type' => ':type'], request()->query())) }}";
@@ -512,7 +602,11 @@ $('.show-media-details').on('click', function(e) {
 <script>
     let form = $('#mainForm');
     $('#reportrange').on('change', function () {
+        $('#analytics-loader').show();
         form.submit();
+    });
+    $('.kiosk-toggle-group .btn').on('click', function () {
+        $('#analytics-loader').show();
     });
 </script>
 @endpush

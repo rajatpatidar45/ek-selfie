@@ -14,5 +14,6 @@ class PlayerMediaCount extends Model
         'media_id',
         'count',
         'type',
+        'is_kiosk_mode',
     ];
 }

@@ -19,5 +19,6 @@ class PlayerStat extends Model
         'media_id',
         'background_id',
         'filter',
+        'is_kiosk_mode',
     ];
 }

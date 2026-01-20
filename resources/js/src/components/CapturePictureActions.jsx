@@ -7,6 +7,7 @@ import { Spinner } from './common/Spinner'
 import { useDispatch } from 'react-redux'
 import { StatsApi } from '../Apis/PROXClient';
 import TagManager from 'react-gtm-module';
+import { IS_KIOSK_MODE } from '../helpers/constants'
 const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {},  handleSharePhoto = () => {}, imageName="", sendImage=null }) => {
 
     const navigate = useNavigate()
@@ -72,6 +73,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {},  ha
             })(),
             ai_background: localStorage.getItem('ai_background') ?? null,
             standard_background: localStorage.getItem('standard_background') ?? null,
+            is_kiosk_mode: IS_KIOSK_MODE === true,
         };
         StatsApi.sendStats(payload)
             .then((res) => {

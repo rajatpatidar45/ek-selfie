@@ -72,123 +72,28 @@ class AdminsController extends Controller
         return redirect()->back()->with('success','Admin saved successfully!'); 
     }
 
-    // public function Analytics(Request $request)
-    // {
-    //         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))");
-    //        $rawCameraStats = DB::table('player_stats')
-    //             ->select(
-    //                 'camera_type',
-    //                 'hand_type',
-    //                 'player_name',
-    //                 'player_id',
-    //                 'media_id', // ✅ add this
-    //                 DB::raw('COUNT(*) as player_count'),
-    //                 DB::raw('COUNT(DISTINCT media_id) as media_types')
-    //             )
-    //             ->where('type', 'camera')
-    //             ->whereNotNull('camera_type')
-    //             ->groupBy('camera_type', 'hand_type', 'player_name', 'player_id') 
-    //             ->get();
-
-    //         $cameraStats = $rawCameraStats->groupBy('camera_type')->map(function ($group, $cameraType) {
-    //             if ($cameraType === 'selfie') {
-    //                 // group by hand_type for selfie
-    //                 $handGroups = $group->groupBy('hand_type')->map(function ($handGroup) {
-    //                     // each player => { count, media_types }
-    //                     $players = $handGroup->mapWithKeys(function ($item) {
-    //                         return [
-    //                             $item->player_name => [
-    //                                 'player_id' => $item->player_id ?? null, // 
-    //                                 'count' => (int) $item->player_count,
-    //                                 'media_types' => (int) $item->media_types,
-    //                             ]
-    //                         ];
-    //                     });
-
-    //                     // total_count for this hand (sum of player counts)
-    //                     $total = $handGroup->sum('player_count');
-
-    //                     return [
-    //                         'players' => $players,
-    //                         'total_count' => (int) $total,
-    //                     ];
-    //                 });
-
-    //                 return [
-    //                     'total_count' => (int) $group->sum('player_count'),
-    //                     'left'  => $handGroups->get('left', ['players' => (object)[], 'total_count' => 0]),
-    //                     'right' => $handGroups->get('right', ['players' => (object)[], 'total_count' => 0]),
-    //                 ];
-    //             }
-
-    //             // for portrait or other camera types (no hand grouping)
-    //             // $players = $group->mapWithKeys(function ($item) {
-    //             //     return [
-    //             //         $item->player_name => [
-    //             //             'player_id' => $item->player_id ?? null,
-    //             //             'count' => (int) $item->player_count,
-    //             //             'media_types' => (int) $item->media_types,
-    //             //         ]
-    //             //     ];
-    //             // });
-
-    //             $players = $group->groupBy('player_name')->map(function ($items) {
-    //                 $uniqueMediaIds = $items->pluck('media_id')->unique()->count();
-
-    //                 return [
-    //                     'player_id' => $items->first()->player_id ?? null,
-    //                     'count' => (int) $items->sum('player_count'),
-    //                     'media_types' => (int) $uniqueMediaIds,
-    //                 ];
-    //             });
-
-    //             // $players = $group->groupBy('player_name')->map(function ($items) {
-    //             //     return [
-    //             //         'player_id' => $items->first()->player_id ?? null,
-    //             //         'count' => (int) $items->sum('player_count'),
-    //             //         'media_types' => (int) $items->sum('media_types'),
-    //             //     ];
-    //             // });
-
-    //             return [
-    //                 'total_count' => (int) $group->sum('player_count'),
-    //                 'players' => $players,
-    //             ];
-    //         });
-
-    //         // FILTER STATS (unchanged)
-    //         $rawFilterStats = DB::table('player_stats')
-    //             ->select('filter', DB::raw('COUNT(*) as filter_count'))
-    //             ->where('type', 'filter')
-    //             ->whereNotNull('filter')
-    //             ->where('filter', '!=', '')
-    //             ->groupBy('filter')
-    //             ->get();
-
-    //         $filterStats = [
-    //             'total_count' => (int) $rawFilterStats->sum('filter_count'),
-    //             'filters' => $rawFilterStats->mapWithKeys(fn($item) => [$item->filter => (int) $item->filter_count]),
-    //         ];
-
-    //         $finalStats = [
-    //             'camera' => $cameraStats,
-    //             'filter' => $filterStats,
-    //         ];
-    //     return view('analytics.index', compact('finalStats'));
-    // }
-
     public function Analytics(Request $request)
     {
         $cameraQuery = DB::table('player_stats')
             ->select('camera_type', 'hand_type', 'player_name', 'player_id', 'media_id')
             ->where('type', 'camera')
             ->whereNotNull('camera_type');
+        if ($request->boolean('is_kiosk_mode')) {
+            $cameraQuery->where('is_kiosk_mode', true);
+        } else {
+            $cameraQuery->where('is_kiosk_mode', false);
+        }
 
         $filterQuery = DB::table('player_stats')
             ->select('filter', DB::raw('COUNT(*) as filter_count'))
             ->where('type', 'filter')
             ->whereNotNull('filter')
             ->where('filter', '!=', '');
+        if ($request->boolean('is_kiosk_mode')) {
+            $filterQuery->where('is_kiosk_mode', true);
+        } else {
+            $filterQuery->where('is_kiosk_mode', false);
+        }
 
         if ($request->filled('dateRange')) {
             [$startRaw, $endRaw] = explode('to', $request->dateRange);
@@ -200,13 +105,6 @@ class AdminsController extends Controller
         }
 
         $rawStats = $cameraQuery->get();
-
-        // Fetch raw rows (no GROUP BY)
-        // $rawStats = DB::table('player_stats')
-        //     ->select('camera_type', 'hand_type', 'player_name', 'player_id', 'media_id')
-        //     ->where('type', 'camera')
-        //     ->whereNotNull('camera_type')
-        //     ->get();
 
         // Group by camera_type first
         $cameraStats = $rawStats->groupBy('camera_type')->map(function ($group, $cameraType) {
@@ -265,15 +163,6 @@ class AdminsController extends Controller
             ];
         });
 
-        // FILTER STATS (unchanged from yours)
-        // $rawFilterStats = DB::table('player_stats')
-        //     ->select('filter', DB::raw('COUNT(*) as filter_count'))
-        //     ->where('type', 'filter')
-        //     ->whereNotNull('filter')
-        //     ->where('filter', '!=', '')
-        //     ->groupBy('filter')
-        //     ->get();
-
         $rawFilterStats = $filterQuery->groupBy('filter')->get();
 
         $filterStats = [
@@ -294,6 +183,11 @@ class AdminsController extends Controller
         // return $request->all();
         $query = PlayerMediaCount::where('player_id', $player_id)
             ->where('type', $type);
+        if ($request->boolean('is_kiosk_mode')) {
+            $query->where('is_kiosk_mode', true);
+        } else {
+            $query->where('is_kiosk_mode', false);
+        }
 
         // DATE RANGE FILTER
         if ($request->filled('dateRange')) {
@@ -349,12 +243,22 @@ class AdminsController extends Controller
             ->select('camera_type', 'hand_type', 'player_name', 'player_id', 'media_id')
             ->where('type', 'camera')
             ->whereNotNull('camera_type');
+        if ($request->boolean('is_kiosk_mode')) {
+            $cameraQuery->where('is_kiosk_mode', true);
+        } else {
+            $cameraQuery->where('is_kiosk_mode', false);
+        }
 
         $filterQuery = DB::table('player_stats')
             ->select('filter', DB::raw('COUNT(*) as filter_count'))
             ->where('type', 'filter')
             ->whereNotNull('filter')
             ->where('filter', '!=', '');
+        if ($request->boolean('is_kiosk_mode')) {
+            $filterQuery->where('is_kiosk_mode', true);
+        } else {
+            $filterQuery->where('is_kiosk_mode', false);
+        }
 
         if ($request->filled('dateRange')) {
             [$startRaw, $endRaw] = explode('to', $request->dateRange);
