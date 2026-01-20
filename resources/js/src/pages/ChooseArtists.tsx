@@ -375,7 +375,15 @@ const Page = ({
 					:
 						<div className="players-section">
 
-							{visibleArtists.map((a, i) => (
+							{visibleArtists.map((a, i) => {
+								const artistId = a.id ?? -1;
+								const fallbackSrc = `/front/assets/img/${selectedTeamName}_placeholder.png`;
+								const rawSrc =
+									selectedArtists.includes(a) && a.background_thumbnail
+										? a.background_thumbnail
+										: a.thumbnail;
+								const imgSrc = rawSrc || fallbackSrc;
+								return (
 								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? '' : ''}`}
 								// <div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''}`}
 									key={`artist_${i}`}
@@ -385,11 +393,18 @@ const Page = ({
 									<div className="select">
 										
 										<LazyLoadImage 
-											src={(selectedArtists.includes(a) && a.background_thumbnail) ? a.background_thumbnail : a.thumbnail}
+											src={imgSrc}
 											// placeholderSrc={'/images/user_placeholder.png'}
 											className="player-img selected"
 											effect="blur"
-											afterLoad={() => setImageLoaded(prev => ({ ...prev, [a.id]: true }))}
+											afterLoad={() => setImageLoaded(prev => ({ ...prev, [artistId]: true }))}
+											onError={(e) => {
+												const target = e.currentTarget as HTMLImageElement;
+												if (target.src !== fallbackSrc) {
+													target.src = fallbackSrc;
+												}
+												setImageLoaded(prev => ({ ...prev, [artistId]: true }));
+											}}
 										/>
 
 										{/* <img
@@ -400,16 +415,12 @@ const Page = ({
 											alt=""
 											className="player-img selected"
 										/> */}
-										{!imageLoaded[a.id] && (
+										{!imageLoaded[artistId] && (
 											<div className="image-loader-wrapper">
 												<ImageLoader />
 											</div>
 										)}
-										{imageLoaded[a.id] && (
-											// <div className="image-loader-wrapper">
-												<CheckPlayer /> 
-											// </div>
-										)}
+										<CheckPlayer /> 
 
 									</div>
 									{/* <CheckPlayer /> */}
@@ -417,7 +428,8 @@ const Page = ({
 										<p className="player-head">{formatArtistName(a.name)}</p>
 									</div>
 								</div>
-							))}
+								);
+							})}
 						</div>
 					}
 				</div>
