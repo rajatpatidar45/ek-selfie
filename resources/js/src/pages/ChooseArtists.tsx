@@ -53,6 +53,7 @@ const Page = ({
 	const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
 	const selectedArtistRef = useRef<HTMLDivElement | null>(null);
 	const prevSelectedIdsRef = useRef<number[]>([]);
+	const listWrapperRef = useRef<HTMLDivElement | null>(null);
 
 	const hasVideoForPosition = (artist: Artist, position: number) => {
 		const videos = artist.videos ?? [];
@@ -221,7 +222,11 @@ const Page = ({
 		}
 
 		requestAnimationFrame(() => {
-			selectedArtistRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+			if (listWrapperRef.current) {
+				listWrapperRef.current.scrollTo({ top: 0 });
+				return;
+			}
+			selectedArtistRef.current?.scrollIntoView({ block: 'start', inline: 'nearest' });
 		});
 	}, [selectedArtists]);
 
@@ -354,7 +359,11 @@ const Page = ({
 					<h3 className="question">{t('choose_artist.portrait_title')}</h3>
 					}
 				</div>
-				<div className={`players-section-wrapper  ${selectedCameraType} ${selectedCameraType === 'portrait' ? 'pb-170' : ''} ${selectedCameraType === 'selfie' ? 'pb-15' : ''}`}>
+				<div
+					className={`players-section-wrapper  ${selectedCameraType} ${selectedCameraType === 'portrait' ? 'pb-170' : ''} ${selectedCameraType === 'selfie' ? 'pb-15' : ''}`}
+					style={{ maxHeight: maxListheight }}
+					ref={listWrapperRef}
+				>
 					{/* {!(isLoading || isLoadingMedia ) && canBeSelect.length === 0 && */}
 					{!(isLoading || isLoadingMedia ) && visibleArtists.length === 0 &&
 						<div className="text-center">

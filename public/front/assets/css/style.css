@@ -350,6 +350,8 @@ a:hover {
     /* Players Section */
     .players-section-wrapper {
         overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
     }
 
     .players-section {
