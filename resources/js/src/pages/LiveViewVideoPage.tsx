@@ -23,7 +23,6 @@ import { useCloudinary } from '../context/CloudinaryContext';
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
-import WebcamRecorder from './WebcamRecorder'
 import { GifImageApi } from '../Apis/PROXClient'
 import { set } from 'date-fns'
 
@@ -101,12 +100,6 @@ const LiveViewVideoPage = () => {
 	const getOrientation = () => window?.screen?.orientation?.type ?? 'portrait-primary';
 	const [orientation, setOrientation] = useState(getOrientation())
 	const standard_background = localStorage.getItem('standard_background');
-	const [start, setStart] = useState<boolean>(false);
-	const [stop, setStop] = useState<boolean>(false);
-	const [reset, setReset] = useState<boolean>(false);
-	const [mergedVideoUrl, setMergedVideoUrl] = useState<string>("");
-	const [showMergedModal, setShowMergedModal] = useState<boolean>(false);
-	const [userVideoBlob, setUserVideoBlob] = useState<File | null>(null);
 	const [gifImageData, setGifImageData] = useState<any>(null);
 	const [videoLoaded, setVideoLoaded] = useState<boolean>(false);
 	
@@ -255,15 +248,13 @@ const LiveViewVideoPage = () => {
 
 	const webcamRef = React.useRef<Webcam>(null)
 
-	const capture = React.useCallback(async (start, end) => {
+	const capture = React.useCallback(async () => {
 		if (hasCaptured) return;
 		setHasCaptured(true);
-		start && start();  // to start recording video
 
 		if (hqCameraRef.current) {
 			hqCameraRef.current.takePhoto();
 		}
-		end && end(); // to stop recording video
 	}, [webcamRef, frame, hasCaptured])
 
 	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
@@ -466,9 +457,6 @@ const LiveViewVideoPage = () => {
 			<video className='video' poster='/front/assets/img/loader-5.gif' width={frameWidth} height={frameHeight} playsInline autoPlay muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
-				onPlay={() => {
-					setStart(true)
-				}}
 				onTimeUpdate={(res) => {
 					const currentTime = res.target.currentTime;
 					if(!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
@@ -477,7 +465,6 @@ const LiveViewVideoPage = () => {
 				}}
 				 onEnded={() => {
 					setShowLoader(true);
-					setStop(true);
   				}}
                 preload="auto"
 				onLoadedData={() => {
@@ -574,41 +561,14 @@ const LiveViewVideoPage = () => {
 			selectedRef.current.currentTime = 0;
 			selectedRef.current.load();
 		}
-		setReset(true);
 		// setCameraKey(prev => prev + 1);
 	}, [hqCameraRef])
 
-	let video;
-	{isIOS ?
-		video = selectedMedia?.asset_ios 	
-		:
-		video = selectedMedia?.asset_path 
-	}
-
-	const handleMergedUrl = (url: string) => {
-		setMergedVideoUrl(url);
-		setShowMergedModal(true);
-	};
 
 	const playerCount = parseInt(localStorage.getItem('selected_player_count') || '0');
 
 	return (
 		<section className="proximus-photo-section live-view-page video-page-height">
-			<WebcamRecorder
-				start={start}
-				stop={stop}
-				reset={reset}
-				media_url={video ?? undefined}
-				facingMode={'user'}
-				onMergedUrl={handleMergedUrl}
-				onVideoRecorded={(blob) => {
-					if (blob) {
-						const ext = blob.type === 'video/mp4' ? 'mp4' : 'webm';
-						const file = new File([blob], `user_video.${ext}`, { type: blob.type });
-						setUserVideoBlob(file);
-					}
-				}}
-			/>
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
