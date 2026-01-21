@@ -128,7 +128,7 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
         $sheet->getColumnDimension('E')->setWidth(15);
         $sheet->getColumnDimension('F')->setWidth(15);
         $sheet->getColumnDimension('G')->setWidth(15);
-        $sheet->getColumnDimension('H')->setWidth(45); // Combination Names wider
+        $sheet->getColumnDimension('H')->setWidth(75); // Combination Names wider (~33% increase)
         $sheet->getColumnDimension('I')->setWidth(15);
 
         return [];
