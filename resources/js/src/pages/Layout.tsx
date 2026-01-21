@@ -35,10 +35,10 @@ export function isStableIOS(): boolean {
 		console.log(`iOS Version (OS pattern): ${version}`);
 		// iPhone/iPod needs iOS 18+
 		if (isIPhone) {
-			return version >= 18;
+			return version >= 19;
 		}
 		// iPad needs iPadOS 15+
-		return version >= 15;
+		return version >= 20;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -48,10 +48,10 @@ export function isStableIOS(): boolean {
 		console.log(`iOS/iPadOS Version (Version pattern): ${version}`);
 		// iPhone/iPod needs iOS 18+
 		if (isIPhone) {
-			return version >= 18;
+			return version >= 19;
 		}
 		// iPad needs iPadOS 15+
-		return version >= 15;
+		return version >= 20;
 	}
 
 	// Pattern 3: For iPadOS 13+ that reports as Mac
@@ -91,7 +91,7 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 					if (hints.model) {
 						console.log(`Device Model: ${hints.model}`);
 					}
-					return version >= 10;
+					return version >= 14; // Android 10+
 				}
 			}
 		}
@@ -106,7 +106,7 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 		console.log(`Android Version (UA String): ${version}`);
 		
 		// Check for Android 10+
-		return version >= 10;
+		return version >= 14;
 	}
 
 	// console.log('Android Version: Could not detect');
@@ -131,7 +131,7 @@ export function isStableAndroid(): boolean {
 	console.log(`Android Version (Sync): ${version}`);
 	
 	// Check for Android 10+
-	return version >= 10;
+	return version >= 14;
 }
 
 const Layout = ({
@@ -315,42 +315,38 @@ const Layout = ({
 			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
 		
-		const minVersion = isIOS ? (isIPad ? '15' : '18') : '10';
+		const minVersion = isIOS ? (isIPad ? '20' : '19') : '14';
 		
 		return (
 			<main className="wearing-page">
-				<section className="card" role="alert">
-					<div className='text-center'>
-						<svg
-						xmlns="http://www.w3.org/2000/svg"
-						width="70"
-						height="70"
-						viewBox="0 0 511.994 511.994"
-						aria-hidden="true"
-						>
-							<g>
-								<path
-								d="M502.088 403.136 327.042 100.008c-4.509-7.838-14.53-10.527-22.377-6-7.838 4.518-10.527 14.539-6 22.377l175.037 303.119c5.663 9.835 7.092 18.622 3.923 24.116-3.178 5.503-11.503 8.654-22.847 8.654l-397.569-.027c-11.353 0-19.678-3.151-22.847-8.645-3.169-5.485-1.74-14.273 3.932-24.09L237.074 75.19c5.681-9.817 12.577-15.453 18.915-15.453 6.338 0 13.234 5.636 18.906 15.453 4.518 7.846 14.548 10.509 22.385 5.991s10.518-14.548 5.991-22.385c-11.69-20.22-28.918-31.83-47.292-31.83-18.356 0-35.593 11.601-47.292 31.839L9.917 403.136c-11.681 20.238-13.11 40.963-3.932 56.86 9.178 15.897 27.844 25.013 51.224 25.013l397.56.018c23.362 0 42.037-9.116 51.224-25.004 9.196-15.906 7.767-36.641-3.905-56.887z"
-								fill="#ff0000"
-								/>
-								<path
-								d="M255.98 345.725c9.054 0 16.394-7.332 16.385-16.376V159.434c0-9.054-7.332-16.385-16.385-16.385-9.054 0-16.385 7.332-16.385 16.385V329.34c0 9.054 7.332 16.385 16.385 16.385zM255.98 416.654c12.285 0 22.181-9.95 22.181-22.199 0-12.24-9.897-22.181-22.181-22.181-12.276 0-22.172 9.941-22.172 22.181 0 12.249 9.897 22.199 22.172 22.199z"
-								fill="#ffffff"
-								/>
-							</g>
-						</svg>
+				
+			<div className="main-container">
+				<div className="header-section">
+					<div className="logo-container">
+						<img src={`/front/assets/img/error-header-logo2.png`} className="" alt="" />
 					</div>
-					<h1 className="headline">Attention {deviceType} User</h1>
-					<p className="note">
-						Dear User,
-						<br />
-						This app does not support your current <strong>{deviceType} {detectedVersion}</strong> Version
-					</p>
-					<p className="sub">
-						Please upgrade to 
-						<strong className='text-white'> {isIOS ? (isIPad ? 'iPadOS' : 'iOS') : 'Android'} {minVersion}++</strong> to continue.
-					</p>
-				</section>
+				</div>
+
+        <div className="content-section">
+            <div className="warning-icon">
+                <img src={`/front/assets/img/error.png`} className="img-fluid" alt="" />
+            </div>
+
+            <h1 className="error-title">Device not supported!</h1>
+            <p className="error-message">
+                Your device is not supported by this app.<br />
+                Please update your device<br />
+                for the best experience.
+            </p>
+        </div>
+
+        <div className="flag-footer">
+            <div className="flag-black"></div>
+            <div className="flag-yellow"></div>
+            <div className="flag-red"></div>
+        </div>
+    </div>
+
 			</main>
 		);
 	}

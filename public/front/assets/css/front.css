@@ -907,68 +907,147 @@ body {
     color: #fff;
 }
 
-.wearing-page {
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding-inline: 24px;
-  padding-block: calc(32px + env(safe-area-inset-top)) calc(32px + env(safe-area-inset-bottom));
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)),
-    var(--welcome-background-image);
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: bottom center;
-}
-.wearing-page .card {
-    width: min(560px, 100%);
-    text-align: center;
-    padding: 20px 15px;
-    background: #12171f8c;
-    border: 1px solid #ff00008c;
-    border-radius: 24px;
-    box-shadow: 0 24px 48px rgb(2 6 23 / 14%), 0 1px 0 rgb(16 24 40 / 6%);
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-    animation: reveal 520ms ease-out 100ms forwards;
-}
-.wearing-page .headline {
-  margin: 0 0 12px;
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  padding-top: 20px;
-  font-family: var(--primary-extrabold);
-  color: var(--color-white);
-}
-.wearing-page .note {
-    margin: 0px auto 0px;
-    font-size: 18px;
-    font-family: var(--primary-regular);
-    color: #ababab;
-}
-.wearing-page .note strong {
-  font-weight: 800;
-  color: #fff;
-}
-.wearing-page .sub {
-  margin: 0px 0;
-  color: #ababab;
-  font-size: 18px;
-  font-family: var(--primary-regular);
-}
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+/* error page  */
+
+.main-container {
+    background-color: #000;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .wearing-page .card {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
+.header-section {
+    padding: 30px 15px;
 }
+
+.logo-container{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    height: 100px;
+    flex-wrap: wrap;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+.logo-container img{
+    height: 120px;
+}
+
+/* Content Section */
+.content-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.warning-icon {
+    margin-bottom: 40px;
+    position: relative;
+}
+
+.error-title {
+    color: #fff;
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+}
+
+.error-message {
+    color: #999;
+    font-size: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Belgium Flag Footer */
+.flag-footer {
+    display: flex;
+    height: 293px;
+    margin-top: auto;
+    width: 390px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.flag-black {
+    flex: 1;
+    background-color: #0000;
+}
+
+.flag-yellow {
+    flex: 1;
+    background-color: #FFD700;
+}
+
+.flag-red {
+    flex: 1;
+    background-color: #FA0000;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+
+    .error-title {
+        font-size: 32px;
+        margin-bottom: 15px;
+    }
+
+    .error-message {
+        font-size: 16px;
+        max-width: 800px;
+    }
+
+    .flag-footer {
+        height: 300px;
+    }
+
+    .logo-container img {
+        height: 90px;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo-container {
+        gap: 10px;
+        height: 60px;
+    }
+
+    .error-title {
+        font-size: 30px;
+    }
+
+    .error-message {
+        font-size: 18px;
+        font-weight: 300;
+    }
+
+    .flag-footer {
+        height: 293px;
+        width: 390px;
+    }
+
+    .logo-container img {
+        height: 85px;
+    }
+    
+    .flag-footer{
+    margin-right: 0px;
+    }
+}
+@media (max-width: 380px) {
+    .flag-footer {
+    height: 293px;
+    width: 100%;
+    }
+    }
 @media (min-width: 768px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
     top: -4%;
