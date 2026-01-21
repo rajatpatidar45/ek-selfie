@@ -130,7 +130,7 @@ class AdminsController extends Controller
                                 'media_types' => $items->pluck('media_id')->unique()->count(),
                             ]
                         ];
-                    });
+                    })->sortByDesc('count');
 
                     return [
                         'players' => $playersByName,
@@ -155,7 +155,7 @@ class AdminsController extends Controller
                         'media_types' => $items->pluck('media_id')->unique()->count(),
                     ],
                 ];
-            });
+            })->sortByDesc('count');
 
             return [
                 'total_count' => $group->count(),
@@ -290,7 +290,7 @@ class AdminsController extends Controller
                                 'media_types' => $items->pluck('media_id')->unique()->count(),
                             ],
                         ];
-                    });
+                    })->sortByDesc('count');
 
                     return [
                         'players' => $playersByName,
@@ -314,7 +314,7 @@ class AdminsController extends Controller
                         'media_types' => $items->pluck('media_id')->unique()->count(),
                     ],
                 ];
-            });
+            })->sortByDesc('count');
 
             return [
                 'total_count' => $group->count(),
