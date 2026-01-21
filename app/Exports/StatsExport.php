@@ -120,6 +120,7 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
     public function styles(Worksheet $sheet)
     {
         $sheet->getStyle('A1:I1')->getFont()->setBold(true);
+        $sheet->getStyle('H:H')->getAlignment()->setWrapText(true);
         $sheet->getColumnDimension('A')->setWidth(15);
         $sheet->getColumnDimension('B')->setWidth(15);
         $sheet->getColumnDimension('C')->setWidth(15);
@@ -127,7 +128,7 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
         $sheet->getColumnDimension('E')->setWidth(15);
         $sheet->getColumnDimension('F')->setWidth(15);
         $sheet->getColumnDimension('G')->setWidth(15);
-        $sheet->getColumnDimension('H')->setWidth(45); // Combination Names wider
+        $sheet->getColumnDimension('H')->setWidth(75); // Combination Names wider (~33% increase)
         $sheet->getColumnDimension('I')->setWidth(15);
 
         return [];
@@ -145,6 +146,6 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
         $mediaIds = $records->pluck('media_id')->unique();
         $mediaNames = $mediaIds->map(fn($id) => $this->mediaMap[$id] ?? 'Unknown');
 
-        return implode(', ', $mediaNames->toArray());
+        return implode("\n", $mediaNames->toArray());
     }
 }

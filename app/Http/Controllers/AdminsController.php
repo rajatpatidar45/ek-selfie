@@ -130,7 +130,7 @@ class AdminsController extends Controller
                                 'media_types' => $items->pluck('media_id')->unique()->count(),
                             ]
                         ];
-                    });
+                    })->sortByDesc('count');
 
                     return [
                         'players' => $playersByName,
@@ -155,7 +155,7 @@ class AdminsController extends Controller
                         'media_types' => $items->pluck('media_id')->unique()->count(),
                     ],
                 ];
-            });
+            })->sortByDesc('count');
 
             return [
                 'total_count' => $group->count(),
@@ -290,7 +290,7 @@ class AdminsController extends Controller
                                 'media_types' => $items->pluck('media_id')->unique()->count(),
                             ],
                         ];
-                    });
+                    })->sortByDesc('count');
 
                     return [
                         'players' => $playersByName,
@@ -314,7 +314,7 @@ class AdminsController extends Controller
                         'media_types' => $items->pluck('media_id')->unique()->count(),
                     ],
                 ];
-            });
+            })->sortByDesc('count');
 
             return [
                 'total_count' => $group->count(),
@@ -348,7 +348,8 @@ class AdminsController extends Controller
     {
         $finalStats = $this->buildAnalyticsData($request);
         $data = $finalStats;
-        $name = date('Y-m-d_H-i-s').'_stats_export.xlsx';
+        $modeLabel = $request->boolean('is_kiosk_mode') ? '_kiosk' : '';
+        $name = date('Y-m-d_H-i-s').$modeLabel.'_stats_export.xlsx';
         return Excel::download(new StatsExport($data), $name);
     }
 }
