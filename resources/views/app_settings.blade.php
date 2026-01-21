@@ -133,28 +133,6 @@
                             <div class="card card-secondary">
                                 <div class="card-body">
                                     <div class="row">
-                                        <div class="col-12">
-                                            <p class="mb-3"><b>Overlays</b></p>
-                                        </div>
-                                        <div class="col-4 text-center">
-                                            <x-select-image-component name="portrait_overlay_image" url="{{ $settings['portrait_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
-                                                Portrait overlay
-                                            </x-select-image-component>
-                                        </div>
-                                        <div class="col-4 text-center">
-                                            <x-select-image-component name="selfie_overlay_image" url="{{ $settings['selfie_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
-                                                Selfie overlay
-                                            </x-select-image-component>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- /.card-body -->
-                            </div>
-                            <!-- /.card -->
-
-                            <div class="card card-secondary">
-                                <div class="card-body">
-                                    <div class="row">
                                         @php $portraitLocales = \App\Utils\Constants::SELFIE_GIF_LOCALES; @endphp
                                         <div class="col-12">
                                             <ul class="nav nav-pills selfie-tabs gap-2" role="tablist">
@@ -189,6 +167,55 @@
                                                             <div class="col-6 text-center">
                                                                 <x-select-image-component name="portrait_middle_gif_{{ $locale }}" url="{{ $settings['portrait_middle_gif_' . $locale] ?? '/images/placeholder-2-3.svg'}}">
                                                                     Portrait middle gif - {{ $locale }}
+                                                                </x-select-image-component>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
+                            <!-- /.card -->
+                            <div class="card card-secondary">
+                                <div class="card-body">
+                                    <div class="row">
+                                        @php $selfieLocales = \App\Utils\Constants::SELFIE_GIF_LOCALES; @endphp
+                                        <div class="col-12">
+                                            <ul class="nav nav-pills selfie-tabs gap-2" role="tablist">
+                                                <li class="nav-item" role="presentation">
+                                                    <button class="nav-link active" id="selfie-right-tab" data-bs-toggle="tab" data-bs-target="#selfie-right-pane" type="button" role="tab" aria-controls="selfie-right-pane" aria-selected="true">
+                                                        selfie_right_gif
+                                                    </button>
+                                                </li>
+                                                <li class="nav-item" role="presentation">
+                                                    <button class="nav-link" id="selfie-left-tab" data-bs-toggle="tab" data-bs-target="#selfie-left-pane" type="button" role="tab" aria-controls="selfie-left-pane" aria-selected="false">
+                                                        selfie_left_gif
+                                                    </button>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="tab-content pt-3">
+                                                <div class="tab-pane fade show active" id="selfie-right-pane" role="tabpanel" aria-labelledby="selfie-right-tab">
+                                                    <div class="row">
+                                                        @foreach ($selfieLocales as $locale)
+                                                            <div class="col-6 text-center">
+                                                                <x-select-image-component name="selfie_right_gif_{{ $locale }}" url="{{ $settings['selfie_right_gif_' . $locale] ?? '/images/placeholder-3-2.svg'}}">
+                                                                    Selfie right gif - {{ $locale }}
+                                                                </x-select-image-component>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+                                                <div class="tab-pane fade" id="selfie-left-pane" role="tabpanel" aria-labelledby="selfie-left-tab">
+                                                    <div class="row">
+                                                        @foreach ($selfieLocales as $locale)
+                                                            <div class="col-6 text-center">
+                                                                <x-select-image-component name="selfie_left_gif_{{ $locale }}" url="{{ $settings['selfie_left_gif_' . $locale] ?? '/images/placeholder-3-2.svg'}}">
+                                                                    Selfie left gif - {{ $locale }}
                                                                 </x-select-image-component>
                                                             </div>
                                                         @endforeach
@@ -380,43 +407,74 @@
                                     <div class="card card-secondary">
                                         <div class="card-body">
                                             <div class="row">
-                                                @php $selfieLocales = \App\Utils\Constants::SELFIE_GIF_LOCALES; @endphp
                                                 <div class="col-12">
-                                                    <ul class="nav nav-pills selfie-tabs gap-2" role="tablist">
-                                                        <li class="nav-item" role="presentation">
-                                                            <button class="nav-link active" id="selfie-right-tab" data-bs-toggle="tab" data-bs-target="#selfie-right-pane" type="button" role="tab" aria-controls="selfie-right-pane" aria-selected="true">
-                                                                selfie_right_gif
-                                                            </button>
-                                                        </li>
-                                                        <li class="nav-item" role="presentation">
-                                                            <button class="nav-link" id="selfie-left-tab" data-bs-toggle="tab" data-bs-target="#selfie-left-pane" type="button" role="tab" aria-controls="selfie-left-pane" aria-selected="false">
-                                                                selfie_left_gif
-                                                            </button>
-                                                        </li>
-                                                    </ul>
+                                                    <p class="mb-3"><b>Overlays</b></p>
                                                 </div>
+                                                <div class="col-4 text-center">
+                                                    <x-select-image-component name="portrait_overlay_image" url="{{ $settings['portrait_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
+                                                        Portrait overlay
+                                                    </x-select-image-component>
+                                                </div>
+                                                <div class="col-4 text-center">
+                                                    <x-select-image-component name="selfie_overlay_image" url="{{ $settings['selfie_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
+                                                        Selfie overlay
+                                                    </x-select-image-component>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- /.card-body -->
+                                    </div>
+                                    <div class="card card-secondary">
+                                        <div class="card-body">
+                                            <div class="row">
                                                 <div class="col-12">
-                                                    <div class="tab-content pt-3">
-                                                        <div class="tab-pane fade show active" id="selfie-right-pane" role="tabpanel" aria-labelledby="selfie-right-tab">
-                                                            <div class="row">
-                                                                @foreach ($selfieLocales as $locale)
-                                                                    <div class="col-6 text-center">
-                                                                        <x-select-image-component name="selfie_right_gif_{{ $locale }}" url="{{ $settings['selfie_right_gif_' . $locale] ?? '/images/placeholder-3-2.svg'}}">
-                                                                            Selfie right gif - {{ $locale }}
-                                                                        </x-select-image-component>
-                                                                    </div>
-                                                                @endforeach
+                                                    <p class="mb-3"><b>Device Restriction Info</b></p>
+                                                </div>
+                                                <div class="col-lg-8 col-md-7">
+                                                    <div class="row">
+                                                        <div class="col-12">
+                                                            <div class="form-group">
+                                                                <div class="input-group">
+                                                                    <span class="input-group-text">iOS version</span>
+                                                                    <input class="form-control" type="number" name="settings[ios_version]" id="ios_version" step="1" min="0" inputmode="numeric" value="{{ $settings['ios_version'] ?? '' }}" placeholder="" />
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                        <div class="tab-pane fade" id="selfie-left-pane" role="tabpanel" aria-labelledby="selfie-left-tab">
-                                                            <div class="row">
-                                                                @foreach ($selfieLocales as $locale)
-                                                                    <div class="col-6 text-center">
-                                                                        <x-select-image-component name="selfie_left_gif_{{ $locale }}" url="{{ $settings['selfie_left_gif_' . $locale] ?? '/images/placeholder-3-2.svg'}}">
-                                                                            Selfie left gif - {{ $locale }}
-                                                                        </x-select-image-component>
-                                                                    </div>
-                                                                @endforeach
+                                                        <div class="col-12">
+                                                            <div class="form-group">
+                                                                <div class="input-group">
+                                                                    <span class="input-group-text">iPadOS version</span>
+                                                                    <input class="form-control" type="number" name="settings[ipad_version]" id="ipad_version" step="1" min="0" inputmode="numeric" value="{{ $settings['ipad_version'] ?? '' }}" placeholder="" />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <div class="form-group">
+                                                                <div class="input-group">
+                                                                    <span class="input-group-text">Android version</span>
+                                                                    <input class="form-control" type="number" name="settings[android_version]" id="android_version" step="1" min="0" inputmode="numeric" value="{{ $settings['android_version'] ?? '' }}" placeholder="" />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4 col-md-5 text-center">
+                                                    <x-select-image-component name="device_restriction_logo" url="{{ $settings['device_restriction_logo'] ?? ''}}">
+                                                        Logo
+                                                    </x-select-image-component>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label for="device_restriction_heading">Heading</label>
+                                                                <input class="form-control" type="text" name="settings[device_restriction_heading]" id="device_restriction_heading" value="{{ $settings['device_restriction_heading'] ?? '' }}" placeholder="Enter heading" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label for="device_restriction_sub_heading">Sub heading</label>
+                                                                <input class="form-control" type="text" name="settings[device_restriction_sub_heading]" id="device_restriction_sub_heading" value="{{ $settings['device_restriction_sub_heading'] ?? '' }}" placeholder="Enter sub heading" />
                                                             </div>
                                                         </div>
                                                     </div>
@@ -431,7 +489,10 @@
                     </div>
 
                     <div class="d-flex justify-content-center">
-                        <button class="main-btn width-100">Save</button>
+                        <button class="main-btn d-inline-flex align-items-center justify-content-center" type="submit" style="min-width: 140px;">
+                            <span class="save-text">Update</span>
+                            <span class="save-spinner spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true" style="display:none;"></span>
+                        </button>
                     </div>
                 </form>
             </div>
@@ -489,6 +550,13 @@
 
                 $(this).parent().remove();
                 updateGradientPreview();
+            });
+
+            $('form[action="{{ route('app_settings.update') }}"]').on('submit', function() {
+                var $button = $(this).find('button[type="submit"]');
+                $button.prop('disabled', true);
+                $button.find('.save-text').text('Updating...');
+                $button.find('.save-spinner').show();
             });
         })
     </script>

@@ -59,12 +59,16 @@ class AppSettingController extends Controller
             Constants::APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_MAIN_LOGO => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_SECOND_LOGO => ['mimes:jpeg,png,jpg'],
+            'device_restriction_logo' => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_PORTRAIT_OVERLAY_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_SELFIE_OVERLAY_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_SELFIE_LEFT_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_SELFIE_RIGHT_GIF => ['mimes:gif'],
+            'settings.ios_version' => ['nullable', 'integer'],
+            'settings.ipad_version' => ['nullable', 'integer'],
+            'settings.android_version' => ['nullable', 'integer'],
         ];
         foreach (Constants::SELFIE_GIF_LOCALES as $locale) {
             $validationRules[Constants::APP_SETTINGS_SELFIE_LEFT_GIF . '_' . $locale] = ['mimes:gif'];
@@ -78,6 +82,7 @@ class AppSettingController extends Controller
         $requeseted_welcome_background_image = $request->file( Constants::APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE);
         $requeseted_main_logo_image = $request->file( Constants::APP_SETTINGS_MAIN_LOGO);
         $requeseted_second_logo_image = $request->file( Constants::APP_SETTINGS_SECOND_LOGO); 
+        $requeseted_device_restriction_logo = $request->file('device_restriction_logo');
         $requeseted_no_background_image = $request->file('no_background_image');
         $requeseted_generate_background_image = $request->file('generate_background_image');
         $requeseted_portrait_overlay_image = $request->file(Constants::APP_SETTINGS_PORTRAIT_OVERLAY_IMAGE);
@@ -101,6 +106,7 @@ class AppSettingController extends Controller
         $background_image_path =$requeseted_background_image? $requeseted_background_image->store('image', 'public'): null;
         $main_logo_image_path = $requeseted_main_logo_image ? $requeseted_main_logo_image->store('image', 'public'): null;
         $second_logo_image_path =$requeseted_second_logo_image  ? $requeseted_second_logo_image ->store('image', 'public'): null;
+        $device_restriction_logo_path = $requeseted_device_restriction_logo ? $requeseted_device_restriction_logo->store('image', 'public') : null;
         $background_welcome_image_path =$requeseted_welcome_background_image  ? $requeseted_welcome_background_image ->store('image', 'public'): null;
         $no_background_image_path = $requeseted_no_background_image  ? $requeseted_no_background_image ->store('image', 'public'): null;
         $generate_background_image_path = $requeseted_generate_background_image  ? $requeseted_generate_background_image ->store('image', 'public'): null;
@@ -159,6 +165,14 @@ class AppSettingController extends Controller
                 AppSettings::updateOrCreate(['key' => $key], [
                     'key' => $key,
                     'value' =>  '/storage/'.$second_logo_image_path 
+                ]);
+            }
+
+            if(!empty($device_restriction_logo_path)){
+                $key = 'device_restriction_logo';
+                AppSettings::updateOrCreate(['key' => $key], [
+                    'key' => $key,
+                    'value' =>  '/storage/'.$device_restriction_logo_path 
                 ]);
             }
 
@@ -288,7 +302,7 @@ class AppSettingController extends Controller
             Log::error($e);
         }
 
-        return redirect()->back()->with('success',"App setting save successfully!");
+        return redirect()->back()->with('success',"App setting updated successfully!");
     } 
 
     public function ImageSave($requeseted_image , $image_name){
