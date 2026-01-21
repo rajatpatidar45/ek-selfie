@@ -11,6 +11,8 @@ import type { UserService } from '../services/UserService'
 import { TeamState } from '../redux/slices/TeamSlice'
 import { FieldState, getFields } from '../redux/slices/FieldSlice'
 import { Locals } from '../helpers/Storage'
+import { CameraTypes, HandTypes } from '../models/RootEnum'
+import { IS_KIOSK_MODE } from '../helpers/constants'
 
 export interface ArtistModel {
   saveSelectedArtist?(artist: Artist): void
@@ -43,7 +45,16 @@ export function withArtists<P>(WrappedComponent: React.ComponentType<P>) {
       const selectedTeamId = localStorage.getItem(Locals.TEAM_ID) ?? "";
       const selectedCameraType = localStorage.getItem(Locals.CAMERA_TYPE) ?? "";
       const selectedHandType = localStorage.getItem(Locals.HAND_TYPE) ?? "";
-      const query = `team_id=${selectedTeamId}&camera_type=${selectedCameraType}&hand_type=${selectedHandType}`
+      const isKioskMode = IS_KIOSK_MODE
+      const playerType =
+        selectedCameraType === CameraTypes.PORTRAIT
+          ? CameraTypes.PORTRAIT
+          : selectedCameraType === CameraTypes.SELFIE && selectedHandType === HandTypes.RIGHT
+            ? HandTypes.RIGHT
+            : selectedCameraType === CameraTypes.SELFIE && selectedHandType === HandTypes.LEFT
+              ? HandTypes.LEFT
+              : ''
+      const query = `team_id=${selectedTeamId}&camera_type=${selectedCameraType}&hand_type=${selectedHandType}&is_kiosk_mode=${isKioskMode ? 1 : 0}&type=${playerType}`
         
       dispatch(getArtists(query))
     }, [])

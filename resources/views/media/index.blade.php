@@ -6,9 +6,9 @@
             <div class="card-header">
                 <div class="card-title">Media's</div>
                 <div class="card-tools">
-                    <a href="{{ route('media.create') }}" class="btn theme-color">
+                    <!-- <a href="{{ route('media.create') }}" class="btn theme-color">
                         Create new media
-                    </a>
+                    </a> -->
                 </div>
             </div>
             <div class="card-body">
@@ -27,15 +27,38 @@
                     <tbody>
                         @foreach ($medias as $key => $media)
                             <tr>
+                                @php
+                                    $playerNames = $media->players()->pluck('name')->toArray();
+                                    $displayName = \Illuminate\Support\Str::of($media->name)
+                                        ->replace('_', ' ')
+                                        ->squish()
+                                        ->title();
+                                    $shortName = collect(preg_split('/_\\d+_?/', $media->name))
+                                        ->filter()
+                                        ->map(function ($segment) {
+                                            return \Illuminate\Support\Str::of($segment)
+                                                ->explode('_')
+                                                ->first();
+                                        })
+                                        ->filter()
+                                        ->map(function ($name) {
+                                            return \Illuminate\Support\Str::of($name)->title();
+                                        })
+                                        ->implode('-');
+                                @endphp
                                 <td>{{ $key + 1 }}</td>
-                                <td>{{ $media->name }}</td>
+                                <td class="media-name-cell">
+                                    <span class="media-name" title="{{ $displayName }}">
+                                        {{ $shortName }}
+                                    </span>
+                                </td>
                                 <td>
                                     <a data-fancybox='gallery' href="{{ $media->overlay_image }}">
                                         <img width='50' src="{{ $media->overlay_image }}" onError="this.src='/images/user_placeholder.png'" />
                                     </a>
                                 </td>
                                 <td>
-                                    {{ implode(', ', $media->players()->pluck('name')->toArray()) }}
+                                    {{ implode(', ', $playerNames) }}
                                 </td>
                                 <td>{{ $media->camera_type}} {{ $media->camera_type == 'selfie' ? ': '.$media->hand_type : '' }}</td>
                                 <td>
@@ -47,9 +70,9 @@
                                 </td>
 
                                 <td>
-                                    <a href="{{ route('media.edit', ['media' => $media->id]) }}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="Edit">
+                                    <!-- <a href="{{ route('media.edit', ['media' => $media->id]) }}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="Edit">
                                         <i class="fa fa-edit"></i>
-                                    </a>
+                                    </a> -->
 
                                     <button class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Delete" onclick="ConfirmForDelete('{{ route('media.delete', ['media' => $media->id])}}')">
                                         <i class="fa fa-trash"></i>
@@ -69,6 +92,29 @@
         </div>
     </div>
 @endsection
+
+@push('page_css')
+    <style>
+        .media-name-cell {
+            max-width: 280px;
+        }
+
+        .media-name {
+            display: inline-block;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: bottom;
+        }
+
+        @media (max-width: 768px) {
+            .media-name-cell {
+                max-width: 180px;
+            }
+        }
+    </style>
+@endpush
 
 @push('page_scripts')
     <script>

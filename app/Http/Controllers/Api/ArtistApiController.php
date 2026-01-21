@@ -26,8 +26,17 @@ class ArtistApiController extends Controller
         $response = $query->get();
 
         $artistIds = $response->pluck('id')->filter()->values();
-        $selectedCounts = PlayerMediaCount::whereIn('player_id', $artistIds)
-            ->where('created_at', '>=', now()->subDays(30))
+        $selectedCountsQuery = PlayerMediaCount::whereIn('player_id', $artistIds)
+            ->where('created_at', '>=', now()->subDays(30));
+
+        if ($request->has('is_kiosk_mode')) {
+            $selectedCountsQuery->where('is_kiosk_mode', $request->boolean('is_kiosk_mode'));
+        }
+
+        if ($request->filled('type')) {
+            $selectedCountsQuery->where('type', $request->input('type'));
+        }
+        $selectedCounts = $selectedCountsQuery
             ->selectRaw('player_id, COUNT(*) as total')
             ->groupBy('player_id')
             ->pluck('total', 'player_id');

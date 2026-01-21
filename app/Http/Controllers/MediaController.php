@@ -8,6 +8,7 @@ use App\Models\AppSettings;
 use App\Models\Artist;
 use App\Models\Media;
 use App\Models\MediaAsset;
+use App\Models\MediaToken;
 use App\Models\ModelMeta;
 use App\Models\Team;
 use App\Services\ImageUploadService;
@@ -38,7 +39,7 @@ class MediaController extends Controller
         if(!empty($request->search)){
             $query->where('name', 'like', '%'.$request->search.'%');
         }
-        $response['medias'] = $query->orderBy('name', 'ASC')->get();
+        $response['medias'] = $query->orderBy('created_at', 'Desc')->get();
         return view('media.index', $response);
     }
 
@@ -165,7 +166,16 @@ class MediaController extends Controller
 
     public function deleteAction(Media $media){
         
-        MediaAsset::where('media_id', $media->id)->delete();
+        $mediaId = $media->id;
+        if (MediaAsset::where('media_id', $mediaId)->exists()) {
+            MediaAsset::where('media_id', $mediaId)->delete();
+        }
+        if (MediaToken::where('media_id', $mediaId)->exists()) {
+            MediaToken::where('media_id', $mediaId)->delete();
+        }
+        if (ModelMeta::where(['model_id' => $mediaId, 'model_type' => Media::class])->exists()) {
+            ModelMeta::where(['model_id' => $mediaId, 'model_type' => Media::class])->delete();
+        }
         $media->delete();
         Cache::forget(self::CACHE_KEY);
         Session::flash('success', 'Media updated successfully');
