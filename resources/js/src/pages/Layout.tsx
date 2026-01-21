@@ -319,34 +319,29 @@ const Layout = ({
 		
 		return (
 			<main className="wearing-page">
-				
-			<div className="main-container">
-				<div className="header-section">
-					<div className="logo-container">
-						<img src={`/front/assets/img/error-header-logo2.png`} className="" alt="" />
+				<div className="main-container">
+					<div className="header-section">
+						<div className="logo-container">
+							<img src={`/front/assets/img/error-header-logo2.png`} className="" alt="" />
+						</div>
+					</div>
+					<div className="content-section">
+						<div className="warning-icon">
+							<img src={`/front/assets/img/error.png`} className="img-fluid" alt="" />
+						</div>
+						<h1 className="error-title">Device not supported!</h1>
+						<p className="error-message">
+							Your device is not supported by this app.<br />
+							Please update your device<br />
+							for the best experience.
+						</p>
+					</div>
+					<div className="flag-footer">
+						<div className="flag-black"></div>
+						<div className="flag-yellow"></div>
+						<div className="flag-red"></div>
 					</div>
 				</div>
-
-        <div className="content-section">
-            <div className="warning-icon">
-                <img src={`/front/assets/img/error.png`} className="img-fluid" alt="" />
-            </div>
-
-            <h1 className="error-title">Device not supported!</h1>
-            <p className="error-message">
-                Your device is not supported by this app.<br />
-                Please update your device<br />
-                for the best experience.
-            </p>
-        </div>
-
-        <div className="flag-footer">
-            <div className="flag-black"></div>
-            <div className="flag-yellow"></div>
-            <div className="flag-red"></div>
-        </div>
-    </div>
-
 			</main>
 		);
 	}
