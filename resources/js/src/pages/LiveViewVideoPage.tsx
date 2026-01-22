@@ -108,7 +108,7 @@ const LiveViewVideoPage = () => {
 		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
 		const locale = localStorage.getItem(Locals.SELECTED_LOCALE);
 		const player_count = localStorage.getItem('selected_player_count');
-		const position = player_count === '1' ? 'right' : 'center';
+		const position = player_count === '1' ? 'right' : 'middle';
 	
 		useEffect(() => {
 			const payload = {
