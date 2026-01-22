@@ -102,11 +102,13 @@ const LiveViewVideoPage = () => {
 	const standard_background = localStorage.getItem('standard_background');
 	const [gifImageData, setGifImageData] = useState<any>(null);
 	const [videoLoaded, setVideoLoaded] = useState<boolean>(false);
+	const [gifKey, setGifKey] = React.useState(0);
 	
 		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
 		const locale = localStorage.getItem(Locals.SELECTED_LOCALE);
-		const position = 'right';
+		const player_count = localStorage.getItem('selected_player_count');
+		const position = player_count === '1' ? 'right' : 'center';
 	
 		useEffect(() => {
 			const payload = {
@@ -562,17 +564,16 @@ const LiveViewVideoPage = () => {
 			selectedRef.current.load();
 		}
 		// setCameraKey(prev => prev + 1);
+		setGifKey(prev => prev + 1);
 	}, [hqCameraRef])
 
-
-	const playerCount = parseInt(localStorage.getItem('selected_player_count') || '0');
 
 	return (
 		<section className="proximus-photo-section live-view-page video-page-height">
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-				{videoLoaded && gifImageData && <img src={gifImageData} className={playerCount === 1 ? 'position-right' : 'position-center'} alt='gif-image'/>}
+				{videoLoaded && gifImageData && <img key={gifKey} src={gifImageData} className={position === 'right' ? 'position-right' : 'position-center'} alt='gif-image'/>}
 					{RenderWebcam}
 					{component}
 					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
