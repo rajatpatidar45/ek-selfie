@@ -103,6 +103,7 @@ const LiveViewVideoPage = () => {
 	const [gifImageData, setGifImageData] = useState<any>(null);
 	const [videoLoaded, setVideoLoaded] = useState<boolean>(false);
 	const [gifKey, setGifKey] = React.useState(0);
+	const [isVideoPlaying, setIsVideoPlaying] = useState(false);
 	
 		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -467,11 +468,16 @@ const LiveViewVideoPage = () => {
 				}}
 				 onEnded={() => {
 					setShowLoader(true);
-  				}}
+					setIsVideoPlaying(false);
+				}}
 				onPlay={() => {
+					setIsVideoPlaying(true);
 					setGifKey(prev => prev + 1);
 				}}
-                preload="auto"
+				  onPause={() => {
+					setIsVideoPlaying(false);
+				}}			
+				preload="auto"
 				onLoadedData={() => {
                     console.log('Data is loaded!')
                     setVideoLoaded(true)
@@ -575,7 +581,14 @@ const LiveViewVideoPage = () => {
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-				{gifImageData && <img key={gifKey} src={gifImageData} className={position === 'right' ? 'position-right' : 'position-center'} alt='gif-image'/>}
+				{gifImageData && (
+					<img 
+						key={gifKey} 
+						src={gifImageData} 
+						className={`gif-overlay ${position === 'right' ? 'position-right' : 'position-center'} ${isVideoPlaying ? 'playing' : ''}`}
+						alt='gif-image'
+					/>
+				)}
 					{RenderWebcam}
 					{component}
 					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }

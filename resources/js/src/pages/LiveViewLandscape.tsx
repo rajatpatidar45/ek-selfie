@@ -96,6 +96,7 @@ const LiveViewLandscape = () => {
 	const [gifImageData, setGifImageData] = useState<any>(null);
 	const [videoLoaded, setVideoLoaded] = useState<boolean>(false);
 	const [gifKey, setGifKey] = React.useState(0);
+	const [isVideoPlaying, setIsVideoPlaying] = useState(false);
 
 	const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 	const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -462,11 +463,16 @@ const LiveViewLandscape = () => {
 					}
 				}}
 				onPlay={() => {
+					setIsVideoPlaying(true);
 					setGifKey(prev => prev + 1);
 				}}
 				onEnded={() => {
 					setShowLoader(true);
-  				}}
+					setIsVideoPlaying(false);
+				}}
+				onPause={() => {
+					setIsVideoPlaying(false);
+				}}	
 				preload="auto" onLoadedData={() => {
                     console.log('Data is loaded!')
                     setVideoLoaded(true)
@@ -562,9 +568,15 @@ const LiveViewLandscape = () => {
                     <BackArrowLight onClick={() => navigate(-1)} />
                 </div>
 				<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-				{gifImageData && <img key={gifKey} src={gifImageData}  className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}/>}
-					{RenderWebcam}
-					{component}
+				{gifImageData && (
+					<img 
+						key={gifKey} 
+						src={gifImageData}  
+						className={`gif-overlay ${selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''} ${isVideoPlaying ? 'playing' : ''}`}
+					/>
+				)}
+				{RenderWebcam}
+				{component}
 				</div>
 				<div className="bottom-actions" style={{width: 220}}>
 					<LogoHeader />
