@@ -177,8 +177,8 @@
                 @endforeach
 
                 <div class="form-group text-center mt-3">
-                    <a href="{{ url()->previous() }}" class="btn btn-light">
-                        <i class="fa fa-arrow-left"></i> Back
+                    <a href="{{ url()->previous() }}" class="btn btn-outline-secondary back-btn">
+                        Back
                     </a>
                 </div>
             </form>
