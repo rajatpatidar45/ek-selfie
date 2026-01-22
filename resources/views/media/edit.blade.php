@@ -10,7 +10,25 @@
                     <div class="row">
                         <div class="col-lg-6 col-md-6 col-12 form-group">
                             <label>Media name</label>
-                            <input type="text" value="{{ $media->name }}" class="form-control @error('name') is-invalid @enderror" name="name" placeholder="Enter name" required readonly />
+                            @php
+                                $displayName = \Illuminate\Support\Str::of($media->name)
+                                    ->replace('_', ' ')
+                                    ->squish()
+                                    ->title();
+                                $shortName = collect(preg_split('/_\\d+_?/', $media->name))
+                                    ->filter()
+                                    ->map(function ($segment) {
+                                        return \Illuminate\Support\Str::of($segment)
+                                            ->explode('_')
+                                            ->first();
+                                    })
+                                    ->filter()
+                                    ->map(function ($name) {
+                                        return \Illuminate\Support\Str::of($name)->title();
+                                    })
+                                    ->implode('-');
+                            @endphp
+                            <input type="text" value="{{ $shortName }}" title="{{ $displayName }}" class="form-control @error('name') is-invalid @enderror" name="name" placeholder="Enter name" required readonly />
                             <span class="error invalid-feedback">@error('name') {{ $message }} @enderror</span>
                         </div>
 
