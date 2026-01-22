@@ -469,6 +469,7 @@ const LiveViewVideoPage = () => {
 					setShowLoader(true);
   				}}
 				onPlay={() => {
+					setIsVideoPlaying(true);
 					setGifKey(prev => prev + 1);
 				}}
                 preload="auto"
