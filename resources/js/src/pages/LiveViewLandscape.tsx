@@ -562,7 +562,7 @@ const LiveViewLandscape = () => {
                     <BackArrowLight onClick={() => navigate(-1)} />
                 </div>
 				<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-				{gifImageData && <img key={gifKey} src={gifImageData}  className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}/>}
+				{gifImageData && <img key={gifKey} src={`${gifImageData}?v=${gifKey}`}  className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}/>}
 					{RenderWebcam}
 					{component}
 				</div>
