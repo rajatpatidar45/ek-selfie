@@ -469,7 +469,7 @@ const LiveViewVideoPage = () => {
 					setShowLoader(true);
   				}}
 				onPlay={() => {
-					setIsVideoPlaying(true);
+					// setIsVideoPlaying(true);
 					setGifKey(prev => prev + 1);
 				}}
                 preload="auto"
@@ -577,7 +577,7 @@ const LiveViewVideoPage = () => {
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-				{gifImageData && <img key={gifKey} src={gifImageData} className={position === 'right' ? 'position-right' : 'position-center'} alt='gif-image'/>}
+				{gifImageData && <img key={gifKey} src={gifImageData} className={position === 'right' ? 'position-right' : 'position-center'} alt='gif_image'/>}
 					{RenderWebcam}
 					{component}
 					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
