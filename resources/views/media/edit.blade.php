@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="col-12 m-auto">
-    <div class="card">
+        <div class="card">
         <div class="card-body">
             <form method="post" action="{{ route('media.update', ['media' => $media->id]) }}" enctype="multipart/form-data" class="row" id="media_form">
                 @csrf
@@ -70,7 +70,7 @@
                 <div class="col-12 form-group">
                     <label>Select Players</label>
                     @php $selectedPlayers = $media->players()->pluck('artists.id')->toArray(); @endphp
-                    <select class="select2 form-select @error('players') is-invalid @enderror" name="players[]" multiple="multiple" required disabled>
+                    <select class="select2 select2-preload form-select @error('players') is-invalid @enderror" name="players[]" multiple="multiple" required disabled>
                         @foreach ($artists as $artist)
                             <option value="{{ $artist->id }}" {{ in_array($artist->id, $selectedPlayers) ? 'selected' : '' }}>{{ $artist->name }}</option>
                         @endforeach
@@ -102,7 +102,7 @@
                                 <input type="text" class="video-input form-control @error('asset.{{$lang}}.webm') is-invalid @enderror"
                                     value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}"
                                     name="assets_webm[{{ $lang }}]"
-                                    placeholder="Webm Cloudinary URL for Android"
+                                    placeholder="Webm Video for Android"
                                     readonly
                                 />
                                 @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_webm']))
@@ -133,7 +133,7 @@
                                 <input type="text" class="video-input form-control @error('asset.{{$lang}}.mp4') is-invalid @enderror" 
                                     value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}"
                                     name="assets_mp4[{{ $lang }}]"
-                                    placeholder="Mp4 Cloudinary URL for IOS" 
+                                    placeholder="Mp4 Video for IOS" 
                                     readonly
                                 />
                                 @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_mp4']))
@@ -157,6 +157,12 @@
                         </div>
                     </div>
                 @endforeach
+
+                <div class="form-group text-center mt-3">
+                    <a href="{{ url()->previous() }}" class="btn btn-light">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </a>
+                </div>
             </form>
         </div>
         <div class="modal fade" id="videoPreviewModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -174,6 +180,17 @@
 @endsection
 @push('page_css')
     <style>
+        #media_form .select2-preload {
+            visibility: hidden;
+        }
+
+        #media_form .select2-preload + .select2-container {
+            visibility: hidden;
+        }
+
+        body.select2-ready #media_form .select2-preload + .select2-container {
+            visibility: visible;
+        }
         #media_form .upload-widget,
         #media_form .edit-thumbnail-wrapper {
             display: none;
@@ -216,6 +233,7 @@
             $(function() {
                 $('.select2').select2();
             });
+            $('body').addClass('select2-ready');
 
             
             let val = $('.select-language').val();
