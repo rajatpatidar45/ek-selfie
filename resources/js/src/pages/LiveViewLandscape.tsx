@@ -21,7 +21,6 @@ import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, API_BASE_URL } from
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
-import WebcamRecorder from './WebcamRecorder'
 import { GifImageApi } from '../Apis/PROXClient'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
@@ -94,14 +93,10 @@ const LiveViewLandscape = () => {
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 	const standard_background = localStorage.getItem('standard_background');
-	const [start, setStart] = useState<boolean>(false);
-	const [stop, setStop] = useState<boolean>(false);
-	const [reset, setReset] = useState<boolean>(false);
-	const [mergedVideoUrl, setMergedVideoUrl] = useState<string>("");
-	const [showMergedModal, setShowMergedModal] = useState<boolean>(false);
-	const [userVideoBlob, setUserVideoBlob] = useState<Blob | null>(null);
 	const [gifImageData, setGifImageData] = useState<any>(null);
 	const [videoLoaded, setVideoLoaded] = useState<boolean>(false);
+	const [gifKey, setGifKey] = React.useState(0);
+	const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
 
 	const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 	const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -249,15 +244,13 @@ const LiveViewLandscape = () => {
 
 	const webcamRef = React.useRef<Webcam>(null)
 
-	const capture = React.useCallback(async (start, end) => {
+	const capture = React.useCallback(async () => {
 		if (hasCaptured) return;
 		setHasCaptured(true);
-		start && start();  // to start recording video
 
 		if (hqCameraRef.current) {
 			hqCameraRef.current.takePhoto();
 		}
-		end && end(); // to stop recording video
 	}, [webcamRef, frame, hasCaptured]);
 
 	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
@@ -463,18 +456,18 @@ const LiveViewLandscape = () => {
 			<video poster={'/front/assets/img/loader-5.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0 ? false : true} muted
 				style={{position: 'absolute', zIndex: 1, left: 0}}
 				ref={selectedRef}
-				onPlay={() => {
-					setStart(true);  
-				}}
 				onTimeUpdate={(res) => {
 					const currentTime = res.target.currentTime;
 					if (!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)) {
 						capture();
 					}
 				}}
+				onPlay={() => {
++					setIsVideoPlaying(true);
+					setGifKey(prev => prev + 1);
+				}}
 				onEnded={() => {
 					setShowLoader(true);
-					setStop(true); 
   				}}
 				preload="auto" onLoadedData={() => {
                     console.log('Data is loaded!')
@@ -550,39 +543,13 @@ const LiveViewLandscape = () => {
 			selectedRef.current.currentTime = 0;
 			selectedRef.current?.load();
 		}
-		setReset(true);
 		// setCameraKey(prev => prev + 1);
+		setGifKey(prev => prev + 1);
 	}, [hqCameraRef])
 
-	let video;
-	{isIOS ?
-		video = selectedMedia?.asset_ios 	
-		:
-		video = selectedMedia?.asset_path 
-	}
-
-	const handleMergedUrl = (url: string) => {
-		setMergedVideoUrl(url);
-		setShowMergedModal(true);
-	};
 
 	return (
 		<section className="proximus-photo-section live-view-page h-100vh selfie-page">
-			<WebcamRecorder
-				start={start}
-				stop={stop}
-				reset={reset}
-				media_url={video ?? undefined}
-				facingMode={'user'}
-				onMergedUrl={handleMergedUrl}
-				onVideoRecorded={(blob) => {
-					if (blob) {
-						const ext = blob.type === 'video/mp4' ? 'mp4' : 'webm';
-						const file = new File([blob], `user_video.${ext}`, { type: blob.type });
-						setUserVideoBlob(file);
-					}
-				}}
-			/>
 			<LogoHeader showBackIcon />
 			{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
@@ -597,7 +564,13 @@ const LiveViewLandscape = () => {
                     <BackArrowLight onClick={() => navigate(-1)} />
                 </div>
 				<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-				{videoLoaded && gifImageData && <img src={gifImageData}  className={selectedCameraType === CameraTypes.SELFIE ? (selectedHandType === HandTypes.LEFT ? 'image-left' : 'image-right') : ''}/>}
+				{isVideoPlaying && gifImageData && <img 
+					key={gifKey} 
+					src={`${gifImageData}?v=${gifKey}`}  
+					className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}
+					style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
+					alt='gif_image'
+				/>}
 					{RenderWebcam}
 					{component}
 				</div>

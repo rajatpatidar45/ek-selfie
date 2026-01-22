@@ -2031,40 +2031,38 @@ a:hover {
     }
     .image-left{
         position: absolute;
-        width: 30%;
-        z-index: 2;
-        top: 40%;
-        left: 10%;
+        width: 100%;
+        top: 0px;
+        left: 0;
+        /* z-index: 2; */
     }
     .image-right{
         position: absolute;
-        width: 30%;
-        z-index: 2;
-        top: 40%;
-        right: 10%;
+        width: 100%;
+        top: 0px;
+        right: 0;
+        /* z-index: 2; */
     }
     .position-center {
-        width: 30%;
+        width: 100%;
         position: absolute;
-        top: 50%;
-        left: 55%;
-        transform: translate(-50%, -50%);
-        z-index: 2;
+        top: 0px;
+        left: 0;
+        /* z-index: 2; */
     }
     .position-right{
-        width: 40%;
+        width: 100%;
         position: absolute;
-        top: 58%;
-        left: 65%;
-        transform: translate(-50%, -50%);
-        z-index: 2;
+        top: 0px;
+        left: 0;
+        /* z-index: 2; */
     }
 
 @media (min-width: 980px) and (max-width: 1024px) {
   .portrait-video,
   .portrait-video video,
   .portrait-video .image
-  {
+  { 
     height: 1010px !important;
   }
   .filter-video-h,
