@@ -10,25 +10,19 @@
                     <div class="row">
                         <div class="col-lg-6 col-md-6 col-12 form-group">
                             <label>Media name</label>
-                            <input type="text" value="{{ $media->name }}" class="form-control @error('name') is-invalid @enderror" name="name" placeholder="Enter name" required />
+                            <input type="text" value="{{ $media->name }}" class="form-control @error('name') is-invalid @enderror" name="name" placeholder="Enter name" required readonly />
                             <span class="error invalid-feedback">@error('name') {{ $message }} @enderror</span>
                         </div>
 
                         <div class="col-lg-6 col-md-6 col-12 form-group">
                             <label>Capture from second</label>
-                            <input type="number" value="{{ $media->capture_second }}" class="form-control @error('capture_second') is-invalid @enderror" name="capture_second" placeholder="Enter seconds" />
+                            <input type="number" value="{{ $media->capture_second }}" class="form-control @error('capture_second') is-invalid @enderror" name="capture_second" placeholder="Enter seconds" readonly />
                             @error('capture_second')<span class="error invalid-feedback"> {{ $message }} @enderror</span>
                         </div>
 
-                        <div class="col-lg-3 col-md-3 col-12 form-group">
-                            <x-checkbox-component name="is_active" checked="{{ $media->is_active }}">
-                                Active
-                            </x-checkbox-component>
-                        </div>
-
-                        <div class="col-lg-3 col-md-3 col-12 form-group">
+                        <div class="col-lg-6 col-md-6 col-12 form-group">
                             <label>Camera type</label>
-                            <select class="form-select @error('camera_type') is-invalid @enderror" name="camera_type" required>
+                            <select class="form-select @error('camera_type') is-invalid @enderror" name="camera_type" required disabled>
                                 <option value="" disabled>Select camera type</option>
                                 <option value="portrait" {{ $media->camera_type == 'portrait' ? 'selected' : '' }}>Portrait</option>
                                 <option value="selfie" {{ $media->camera_type == 'selfie' ? 'selected' : '' }}>Selfie</option>
@@ -36,9 +30,15 @@
                             <span class="error invalid-feedback">@error('camera_type') {{ $message }} @enderror</span>
                         </div>
 
+                        <!-- <div class="col-lg-6 col-md-6 col-12 form-group d-flex align-items-center justify-content-center pt-4">
+                            <x-checkbox-component name="is_active" checked="{{ $media->is_active }}">
+                                Active
+                            </x-checkbox-component>
+                        </div> -->
+
                         <div class="col-lg-6 col-md-6 col-12 form-group hand-type-col {{ $media->camera_type == 'selfie' ? '' : 'd-none' }}">
                             <label>Hand type</label>
-                            <select class="form-select @error('hand_type') is-invalid @enderror" name="hand_type">
+                            <select class="form-select @error('hand_type') is-invalid @enderror" name="hand_type" disabled>
                                 <option value="">Select hand type</option>
                                 <option value="left" {{ $media->hand_type == 'left' ? 'selected' : '' }}>Left hand</option>
                                 <option value="right" {{ $media->hand_type == 'right' ? 'selected' : '' }}>Right hand</option>
@@ -70,7 +70,7 @@
                 <div class="col-12 form-group">
                     <label>Select Players</label>
                     @php $selectedPlayers = $media->players()->pluck('artists.id')->toArray(); @endphp
-                    <select class="select2 form-select @error('players') is-invalid @enderror" name="players[]" multiple="multiple" required>
+                    <select class="select2 form-select @error('players') is-invalid @enderror" name="players[]" multiple="multiple" required disabled>
                         @foreach ($artists as $artist)
                             <option value="{{ $artist->id }}" {{ in_array($artist->id, $selectedPlayers) ? 'selected' : '' }}>{{ $artist->name }}</option>
                         @endforeach
@@ -78,19 +78,18 @@
                     <span class="error invalid-feedback">@error('players') {{ $message }} @enderror</span>
                 </div>
 
-                <div class="col-2 form-group text-center">
+                <div class="col-2 form-group mt-4 mb-0">
                     <label> Video  language</label>
                 </div>
-                <div class="col-5 form-group text-center">
+                <div class="col-5 form-group mt-4 mb-0">
                     <label> Webm Video for Android</label>
                 </div>
-                <div class="col-5 form-group text-center">
+                <div class="col-5 form-group mt-4 mb-0">
                     <label> Mp4 Video for IOS</label>
                 </div>
 
                 @php
-                    $lang_keys = array_keys($media_assets);
-                    $lang = $lang_keys[0] ?? 'en'
+                    $languages = ['en'];
                 @endphp              
 
                 @foreach ($languages as $lang)
@@ -104,13 +103,14 @@
                                     value="{{ $media_assets[$lang]['asset_webm'] ?? '' }}"
                                     name="assets_webm[{{ $lang }}]"
                                     placeholder="Webm Cloudinary URL for Android"
-                                
+                                    readonly
                                 />
                                 @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_webm']))
                                     @php 
                                         $transformation = $media->camera_type == 'selfie' ? 'w_750,h_500' :'w_500,h_750';
                                     @endphp 
-                                    <div class="input-group-text videoPreview" data-asset="{{ str_replace('/video/upload/','/video/upload/q_auto:good/'.$transformation.'/',$media_assets[$lang]['asset_webm']) }}">
+                                    <!-- <div class="input-group-text videoPreview" data-asset="{{ str_replace('/video/upload/','/video/upload/q_auto:good/'.$transformation.'/',$media_assets[$lang]['asset_webm']) }}"> -->
+                                        <div class="input-group-text videoPreview" data-asset="{{ url(Storage::url($media_assets[$lang]['asset_webm'])) }}">
                                         <i class="fa fa-eye"></i>
                                     </div>
                                 @endif
@@ -134,10 +134,11 @@
                                     value="{{ $media_assets[$lang]['asset_mp4'] ?? ''}}"
                                     name="assets_mp4[{{ $lang }}]"
                                     placeholder="Mp4 Cloudinary URL for IOS" 
-                                
+                                    readonly
                                 />
                                 @if(!empty($media_assets[$lang]) && !empty($media_assets[$lang]['asset_mp4']))
-                                    <div class="input-group-text videoPreview" data-asset="{{ $media_assets[$lang]['asset_mp4'] }}">
+                                    <!-- <div class="input-group-text videoPreview" data-asset="{{ $media_assets[$lang]['asset_mp4'] }}"> -->
+                                    <div class="input-group-text videoPreview" data-asset="{{ url(Storage::url($media_assets[$lang]['asset_mp4'])) }}">
                                         <i class="fa fa-eye"></i>
                                     </div>
                                 @endif
@@ -156,13 +157,6 @@
                         </div>
                     </div>
                 @endforeach
-
-                <div class="form-group text-center mt-3">
-                    <button type="submit" class="btn main-btn">
-                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                        Submit
-                    </button>
-                </div>
             </form>
         </div>
         <div class="modal fade" id="videoPreviewModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -178,6 +172,44 @@
     </div>
 </div>
 @endsection
+@push('page_css')
+    <style>
+        #media_form .upload-widget,
+        #media_form .edit-thumbnail-wrapper {
+            display: none;
+        }
+
+        #media_form .form-control[readonly] {
+            background-color: #f8f9fa;
+            color: #212529;
+            opacity: 1;
+        }
+
+        #media_form .form-select[disabled] {
+            background-color: #f8f9fa;
+            color: #212529;
+            opacity: 1;
+        }
+
+        #media_form .select2-container--default.select2-container--disabled .select2-selection--multiple {
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+
+        #media_form .select2-container {
+            pointer-events: none;
+        }
+
+        #media_form .select2-selection__choice__remove {
+            display: none;
+        }
+
+        #media_form .custom-control-input,
+        #media_form .custom-control-label {
+            pointer-events: none;
+        }
+    </style>
+@endpush
 @push('page_scripts')
     <script>
         $(document).ready(function() {

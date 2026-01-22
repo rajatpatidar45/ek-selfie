@@ -70,9 +70,9 @@
                                 </td>
 
                                 <td>
-                                    <!-- <a href="{{ route('media.edit', ['media' => $media->id]) }}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="Edit">
-                                        <i class="fa fa-edit"></i>
-                                    </a> -->
+                                    <a href="{{ route('media.edit', ['media' => $media->id]) }}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="Edit">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
 
                                     <button class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Delete" onclick="ConfirmForDelete('{{ route('media.delete', ['media' => $media->id])}}')">
                                         <i class="fa fa-trash"></i>
