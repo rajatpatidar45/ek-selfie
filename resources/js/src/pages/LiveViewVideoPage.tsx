@@ -568,6 +568,7 @@ const LiveViewVideoPage = () => {
 			selectedRef.current.load();
 		}
 		// setCameraKey(prev => prev + 1);
+		setGifKey(prev => prev + 1);
 	}, [hqCameraRef])
 
 

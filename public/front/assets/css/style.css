@@ -2034,32 +2034,27 @@ a:hover {
         width: 100%;
         top: 0px;
         left: 0;
+        z-index: 2;
     }
     .image-right{
         position: absolute;
         width: 100%;
         top: 0px;
         right: 0;
+        z-index: 2;
     }
     .position-center {
         width: 100%;
         position: absolute;
         top: 0px;
         left: 0;
+        z-index: 2;
     }
     .position-right{
         width: 100%;
         position: absolute;
         top: 0px;
         left: 0;
-    }
-    .gif-overlay {
-        position: absolute;
-        z-index: 0;
-        transition: z-index 0.3s ease-in-out;
-    }
-
-    .gif-overlay.playing {
         z-index: 2;
     }
 
