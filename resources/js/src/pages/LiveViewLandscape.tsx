@@ -96,6 +96,7 @@ const LiveViewLandscape = () => {
 	const [gifImageData, setGifImageData] = useState<any>(null);
 	const [videoLoaded, setVideoLoaded] = useState<boolean>(false);
 	const [gifKey, setGifKey] = React.useState(0);
+	const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
 
 	const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 	const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -462,6 +463,7 @@ const LiveViewLandscape = () => {
 					}
 				}}
 				onPlay={() => {
++					setIsVideoPlaying(true);
 					setGifKey(prev => prev + 1);
 				}}
 				onEnded={() => {
@@ -562,7 +564,13 @@ const LiveViewLandscape = () => {
                     <BackArrowLight onClick={() => navigate(-1)} />
                 </div>
 				<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-				{gifImageData && <img key={gifKey} src={`${gifImageData}?v=${gifKey}`}  className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}/>}
+				{gifImageData && <img 
+					key={gifKey} 
+					src={`${gifImageData}?v=${gifKey}`}  
+					className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}
+					style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
+					alt='gif_image'
+				/>}
 					{RenderWebcam}
 					{component}
 				</div>
