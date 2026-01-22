@@ -578,7 +578,7 @@ const LiveViewVideoPage = () => {
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-				{gifImageData && <img 
+				{isVideoPlaying && gifImageData && <img 
 					key={gifKey} 
 					src={`${gifImageData}?v=${gifKey}`} 
 					className={position === 'right' ? 'position-right' : 'position-center'} 
