@@ -32,10 +32,16 @@
         </script>
 
         <meta charset="utf-8" />
-        <link rel="icon" href="/favicon.ico?version=1.0.1" />
-        <link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon.png?version=1.0.1">
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?version=1.0.1">
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?version=1.0.1">
+        <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-title" content="Selfie-App" />
+        <link rel="manifest" href="/favicon/site.webmanifest" />
+        <!-- <link rel="icon" href="/favicon.ico?version=1.0.1" /> -->
+        <!-- <link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon.png?version=1.0.1"> -->
+        <!-- <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?version=1.0.1"> -->
+        <!-- <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?version=1.0.1"> -->
 
         <link rel="mask-icon" href="/safari-pinned-tab.svg?version=1.0.1" color="#5bbad5">
         <meta name="msapplication-TileColor" content="#da532c">
@@ -47,12 +53,12 @@
         <!-- <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests"> -->
         <link rel="apple-touch-icon" href="/logo192.png" />
         
-        <title>SelfieFan-PXS</title>
+        <title>Selfie-App</title>
         <meta name="description" content="Photo-experience for Redfans" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
 
         <!--- Facebook Meta tags for seo -->
-        <meta property="og:title" content="SelfieFan-PXS" />
+        <meta property="og:title" content="Selfie-App" />
         <meta property="og:description" content="Photo-experience for Redfans">
         <meta property="og:url" content="{{ Request::url() }}" />
         <meta property="og:image" content="{{url('/images/logo-mivb.png')}}">
