@@ -113,6 +113,9 @@ const Page = ({
 		);
 
 		if (selectedCameraType === CameraTypes.SELFIE) {
+			if (selectedArtists.length > 0) {
+				return selectedArtists;
+			}
 			return eligibleArtists;
 		}
 
@@ -375,7 +378,7 @@ const Page = ({
 					:
 						<div className="players-section">
 
-							{visibleArtists.map((a, i) => {
+							{visibleArtists.map((a) => {
 								const artistId = a.id ?? -1;
 								const fallbackSrc = `/front/assets/img/${selectedTeamName}_placeholder.png`;
 								const rawSrc =
@@ -386,7 +389,7 @@ const Page = ({
 								return (
 								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? '' : ''}`}
 								// <div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''}`}
-									key={`artist_${i}`}
+									key={`artist_${artistId}`}
 									ref={selectedArtists[0]?.id === a.id ? selectedArtistRef : null}
 									onClick={() => handleChooseArtist(a)}
 								>
