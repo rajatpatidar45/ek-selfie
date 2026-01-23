@@ -282,7 +282,7 @@ const Layout = ({
 	}, [cameraStatus, settingLoading, translationLoading])
 
 	useEffect(() => {
-		if(location.pathname === '/selfie'){
+		if(location.pathname === '/selfie' || location.pathname === '/shoot-reel'){
 			setLandscapePrevented(false)
 
 		}else{
