@@ -54,6 +54,8 @@ const Page = ({
 	const selectedArtistRef = useRef<HTMLDivElement | null>(null);
 	const prevSelectedIdsRef = useRef<number[]>([]);
 	const listWrapperRef = useRef<HTMLDivElement | null>(null);
+	const lastPayloadRef = useRef<Record<string, unknown> | null>(null);
+	const [isChecking, setChecking] = useState(false);
 
 	const hasVideoForPosition = (artist: Artist, position: number) => {
 		const videos = artist.videos ?? [];
@@ -273,6 +275,7 @@ const Page = ({
 		}
 		payload['camera_type'] = localStorage.getItem(Locals.CAMERA_TYPE) ?? 'portrait';
 		payload['hand_type'] = localStorage.getItem(Locals.HAND_TYPE) ?? 'left';
+		lastPayloadRef.current = payload;
 
 		try {
 			console.log("Payload to send:", payload);
@@ -300,6 +303,42 @@ const Page = ({
 			// handle error
 		} finally {
 			setSubmitting(false);
+		}
+	}
+
+	const handleCheckAgain = async () => {
+		if (isChecking) {
+			return;
+		}
+		const payload = lastPayloadRef.current;
+		if (!payload) {
+			setModal({ show: true, message: 'Please select your artists again.' });
+			return;
+		}
+		setChecking(true);
+		try {
+			const response = await fetch('/api/get-videos', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
+			});
+			const data = await response.json();
+			const status = data?.data?.status;
+			if (status === 'processing_running' || status === 'processing_started') {
+				setModal({ show: true, message: 'Still processing. Please check again in a moment.' });
+				return;
+			}
+			if (status === false) {
+				setModal({ show: true, message: data?.data?.message || 'Unable to process your request at this time.' });
+				return;
+			}
+			localStorage.setItem('player_video', JSON.stringify(data));
+			setModal({ show: false, message: '' });
+			navigate(PageRoutes.Background);
+		} catch (error) {
+			setModal({ show: true, message: 'Unable to check status right now. Please try again.' });
+		} finally {
+			setChecking(false);
 		}
 	}
 	
@@ -535,7 +574,7 @@ const Page = ({
 						<p className="expected">
 						Expected time: <strong>about 2 minutes</strong>
 						</p>
-						<button className="primary"  onClick={() => setModal({ show: false, message: '' })}>
+						<button className="primary" onClick={handleCheckAgain} disabled={isChecking} aria-busy={isChecking}>
 						<span className="hourglass">
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
@@ -553,7 +592,7 @@ const Page = ({
 								/>
 							</svg>
 						</span>
-						<span className="btnlabel">Check again</span>
+						<span className="btnlabel">{isChecking ? 'Checking...' : 'Check again'}</span>
 						</button>
 						<p className="helper">{modal.message}</p>
 						{/* <p className="helper">Processing time may vary depending on demand. We'll check automatically for you.</p> */}
