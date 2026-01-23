@@ -863,54 +863,348 @@ a:hover {
   align-items: center;
   justify-content: center;
   z-index: 9999999999999999;
+  font-family: var(--primary-font) !important;
 }
 
-.modal-overlay-artist-page .modal-container {
-  background: #fff;
-  border-radius: 10px;
-  width: 360px;
-  max-width: 90%;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  position: relative;
-  animation: fadeIn 0.2s ease-out;
+@layer components {
+ 
+
+  .modal-container {
+    position: relative;
+    width: min(92vw, 360px);
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 20px 40px rgba(33, 28, 82, 0.2);
+    padding: 20px 20px 14px;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+    animation: modalIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .modal-overlay-artist-page .modal-container .dismiss {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: #f4f4f8;
+    color: #61636e;
+    font-size: 16px;
+    line-height: 1;
+    cursor: default;
+  }
+
+  .modal-overlay-artist-page .modal-container .model-header{
+    width: 100%;
+    background: #80808014;
+    padding: 20px 0px 15px !important;
+    border-bottom: 1px solid #80808012;
+    margin-bottom: 10px !important;
+  }
+
+  .modal-overlay-artist-page .modal-container .footer{
+    width: 100%;
+    background: #80808014;
+    padding: 15px !important;
+    border-top: 1px solid #80808012;
+    font-family: var(--primary-extrabold) !important;
+  }
+
+  .modal-overlay-artist-page .modal-container .title {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    font-weight: 700 !important;
+    font-size: 18px !important;
+    color: var(--color-primary) !important;
+    margin-top: 6px !important;
+    justify-content: center !important;
+    font-family: var(--primary-extrabold) !important;
+    transition: opacity 220ms ease, transform 220ms ease;
+  }
+
+  .modal-overlay-artist-page .modal-container .subtitle {
+    margin: 10px 0px 0px !important;
+    font-size: 14px;
+    color: #6b7280;
+    transition: opacity 220ms ease, transform 220ms ease;
+  }
+
+  .modal-overlay-artist-page .modal-container .spinner {
+    width: 145px;
+    height: 145px;
+    position: relative;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 2px 0 8px;
+    background:
+      radial-gradient(closest-side, rgba(128, 98, 255, 0.08), transparent 70%),
+      radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7) 32%, transparent 60%);
+    overflow: hidden;
+  }
+
+  .modal-overlay-artist-page .modal-container .spinner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from -90deg, transparent 0deg, #aa9dbd 90deg, #542791 180deg, rgb(179, 158, 247) 270deg, transparent 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 0);
+    animation: spin 4800ms linear infinite;
+  }
+
+  .modal-overlay-artist-page .modal-container .spinner.fast::before {
+    animation-duration: 1400ms;
+  }
+
+  .modal-overlay-artist-page .modal-container .spinner::after {
+    content: "";
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(111, 74, 216, 0.18), rgba(111, 74, 216, 0.06), transparent 70%);
+    filter: blur(0.5px);
+    animation: pulse 33000ms ease-in-out infinite;
+  }
+
+  .modal-overlay-artist-page .modal-container .sparkles {
+    position: absolute;
+    inset: 0;
+  }
+
+  .modal-overlay-artist-page .modal-container .sparkles span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    transform-origin: -50% -50%;
+    transform: rotate(var(--a)) translateX(var(--r));
+    filter: drop-shadow(0 2px 6px rgba(255, 212, 112, 0.6));
+    animation: twinkle 10000ms ease-in-out infinite alternate;
+  }
+
+  .modal-overlay-artist-page .modal-container .sparkles span::before,
+  .modal-overlay-artist-page .modal-container .sparkles span::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 2px;
+    transform: translate(-50%, -50%) rotate(0deg);
+    background: linear-gradient(to right, transparent, #ffd470 60%, transparent);
+    border-radius: 2px;
+  }
+
+  .modal-overlay-artist-page .modal-container .sparkles span::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+
+  .modal-overlay-artist-page .modal-container .side-stars {
+    position: absolute !important;
+    left: 50% !important;
+    top: 37% !important;
+    pointer-events: none !important;
+    z-index: 3 !important;
+
+    /* fade-in animation */
+    
+   animation: twinkle 1.8s ease-in-out infinite;
 }
 
-.modal-overlay-artist-page .modal-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  border: none;
-  background: transparent;
-  font-size: 18px;
-  cursor: pointer;
-  color: #666;
+@keyframes twinkle {
+    0% {
+        opacity: 0.3;
+        transform: scale(0.8);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+    100% {
+        opacity: 0.3;
+        transform: scale(0.8);
+    }
 }
 
-.modal-overlay-artist-page .modal-close:hover {
-  color: #000;
+
+
+  .modal-overlay-artist-page .modal-container .side-stars span {
+    position: absolute !important;
+    transform: translate(var(--x), var(--y)) scale(var(--s)) !important;
+    width: 12px !important;
+    height: 12px !important;
+    border-radius: 50% !important;
+    background: radial-gradient(closest-side, #ffd470, rgba(255, 212, 112, 0.55) 60%, transparent 65%) !important;
+    filter: drop-shadow(0 2px 6px rgba(255, 212, 112, 0.6));
+    animation: starTwinkle 2200ms ease-in-out infinite !important;
+    animation-delay: var(--d, 0ms) !important;
+  }
+
+  .modal-overlay-artist-page .modal-container .side-stars span::before,
+  .modal-overlay-artist-page .modal-container .side-stars span::after {
+    content: "";
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    width: 14px !important;
+    height: 2px !important;
+    transform: translate(-50%, -50%) rotate(0deg) !important;
+    background: linear-gradient(to right, transparent, #ffd470 60%, transparent) !important;
+    border-radius: 2px !important;
+  }
+
+  .modal-overlay-artist-page .modal-container .side-stars span::after {
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+  }
+
+  .modal-overlay-artist-page .modal-container .countdown {
+    margin: 0 0 2px;
+    font-size: 14px;
+    color: #6b7280;
+    transition: opacity 220ms ease, transform 220ms ease;
+  }
+
+  .modal-overlay-artist-page .modal-container .expected {
+    margin: 0 0 2px;
+    font-size: 14px;
+    color: #6b7280;
+  }
+
+  .modal-overlay-artist-page .modal-container .expected strong {
+    color: #6b7280;
+    font-family: var(--primary-extrabold) !important;
+  }
+
+  .modal-overlay-artist-page .modal-container .primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 280px;
+    height: 44px;
+    border-radius: 10px !important;
+    border: 0;
+    background: #f0ecff;
+    color: var(--color-primary);
+    /* font-family: var(--primary-extrabold) !important; */
+    font-weight: 600 !important;
+    font-size: 15px;
+    transition: background-color 220ms ease, color 220ms ease, transform 180ms ease;
+  }
+
+  .modal-overlay-artist-page .modal-container .helper {
+    margin: 8px 18px 4px;
+    padding: 5px 35px !important;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #6b7280;
+    transition: opacity 220ms ease, transform 220ms ease;
+  }
+
+  .modal-overlay-artist-page .modal-container .link {
+    all: unset;
+    display: inline-block;
+    color: #5a6270;
+    font-weight: 600;
+    padding: 8px 0 10px;
+    cursor: default;
+  }
+
+  .modal-overlay-artist-page .modal-container .hide {
+    opacity: 0;
+    transform: scale(0.98);
+    pointer-events: none;
+    transition: transform 280ms ease, opacity 280ms ease;
+  }
+  
 }
 
-.modal-overlay-artist-page .modal-content {
-  padding: 40px 24px 20px;
-  color: #333;
-  font-size: 18px;
-  text-align: center;
-}
+@layer utilities {
+   .hidden {
+    display: none !important;
+  }
 
-.modal-overlay-artist-page .modal-footer {
-  padding: 16px 24px;
-  display: flex;
-  justify-content: center;
-  border-top: 1px solid #eee;
-}
+  .swap {
+    animation: swapIn 240ms ease;
+  }
 
-.modal-overlay-artist-page .main-btn {
-    font-size: 18px;
-    padding: 10px 20px;
-    min-width: 100px;
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(0.98);
+    }
+    50% {
+      transform: scale(1.02);
+    }
+    100% {
+      transform: scale(0.98);
+    }
+  }
+
+  @keyframes twinkle {
+    from {
+      opacity: 0.5;
+      transform: translateX(var(--r)) rotate(var(--a)) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(calc(var(--r) + 1px)) rotate(var(--a)) scale(1.1);
+    }
+  }
+
+  @keyframes buttonPulse {
+    50% {
+      transform: scale(0.99);
+    }
+  }
+
+  .primary.pulse {
+    animation: buttonPulse 400ms ease;
+  }
+
+  @keyframes modalIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes swapIn {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes starTwinkle {
+    0% { opacity: 0.7; transform: translate(var(--x), var(--y)) scale(calc(var(--s) * 0.95)); }
+    50% { opacity: 1; transform: translate(calc(var(--x) + 1px), calc(var(--y) - 1px)) scale(calc(var(--s) * 1.05)); }
+    100% { opacity: 0.7; transform: translate(var(--x), var(--y)) scale(calc(var(--s) * 0.95)); }
+  }
 }
 /* modal css end chooseArtists */
-
 }
 
 
