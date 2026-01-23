@@ -107,6 +107,7 @@ class SyncWebmVideos extends Command
                 $media = Media::where('name', $baseName)->first();
 
                 if (!$media && !$this->option('dry-run')) {
+                    $handType = $this->resolveHandType($players);
                     $media = $mediaService->store([
                         'media' => [
                             'name' => $baseName,
@@ -115,7 +116,7 @@ class SyncWebmVideos extends Command
                             'capture_second' => $cameraSettings['capture_second'],
                             'camera_type' => $cameraSettings['camera_type'],
                             'is_active' => true,
-                            'hand_type' => null,
+                            'hand_type' => $handType,
                         ],
                         'players' => $playerRecords,
                     ]);
@@ -275,6 +276,19 @@ class SyncWebmVideos extends Command
                 'camera_type' => 'portrait',
                 'capture_second' => 11,
             ];
+        }
+
+        return null;
+    }
+
+    private function resolveHandType(array $players): ?string
+    {
+        $positions = array_column($players, 'position');
+        if (in_array(5, $positions, true)) {
+            return 'right';
+        }
+        if (in_array(6, $positions, true)) {
+            return 'left';
         }
 
         return null;

@@ -58,6 +58,8 @@ return [
 
     'asset_url' => env('ASSET_URL'),
 
+    'media_regenerate_on_replace' => (bool) env('MEDIA_REGENERATE_ON_REPLACE', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
