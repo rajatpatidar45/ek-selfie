@@ -482,7 +482,7 @@ export default function WebcamWithOverlayRecorder() {
                                 alt=""
                             />
                         </button>
-                    )}
+                    )} 
                 </div>
               </div>
             </div>
