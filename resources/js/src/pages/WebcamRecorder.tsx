@@ -436,43 +436,56 @@ export default function WebcamWithOverlayRecorder() {
 		// Set class based on orientation
 		const pageClass = isLandscapeOrientation ? 'landscape-page' : 'portrait-page';
 		return (
-			<div className={`proximus-photo-section ${pageClass}`}>
-			<LogoHeader showBackIcon={true} />
+		<section className="proximus-form-section choose-section">
+            
+            <div className={`proximus-photo-section justify-content-around ${pageClass}`} >
+            <LogoHeader showBackIcon={true} />
 
-			{error && (
-				<div style={{ color: "crimson", marginBottom: 10, maxWidth: 600 }}>
-					{error}
-				</div>
-			)}
+            {error && (
+                <div style={{ color: "crimson", marginBottom: 10, maxWidth: 600 }}>
+                    {error}
+                </div>
+            )}
 
-			<div className={`photo-video-section mx-auto ${selectedHandType}`} >
-				
-				{/* Webcam preview */}
-				{RenderWebcam}
+{/* Recording button */}
+                
+            <div className={`photo-video-section ${selectedHandType}`} >
+                <div className="ph-vd-div position-relative">
 
-				{/* Overlay preview */}
-				{!showRotatePrompt && OverlayVideo}
+                {/* Webcam preview */}
+                {RenderWebcam}
 
-				{/* Show rotate prompt if orientation is not allowed */}
-				{showRotatePrompt && rotateComponent}
+                {/* Overlay preview */}
+                {!showRotatePrompt && OverlayVideo}
 
-				<canvas ref={canvasRef} style={{ display: "none" }} />
-				{/* Recording button */}
-				<div className="text-center" style={{ marginTop: 12 }}>
-					{!recording && !showRotatePrompt && (
-						<button 
-							className="btn" 
-							onClick={() => { overlayRef.current?.play(); startWebRecording()} } 
-						>
-							<img
-								className="sutter-img"
-								src="/front/assets/img/shutter-button.svg"
-								alt=""
-							/>
-						</button>
-					)}
-				</div>
-			</div>
-		</div>
+                {/* Show rotate prompt if orientation is not allowed */}
+                {showRotatePrompt && rotateComponent}
+
+                <canvas ref={canvasRef} style={{ display: "none" }} />
+
+                </div>
+            </div>
+
+                <div className="choose-div m-0">
+                    <div className="logo-div logo-div-3">
+                        <img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
+                    </div>
+                <div className="text-center" style={{ marginTop: 12 }}>
+                    {!recording && !showRotatePrompt && (
+                        <button 
+                            className="btn" 
+                            onClick={() => { overlayRef.current?.play(); startWebRecording()} } 
+                        >
+                            <img
+                                className="sutter-img"
+                                src="/front/assets/img/shutter-button.svg"
+                                alt=""
+                            />
+                        </button>
+                    )}
+                </div>
+              </div>
+            </div>
+        </section>
 	);
 }
