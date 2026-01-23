@@ -864,6 +864,7 @@ a:hover {
   justify-content: center;
   z-index: 9999999999999999;
   font-family: var(--primary-font) !important;
+  animation: 'fadeIn 0.3s ease-out'
 }
 
 @layer components {
@@ -1013,28 +1014,23 @@ a:hover {
     top: 37% !important;
     pointer-events: none !important;
     z-index: 3 !important;
-
-    /* fade-in animation */
-    
-   animation: twinkle 1.8s ease-in-out infinite;
+    animation: twinkle 1.8s ease-in-out infinite;
 }
 
-@keyframes twinkle {
-    0% {
-        opacity: 0.3;
-        transform: scale(0.8);
+    @keyframes twinkle {
+        0% {
+            opacity: 0.3;
+            transform: scale(0.8);
+        }
+        50% {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+        100% {
+            opacity: 0.3;
+            transform: scale(0.8);
+        }
     }
-    50% {
-        opacity: 1;
-        transform: scale(1.2);
-    }
-    100% {
-        opacity: 0.3;
-        transform: scale(0.8);
-    }
-}
-
-
 
   .modal-overlay-artist-page .modal-container .side-stars span {
     position: absolute !important;
@@ -1063,13 +1059,6 @@ a:hover {
 
   .modal-overlay-artist-page .modal-container .side-stars span::after {
     transform: translate(-50%, -50%) rotate(90deg) !important;
-  }
-
-  .modal-overlay-artist-page .modal-container .countdown {
-    margin: 0 0 2px;
-    font-size: 14px;
-    color: #6b7280;
-    transition: opacity 220ms ease, transform 220ms ease;
   }
 
   .modal-overlay-artist-page .modal-container .expected {
@@ -1103,36 +1092,15 @@ a:hover {
 
   .modal-overlay-artist-page .modal-container .helper {
     margin: 8px 18px 4px;
-    padding: 5px 35px !important;
+    padding: 5px 35px 20px !important;
     font-size: 12px;
     line-height: 1.4;
     color: #6b7280;
     transition: opacity 220ms ease, transform 220ms ease;
   }
-
-  .modal-overlay-artist-page .modal-container .link {
-    all: unset;
-    display: inline-block;
-    color: #5a6270;
-    font-weight: 600;
-    padding: 8px 0 10px;
-    cursor: default;
-  }
-
-  .modal-overlay-artist-page .modal-container .hide {
-    opacity: 0;
-    transform: scale(0.98);
-    pointer-events: none;
-    transition: transform 280ms ease, opacity 280ms ease;
-  }
-  
 }
 
 @layer utilities {
-   .hidden {
-    display: none !important;
-  }
-
   .swap {
     animation: swapIn 240ms ease;
   }

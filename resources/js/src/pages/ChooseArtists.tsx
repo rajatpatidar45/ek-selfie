@@ -50,7 +50,7 @@ const Page = ({
 	const isKioskMode = IS_KIOSK_MODE;
 	const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
 	const userCameraType = localStorage.getItem(Locals.CAMERA_TYPE);
-	const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
+	const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: true, message: '' });
 	const selectedArtistRef = useRef<HTMLDivElement | null>(null);
 	const prevSelectedIdsRef = useRef<number[]>([]);
 	const listWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -387,6 +387,11 @@ const Page = ({
 			)
 			.join(' ');
 	};
+	 const handleOverlayClick = (e) => {
+		if (e.target.id === 'modal-overlay-artist-page') {
+		setModal({ show: false, message: '' });
+		}
+	};
 	
 	return (
 		<section className="proximus-form-section artist-screen">
@@ -501,18 +506,16 @@ const Page = ({
 
 			{modal.show && (
 				<>
-				<div className='modal-overlay-artist-page'>
+				<div className='modal-overlay-artist-page' id='modal-overlay-artist-page' onClick={handleOverlayClick}>
 					<div
 						className="modal-container "
 						id="modal"
 						role="dialog"
 						aria-modal="true"
 						tabIndex={-1}
+						onClick={(e) => e.stopPropagation()}
 					>
 						<div className='model-header'>
-							<button className="dismiss" onClick={() => setModal({ show: false, message: '' })} aria-label="Close">
-							✕
-							</button>
 							<header className="title">
 								<span className="emoji">
 									 <svg
@@ -575,31 +578,10 @@ const Page = ({
 						Expected time: <strong>about 2 minutes</strong>
 						</p>
 						<button className="primary" onClick={handleCheckAgain} disabled={isChecking} aria-busy={isChecking}>
-						<span className="hourglass">
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								viewBox="0 0 24 24"
-								width="24"
-								height="24"
-								style={{ display: "block" }}
-							>
-								<path
-								d="M21 4a1 1 0 0 0-1 1v1.004A10.02 10.02 0 0 0 12 2a9.946 9.946 0 0 0-9.753 7.778 1 1 0 0 0 1.951.444A7.955 7.955 0 0 1 12 4c2.885 0 5.502 1.565 6.914 4H17a1 1 0 1 0 0 2h4a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM3 20a1 1 0 0 0 1-1v-1.025A9.924 9.924 0 0 0 12 22a9.946 9.946 0 0 0 9.753-7.778 1 1 0 0 0-1.951-.444A7.955 7.955 0 0 1 12 20c-2.886 0-5.478-1.528-6.908-4H7a1 1 0 1 0 0-2H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1z"
-								style={{
-									fill: "#542791",
-									opacity: 1
-								}}
-								/>
-							</svg>
-						</span>
 						<span className="btnlabel">{isChecking ? 'Checking...' : 'Check again'}</span>
 						</button>
 						<p className="helper">{modal.message}</p>
 						{/* <p className="helper">Processing time may vary depending on demand. We'll check automatically for you.</p> */}
-
-						<div className='footer'>
-							<button className="link" onClick={() => setModal({ show: false, message: '' })}>Close</button>
-						</div>
 					</div>
 				</div>
 				</>
