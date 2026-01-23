@@ -287,7 +287,7 @@ const Page = ({
 				setModal({ show: true, message: 'Processing time may vary depending on demand. We\'ll check automatically for you.' });
 				return;
 			} else if(data?.data?.status == 'processing_started') {
-				setModal({ show: true, message: 'Your selected video combination isn’t ready yet. We’re creating it now — please check back in a few minutes.' });
+				setModal({ show: true, message: 'Processing time may vary depending on demand. We\'ll check automatically for you.' });
 				return;
 			} else if(data?.data?.status == false) {
 				setModal({ show: true, message: data?.data?.message || 'Unable to process your request at this time.' });
