@@ -113,6 +113,9 @@ const Page = ({
 		);
 
 		if (selectedCameraType === CameraTypes.SELFIE) {
+			if (selectedArtists.length > 0) {
+				return selectedArtists;
+			}
 			return eligibleArtists;
 		}
 
@@ -281,10 +284,10 @@ const Page = ({
 			const data = await response.json();
 			console.log("Response from server:", data);
 			if(data?.data?.status == 'processing_running') {
-				setModal({ show: true, message: 'Your video combination is being generated. It should be ready soon — please check back in a few minutes.' });
+				setModal({ show: true, message: 'Processing time may vary depending on demand. We\'ll check automatically for you.' });
 				return;
 			} else if(data?.data?.status == 'processing_started') {
-				setModal({ show: true, message: 'Your selected video combination isn’t ready yet. We’re creating it now — please check back in a few minutes.' });
+				setModal({ show: true, message: 'Processing time may vary depending on demand. We\'ll check automatically for you.' });
 				return;
 			} else if(data?.data?.status == false) {
 				setModal({ show: true, message: data?.data?.message || 'Unable to process your request at this time.' });
@@ -375,7 +378,7 @@ const Page = ({
 					:
 						<div className="players-section">
 
-							{visibleArtists.map((a, i) => {
+							{visibleArtists.map((a) => {
 								const artistId = a.id ?? -1;
 								const fallbackSrc = `/front/assets/img/${selectedTeamName}_placeholder.png`;
 								const rawSrc =
@@ -386,7 +389,7 @@ const Page = ({
 								return (
 								<div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''} ${!canBeSelect.includes(a?.id)  ? '' : ''}`}
 								// <div className={`players-div text-center ${selectedArtists.includes(a) ? 'selected' : ''}`}
-									key={`artist_${i}`}
+									key={`artist_${artistId}`}
 									ref={selectedArtists[0]?.id === a.id ? selectedArtistRef : null}
 									onClick={() => handleChooseArtist(a)}
 								>
@@ -458,24 +461,109 @@ const Page = ({
 			</div>
 
 			{modal.show && (
-				<div className="modal-overlay-artist-page">
-					<div className="modal-container">
-						{/* Content */}
-						<div className="modal-content">
-						{modal.message}
+				<>
+				<div className='modal-overlay-artist-page'>
+					<div
+						className="modal-container "
+						id="modal"
+						role="dialog"
+						aria-modal="true"
+						tabIndex={-1}
+					>
+						<div className='model-header'>
+							<button className="dismiss" onClick={() => setModal({ show: false, message: '' })} aria-label="Close">
+							✕
+							</button>
+							<header className="title">
+								<span className="emoji">
+									 <svg
+										xmlns="http://www.w3.org/2000/svg"
+										width={24}
+										height={24}
+										viewBox="0 0 100 100"
+										style={{ enableBackground: "new 0 0 512 512" }}
+										xmlSpace="preserve"
+										>
+										<g>
+											<g style={{ fill: "#f9c442", opacity: 1 }}>
+											<path d="M36.98 37.41s20.28 20.36 20.4 28.92-20.71 28.76-20.71 28.76 20.2-20.82 28.76-20.7 28.92 20.4 28.92 20.4-20.28-20.36-20.4-28.92 20.71-28.76 20.71-28.76-20.2 20.82-28.76 20.7-28.92-20.4-28.92-20.4z" />
+											<path d="M9.57 11s4.63 4.65 4.66 6.61-4.73 6.57-4.73 6.57 4.62-4.76 6.57-4.73c1.96.03 6.61 4.66 6.61 4.66s-4.63-4.65-4.66-6.61 4.73-6.57 4.73-6.57-4.62 4.76-6.57 4.73C14.22 15.63 9.57 11 9.57 11z" />
+											<path d="M79.39 29.04s4.63 4.65 4.66 6.61-4.73 6.57-4.73 6.57 4.62-4.76 6.57-4.73c1.96.03 6.61 4.66 6.61 4.66s-4.63-4.65-4.66-6.61 4.73-6.57 4.73-6.57-4.62 4.76-6.57 4.73-6.61-4.66-6.61-4.66z" />
+											<path d="M4.74 49.11s3.39 3.41 3.41 4.84-3.47 4.81-3.47 4.81 3.38-3.48 4.81-3.47c1.43.02 4.84 3.41 4.84 3.41s-3.39-3.41-3.41-4.84 3.47-4.81 3.47-4.81-3.38 3.48-4.81 3.47c-1.43-.02-4.84-3.41-4.84-3.41z" />
+											<path d="M86 68.88s3.39 3.41 3.41 4.84-3.47 4.81-3.47 4.81 3.38-3.48 4.81-3.47 4.84 3.41 4.84 3.41-3.39-3.41-3.41-4.84 3.47-4.81 3.47-4.81-3.38 3.48-4.81 3.47c-1.43-.02-4.84-3.41-4.84-3.41z" />
+											<path d="M31.26 10.52S44.3 23.61 44.38 29.11 31.06 47.6 31.06 47.6s12.99-13.39 18.49-13.31 18.59 13.12 18.59 13.12S55.1 34.32 55.02 28.82s13.32-18.49 13.32-18.49-12.99 13.39-18.49 13.31-18.59-13.12-18.59-13.12z" />
+											<path d="M20.04 66.23s8.7 8.73 8.75 12.41-8.89 12.34-8.89 12.34 8.67-8.93 12.34-8.88 12.41 8.75 12.41 8.75-8.7-8.73-8.75-12.41 8.89-12.34 8.89-12.34-8.67 8.93-12.34 8.88-12.41-8.75-12.41-8.75z" />
+											</g>
+										</g>
+										</svg>
+								</span>
+								<span>Magic in progress</span>
+							</header>
+							<p className="subtitle" aria-live="polite">
+							We’re putting your video together.
+							</p>
 						</div>
-
-						{/* Footer */}
-						<div className="modal-footer">
-						<button
-							className="main-btn"
-							onClick={() => setModal({ show: false, message: '' })}
-						>
-							OK
+						<div className="spinner"></div>
+							<div className="side-stars left">
+								{[
+								{ x: "-74px", y: "-18px", s: 1, d: "0ms" },
+								{ x: "-62px", y: "14px", s: 0.9, d: "120ms" },
+								{ x: "-48px", y: "-36px", s: 0.7, d: "260ms" },
+								{ x: "-86px", y: "28px", s: 0.8, d: "420ms" },
+								{ x: "-52px", y: "42px", s: 0.7, d: "640ms" }
+								].map((s, i) => (
+								<span
+									key={i}
+									style={{ "--x": s.x, "--y": s.y, "--s": s.s, "--d": s.d }}
+								/>
+								))}
+							</div>
+							<div className="side-stars right">
+								{[
+								{ x: "74px", y: "-18px", s: 1, d: "80ms" },
+								{ x: "62px", y: "12px", s: 0.9, d: "240ms" },
+								{ x: "48px", y: "-34px", s: 0.7, d: "380ms" },
+								{ x: "86px", y: "26px", s: 0.8, d: "540ms" },
+								{ x: "52px", y: "40px", s: 0.7, d: "760ms" }
+								].map((s, i) => (
+								<span
+									key={i}
+									style={{ "--x": s.x, "--y": s.y, "--s": s.s, "--d": s.d }}
+								/>
+								))}
+							</div>
+						<p className="expected">
+						Expected time: <strong>about 2 minutes</strong>
+						</p>
+						<button className="primary"  onClick={() => setModal({ show: false, message: '' })}>
+						<span className="hourglass">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								width="24"
+								height="24"
+								style={{ display: "block" }}
+							>
+								<path
+								d="M21 4a1 1 0 0 0-1 1v1.004A10.02 10.02 0 0 0 12 2a9.946 9.946 0 0 0-9.753 7.778 1 1 0 0 0 1.951.444A7.955 7.955 0 0 1 12 4c2.885 0 5.502 1.565 6.914 4H17a1 1 0 1 0 0 2h4a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM3 20a1 1 0 0 0 1-1v-1.025A9.924 9.924 0 0 0 12 22a9.946 9.946 0 0 0 9.753-7.778 1 1 0 0 0-1.951-.444A7.955 7.955 0 0 1 12 20c-2.886 0-5.478-1.528-6.908-4H7a1 1 0 1 0 0-2H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1z"
+								style={{
+									fill: "#542791",
+									opacity: 1
+								}}
+								/>
+							</svg>
+						</span>
+						<span className="btnlabel">Check again</span>
 						</button>
+						<p className="helper">{modal.message}</p>
+						{/* <p className="helper">Processing time may vary depending on demand. We'll check automatically for you.</p> */}
+
+						<div className='footer'>
+							<button className="link" onClick={() => setModal({ show: false, message: '' })}>Close</button>
 						</div>
 					</div>
 				</div>
+				</>
 			)}
 			{isSubmitting && (
 				<div className="modal-overlay-artist-page">
