@@ -285,11 +285,20 @@ export default function WebcamWithOverlayRecorder() {
 		// Cap size for iOS stability
 		const { w, h } = clampCanvasSize(srcW, srcH, ios ? 480 : 720);
 
-		// IMPORTANT: keep a portrait canvas. We’ll crop with drawCover.
-		canvas.width = w;
-		canvas.height = Math.round((w * 3) / 2); // force 2:3 portrait canvas
-		// If you prefer matching preview exactly (frame ratio), use:
-		// canvas.height = Math.round((w * frameHeight) / frameWidth);
+		// Set canvas dimensions and aspect ratio for kiosk mode and others
+		if (isKioskMode) {
+			// Always portrait 2:3 in kiosk mode
+			canvas.width = w;
+			canvas.height = Math.round((w * 3) / 2);
+		} else if ((selectedCameraType === CameraTypes.SELFIE && orientation.includes('landscape'))) {
+			// Landscape: width > height (e.g., 3:2)
+			canvas.width = w;
+			canvas.height = Math.round((w * 2) / 3);
+		} else {
+			// Portrait: height > width (e.g., 2:3)
+			canvas.width = w;
+			canvas.height = Math.round((w * 3) / 2);
+		}
 
 		const stream = canvas.captureStream(30);
 		canvasStreamRef.current = stream;
@@ -397,40 +406,49 @@ export default function WebcamWithOverlayRecorder() {
 	const RenderWebcam = useMemo(() => {
 		// Only render webcam if orientation is allowed
 		if (showRotatePrompt) return null;
-		let aspectRatio = 2 / 3;
-		if (isSelfie && isLandscapeOrientation) aspectRatio = 3 / 2;
-		if (isPortrait && isPortraitOrientation) aspectRatio = 2 / 3;
-		return (
-			<Webcam
-				ref={webcamRef}
-				audio={false}
-				screenshotFormat="image/jpeg"
-				screenshotQuality={1}
-				videoConstraints={{
-					facingMode : selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
-					aspectRatio: aspectRatio,
-				}}
-				height={frameHeight}
-				width={frameWidth}
-				mirrored={selectedCameraType == CameraTypes.SELFIE ? true : false}
-				onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
-				onLoad={() => {}}
-				imageSmoothing={true}
-				style={{
-					position: "relative",
-					inset: 0,
-					width: "100%",
-					height: "100%",
-					objectFit: "cover",
-					objectPosition: "center",
-					zIndex: 1,
-				}}
-				onUserMediaError={(err) => {
-					console.error("[onUserMediaError]", err);
-					setError("Camera permission denied/unavailable.");
-				}}
-			/>
-		);
+			let aspectRatio = 2 / 3;
+			let facingMode = selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment';
+			// let mirrored = selectedCameraType == CameraTypes.SELFIE;
+			if (isKioskMode) {
+				aspectRatio = 2 / 3;
+				facingMode = 'user';
+				// mirrored = true;
+			} else if (isSelfie && isLandscapeOrientation) {
+				aspectRatio = 3 / 2;
+			} else if (isPortrait && isPortraitOrientation) {
+				aspectRatio = 2 / 3;
+			}
+			return (
+				<Webcam
+					ref={webcamRef}
+					audio={false}
+					screenshotFormat="image/jpeg"
+					screenshotQuality={1}
+					videoConstraints={{
+						facingMode: facingMode,
+						aspectRatio: aspectRatio,
+					}}
+					height={frameHeight}
+					width={frameWidth}
+					// mirrored={mirrored}
+					onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
+					onLoad={() => {}}
+					imageSmoothing={true}
+					style={{
+						position: "relative",
+						inset: 0,
+						width: "100%",
+						height: "100%",
+						objectFit: "cover",
+						objectPosition: "center",
+						zIndex: 1,
+					}}
+					onUserMediaError={(err) => {
+						console.error("[onUserMediaError]", err);
+						setError("Camera permission denied/unavailable.");
+					}}
+				/>
+			);
 	}, [frameWidth, frameHeight, selectedCameraType, isKioskMode, showRotatePrompt, isSelfie, isPortrait, isLandscapeOrientation, isPortraitOrientation]);
 
 		// Set class based on orientation
