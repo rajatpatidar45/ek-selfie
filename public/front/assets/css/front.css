@@ -911,10 +911,11 @@ body {
 
 .main-container {
     background-color: #000;
-    min-height: 100vh;
+    height: 100dvh !important;
     display: flex;
     flex-direction: column;
     position: relative;
+    overflow: hidden !important;
 }
 
 .header-section {
