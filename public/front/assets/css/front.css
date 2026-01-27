@@ -963,7 +963,7 @@ body {
 .error-message {
     color: #999;
     font-size: 20px;
-    max-width: 600px;
+    width: min(80vw, 440px);
     margin: 0 auto;
 }
 
@@ -979,7 +979,7 @@ body {
 
 .flag-black {
     flex: 1;
-    background-color: #0000;
+    background-color: #000000;
 }
 
 .flag-yellow {
@@ -1021,11 +1021,11 @@ body {
     }
 
     .error-title {
-        font-size: 30px;
+        font-size: 26px;
     }
 
     .error-message {
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 300;
     }
 

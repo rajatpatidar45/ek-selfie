@@ -14,6 +14,11 @@ import enTranslation from '../../../lang/en.json';
 import frTranslation from '../../../lang/fr.json';
 import { store } from './redux/store';
 import { Locals } from './helpers/Storage';
+import { initAppSettings } from './services/appSettingService';
+
+(async () => {
+  await initAppSettings();
+})();
 
 i18n.init({
 	interpolation: { escapeValue: false },
