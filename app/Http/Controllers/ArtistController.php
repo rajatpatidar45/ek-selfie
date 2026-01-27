@@ -12,6 +12,7 @@ use App\Models\MediaToken;
 use App\Models\ModelMeta;
 use App\Models\Team;
 use App\Models\Video;
+use App\Jobs\RegenerateMediaFromPlayersJob;
 use App\Services\ArtistVideoUploadService;
 use App\Services\ImageUploadService;
 use App\Utils\Constants;
@@ -328,6 +329,13 @@ class ArtistController extends Controller
                 ], 422);
             }
 
+            if ($imageFile && !$videoFile) {
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => "Video required for image position {$position}.",
+                ], 422);
+            }
+
             $context = [
                 'artist_id' => $artist->id,
                 'batch_id' => uniqid('artist_video_', true),
@@ -409,7 +417,12 @@ class ArtistController extends Controller
                 ], 422);
             }
             if (!empty($replaceResult['replaced'])) {
-                $this->deleteMediaCombinationsForToken($video->name . '_' . $video->position);
+                Log::info('Artist video replaced; regenerating media combos if enabled', [
+                    'artist_id' => $artist->id,
+                    'video_id' => $video->id,
+                    'token' => $video->name . '_' . $video->position,
+                ]);
+                $this->deleteMediaCombinationsForToken($video->name . '_' . $video->position, true);
             }
 
             return response()->json([
@@ -572,7 +585,7 @@ class ArtistController extends Controller
         return null;
     }
 
-    private function deleteMediaCombinationsForToken(string $token): void
+    private function deleteMediaCombinationsForToken(string $token, bool $regenerate = false): void
     {
         $mediaIds = MediaToken::where('token', $token)->pluck('media_id');
         $medias = $mediaIds->isEmpty()
@@ -584,6 +597,15 @@ class ArtistController extends Controller
         }
 
         $mediaIds = $medias->pluck('id')->all();
+        $regenerationPayloads = [];
+        if ($regenerate && $this->shouldRegenerateMediaOnReplace()) {
+            Log::info('Building media regeneration payloads', [
+                'token' => $token,
+                'media_ids' => $mediaIds,
+            ]);
+            $regenerationPayloads = $this->buildMediaRegenerationPayloads($mediaIds);
+        }
+
         MediaAsset::whereIn('media_id', $mediaIds)->delete();
         ModelMeta::whereIn('model_id', $mediaIds)
             ->where('model_type', Media::class)
@@ -596,5 +618,85 @@ class ArtistController extends Controller
             'count' => count($mediaIds),
             'names' => $medias->pluck('name')->all(),
         ]);
+
+        if (!empty($regenerationPayloads)) {
+            Log::info('Dispatching media regeneration jobs', [
+                'token' => $token,
+                'count' => count($regenerationPayloads),
+            ]);
+            foreach ($regenerationPayloads as $payload) {
+                RegenerateMediaFromPlayersJob::dispatch($payload['players'], $payload['options']);
+            }
+        }
+    }
+
+    private function buildMediaRegenerationPayloads(array $mediaIds): array
+    {
+        if (empty($mediaIds)) {
+            return [];
+        }
+
+        $medias = Media::whereIn('id', $mediaIds)->get([
+            'id',
+            'camera_type',
+            'hand_type',
+            'capture_second',
+        ]);
+
+        if ($medias->isEmpty()) {
+            return [];
+        }
+
+        $metaRows = ModelMeta::whereIn('model_id', $mediaIds)
+            ->where('model_type', Media::class)
+            ->where('key', 'players')
+            ->orderBy('position')
+            ->get(['model_id', 'value', 'position']);
+
+        $playersByMedia = [];
+        foreach ($metaRows as $row) {
+            $playersByMedia[$row->model_id][] = [
+                'player_id' => (int) $row->value,
+                'meta_position' => (int) $row->position,
+            ];
+        }
+
+        $payloads = [];
+        foreach ($medias as $media) {
+            $players = $playersByMedia[$media->id] ?? [];
+            if (empty($players)) {
+                continue;
+            }
+            $positionOverride = null;
+            if ($media->camera_type === 'selfie' && $media->hand_type) {
+                $positionOverride = $media->hand_type === 'left' ? 6 : ($media->hand_type === 'right' ? 5 : null);
+            }
+
+            $normalizedPlayers = [];
+            foreach ($players as $player) {
+                $position = $positionOverride ?? ($player['meta_position'] + 1);
+                $normalizedPlayers[] = [
+                    'player_id' => $player['player_id'],
+                    'position' => $position,
+                ];
+            }
+            $players = $normalizedPlayers;
+
+            $payloads[] = [
+                'players' => $players,
+                'options' => [
+                    'capture_second' => $media->capture_second,
+                    'camera_type' => $media->camera_type,
+                    'hand_type' => $media->hand_type,
+                ],
+            ];
+        }
+
+        return $payloads;
+    }
+
+    private function shouldRegenerateMediaOnReplace(): bool
+    {
+        return (bool) config('app.media_regenerate_on_replace', false);
     }
 }

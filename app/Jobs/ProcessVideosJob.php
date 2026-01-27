@@ -19,6 +19,7 @@ use Symfony\Component\Process\Process;
 use App\Models\ConvertedVideo;
 use App\Services\MediaService;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProcessVideosJob implements ShouldQueue
 {
@@ -1134,8 +1135,8 @@ class ProcessVideosJob implements ShouldQueue
 
         Storage::disk('public')->makeDirectory('videos');
 
-        $timestamp = time();
-        $finalWebm = "merged_{$timestamp}.webm";
+        $outputId = (string) Str::uuid();
+        $finalWebm = "merged_{$outputId}.webm";
         $videoPath = "videos/$finalWebm";
         $videoFullPath = Storage::disk('public')->path($videoPath);
 

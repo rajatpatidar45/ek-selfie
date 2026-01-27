@@ -54,6 +54,8 @@ const Page = ({
 	const selectedArtistRef = useRef<HTMLDivElement | null>(null);
 	const prevSelectedIdsRef = useRef<number[]>([]);
 	const listWrapperRef = useRef<HTMLDivElement | null>(null);
+	const lastPayloadRef = useRef<Record<string, unknown> | null>(null);
+	const [isChecking, setChecking] = useState(false);
 
 	const hasVideoForPosition = (artist: Artist, position: number) => {
 		const videos = artist.videos ?? [];
@@ -273,6 +275,7 @@ const Page = ({
 		}
 		payload['camera_type'] = localStorage.getItem(Locals.CAMERA_TYPE) ?? 'portrait';
 		payload['hand_type'] = localStorage.getItem(Locals.HAND_TYPE) ?? 'left';
+		lastPayloadRef.current = payload;
 
 		try {
 			console.log("Payload to send:", payload);
@@ -300,6 +303,42 @@ const Page = ({
 			// handle error
 		} finally {
 			setSubmitting(false);
+		}
+	}
+
+	const handleCheckAgain = async () => {
+		if (isChecking) {
+			return;
+		}
+		const payload = lastPayloadRef.current;
+		if (!payload) {
+			setModal({ show: true, message: 'Please select your artists again.' });
+			return;
+		}
+		setChecking(true);
+		try {
+			const response = await fetch('/api/get-videos', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
+			});
+			const data = await response.json();
+			const status = data?.data?.status;
+			if (status === 'processing_running' || status === 'processing_started') {
+				setModal({ show: true, message: 'Still processing. Please check again in a moment.' });
+				return;
+			}
+			if (status === false) {
+				setModal({ show: true, message: data?.data?.message || 'Unable to process your request at this time.' });
+				return;
+			}
+			localStorage.setItem('player_video', JSON.stringify(data));
+			setModal({ show: false, message: '' });
+			navigate(PageRoutes.Background);
+		} catch (error) {
+			setModal({ show: true, message: 'Unable to check status right now. Please try again.' });
+		} finally {
+			setChecking(false);
 		}
 	}
 	
@@ -347,6 +386,11 @@ const Page = ({
 				part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ''
 			)
 			.join(' ');
+	};
+	 const handleOverlayClick = (e) => {
+		if (e.target.id === 'modal-overlay-artist-page') {
+		setModal({ show: false, message: '' });
+		}
 	};
 	
 	return (
@@ -462,18 +506,16 @@ const Page = ({
 
 			{modal.show && (
 				<>
-				<div className='modal-overlay-artist-page'>
+				<div className='modal-overlay-artist-page' id='modal-overlay-artist-page' onClick={handleOverlayClick}>
 					<div
 						className="modal-container "
 						id="modal"
 						role="dialog"
 						aria-modal="true"
 						tabIndex={-1}
+						onClick={(e) => e.stopPropagation()}
 					>
 						<div className='model-header'>
-							<button className="dismiss" onClick={() => setModal({ show: false, message: '' })} aria-label="Close">
-							✕
-							</button>
 							<header className="title">
 								<span className="emoji">
 									 <svg
@@ -535,32 +577,11 @@ const Page = ({
 						<p className="expected">
 						Expected time: <strong>about 2 minutes</strong>
 						</p>
-						<button className="primary"  onClick={() => setModal({ show: false, message: '' })}>
-						<span className="hourglass">
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								viewBox="0 0 24 24"
-								width="24"
-								height="24"
-								style={{ display: "block" }}
-							>
-								<path
-								d="M21 4a1 1 0 0 0-1 1v1.004A10.02 10.02 0 0 0 12 2a9.946 9.946 0 0 0-9.753 7.778 1 1 0 0 0 1.951.444A7.955 7.955 0 0 1 12 4c2.885 0 5.502 1.565 6.914 4H17a1 1 0 1 0 0 2h4a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM3 20a1 1 0 0 0 1-1v-1.025A9.924 9.924 0 0 0 12 22a9.946 9.946 0 0 0 9.753-7.778 1 1 0 0 0-1.951-.444A7.955 7.955 0 0 1 12 20c-2.886 0-5.478-1.528-6.908-4H7a1 1 0 1 0 0-2H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1z"
-								style={{
-									fill: "#542791",
-									opacity: 1
-								}}
-								/>
-							</svg>
-						</span>
-						<span className="btnlabel">Check again</span>
+						<button className="primary" onClick={handleCheckAgain} disabled={isChecking} aria-busy={isChecking}>
+						<span className="btnlabel">{isChecking ? 'Checking...' : 'Check again'}</span>
 						</button>
 						<p className="helper">{modal.message}</p>
 						{/* <p className="helper">Processing time may vary depending on demand. We'll check automatically for you.</p> */}
-
-						<div className='footer'>
-							<button className="link" onClick={() => setModal({ show: false, message: '' })}>Close</button>
-						</div>
 					</div>
 				</div>
 				</>
