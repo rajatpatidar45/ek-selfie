@@ -2354,7 +2354,6 @@ a:hover {
 
 /* ********************* */
 
-
 /* portrait-page */
     .portrait-page {
         display: grid;
@@ -2362,11 +2361,23 @@ a:hover {
     .portrait-page .logo-div-3 {
         display: none;
     }
+
+    .portrait-page .position-relative{
+        margin: auto;
+    }
+
 @media only screen and (max-width: 400px) {
-    .ph-vd-div {
-        width: 80%;
+    .portrait-page .ph-vd-div {
+        /* width: 80%; */
         text-align: center;
         margin: auto;
+    }
+}
+
+@media only screen and (max-width: 1024px){
+    .portrait-page .ph-vd-div {
+    width: 90%;
+    text-align: center
     }
 }
   
@@ -2380,7 +2391,6 @@ a:hover {
     .landscape-page {
         display: flex;
     }
-
     .landscape-page .left{
         order: 3;
     }
@@ -2399,7 +2409,9 @@ a:hover {
     }
 
     .landscape-page .main-header .position-absolute{
-        top:0
+        top:0;
+        left: 15px;
+        z-index: 3;
     }
 }
 

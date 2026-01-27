@@ -456,7 +456,7 @@ export default function WebcamWithOverlayRecorder() {
 		return (
 		<section className="proximus-form-section choose-section">
             
-            <div className={`proximus-photo-section justify-content-around ${pageClass}`} >
+            <div className={`proximus-photo-section justify-content-around  ${pageClass}`} >
             <LogoHeader showBackIcon={true} />
 
             {error && (
@@ -465,10 +465,10 @@ export default function WebcamWithOverlayRecorder() {
                 </div>
             )}
 
-{/* Recording button */}
+			{/* Recording button */}
                 
             <div className={`photo-video-section ${selectedHandType}`} >
-                <div className="ph-vd-div position-relative">
+                <div className="ph-vd-div position-relative" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
 
                 {/* Webcam preview */}
                 {RenderWebcam}
@@ -483,7 +483,6 @@ export default function WebcamWithOverlayRecorder() {
 
                 </div>
             </div>
-
                 <div className="choose-div m-0">
                     <div className="logo-div logo-div-3">
                         <img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
