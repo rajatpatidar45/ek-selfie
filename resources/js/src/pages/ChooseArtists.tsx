@@ -114,11 +114,21 @@ const Page = ({
 			canBeSelect.includes((artist.id ?? -1) as number)
 		);
 
+		const sortAlphabetically = (artists: Artist[]) => {
+			return [...artists].sort((a, b) => {
+				const nameA = (a.name ?? '').toLowerCase();
+				const nameB = (b.name ?? '').toLowerCase();
+				if (nameA < nameB) return -1;
+				if (nameA > nameB) return 1;
+				return (a.id ?? 0) - (b.id ?? 0);
+			});
+		};
+
 		if (selectedCameraType === CameraTypes.SELFIE) {
 			if (selectedArtists.length > 0) {
 				return selectedArtists;
 			}
-			return eligibleArtists;
+			return sortAlphabetically(eligibleArtists);
 		}
 
 		const nextPosition = Math.min(selectedArtists.length + 1, 4);
