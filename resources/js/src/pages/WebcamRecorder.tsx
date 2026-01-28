@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Webcam from "react-webcam";
 import LogoHeader from "../components/common/LogoHeader";
 import { deviceOsType } from "../hooks/useDeviceType";
@@ -107,6 +108,7 @@ function drawCover(
 }
 
 export default function WebcamWithOverlayRecorder() {
+	const navigate = useNavigate();
 
 	const isKioskMode = IS_KIOSK_MODE;
 	const webcamRef = useRef<Webcam>(null);
@@ -479,27 +481,52 @@ export default function WebcamWithOverlayRecorder() {
 
 				<canvas ref={canvasRef} style={{ display: "none" }} />
 
-				{/* Video preview after recording */}
-				{previewUrl && (
-					<div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 10, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-						<video
-							src={previewUrl}
-							controls
-							autoPlay
-							style={{ maxWidth: '90%', maxHeight: '90%', borderRadius: 8, background: '#000' }}
-						/>
-						<button
-							style={{ position: 'absolute', top: 20, right: 20, zIndex: 11, background: 'crimson', color: '#fff', border: 'none', borderRadius: '50%', width: 40, height: 40, fontSize: 24, cursor: 'pointer' }}
-							onClick={() => {
-								if (previewUrl) URL.revokeObjectURL(previewUrl);
-								setPreviewUrl(null);
-							}}
-							title="Close preview"
-						>
-							×
-						</button>
-					</div>
-				)}
+								{/* Video preview after recording with Yes/No buttons */}
+								{previewUrl && (
+									<div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 10, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+										<video
+											src={previewUrl}
+											controls
+											autoPlay
+											style={{ maxWidth: '90%', maxHeight: '70%', borderRadius: 8, background: '#000', marginBottom: 24 }}
+										/>
+										<div style={{ display: 'flex', gap: 24, marginBottom: 16 }}>
+											<button
+												style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#28a745', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+												onClick={() => {
+													if (previewUrl) URL.revokeObjectURL(previewUrl);
+													setPreviewUrl(null);
+													navigate('/funfactor');
+												}}
+											>
+												Yes
+											</button>
+											<button
+												style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#dc3545', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+												onClick={() => {
+													if (previewUrl) URL.revokeObjectURL(previewUrl);
+													setPreviewUrl(null);
+													setTimeout(() => {
+														overlayRef.current?.play();
+														startWebRecording();
+													}, 200);
+												}}
+											>
+												No
+											</button>
+										</div>
+										<button
+											style={{ position: 'absolute', top: 20, right: 20, zIndex: 11, background: 'crimson', color: '#fff', border: 'none', borderRadius: '50%', width: 40, height: 40, fontSize: 24, cursor: 'pointer' }}
+											onClick={() => {
+												if (previewUrl) URL.revokeObjectURL(previewUrl);
+												setPreviewUrl(null);
+											}}
+											title="Close preview"
+										>
+											×
+										</button>
+									</div>
+								)}
 
                 </div>
             </div>
