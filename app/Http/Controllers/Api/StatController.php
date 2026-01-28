@@ -29,6 +29,7 @@ class StatController extends Controller
             'standard_background' => 'nullable|string',
             'filter_mode' => 'nullable|string',
             'filter_name' => 'nullable|string',
+            'position' => 'nullable|integer',
             'is_kiosk_mode' => 'nullable|boolean',
         ]);
 
@@ -53,11 +54,24 @@ class StatController extends Controller
                 $players = $media ? $media->players->map(function ($player) {
                     return [
                         'id' => $player->id,
-                        'name' => $player->name
+                        'name' => $player->name,
+                        'meta_position' => $player->pivot->position ?? null,
                     ];
                 })->toArray() : [];
 
+                $cameraType = $request->camera_type ?? $media?->camera_type ?? null;
+                $handType = $request->hand_type ?? $media?->hand_type ?? null;
+                $positionOverride = null;
+                if ($cameraType === 'selfie' && $handType) {
+                    $positionOverride = $handType === 'left' ? 6 : ($handType === 'right' ? 5 : null);
+                }
+
                 foreach ($players as $player) {
+                    $metaPosition = $player['meta_position'] ?? null;
+                    $position = $positionOverride;
+                    if ($position === null && $metaPosition !== null) {
+                        $position = $metaPosition + 1;
+                    }
                     $data = [
                         'type' => $type,
                         'camera_type' => $request->camera_type ?? null,
@@ -68,6 +82,7 @@ class StatController extends Controller
                         'background_id' => $request->background_id ?? null,
                         'player_id' => $player['id'],
                         'player_name' => $player['name'],
+                        'position' => $position,
                         'filter' => $request->filter_name ?? null,
                         'is_kiosk_mode' => (bool) ($request->is_kiosk_mode ?? false),
                         'created_at' => $timestamp,
@@ -86,6 +101,7 @@ class StatController extends Controller
                                 'media_id' => $request->media_id,
                                 'count' => 1,
                                 'type' => $camera_selfie_type, // use hand_type for selfie, else camera_type, its different from above type both are different used fro difference purposes
+                                'position' => $position,
                                 'is_kiosk_mode' => (bool) ($request->is_kiosk_mode ?? false),
                                 'created_at' => $timestamp,
                                 'updated_at' => $timestamp,
@@ -104,6 +120,7 @@ class StatController extends Controller
                     'background_id' => $request->background_id ?? null,
                     'player_id' => $request->player_id ?? null,
                     'player_name' => $request->player_name ?? null,
+                    'position' => $request->position ?? null,
                     'filter' => $request->filter_name ?? null,
                     'is_kiosk_mode' => (bool) ($request->is_kiosk_mode ?? false),
                     'created_at' => $timestamp,

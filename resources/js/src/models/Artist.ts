@@ -39,5 +39,10 @@ export interface Artist {
   background_thumbnail: string | null,
   fullimage: string | null,
   assets: Array<Asset> | null,
-  videos?: Array<Video> | null
+  videos?: Array<Video> | null,
+  selected_count?: number | null,
+  selected_count_1?: number | null,
+  selected_count_2?: number | null,
+  selected_count_3?: number | null,
+  selected_count_4?: number | null
 }

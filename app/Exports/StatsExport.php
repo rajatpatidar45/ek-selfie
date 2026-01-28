@@ -16,12 +16,29 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
     protected $data;
     protected $mediaMap;
     protected $playerMediaCounts;
+    protected $isKioskMode;
+    protected $dateRange;
+    protected $positionLabels = [
+        1 => 'Portrait-Left-Standing',
+        2 => 'Portrait-Right-Standing',
+        3 => 'Portrait-Left-Sitting',
+        4 => 'Portrait-Right-Sitting',
+    ];
 
-    public function __construct($data)
+    public function __construct($data, bool $isKioskMode = false, ?string $dateRange = null)
     {
         $this->data = $data;
+        $this->isKioskMode = $isKioskMode;
+        $this->dateRange = $dateRange;
         $this->mediaMap = Media::pluck('name', 'id'); // [id => name]
-        $this->playerMediaCounts = PlayerMediaCount::all()->groupBy('player_id');
+        $countsQuery = PlayerMediaCount::where('is_kiosk_mode', $isKioskMode);
+        if ($dateRange) {
+            [$startRaw, $endRaw] = explode('to', $dateRange);
+            $start = \Carbon\Carbon::parse(trim($startRaw))->startOfDay();
+            $end = \Carbon\Carbon::parse(trim($endRaw))->endOfDay();
+            $countsQuery->whereBetween('created_at', [$start, $end]);
+        }
+        $this->playerMediaCounts = $countsQuery->get()->groupBy('player_id');
     }
 
     public function collection()
@@ -32,6 +49,7 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
         if (isset($this->data['camera']['portrait']['players'])) {
             foreach ($this->data['camera']['portrait']['players'] as $name => $player) {
                 $mediaNames = $this->getMediaNames($player['player_id'], 'portrait');
+                $positionCounts = $this->getPositionCountsString($player['player_id']);
                 $rows->push([
                     'type' => 'camera',
                     'camera_type' => 'portrait',
@@ -41,6 +59,7 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
                     'count' => $player['count'],
                     'media_type' => $player['media_types'],
                     'media_names' => $mediaNames,
+                    'position_count' => $positionCounts,
                     'filter_name' => null,
                 ]);
             }
@@ -59,6 +78,7 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
                     'count' => $player['count'],
                     'media_type' => $player['media_types'],
                     'media_names' => $mediaNames,
+                    'position_count' => '',
                     'filter_name' => null,
                 ]);
             }
@@ -77,6 +97,7 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
                     'count' => $player['count'],
                     'media_type' => $player['media_types'],
                     'media_names' => $mediaNames,
+                    'position_count' => '',
                     'filter_name' => null,
                 ]);
             }
@@ -94,6 +115,7 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
                     'count' => $count,
                     'media_type' => null,
                     'media_names' => '',
+                    'position_count' => '',
                     'filter_name' => $filterName,
                 ]);
             }
@@ -113,14 +135,16 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
             'Count',
             'Total Combination',
             'Combination Names',
+            'Position Count',
             'Filter Name',
         ];
     }
 
     public function styles(Worksheet $sheet)
     {
-        $sheet->getStyle('A1:I1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:J1')->getFont()->setBold(true);
         $sheet->getStyle('H:H')->getAlignment()->setWrapText(true);
+        $sheet->getStyle('I:I')->getAlignment()->setWrapText(true);
         $sheet->getColumnDimension('A')->setWidth(15);
         $sheet->getColumnDimension('B')->setWidth(15);
         $sheet->getColumnDimension('C')->setWidth(15);
@@ -129,7 +153,8 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
         $sheet->getColumnDimension('F')->setWidth(15);
         $sheet->getColumnDimension('G')->setWidth(15);
         $sheet->getColumnDimension('H')->setWidth(75); // Combination Names wider (~33% increase)
-        $sheet->getColumnDimension('I')->setWidth(15);
+        $sheet->getColumnDimension('I')->setWidth(45);
+        $sheet->getColumnDimension('J')->setWidth(15);
 
         return [];
     }
@@ -147,5 +172,25 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
         $mediaNames = $mediaIds->map(fn($id) => $this->mediaMap[$id] ?? 'Unknown');
 
         return implode("\n", $mediaNames->toArray());
+    }
+
+    private function getPositionCountsString($player_id): string
+    {
+        $records = $this->playerMediaCounts->get($player_id, collect())
+            ->where('type', 'portrait');
+
+        $counts = $records->groupBy('position')->map->sum('count');
+
+        $lines = [];
+        foreach ([1, 2, 3, 4] as $position) {
+            $label = $this->positionLabels[$position] ?? (string) $position;
+            $count = (int) ($counts[$position] ?? 0);
+            $lines[] = $position . ' (' . $label . ')= ' . $count;
+        }
+        if (isset($counts[null])) {
+            $lines[] = 'Unknown= ' . (int) $counts[null];
+        }
+
+        return implode("\n", $lines);
     }
 }

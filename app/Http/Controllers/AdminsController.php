@@ -236,6 +236,53 @@ class AdminsController extends Controller
         return response()->json($data);
     }
 
+    public function positionData($player_id, $type, Request $request)
+    {
+        $query = PlayerMediaCount::where('player_id', $player_id)
+            ->where('type', $type);
+        if ($request->boolean('is_kiosk_mode')) {
+            $query->where('is_kiosk_mode', true);
+        } else {
+            $query->where('is_kiosk_mode', false);
+        }
+
+        if ($request->filled('dateRange')) {
+            [$startRaw, $endRaw] = explode('to', $request->dateRange);
+
+            try {
+                $startDate = Carbon::parse(trim($startRaw))->startOfDay();
+                $endDate   = Carbon::parse(trim($endRaw))->endOfDay();
+
+                $query->whereBetween('created_at', [$startDate, $endDate]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'error' => 'Invalid dateRange format. Use: YYYY-MM-DDtoYYYY-MM-DD'
+                ], 422);
+            }
+        }
+
+        $records = $query->get(['position', 'count']);
+        $positions = $records->groupBy('position')->map->sum('count');
+
+        $data = [];
+        foreach ([1, 2, 3, 4] as $pos) {
+            if (isset($positions[$pos])) {
+                $data[] = [
+                    'position' => (int) $pos,
+                    'count' => (int) $positions[$pos],
+                ];
+            }
+        }
+        if (isset($positions[null])) {
+            $data[] = [
+                'position' => 'Unknown',
+                'count' => (int) $positions[null],
+            ];
+        }
+
+        return response()->json($data);
+    }
+
     private function buildAnalyticsData($request)
     {
         Log::info("Full request data: " . json_encode($request->all()));
@@ -350,6 +397,6 @@ class AdminsController extends Controller
         $data = $finalStats;
         $modeLabel = $request->boolean('is_kiosk_mode') ? '_kiosk' : '';
         $name = date('Y-m-d_H-i-s').$modeLabel.'_stats_export.xlsx';
-        return Excel::download(new StatsExport($data), $name);
+        return Excel::download(new StatsExport($data, $request->boolean('is_kiosk_mode'), $request->query('dateRange')), $name);
     }
 }
