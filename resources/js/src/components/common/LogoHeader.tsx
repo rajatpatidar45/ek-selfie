@@ -17,6 +17,9 @@ const LogoHeader = ({showBackIcon = false}) => {
         } else if (location.pathname === PageRoutes.Liveview) {
             navigate(PageRoutes.Background);
             return;
+        } else if (location.pathname === PageRoutes.WebcamRecorder) {
+            navigate(PageRoutes.Background);
+            return;
         } else if (location.pathname === PageRoutes.FILTERS) {
             navigate(PageRoutes.FILTERS);
             return;
