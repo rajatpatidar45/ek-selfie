@@ -114,8 +114,10 @@ const Page = ({
 			canBeSelect.includes((artist.id ?? -1) as number)
 		);
 
-		const sortAlphabetically = (artists: Artist[]) => {
+		const sortBySelectedCount = (artists: Artist[]) => {
 			return [...artists].sort((a, b) => {
+				const countDiff = (b.selected_count ?? 0) - (a.selected_count ?? 0);
+				if (countDiff !== 0) return countDiff;
 				const nameA = (a.name ?? '').toLowerCase();
 				const nameB = (b.name ?? '').toLowerCase();
 				if (nameA < nameB) return -1;
@@ -128,7 +130,7 @@ const Page = ({
 			if (selectedArtists.length > 0) {
 				return selectedArtists;
 			}
-			return sortAlphabetically(eligibleArtists);
+			return sortBySelectedCount(eligibleArtists);
 		}
 
 		const nextPosition = Math.min(selectedArtists.length + 1, 4);
