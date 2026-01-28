@@ -11,6 +11,7 @@ class PlayerStat extends Model
     protected $fillable = [
         'player_id',
         'player_name',
+        'position',
         'type',
         'camera_type',
         'hand_type',

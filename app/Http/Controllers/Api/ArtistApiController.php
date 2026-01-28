@@ -37,13 +37,35 @@ class ArtistApiController extends Controller
             $selectedCountsQuery->where('type', $request->input('type'));
         }
         $selectedCounts = $selectedCountsQuery
-            ->selectRaw('player_id, COUNT(*) as total')
-            ->groupBy('player_id')
-            ->pluck('total', 'player_id');
+            ->selectRaw('player_id, position, COUNT(*) as total')
+            ->groupBy('player_id', 'position')
+            ->get();
+
+        $countsByPlayer = [];
+        foreach ($selectedCounts as $row) {
+            $playerId = (int) $row->player_id;
+            $position = (int) $row->position;
+            if (!isset($countsByPlayer[$playerId])) {
+                $countsByPlayer[$playerId] = [
+                    1 => 0,
+                    2 => 0,
+                    3 => 0,
+                    4 => 0,
+                ];
+            }
+            if ($position >= 1 && $position <= 4) {
+                $countsByPlayer[$playerId][$position] = (int) $row->total;
+            }
+        }
 
         $response = $response
-            ->map(function ($artist) use ($selectedCounts) {
-                $artist->setAttribute('selected_count', (int) ($selectedCounts[$artist->id] ?? 0));
+            ->map(function ($artist) use ($countsByPlayer) {
+                $playerCounts = $countsByPlayer[$artist->id] ?? [1 => 0, 2 => 0, 3 => 0, 4 => 0];
+                $artist->setAttribute('selected_count_1', $playerCounts[1]);
+                $artist->setAttribute('selected_count_2', $playerCounts[2]);
+                $artist->setAttribute('selected_count_3', $playerCounts[3]);
+                $artist->setAttribute('selected_count_4', $playerCounts[4]);
+                $artist->setAttribute('selected_count', $playerCounts[1] + $playerCounts[2] + $playerCounts[3] + $playerCounts[4]);
                 return $artist;
             })
             ->sortByDesc('selected_count')
