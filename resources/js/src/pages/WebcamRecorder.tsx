@@ -120,6 +120,9 @@ export default function WebcamWithOverlayRecorder() {
 	const silentAudioRef = useRef<SilentAudio | null>(null);
 	const canvasStreamRef = useRef<MediaStream | null>(null);
 
+	// State for preview video URL
+	const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize();
 	const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight });
 
@@ -345,14 +348,9 @@ export default function WebcamWithOverlayRecorder() {
 				return;
 			}
 
+			// Instead of downloading, show video preview
 			const url = URL.createObjectURL(blob);
-			const a = document.createElement("a");
-			a.href = url;
-			a.download = finalType.includes("mp4")
-				? "camera-with-overlay.mp4"
-				: "camera-with-overlay.webm";
-			a.click();
-			setTimeout(() => URL.revokeObjectURL(url), 10_000);
+			setPreviewUrl(url);
 		};
 
 		setRecording(true);
@@ -479,7 +477,29 @@ export default function WebcamWithOverlayRecorder() {
                 {/* Show rotate prompt if orientation is not allowed */}
                 {showRotatePrompt && rotateComponent}
 
-                <canvas ref={canvasRef} style={{ display: "none" }} />
+				<canvas ref={canvasRef} style={{ display: "none" }} />
+
+				{/* Video preview after recording */}
+				{previewUrl && (
+					<div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 10, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+						<video
+							src={previewUrl}
+							controls
+							autoPlay
+							style={{ maxWidth: '90%', maxHeight: '90%', borderRadius: 8, background: '#000' }}
+						/>
+						<button
+							style={{ position: 'absolute', top: 20, right: 20, zIndex: 11, background: 'crimson', color: '#fff', border: 'none', borderRadius: '50%', width: 40, height: 40, fontSize: 24, cursor: 'pointer' }}
+							onClick={() => {
+								if (previewUrl) URL.revokeObjectURL(previewUrl);
+								setPreviewUrl(null);
+							}}
+							title="Close preview"
+						>
+							×
+						</button>
+					</div>
+				)}
 
                 </div>
             </div>
