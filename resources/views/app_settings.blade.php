@@ -410,14 +410,24 @@
                                                 <div class="col-12">
                                                     <p class="mb-3"><b>Overlays</b></p>
                                                 </div>
-                                                <div class="col-4 text-center">
-                                                    <x-select-image-component name="portrait_overlay_image" url="{{ $settings['portrait_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
-                                                        Portrait overlay
+                                                <div class="col-6 text-center mb-3">
+                                                    <x-select-image-component name="portrait_flames_overlay_image" url="{{ $settings['portrait_flames_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
+                                                        Portrait flames overlay
                                                     </x-select-image-component>
                                                 </div>
-                                                <div class="col-4 text-center">
-                                                    <x-select-image-component name="selfie_overlay_image" url="{{ $settings['selfie_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
-                                                        Selfie overlay
+                                                <div class="col-6 text-center mb-3">
+                                                    <x-select-image-component name="portrait_devils_overlay_image" url="{{ $settings['portrait_devils_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
+                                                        Portrait devils overlay
+                                                    </x-select-image-component>
+                                                </div>
+                                                <div class="col-6 text-center">
+                                                    <x-select-image-component name="selfie_flames_overlay_image" url="{{ $settings['selfie_flames_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
+                                                        Selfie flames overlay
+                                                    </x-select-image-component>
+                                                </div>
+                                                <div class="col-6 text-center">
+                                                    <x-select-image-component name="selfie_devils_overlay_image" url="{{ $settings['selfie_devils_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
+                                                        Selfie devils overlay
                                                     </x-select-image-component>
                                                 </div>
                                             </div>

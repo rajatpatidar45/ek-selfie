@@ -21,6 +21,10 @@ class Constants
     const APP_SETTINGS_BUTTON_BACKGROUND_COLOR = 'button_background_color';
     const APP_SETTINGS_PORTRAIT_OVERLAY_IMAGE = "portrait_overlay_image";
     const APP_SETTINGS_SELFIE_OVERLAY_IMAGE = "selfie_overlay_image";
+    const APP_SETTINGS_PORTRAIT_FLAMES_OVERLAY_IMAGE = "portrait_flames_overlay_image";
+    const APP_SETTINGS_PORTRAIT_DEVILS_OVERLAY_IMAGE = "portrait_devils_overlay_image";
+    const APP_SETTINGS_SELFIE_FLAMES_OVERLAY_IMAGE = "selfie_flames_overlay_image";
+    const APP_SETTINGS_SELFIE_DEVILS_OVERLAY_IMAGE = "selfie_devils_overlay_image";
     const APP_SETTINGS_PORTRAIT_RIGHT_GIF = "portrait_right_gif";
     const APP_SETTINGS_PORTRAIT_MIDDLE_GIF = "portrait_middle_gif";
     const APP_SETTINGS_SELFIE_LEFT_GIF = "selfie_left_gif";
