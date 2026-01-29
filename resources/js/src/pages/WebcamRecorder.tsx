@@ -8,6 +8,8 @@ import { FrameSize, useWindowSize } from "../hooks/useWidnowSize";
 import { CameraTypes, HandTypes } from "../models/RootEnum";
 import { Locals } from "../helpers/Storage";
 import { t } from "i18next";
+import CapturePictureActions from "../components/CapturePictureActions";
+import RecordIcon from "../components/common/RecordIcon";
 
 const { isIOS } = deviceOsType();
 
@@ -107,7 +109,7 @@ function drawCover(
 	ctx.drawImage(source, sX, sY, sW, sH, dx, dy, dW, dH);
 }
 
-export default function WebcamWithOverlayRecorder() {
+const WebcamWithOverlayRecorder = () => {
 	const navigate = useNavigate();
 
 	const isKioskMode = IS_KIOSK_MODE;
@@ -124,6 +126,8 @@ export default function WebcamWithOverlayRecorder() {
 
 	// State for preview video URL
 	const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+	const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
+	const [uploadResponse, setUploadResponse] = useState<any>(null);
 
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize();
 	const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight });
@@ -353,6 +357,7 @@ export default function WebcamWithOverlayRecorder() {
 			// Instead of downloading, show video preview
 			const url = URL.createObjectURL(blob);
 			setPreviewUrl(url);
+			setPreviewBlob(blob);
 		};
 
 		setRecording(true);
@@ -451,6 +456,15 @@ export default function WebcamWithOverlayRecorder() {
 			);
 	}, [frameWidth, frameHeight, selectedCameraType, isKioskMode, showRotatePrompt, isSelfie, isPortrait, isLandscapeOrientation, isPortraitOrientation]);
 
+	const handleRetry = () => {
+		if (previewUrl) URL.revokeObjectURL(previewUrl);
+		setPreviewUrl(null);
+		setTimeout(() => {
+			overlayRef.current?.play();
+			startWebRecording();
+		}, 200);
+	};
+
 		// Set class based on orientation
 		const pageClass = isLandscapeOrientation ? 'landscape-page h-100vh selfie-page' : 'portrait-page live-view-page filter-page video-real-page';
 		return (
@@ -462,8 +476,6 @@ export default function WebcamWithOverlayRecorder() {
 							{error}
 						</div>
 					)}
-
-					{orientation.includes('portrait') && (
 						<>
 							<div className={`photo-video-section ${selectedHandType}`}>
 								<div
@@ -472,56 +484,35 @@ export default function WebcamWithOverlayRecorder() {
 									}`}
 									style={{ height: frameHeight }}
 								>
+									{/* Recording icon */}
+									{recording && !showRotatePrompt &&  <RecordIcon />  }
+
+									{/* Webcam preview */}
 									{RenderWebcam}
+
+									{/* Overlay preview */}
 									{!showRotatePrompt && OverlayVideo}
+
+									{/* Show rotate prompt if orientation is not allowed */}
 									{showRotatePrompt && rotateComponent}
+
 									<canvas ref={canvasRef} style={{ display: "none" }} />
 									
-									{previewUrl && (
-										<div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 10, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-											<video
-												src={previewUrl}
-												controls
-												autoPlay
-												style={{ maxWidth: '90%', maxHeight: '70%', borderRadius: 8, background: '#000', marginBottom: 24 }}
-											/>
-											<div style={{ display: 'flex', gap: 24, marginBottom: 16 }}>
-												<button
-													style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#28a745', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
-													onClick={() => {
-														if (previewUrl) URL.revokeObjectURL(previewUrl);
-														setPreviewUrl(null);
-														navigate('/funfactor');
-													}}
-												>
-													Yes
-												</button>
-												<button
-													style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#dc3545', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
-													onClick={() => {
-														if (previewUrl) URL.revokeObjectURL(previewUrl);
-														setPreviewUrl(null);
-														setTimeout(() => {
-															overlayRef.current?.play();
-															startWebRecording();
-														}, 200);
-													}}
-												>
-													No
-												</button>
+									{previewUrl &&
+										<>
+											<div className="captured-img-wrapper">
+												<video src={previewUrl} muted autoPlay loop className="captured-img" playsInline>
+												Your browser does not support the video tag.
+												</video>
 											</div>
-											<button
-												style={{ position: 'absolute', top: 20, right: 20, zIndex: 11, background: 'crimson', color: '#fff', border: 'none', borderRadius: '50%', width: 40, height: 40, fontSize: 24, cursor: 'pointer' }}
-												onClick={() => {
-													if (previewUrl) URL.revokeObjectURL(previewUrl);
-													setPreviewUrl(null);
-												}}
-												title="Close preview"
-											>
-												×
-											</button>
-										</div>
-									)}
+											<CapturePictureActions 
+												capturedUrl={uploadResponse ? uploadResponse?.content_url : previewUrl} 
+												sendImage={previewBlob}
+												handleRefresh={handleRetry} 
+												contentType="video"
+											/>
+										</>
+									}
 								</div>
 							</div>
 
@@ -545,116 +536,8 @@ export default function WebcamWithOverlayRecorder() {
 								</div>
 							</div>
 						</>
-					)}
-
-					{orientation.includes('landscape') && (
-						<div style={{ 
-							display: 'flex', 
-							width: '100%', 
-							height: 'calc(100vh - 40px)',
-							gap: '20px',
-							overflow: 'hidden',
-							alignItems: 'stretch', 
-							justifyContent: 'flex-start'
-						}}>
-							<div className={`photo-video-section ${selectedHandType}`} style={{ 
-								flex: '1 1 auto',
-								minWidth: 0,
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-								backgroundColor: 'transparent',
-								height: 'auto',
-								background: 'none'
-							}}>
-								<div className="ph-vd-div position-relative" style={{
-									width: frameWidth,
-									height: frameHeight,
-									maxWidth: '100%',
-									maxHeight: '100%'
-								}}>
-									{RenderWebcam}
-									{!showRotatePrompt && OverlayVideo}
-									{showRotatePrompt && rotateComponent}
-									<canvas ref={canvasRef} style={{ display: "none" }} />
-									
-									{previewUrl && (
-										<div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 10, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-											<video
-												src={previewUrl}
-												controls
-												autoPlay
-												style={{ maxWidth: '90%', maxHeight: '70%', borderRadius: 8, background: '#000', marginBottom: 24 }}
-											/>
-											<div style={{ display: 'flex', gap: 24, marginBottom: 16 }}>
-												<button
-													style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#28a745', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
-													onClick={() => {
-														if (previewUrl) URL.revokeObjectURL(previewUrl);
-														setPreviewUrl(null);
-														navigate('/funfactor');
-													}}
-												>
-													Yes
-												</button>
-												<button
-													style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#dc3545', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
-													onClick={() => {
-														if (previewUrl) URL.revokeObjectURL(previewUrl);
-														setPreviewUrl(null);
-														setTimeout(() => {
-															overlayRef.current?.play();
-															startWebRecording();
-														}, 200);
-													}}
-												>
-													No
-												</button>
-											</div>
-											<button
-												style={{ position: 'absolute', top: 20, right: 20, zIndex: 11, background: 'crimson', color: '#fff', border: 'none', borderRadius: '50%', width: 40, height: 40, fontSize: 24, cursor: 'pointer' }}
-												onClick={() => {
-													if (previewUrl) URL.revokeObjectURL(previewUrl);
-													setPreviewUrl(null);
-												}}
-												title="Close preview"
-											>
-												×
-											</button>
-										</div>
-									)}
-								</div>
-							</div>
-
-							<div className="choose-div m-0" style={{ 
-								display: 'flex', 
-								flexDirection: 'column', 
-								alignItems: 'center', 
-								justifyContent: 'center',
-								flex: '0 0 auto',
-								minWidth: 220
-							}}>
-								<div className="logo-div logo-div-3">
-									<img src={`/front/assets/img/logo.svg`} alt="" className="" />
-								</div>
-								<div className="text-center" style={{ marginTop: 12 }}>
-									{!recording && !showRotatePrompt && (
-										<button 
-											className="btn" 
-											onClick={() => { overlayRef.current?.play(); startWebRecording()} } 
-										>
-											<img
-												className="sutter-img"
-												src="/front/assets/img/shutter-button.svg"
-												alt=""
-											/>
-										</button>
-									)} 
-								</div>
-							</div>
-						</div>
-					)}
 				</div>
 			</section>
 		);
 }
+export default WebcamWithOverlayRecorder;
