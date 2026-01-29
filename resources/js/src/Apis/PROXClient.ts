@@ -74,6 +74,10 @@ export class AppSettingApi {
       .then((r) => Promise.resolve(r.data))
   }
 
+  static getSettingsValue(keys: string[]): Promise<AxiosResponse<any>> {
+    return PROXClient.client().get('/app_settings/value', { keys })
+  }
+
   static getTranslation(translation_url: string): Promise<PageTranslations> {
     return FetchRquest<PageTranslations>(translation_url, {
       // method: 'GET',

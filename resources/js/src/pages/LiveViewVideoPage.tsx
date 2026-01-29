@@ -23,7 +23,7 @@ import { useCloudinary } from '../context/CloudinaryContext';
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
-import { GifImageApi } from '../Apis/PROXClient'
+import { AppSettingApi, GifImageApi } from '../Apis/PROXClient'
 import { set } from 'date-fns'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
@@ -87,6 +87,7 @@ const LiveViewVideoPage = () => {
 	const [showLoader, setShowLoader] = useState(false)
 	const [imageName, setImageName] = useState<string>("");
 	const [mainImageUrl, setMainImageUrl] = useState<string>("");
+	const [overlayImageUrl, setOverlayImageUrl] = useState<string>("");
 	const player_video = JSON.parse(localStorage.getItem('player_video') || '{}');
 	console.log("Video Player Object:", player_video);
 	const player_video_object = player_video?.data?.video;
@@ -128,6 +129,23 @@ const LiveViewVideoPage = () => {
 					console.error(err);
 				});
 		}, [])
+
+		useEffect(() => {
+			const teamId = localStorage.getItem(Locals.TEAM_ID);
+			const key = teamId === '2' ? 'portrait_flames_overlay_image' : 'portrait_devils_overlay_image';
+
+			AppSettingApi.getSettingsValue([key])
+				.then((res) => {
+					console.log("Overlay Image Data:", res);
+				const overlayUrl = res?.data?.data?.values?.[key] ?? "";
+				setOverlayImageUrl(overlayUrl);
+				console.log("Overlay image URL:", overlayUrl);
+				})
+				.catch((err) => {
+				console.error("Failed to load overlay image URL", err);
+				});
+			}, []);
+
 
 	const logImageState = (
 		label: string,
@@ -372,10 +390,26 @@ const LiveViewVideoPage = () => {
 							cloudBlobUrl = finalUrl;
 						}
 
-						const processedImage = await mergeImages([cloudBlobUrl, selectedUrl])
-						const blob = Utils.convertBase64ToBlob(processedImage);
+						// const processedImage = await mergeImages([cloudBlobUrl, selectedUrl])
+						// const blob = Utils.convertBase64ToBlob(processedImage);
+						// setCapturedUrl(processedImage);
 
-						setCapturedUrl(processedImage);
+						const processedImage = await mergeImages([cloudBlobUrl, selectedUrl], { crossOrigin: 'anonymous' })
+						const overlayUrl = overlayImageUrl || `${API_BASE_URL}/storage/media/app_overlays/portrait.png`
+						const overlayBlob = await (await fetch(overlayUrl, { mode: 'cors' })).blob();
+						const resizedOverlayBlob = await resizeImage(overlayBlob, {
+							width: mainWidth,
+							height: mainHeight,
+							originalWidth: mainWidth,
+							originalHeight: mainHeight,
+							frameWidth,
+							frameHeight
+						});
+						const overlayResizedUrl = window.URL.createObjectURL(resizedOverlayBlob);
+						const finalOverlayImage = await mergeImages([processedImage, overlayResizedUrl], { crossOrigin: 'anonymous' })
+						const blob = Utils.convertBase64ToBlob(finalOverlayImage);
+						setCapturedUrl(finalOverlayImage);
+
 						setSendImage(blob);
 						}catch(e) {
 							 console.error("Error during image processing, something went wrong:", e);
