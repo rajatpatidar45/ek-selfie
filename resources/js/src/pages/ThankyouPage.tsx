@@ -37,12 +37,41 @@ export const ThankYouPage = () => {
     const [showButton, setShowButton] = useState(true);
     const [showQrCode, setShowQrCode] = useState(false);
     const [retryFormData, setRetryFormData] = useState<FormData | null>(null);
-    // const isKioskMode = window.APP_CONFIG?.isKioskMode ?? false;
     const isKioskMode = IS_KIOSK_MODE;
-    console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
-    // const [latestUpload, setLatestUpload] = useState<any>(null);
     const standard_background = localStorage.getItem('standard_background');
     const captureUrl = state?.capturedUrl;
+    const KIOSK_IDLE_TIMEOUT = 30000; 
+
+    // useEffect(() => {
+    //     if (!isKioskMode) return;
+    //     let timeoutId: number;
+    //     const resetIdleTimer = () => {
+    //         clearTimeout(timeoutId);
+    //         timeoutId = window.setTimeout(() => {
+    //             navigate(PageRoutes.Language, { replace: true });
+    //             localStorage.removeItem('SelectedLocale');
+    //         }, 20000); 
+    //     };
+    //     const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+    //     events.forEach(event => window.addEventListener(event, resetIdleTimer));
+    //     resetIdleTimer();
+    //     return () => {
+    //         clearTimeout(timeoutId);
+    //         events.forEach(event => window.removeEventListener(event, resetIdleTimer));
+    //     };
+    // }, [isKioskMode, navigate]);
+
+
+    useEffect(() => {
+        if (!isKioskMode) return;
+
+        const timeoutId = setTimeout(() => {
+            localStorage.removeItem("SelectedLocale");
+            navigate(PageRoutes.Language, { replace: true });
+        }, KIOSK_IDLE_TIMEOUT);
+
+        return () => clearTimeout(timeoutId);
+    }, [isKioskMode, navigate]);
 
 
     useEffect(() => {

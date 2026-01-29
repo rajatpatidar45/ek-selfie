@@ -35,7 +35,7 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
             return;
         }
         localStorage.setItem(Locals.TEAM_ID, team_id);
-        navigate(PageRoutes.Registration, {replace})
+        navigate(PageRoutes.Registration, {replace: true})
     }
 
     useEffect(() => {
@@ -58,7 +58,7 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
     // }, [teamState.teams])
 
     useEffect(() => {
-        if (teamState?.loading) return;
+        if (teamState?.loading !== false) return;
         if (teamState?.teams?.length === 1) {
             const teamId = teamState?.teams[0]?.id?.toString() ?? "";
             if (teamId) {
