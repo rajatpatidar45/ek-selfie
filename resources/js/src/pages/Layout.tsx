@@ -356,7 +356,7 @@ const Layout = ({
 				}}
 			>
 				<h5>This app works only on mobile and tablet devices</h5>
-				{!showLandscapePrevented && 'landscape notice'}
+				{/* {!showLandscapePrevented && 'landscape notice'} */}
 				<p>Please go back to portrait mode for the best experience.</p>
 			</div>
 

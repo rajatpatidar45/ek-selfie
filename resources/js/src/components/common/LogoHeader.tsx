@@ -29,18 +29,18 @@ const LogoHeader = ({showBackIcon = false}) => {
     };
 
     return (
-        <div>
-            <div className="main-header">
-            {showBackIcon && 
-                <div className="position-absolute">
-                    <BackArrowLight onClick={handleGoBack} />
-                </div>
-            }
+        <>
+        <div className="main-header">
+        {showBackIcon && 
+            <div className="position-absolute">
+                <BackArrowLight onClick={handleGoBack} />
             </div>
-            <div className="logo-div logo-div-2">
-                <img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
-            </div>
+        }
         </div>
+        <div className="logo-div logo-div-2">
+            <img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
+        </div>
+        </>
     )
 }
 

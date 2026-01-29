@@ -112,6 +112,11 @@ a:hover {
     padding-bottom: 15px !important;
   }
 
+  .logo-header .main-header .position-absolute{
+        position: absolute !important;
+        /* top: 122px !important; */
+    }
+
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */
@@ -666,8 +671,10 @@ a:hover {
         width: 100%;
         text-align: center;
     }
-   
-
+    .video-real-page .photo-video-section{
+        display: flex;
+        justify-content: center;
+    }
     /* Arrows */
     .select-arrow svg {
         width: 35px;
@@ -1906,8 +1913,11 @@ a:hover {
     .proximus-form-section {
         display: none !important;
     }
+     .proximus-form-section:not(.landscape-page) {
+        display: block !important;
+    }
     #landscape-screen {
-        display: flex;
+        display: flex !important;
     }
     }
 
@@ -2355,9 +2365,6 @@ a:hover {
 /* ********************* */
 
 /* portrait-page */
-    .portrait-page {
-        display: grid;
-    }
     .portrait-page .logo-div-3 {
         display: none;
     }
@@ -2397,11 +2404,18 @@ a:hover {
     .landscape-page .right{
         order: 0;
     }
+    .landscape-page .sutter-img {
+        width: 14vh;
+        padding-top: 20px !important;
+    }
    
     @media (min-width: 768px) and (max-width: 1025px) {
     .landscape-page .portrait-video video .portrait-video {
         height: 390px !important;
         width: 575px !important;
+    }
+    .video-real-page .ph-vd-div {
+        width: 72%;
     }
 
     .landscape-page{
@@ -2412,12 +2426,6 @@ a:hover {
         top:0;
         left: 15px;
         z-index: 3;
-    }
-}
-
-    @media only screen and (max-width: 1024px) {
-    .landscape-page .sutter-img {
-        width: 9vh;
     }
 }
 

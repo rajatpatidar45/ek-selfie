@@ -452,104 +452,209 @@ export default function WebcamWithOverlayRecorder() {
 	}, [frameWidth, frameHeight, selectedCameraType, isKioskMode, showRotatePrompt, isSelfie, isPortrait, isLandscapeOrientation, isPortraitOrientation]);
 
 		// Set class based on orientation
-		const pageClass = isLandscapeOrientation ? 'landscape-page' : 'portrait-page';
+		const pageClass = isLandscapeOrientation ? 'landscape-page h-100vh selfie-page' : 'portrait-page live-view-page filter-page video-real-page';
 		return (
-		<section className="proximus-form-section choose-section">
-            
-            <div className={`proximus-photo-section justify-content-around  ${pageClass}`} >
-            <LogoHeader showBackIcon={true} />
+			<section className="proximus-form-section choose-section">
+				<div className={`proximus-photo-section justify-content-around logo-header ${pageClass}`}>
+					<LogoHeader showBackIcon={true} />
+					{error && (
+						<div style={{ color: "crimson", marginBottom: 10, maxWidth: 600 }}>
+							{error}
+						</div>
+					)}
 
-            {error && (
-                <div style={{ color: "crimson", marginBottom: 10, maxWidth: 600 }}>
-                    {error}
-                </div>
-            )}
-
-			{/* Recording button */}
-                
-            <div className={`photo-video-section ${selectedHandType}`} >
-                <div className="ph-vd-div position-relative" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-
-                {/* Webcam preview */}
-                {RenderWebcam}
-
-                {/* Overlay preview */}
-                {!showRotatePrompt && OverlayVideo}
-
-                {/* Show rotate prompt if orientation is not allowed */}
-                {showRotatePrompt && rotateComponent}
-
-				<canvas ref={canvasRef} style={{ display: "none" }} />
-
-								{/* Video preview after recording with Yes/No buttons */}
-								{previewUrl && (
-									<div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 10, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-										<video
-											src={previewUrl}
-											controls
-											autoPlay
-											style={{ maxWidth: '90%', maxHeight: '70%', borderRadius: 8, background: '#000', marginBottom: 24 }}
-										/>
-										<div style={{ display: 'flex', gap: 24, marginBottom: 16 }}>
+					{orientation.includes('portrait') && (
+						<>
+							<div className={`photo-video-section ${selectedHandType}`}>
+								<div
+									className={`ph-vd-div position-relative ${
+										!isLandscapeOrientation ? 'filter-video-h' : ''
+									}`}
+									style={{ height: frameHeight }}
+								>
+									{RenderWebcam}
+									{!showRotatePrompt && OverlayVideo}
+									{showRotatePrompt && rotateComponent}
+									<canvas ref={canvasRef} style={{ display: "none" }} />
+									
+									{previewUrl && (
+										<div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 10, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+											<video
+												src={previewUrl}
+												controls
+												autoPlay
+												style={{ maxWidth: '90%', maxHeight: '70%', borderRadius: 8, background: '#000', marginBottom: 24 }}
+											/>
+											<div style={{ display: 'flex', gap: 24, marginBottom: 16 }}>
+												<button
+													style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#28a745', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+													onClick={() => {
+														if (previewUrl) URL.revokeObjectURL(previewUrl);
+														setPreviewUrl(null);
+														navigate('/funfactor');
+													}}
+												>
+													Yes
+												</button>
+												<button
+													style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#dc3545', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+													onClick={() => {
+														if (previewUrl) URL.revokeObjectURL(previewUrl);
+														setPreviewUrl(null);
+														setTimeout(() => {
+															overlayRef.current?.play();
+															startWebRecording();
+														}, 200);
+													}}
+												>
+													No
+												</button>
+											</div>
 											<button
-												style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#28a745', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+												style={{ position: 'absolute', top: 20, right: 20, zIndex: 11, background: 'crimson', color: '#fff', border: 'none', borderRadius: '50%', width: 40, height: 40, fontSize: 24, cursor: 'pointer' }}
 												onClick={() => {
 													if (previewUrl) URL.revokeObjectURL(previewUrl);
 													setPreviewUrl(null);
-													navigate('/funfactor');
 												}}
+												title="Close preview"
 											>
-												Yes
-											</button>
-											<button
-												style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#dc3545', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
-												onClick={() => {
-													if (previewUrl) URL.revokeObjectURL(previewUrl);
-													setPreviewUrl(null);
-													setTimeout(() => {
-														overlayRef.current?.play();
-														startWebRecording();
-													}, 200);
-												}}
-											>
-												No
+												×
 											</button>
 										</div>
-										<button
-											style={{ position: 'absolute', top: 20, right: 20, zIndex: 11, background: 'crimson', color: '#fff', border: 'none', borderRadius: '50%', width: 40, height: 40, fontSize: 24, cursor: 'pointer' }}
-											onClick={() => {
-												if (previewUrl) URL.revokeObjectURL(previewUrl);
-												setPreviewUrl(null);
-											}}
-											title="Close preview"
-										>
-											×
-										</button>
-									</div>
-								)}
+									)}
+								</div>
+							</div>
 
-                </div>
-            </div>
-                <div className="choose-div m-0">
-                    <div className="logo-div logo-div-3">
-                        <img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
-                    </div>
-                <div className="text-center" style={{ marginTop: 12 }}>
-                    {!recording && !showRotatePrompt && (
-                        <button 
-                            className="btn" 
-                            onClick={() => { overlayRef.current?.play(); startWebRecording()} } 
-                        >
-                            <img
-                                className="sutter-img"
-                                src="/front/assets/img/shutter-button.svg"
-                                alt=""
-                            />
-                        </button>
-                    )} 
-                </div>
-              </div>
-            </div>
-        </section>
-	);
+							<div className="choose-div m-0">
+								<div className="logo-div logo-div-3">
+									<img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
+								</div>
+								<div className="text-center" style={{ marginTop: 12 }}>
+									{!recording && !showRotatePrompt && (
+										<button 
+											className="btn" 
+											onClick={() => { overlayRef.current?.play(); startWebRecording()} } 
+										>
+											<img
+												className="sutter-img"
+												src="/front/assets/img/shutter-button.svg"
+												alt=""
+											/>
+										</button>
+									)} 
+								</div>
+							</div>
+						</>
+					)}
+
+					{orientation.includes('landscape') && (
+						<div style={{ 
+							display: 'flex', 
+							width: '100%', 
+							height: 'calc(100vh - 40px)',
+							gap: '20px',
+							overflow: 'hidden',
+							alignItems: 'stretch', 
+							justifyContent: 'flex-start'
+						}}>
+							<div className={`photo-video-section ${selectedHandType}`} style={{ 
+								flex: '1 1 auto',
+								minWidth: 0,
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								backgroundColor: 'transparent',
+								height: 'auto',
+								background: 'none'
+							}}>
+								<div className="ph-vd-div position-relative" style={{
+									width: frameWidth,
+									height: frameHeight,
+									maxWidth: '100%',
+									maxHeight: '100%'
+								}}>
+									{RenderWebcam}
+									{!showRotatePrompt && OverlayVideo}
+									{showRotatePrompt && rotateComponent}
+									<canvas ref={canvasRef} style={{ display: "none" }} />
+									
+									{previewUrl && (
+										<div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 10, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+											<video
+												src={previewUrl}
+												controls
+												autoPlay
+												style={{ maxWidth: '90%', maxHeight: '70%', borderRadius: 8, background: '#000', marginBottom: 24 }}
+											/>
+											<div style={{ display: 'flex', gap: 24, marginBottom: 16 }}>
+												<button
+													style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#28a745', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+													onClick={() => {
+														if (previewUrl) URL.revokeObjectURL(previewUrl);
+														setPreviewUrl(null);
+														navigate('/funfactor');
+													}}
+												>
+													Yes
+												</button>
+												<button
+													style={{ padding: '12px 32px', fontSize: 18, borderRadius: 8, background: '#dc3545', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+													onClick={() => {
+														if (previewUrl) URL.revokeObjectURL(previewUrl);
+														setPreviewUrl(null);
+														setTimeout(() => {
+															overlayRef.current?.play();
+															startWebRecording();
+														}, 200);
+													}}
+												>
+													No
+												</button>
+											</div>
+											<button
+												style={{ position: 'absolute', top: 20, right: 20, zIndex: 11, background: 'crimson', color: '#fff', border: 'none', borderRadius: '50%', width: 40, height: 40, fontSize: 24, cursor: 'pointer' }}
+												onClick={() => {
+													if (previewUrl) URL.revokeObjectURL(previewUrl);
+													setPreviewUrl(null);
+												}}
+												title="Close preview"
+											>
+												×
+											</button>
+										</div>
+									)}
+								</div>
+							</div>
+
+							<div className="choose-div m-0" style={{ 
+								display: 'flex', 
+								flexDirection: 'column', 
+								alignItems: 'center', 
+								justifyContent: 'center',
+								flex: '0 0 auto',
+								minWidth: 220
+							}}>
+								<div className="logo-div logo-div-3">
+									<img src={`/front/assets/img/logo.svg`} alt="" className="" />
+								</div>
+								<div className="text-center" style={{ marginTop: 12 }}>
+									{!recording && !showRotatePrompt && (
+										<button 
+											className="btn" 
+											onClick={() => { overlayRef.current?.play(); startWebRecording()} } 
+										>
+											<img
+												className="sutter-img"
+												src="/front/assets/img/shutter-button.svg"
+												alt=""
+											/>
+										</button>
+									)} 
+								</div>
+							</div>
+						</div>
+					)}
+				</div>
+			</section>
+		);
 }
