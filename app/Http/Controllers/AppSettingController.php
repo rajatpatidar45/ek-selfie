@@ -271,7 +271,7 @@ class AppSettingController extends Controller
                 $this->deleteOldSettingFile($key);
                 AppSettings::updateOrCreate(['key' => $key], [
                     'key' => $key,
-                    'value' =>  $splash_screen_gif_image_path 
+                    'value' =>  '/storage/'.$splash_screen_gif_image_path 
                 ]);
             }
 
