@@ -101,19 +101,13 @@ class AppSettingsController extends Controller
                 $parsed = parse_url($storage_url);
                 $scheme = $parsed['scheme'] ?? 'https';
                 $host   = $parsed['host'] ?? '';
-
-                // If already has kiosk somewhere, keep as-is
-                if (!str_contains($host, 'kiosk')) {
-
-                    // dev-xxxx  -> dev-kiosk-xxxx
+                    
                     if (str_starts_with($host, 'dev-')) {
                         $host = 'dev-kiosk-' . substr($host, 4); // remove "dev-"
                     } else {
                         // xxxx -> kiosk-xxxx
                         $host = 'kiosk-' . $host;
                     }
-                }
-
             }
 
             Log::info('STORAGE URL: ' . $storage_url);
