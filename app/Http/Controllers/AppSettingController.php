@@ -359,7 +359,7 @@ class AppSettingController extends Controller
             foreach ($settings as $key => $value) {
                 AppSettings::updateOrCreate(['key' => $key], [
                     'key' => $key,
-                    'value' => $value
+                    'value' => $value ?? ''
                 ]);
             }
 
