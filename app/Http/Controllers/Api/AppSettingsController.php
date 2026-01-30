@@ -64,7 +64,9 @@ class AppSettingsController extends Controller
         $validator = Validator::make($request->all(), [
             'keys' => 'nullable|array|min:1',
             'keys.*' => 'string',
+            'is_kiosk' => 'required'
         ]);
+        // Log::info('show request '.$request->is_kiosk);
 
         if ($validator->fails()) {
             return response()->json([
@@ -91,11 +93,10 @@ class AppSettingsController extends Controller
                     'message' => 'Setting not found',
                 ], 404);
             }
-            Log::info('host  url'. $request->host());
-            Log::info('full   url'. $request->fullUrl());
-            $isKiosk = str_contains($request->host(), 'kiosk');
+
+            $isKiosk = str_contains($request->is_kiosk, 'kiosk');
             Log::info('is kiosk'. $isKiosk);
-            $storage_url = config('app.url'); // e.g. https://dev-selfie-v2.onmymobile.be
+            $storage_url = config('app.url');
             Log::info('config url'. $storage_url);
 
             if ($isKiosk) {

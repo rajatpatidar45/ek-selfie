@@ -133,8 +133,9 @@ const LiveViewVideoPage = () => {
 	useEffect(() => {
 		const teamId = localStorage.getItem(Locals.TEAM_ID);
 		const key = teamId === '2' ? 'portrait_flames_overlay_image' : 'portrait_devils_overlay_image';
+		const is_kiosk = IS_KIOSK_MODE ;
 
-		AppSettingApi.getSettingsValue([key])
+		AppSettingApi.getSettingsValue([key], is_kiosk)
 			.then((res) => {
 				console.log("Overlay Image Data:", res);
 			const overlayUrl = res?.data?.data?.values?.[key] ?? "";
