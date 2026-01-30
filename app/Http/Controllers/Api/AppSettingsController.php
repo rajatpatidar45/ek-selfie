@@ -17,6 +17,7 @@ class AppSettingsController extends Controller
     {
         //    $host_url = 'https://dev-kiosk-selfie-v2.onmymobile.be';
         //    $isKiosk = str_contains($host_url, 'kiosk');
+        //    Log::info('kiosk url'.$isKiosk);
 
         //     $storage_url = 'https://dev-selfie-v2.onmymobile.be'; // e.g. https://dev-selfie-v2.onmymobile.be
         //     $config_url =  config('app.url');
@@ -90,7 +91,8 @@ class AppSettingsController extends Controller
                     'message' => 'Setting not found',
                 ], 404);
             }
-
+            Log::info('host  url'. $request->host());
+            Log::info('full   url'. $request->fullUrl());
             $isKiosk = str_contains($request->host(), 'kiosk');
             Log::info('is kiosk'. $isKiosk);
             $storage_url = config('app.url'); // e.g. https://dev-selfie-v2.onmymobile.be
