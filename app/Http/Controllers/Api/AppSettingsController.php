@@ -91,7 +91,7 @@ class AppSettingsController extends Controller
                 ], 404);
             }
 
-            $isKiosk = str_contains($request->fullUrl(), 'kiosk');
+            $isKiosk = str_contains($request->host(), 'kiosk');
             Log::info('is kiosk'. $isKiosk);
             $storage_url = config('app.url'); // e.g. https://dev-selfie-v2.onmymobile.be
             Log::info('config url'. $storage_url);
