@@ -39,6 +39,7 @@ class AppSettingController extends Controller
             Constants::APP_SETTINGS_PORTRAIT_DEVILS_OVERLAY_IMAGE,
             Constants::APP_SETTINGS_SELFIE_FLAMES_OVERLAY_IMAGE,
             Constants::APP_SETTINGS_SELFIE_DEVILS_OVERLAY_IMAGE,
+            Constants::APP_SETTINGS_SPLASH_SCREEN_GIF_IMAGE,
             Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF,
             Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF,
             Constants::APP_SETTINGS_SELFIE_LEFT_GIF,
@@ -70,6 +71,7 @@ class AppSettingController extends Controller
             Constants::APP_SETTINGS_PORTRAIT_DEVILS_OVERLAY_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_SELFIE_FLAMES_OVERLAY_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_SELFIE_DEVILS_OVERLAY_IMAGE => ['mimes:jpeg,png,jpg'],
+            Constants::APP_SETTINGS_SPLASH_SCREEN_GIF_IMAGE => ['mimes:gif'],
             Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_SELFIE_LEFT_GIF => ['mimes:gif'],
@@ -99,6 +101,7 @@ class AppSettingController extends Controller
         $requested_portrait_devils_overlay_image = $request->file(Constants::APP_SETTINGS_PORTRAIT_DEVILS_OVERLAY_IMAGE);
         $requested_selfie_flames_overlay_image = $request->file(Constants::APP_SETTINGS_SELFIE_FLAMES_OVERLAY_IMAGE);
         $requested_selfie_devils_overlay_image = $request->file(Constants::APP_SETTINGS_SELFIE_DEVILS_OVERLAY_IMAGE);
+        $requested_splash_screen_gif_image = $request->file(Constants::APP_SETTINGS_SPLASH_SCREEN_GIF_IMAGE);
         $requeseted_portrait_right_gif = $request->file(Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF);
         $requeseted_portrait_middle_gif = $request->file(Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF);
         $requeseted_selfie_left_gif = $request->file(Constants::APP_SETTINGS_SELFIE_LEFT_GIF);
@@ -128,6 +131,7 @@ class AppSettingController extends Controller
         $portrait_devils_overlay_image_path = $requested_portrait_devils_overlay_image ? $requested_portrait_devils_overlay_image->store('image', 'public') : null;
         $selfie_flames_overlay_image_path = $requested_selfie_flames_overlay_image ? $requested_selfie_flames_overlay_image->store('image', 'public') : null;
         $selfie_devils_overlay_image_path = $requested_selfie_devils_overlay_image ? $requested_selfie_devils_overlay_image->store('image', 'public') : null;
+        $splash_screen_gif_image_path = $requested_splash_screen_gif_image ? $requested_splash_screen_gif_image->store('image', 'public') : null;
         $portrait_right_gif_path = $requeseted_portrait_right_gif ? $requeseted_portrait_right_gif->store('image', 'public'): null;
         $portrait_middle_gif_path = $requeseted_portrait_middle_gif ? $requeseted_portrait_middle_gif->store('image', 'public'): null;
         $selfie_left_gif_path = $requeseted_selfie_left_gif ? $requeseted_selfie_left_gif->store('image', 'public'): null;
@@ -259,6 +263,15 @@ class AppSettingController extends Controller
                 AppSettings::updateOrCreate(['key' => $key], [
                     'key' => $key,
                     'value' =>  $selfie_devils_overlay_image_path 
+                ]);
+            }
+
+            if(!empty($splash_screen_gif_image_path)){
+                $key = Constants::APP_SETTINGS_SPLASH_SCREEN_GIF_IMAGE;
+                $this->deleteOldSettingFile($key);
+                AppSettings::updateOrCreate(['key' => $key], [
+                    'key' => $key,
+                    'value' =>  $splash_screen_gif_image_path 
                 ]);
             }
 
