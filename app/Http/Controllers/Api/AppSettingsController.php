@@ -97,7 +97,8 @@ class AppSettingsController extends Controller
             $storage_url = config('app.url');
             Log::info('config url'. $storage_url);
 
-            if ($request->is_kiosk) {
+            if ($request->is_kiosk == 'true') {
+                Log::info('inside the kiosk condition');
                 $parsed = parse_url($storage_url);
                 $scheme = $parsed['scheme'] ?? 'https';
                 $host   = $parsed['host'] ?? '';
