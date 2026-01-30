@@ -2,14 +2,25 @@ import React, { useEffect, useState } from "react";
 import { IS_KIOSK_MODE } from "../helpers/constants";
 import { PageRoutes } from "../models/RootEnum";
 import { useNavigate } from "react-router";
+import { getAppSettingsAsync } from "../services/appSettingService";
 
 export const SplashScreen = () => {
     const isKioskMode = IS_KIOSK_MODE
-
     const [isIdle, setIsIdle] = useState(false);
-    const splashGif = '/front/assets/img/splash-screen.gif'; 
-    const navigate = useNavigate();
-    const SPLASH_IDLE_TIMEOUT = 10000; 
+    const navigate = useNavigate(); 
+    const [splashGif, setSplashGif] = useState<string>('/assets/splash.gif');
+    const [SPLASH_IDLE_TIMEOUT, setSPLASH_IDLE_TIMEOUT ] = useState<number>(30000);
+
+    useEffect(() => {
+        const splashSetting = async() => {
+            const settings = await getAppSettingsAsync();
+            if(settings) {
+                setSplashGif(settings.splash_screen_gif_image );
+                setSPLASH_IDLE_TIMEOUT(parseInt(settings.splash_default_time) * 1000);
+            }
+        }
+        splashSetting();
+    }, []);
 
     useEffect(() => {
         if (!isKioskMode) return;

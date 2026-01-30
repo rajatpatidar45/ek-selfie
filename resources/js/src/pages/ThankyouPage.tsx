@@ -40,7 +40,8 @@ export const ThankYouPage = () => {
     const isKioskMode = IS_KIOSK_MODE;
     const standard_background = localStorage.getItem('standard_background');
     const captureUrl = state?.capturedUrl;
-    const KIOSK_IDLE_TIMEOUT = 30000; 
+    const KIOSK_IDLE_TIMEOUT = parseInt(appSettings?.splash_thankyou_page_time) * 1000 ; 
+    console.log({appSettings});
 
     // useEffect(() => {
     //     if (!isKioskMode) return;
