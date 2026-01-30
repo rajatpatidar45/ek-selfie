@@ -61,6 +61,34 @@ export class Utils {
     return IMAGE_STORAGE_PATH + (path ?? '')
   }
 
+  static applyKioskHost(url: string | null | undefined): string {
+    if (!url) {
+      return ''
+    }
+
+    if (!IS_KIOSK_MODE) {
+      return url
+    }
+
+    const isAbsolute = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)
+    if (!isAbsolute) {
+      return url
+    }
+
+    try {
+      const parsed = new URL(url)
+      const host = parsed.host.toLowerCase()
+      if (host.startsWith('kiosk-') || host.startsWith('kiosk.')) {
+        return parsed.toString()
+      }
+
+      parsed.host = `kiosk-${parsed.host}`
+      return parsed.toString()
+    } catch (error) {
+      return url
+    }
+  }
+
   static getFieldName(name: StringKeyValueContainer | string, locale: string): string{
     if(typeof name === 'string'){
       return name;
