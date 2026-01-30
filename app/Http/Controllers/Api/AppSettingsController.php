@@ -66,7 +66,7 @@ class AppSettingsController extends Controller
             'keys.*' => 'string',
             'is_kiosk' => 'required'
         ]);
-        // Log::info('show request '.$request->is_kiosk);
+        Log::info('show request '.$request->is_kiosk);
 
         if ($validator->fails()) {
             return response()->json([
@@ -93,13 +93,11 @@ class AppSettingsController extends Controller
                     'message' => 'Setting not found',
                 ], 404);
             }
-
-            $isKiosk = str_contains($request->is_kiosk, 'kiosk');
-            Log::info('is kiosk'. $isKiosk);
+           
             $storage_url = config('app.url');
             Log::info('config url'. $storage_url);
 
-            if ($isKiosk) {
+            if ($request->is_kiosk) {
                 $parsed = parse_url($storage_url);
                 $scheme = $parsed['scheme'] ?? 'https';
                 $host   = $parsed['host'] ?? '';
