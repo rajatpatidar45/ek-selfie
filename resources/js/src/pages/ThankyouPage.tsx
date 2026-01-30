@@ -386,18 +386,20 @@ export const ThankYouPage = () => {
                 </div>
             </div>
             <div className="category-section mt-0 upload-category">
-                <div className="cate-div" onClick={() => handleFunFactor(FunFactors.FILTER)}>
-                    <a className="cate-img">
-                        <img
-                            src="/front/assets/img/with_filter.png"
-                            alt=""
-                            className="img-fluid category-img"
-                        />
-                    </a>
-                    <a className="main-btn secondary-btn up-btn" style={{ minWidth: '150px' }}>
-                        {t('funfactor.with_filter')}
-                    </a>
-                </div>
+                {!isKioskMode && (
+                    <div className="cate-div" onClick={() => handleFunFactor(FunFactors.FILTER)}>
+                        <a className="cate-img">
+                            <img
+                                src="/front/assets/img/with_filter.png"
+                                alt=""
+                                className="img-fluid category-img"
+                            />
+                        </a>
+                        <a className="main-btn secondary-btn up-btn" style={{ minWidth: '150px' }}>
+                            {t('funfactor.with_filter')}
+                        </a>
+                    </div>
+                )}
                 <div className="cate-div" onClick={() => handleFunFactor(FunFactors.PHOTO)}>
                     <a className="cate-img">
                         <img
