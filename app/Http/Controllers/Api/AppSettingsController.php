@@ -64,8 +64,8 @@ class AppSettingsController extends Controller
             }
 
             $isKiosk = str_contains($request->getHost(), 'kiosk');
-            $storage_url =config('app.url');
-            if($isKiosk){
+            $storage_url = config('app.url');
+            if(!$isKiosk){
                 if($storage_url == 'https://selfie-v2.onmymobile.be'){
                     $storage_url = 'https://kiosk-selfie-v2.onmymobile.be';
                 }else if($storage_url == 'https://dev-selfie-v2.onmymobile.be'){
