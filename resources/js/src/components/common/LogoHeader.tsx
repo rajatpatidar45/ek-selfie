@@ -3,13 +3,14 @@ import BackArrow from './BackArrow';
 import { useNavigate, useLocation, useNavigationType } from 'react-router-dom';
 import { PageRoutes } from '../../models/RootEnum';
 import BackArrowLight from './BackArrowLight';
+import { IS_KIOSK_MODE } from '../../helpers/constants';
 
 
 const LogoHeader = ({showBackIcon = false}) => {
     const navigationType = useNavigationType();
     const navigate = useNavigate();
     const location = useLocation();
-
+    const isKioskMode = IS_KIOSK_MODE;
     const handleGoBack = () => {
         if (location.pathname === PageRoutes.FILTERS_CAMERA) {
             navigate(-1); 
@@ -24,15 +25,21 @@ const LogoHeader = ({showBackIcon = false}) => {
             navigate(PageRoutes.FunFactor);
         }
     };
+    const shouldShowBackArrow = () => {
+        const isTeamPage = location.pathname === PageRoutes.TEAM;
+        if (isKioskMode && isTeamPage) {
+            return false;
+        }
+        return showBackIcon;
+    };
 
     return (
         <div className="main-header">
-            {showBackIcon && 
+            {shouldShowBackArrow() && 
                 <div className="position-absolute">
                     <BackArrowLight onClick={handleGoBack} />
                 </div>
             }
-
             <div className="logo-div">
                 <img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
             </div>
