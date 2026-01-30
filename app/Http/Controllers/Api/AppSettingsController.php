@@ -63,9 +63,18 @@ class AppSettingsController extends Controller
                 ], 404);
             }
 
+            $isKiosk = str_contains($request->getHost(), 'kiosk');
+            $storage_url =config('app.url');
+            if($isKiosk){
+                if($storage_url == 'https://selfie-v2.onmymobile.be'){
+                    $storage_url = 'https://kiosk-selfie-v2.onmymobile.be';
+                }else if($storage_url == 'https://dev-selfie-v2.onmymobile.be'){
+                        $storage_url = 'https://dev-kiosk-selfie-v2.onmymobile.be';
+                }
+            }
             $values = [];
             foreach ($settings as $key => $value) {
-                $values[$key] = config('app.url') . '/storage/' . $value;
+                $values[$key] = $storage_url . '/storage/' . $value;
             }
 
             return response()->json([

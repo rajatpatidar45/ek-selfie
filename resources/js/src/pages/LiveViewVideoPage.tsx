@@ -138,9 +138,8 @@ const LiveViewVideoPage = () => {
 			.then((res) => {
 				console.log("Overlay Image Data:", res);
 			const overlayUrl = res?.data?.data?.values?.[key] ?? "";
-			const kioskOverlayUrl = Utils.applyKioskHost(overlayUrl);
-			setOverlayImageUrl(kioskOverlayUrl);
-			console.log("Overlay image URL:", kioskOverlayUrl);
+			setOverlayImageUrl(overlayUrl);
+			console.log("Overlay image URL:", overlayUrl);
 			})
 			.catch((err) => {
 			console.error("Failed to load overlay image URL", err);
@@ -396,8 +395,7 @@ const LiveViewVideoPage = () => {
 						// setCapturedUrl(processedImage);
 
 						const processedImage = await mergeImages([cloudBlobUrl, selectedUrl], { crossOrigin: 'anonymous' })
-						const fallbackOverlayUrl = Utils.applyKioskHost(`${API_BASE_URL}/storage/media/app_overlays/portrait.png`)
-						const overlayUrl = overlayImageUrl || fallbackOverlayUrl
+						const overlayUrl = overlayImageUrl || `${API_BASE_URL}/storage/media/app_overlays/portrait.png`
 						const overlayBlob = await (await fetch(overlayUrl, { mode: 'cors' })).blob();
 						const resizedOverlayBlob = await resizeImage(overlayBlob, {
 							width: mainWidth,
