@@ -108,6 +108,7 @@ class AppSettingsController extends Controller
                         // xxxx -> kiosk-xxxx
                         $host = 'kiosk-' . $host;
                     }
+                  $storage_url = $scheme . '://' . $host;
             }
 
             Log::info('STORAGE URL: ' . $storage_url);
