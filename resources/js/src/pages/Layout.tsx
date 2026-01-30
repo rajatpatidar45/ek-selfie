@@ -9,6 +9,7 @@ import { withCameraPermission } from '../HOC/withCameraPermission'
 import { deviceType } from '../hooks/useDeviceType'
 import { MobileSupportOnly, SplashPage } from './SplashPage'
 import { getAppSettingsAsync } from '../services/appSettingService'
+import { SplashScreen } from '../components/SplashScreen'
 
 // iOS/iPadOS Stability Check Function
 export async function isStableIOS(): Promise<boolean> {
@@ -369,7 +370,8 @@ const Layout = ({
 	}
 
 	return (
-		<>
+		<> 
+			<SplashScreen />
 			<div 
 				id={`landscape-screen`}
 				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
