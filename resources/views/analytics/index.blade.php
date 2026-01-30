@@ -75,6 +75,17 @@
     display: flex;
     gap: 10px;
 }
+@media (max-width: 992px) {
+    .primary-containers-wrapper {
+        flex-direction: column;
+    }
+    .primary-containers-wrapper .card.col-3,
+    .primary-containers-wrapper .card.col-4,
+    .primary-containers-wrapper .card.col-6 {
+        flex-basis: auto;
+        width: 100%;
+    }
+}
 
 .card {
     flex: 1;
@@ -84,6 +95,18 @@
     padding: 15px;
     display: flex;
     flex-direction: column;
+}
+.primary-containers-wrapper .card {
+    flex: 0 0 auto;
+}
+.primary-containers-wrapper .card.col-3 {
+    flex-basis: calc(25% - 10px);
+}
+.primary-containers-wrapper .card.col-4 {
+    flex-basis: calc(33.3333% - 10px);
+}
+.primary-containers-wrapper .card.col-6 {
+    flex-basis: calc(50% - 10px);
 }
 .card-content{
     padding-top: 15px;
@@ -164,14 +187,16 @@
 }
 
 /* Combination Usage Table (Bottom) Styling */
-.combination-table-wrapper {
+.combination-table-wrapper,
+.position-table-wrapper {
     background-color: #f5f5f5;
     border: 1px solid #bbbbbb;
     padding: 15px;
     border-radius: 4px;
 }
 
-.combination-table-wrapper .table-header {
+.combination-table-wrapper .table-header,
+.position-table-wrapper .table-header {
     font-weight: bold;
     color: #333;
     margin-bottom: 10px;
@@ -179,12 +204,14 @@
     font-size: 16px;
 }
 
-.combination-table-wrapper table {
+.combination-table-wrapper table,
+.position-table-wrapper table {
     width: 100%;
     border-collapse: collapse;
 }
 
-.combination-table-wrapper th {
+.combination-table-wrapper th,
+.position-table-wrapper th {
     background-color: #5a5a5a;
     color: #ffffff;
     padding: 10px;
@@ -192,15 +219,17 @@
     font-weight: normal;
 }
 
-.combination-table-wrapper td {
+.combination-table-wrapper td,
+.position-table-wrapper td {
     background-color: #ffffff;
     padding: 10px;
     text-align: left;
     border-bottom: 1px solid #e0e0e0;
 }
 
-/* Remove last border on combination table rows */
-.combination-table-wrapper tbody tr:last-child td {
+/* Remove last border on bottom table rows */
+.combination-table-wrapper tbody tr:last-child td,
+.position-table-wrapper tbody tr:last-child td {
     border-bottom: none;
 }
 .card-header{
@@ -352,9 +381,9 @@
                     </a>
                </span>
            </header>
-           <div class="primary-containers-wrapper">
+           <div class="primary-containers-wrapper row">
                @if (!request()->boolean('is_kiosk_mode'))
-               <div class="card selfie-card">
+               <div class="card selfie-card col-4">
                    <div class="primary-header">
                        <div class="header-title">
                            Selfie ({{ $finalStats['camera']['selfie']['total_count']  ?? 0 }})
@@ -404,7 +433,7 @@
                </div>
                @endif
        
-               <div class="card portrait-card">
+               <div class="card portrait-card {{ request()->boolean('is_kiosk_mode') ? 'col-6' : 'col-4' }}">
                    <div class="card-header">Portrait ({{ $finalStats['camera']['portrait']['total_count'] ?? 0 }})</div>
                     <div class="chart-icon">
                        <div class="chart-area">
@@ -425,7 +454,7 @@
                                 <tbody>
                                     @foreach (data_get($finalStats, 'camera.portrait.players', []) as $key => $value)
                                         <tr>
-                                            <td>{{ $key }}</td>
+                                            <td><a href="#" class="show-position-details" data_id="{{ $value['player_id'] ?? '' }}" data_type="portrait">{{ $key }}</a></td>
                                             <td>{{ data_get($value, 'count', 0) }}</td>
                                             @php ($portrait_media = data_get($value, 'media_types',0)); @endphp
                                             @if ($portrait_media)
@@ -441,7 +470,7 @@
                    </div>
                </div>
        
-               <div class="card filter-card">
+               <div class="card filter-card {{ request()->boolean('is_kiosk_mode') ? 'col-6' : 'col-4' }}">
                    <div class="card-header">Face Filter ({{ $finalStats['filter']['total_count'] ?? 0 }})</div>
                     <div class="chart-icon">
                        <div class="chart-area">
@@ -472,16 +501,34 @@
                </div>
            </div>
             <div class="combination">
+                <div class="position-table-wrapper" style="display:none;">
+                    <header class="table-header" id="position-table-header">
+                        POSITION
+                    </header>
+
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody id="position-table-body">
+                        </tbody>
+                    </table>
+                </div>
                 <div class="combination-table-wrapper" style="display:none;">
-                    <header class="table-header">
-                        COMBINATION USAGE TABLE (BOTTOM)
+                    <header class="table-header" id="combination-table-header">
+                        COMBINATION
                     </header>
                     
                     <table class="custom-table">
                         <thead>
                             <tr>
+                                <th>#</th>
                                 <th>Combination</th>
                                 <th>Player Name</th>
+                                <!-- <th>Position</th> -->
                                 <th>Count</th>
             
                             </tr>
@@ -517,6 +564,7 @@
     });
     // const analyticsUrl = "{{ route('analytics.data', ['player_id' => ':id','type' => ':type']) }}";
     const analyticsUrl = "{{ route('analytics.data', array_merge(['player_id' => ':id', 'type' => ':type'], request()->query())) }}";
+    const positionUrl = "{{ route('analytics.position', array_merge(['player_id' => ':id', 'type' => ':type'], request()->query())) }}";
 //    $('.show-media-details').on('click', function(e) {
 //         e.preventDefault();
 //         const playerId = $(this).attr('data_id');
@@ -557,6 +605,7 @@ $('.show-media-details').on('click', function(e) {
 
     const playerId = $(this).attr('data_id');
     const type = $(this).attr('data_type');
+    const playerName = $(this).closest('tr').find('td').first().text().trim().toUpperCase();
 
     let finalUrl = analyticsUrl
         .replace(':id', playerId)
@@ -571,13 +620,14 @@ $('.show-media-details').on('click', function(e) {
             if (!data || data.length === 0) {
                 rows = `
                     <tr>
-                        <td colspan="3" style="text-align:center;">No Combination found.</td>
+                        <td colspan="4" style="text-align:center;">No Combination found.</td>
                     </tr>
                 `;
             } else {
-                data.forEach(item => {
+                data.forEach((item, idx) => {
                     rows += `
                         <tr>
+                            <td>${idx + 1}</td>
                             <td>${item.media_name}</td>
                             <td>${item.players}</td>
                             <td>${item.count}</td>
@@ -586,14 +636,68 @@ $('.show-media-details').on('click', function(e) {
                 });
             }
 
+            $('#combination-table-header').text('Analysis of Combination Usage - ' + (playerName || 'PLAYER'));
             // Fill table body
             $('.combination-table-wrapper table tbody').html(rows);
 
             // Show the table
             $('.combination-table-wrapper').show();
+            $('.position-table-wrapper').hide();
         },
         error: function() {
             alert('Failed to fetch media details.');
+        }
+    });
+});
+
+$('.show-position-details').on('click', function(e) {
+    e.preventDefault();
+
+    const playerId = $(this).attr('data_id');
+    const type = $(this).attr('data_type');
+    const playerName = $(this).text().trim().toUpperCase();
+
+    let finalUrl = positionUrl
+        .replace(':id', playerId)
+        .replace(':type', type);
+
+    const positionLabels = {
+        1: 'Portrait-Left-Standing',
+        2: 'Portrait-Right-Standing',
+        3: 'Portrait-Left-Sitting',
+        4: 'Portrait-Right-Sitting',
+    };
+
+    $.ajax({
+        url: finalUrl,
+        method: 'GET',
+        success: function(data) {
+            let rows = '';
+            if (!data || data.length === 0) {
+                rows = `
+                    <tr>
+                        <td colspan="2" style="text-align:center;">No Position data found.</td>
+                    </tr>
+                `;
+            } else {
+                data.forEach((item) => {
+                    const label = positionLabels[item.position] ? ` (${positionLabels[item.position]})` : '';
+                    rows += `
+                        <tr>
+                            <td>${item.position}${label}</td>
+                            <td>${item.count}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            $('#position-table-header').text('Analysis of Position Usage - ' + (playerName || 'PLAYER'));
+            $('#position-table-body').html(rows);
+            $('.position-table-wrapper').show();
+            $('.combination-table-wrapper').hide();
+        },
+        error: function() {
+            alert('Failed to fetch position details.');
         }
     });
 });

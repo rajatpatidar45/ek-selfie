@@ -37,13 +37,37 @@ class ArtistApiController extends Controller
             $selectedCountsQuery->where('type', $request->input('type'));
         }
         $selectedCounts = $selectedCountsQuery
-            ->selectRaw('player_id, COUNT(*) as total')
+            ->selectRaw('
+                player_id,
+                COUNT(*) as total,
+                SUM(CASE WHEN position = 1 THEN 1 ELSE 0 END) as total_pos_1,
+                SUM(CASE WHEN position = 2 THEN 1 ELSE 0 END) as total_pos_2,
+                SUM(CASE WHEN position = 3 THEN 1 ELSE 0 END) as total_pos_3,
+                SUM(CASE WHEN position = 4 THEN 1 ELSE 0 END) as total_pos_4
+            ')
             ->groupBy('player_id')
-            ->pluck('total', 'player_id');
+            ->get();
+
+        $countsByPlayer = [];
+        foreach ($selectedCounts as $row) {
+            $playerId = (int) $row->player_id;
+            $countsByPlayer[$playerId] = [
+                'total' => (int) $row->total,
+                1 => (int) $row->total_pos_1,
+                2 => (int) $row->total_pos_2,
+                3 => (int) $row->total_pos_3,
+                4 => (int) $row->total_pos_4,
+            ];
+        }
 
         $response = $response
-            ->map(function ($artist) use ($selectedCounts) {
-                $artist->setAttribute('selected_count', (int) ($selectedCounts[$artist->id] ?? 0));
+            ->map(function ($artist) use ($countsByPlayer) {
+                $playerCounts = $countsByPlayer[$artist->id] ?? ['total' => 0, 1 => 0, 2 => 0, 3 => 0, 4 => 0];
+                $artist->setAttribute('selected_count_1', $playerCounts[1]);
+                $artist->setAttribute('selected_count_2', $playerCounts[2]);
+                $artist->setAttribute('selected_count_3', $playerCounts[3]);
+                $artist->setAttribute('selected_count_4', $playerCounts[4]);
+                $artist->setAttribute('selected_count', $playerCounts['total']);
                 return $artist;
             })
             ->sortByDesc('selected_count')

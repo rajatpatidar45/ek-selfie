@@ -114,17 +114,57 @@ const Page = ({
 			canBeSelect.includes((artist.id ?? -1) as number)
 		);
 
+		const sortBySelectedCount = (artists: Artist[]) => {
+			return [...artists].sort((a, b) => {
+				const countDiff = (b.selected_count ?? 0) - (a.selected_count ?? 0);
+				if (countDiff !== 0) return countDiff;
+				const nameA = (a.name ?? '').toLowerCase();
+				const nameB = (b.name ?? '').toLowerCase();
+				if (nameA < nameB) return -1;
+				if (nameA > nameB) return 1;
+				return (a.id ?? 0) - (b.id ?? 0);
+			});
+		};
+
 		if (selectedCameraType === CameraTypes.SELFIE) {
 			if (selectedArtists.length > 0) {
 				return selectedArtists;
 			}
-			return eligibleArtists;
+			return sortBySelectedCount(eligibleArtists);
 		}
+
+		const nextPosition = Math.min(selectedArtists.length + 1, 4);
+		const getSelectedCountForPosition = (artist: Artist, position: number) => {
+			switch (position) {
+				case 1:
+					return artist.selected_count_1 ?? 0;
+				case 2:
+					return artist.selected_count_2 ?? 0;
+				case 3:
+					return artist.selected_count_3 ?? 0;
+				case 4:
+					return artist.selected_count_4 ?? 0;
+				default:
+					return 0;
+			}
+		};
+
+		const sortedEligibleArtists = [...eligibleArtists].sort((a, b) => {
+			const countDiff =
+				getSelectedCountForPosition(b, nextPosition) -
+				getSelectedCountForPosition(a, nextPosition);
+			if (countDiff !== 0) return countDiff;
+			const nameA = (a.name ?? '').toLowerCase();
+			const nameB = (b.name ?? '').toLowerCase();
+			if (nameA < nameB) return -1;
+			if (nameA > nameB) return 1;
+			return (a.id ?? 0) - (b.id ?? 0);
+		});
 
 		const selectedIds = new Set(selectedArtists.map((artist) => artist.id));
 		return [
 			...selectedArtists,
-			...eligibleArtists.filter((artist) => !selectedIds.has(artist.id)),
+			...sortedEligibleArtists.filter((artist) => !selectedIds.has(artist.id)),
 		];
 	}, [artistState?.artists, selectedArtists, canBeSelect, selectedCameraType])
 
