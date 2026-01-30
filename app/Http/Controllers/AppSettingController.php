@@ -48,9 +48,18 @@ class AppSettingController extends Controller
             ...$portraitGifKeys,
         ];
 
+        // foreach ($assetKeys as $key) {
+        //     if (!empty($settings[$key])) {
+        //         $settings[$key] = Storage::url($settings[$key]);
+        //     }
+        // }
+
         foreach ($assetKeys as $key) {
             if (!empty($settings[$key])) {
-                $settings[$key] = Storage::url($settings[$key]);
+                $value = $settings[$key];
+                $settings[$key] = str_starts_with($value, '/storage/')
+                    ? $value
+                    : Storage::url($value);
             }
         }
 
