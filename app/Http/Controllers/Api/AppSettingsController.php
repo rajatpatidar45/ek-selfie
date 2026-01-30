@@ -65,20 +65,29 @@ class AppSettingsController extends Controller
             }
 
             $isKiosk = str_contains($request->getHost(), 'kiosk');
-            $storage_url = config('app.url');
+
+            $storage_url = config('app.url'); // e.g. https://dev-selfie-v2.onmymobile.be
+
             if ($isKiosk) {
                 $parsed = parse_url($storage_url);
-
                 $scheme = $parsed['scheme'] ?? 'https';
                 $host   = $parsed['host'] ?? '';
 
-                // add kiosk- only if not already present
-                if (!str_starts_with($host, 'kiosk-')) {
-                    $host = 'kiosk-' . $host;
+                // If already has kiosk somewhere, keep as-is
+                if (!str_contains($host, 'kiosk')) {
+
+                    // dev-xxxx  -> dev-kiosk-xxxx
+                    if (str_starts_with($host, 'dev-')) {
+                        $host = 'dev-kiosk-' . substr($host, 4); // remove "dev-"
+                    } else {
+                        // xxxx -> kiosk-xxxx
+                        $host = 'kiosk-' . $host;
+                    }
                 }
 
                 $storage_url = $scheme . '://' . $host;
             }
+
             Log::info('STORAGE URL: ' . $storage_url);
             $values = [];
             foreach ($settings as $key => $value) {
