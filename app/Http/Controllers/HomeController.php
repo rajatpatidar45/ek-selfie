@@ -40,10 +40,8 @@ class HomeController extends Controller
         $userKey =  Session::getId();
         
         $host = $request->getHost();
-        $is_kiosk_enabled = false;
+        $is_kiosk_enabled = preg_match('/(^|\.)kiosk[-.]/', $host) === 1;
         $is_passcode_validated = true;
-
-        $is_kiosk_enabled = str_contains($host, 'kiosk.');
         $staging_cache_key = "has_passed_test_gate_{$userKey}";
         $kiosk_cache_key = "has_passed_kiosk_test_gate_{$userKey}";
         $is_passcode_validated = $is_kiosk_enabled ? Cache::has($kiosk_cache_key): Cache::has($staging_cache_key);
