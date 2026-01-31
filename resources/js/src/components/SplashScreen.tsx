@@ -9,7 +9,7 @@ export const SplashScreen = () => {
     const [isIdle, setIsIdle] = useState(false);
     const navigate = useNavigate(); 
     const [splashGif, setSplashGif] = useState<string>('/assets/splash.gif');
-    const [SPLASH_IDLE_TIMEOUT, setSPLASH_IDLE_TIMEOUT ] = useState<number>(30000);
+    const [SPLASH_IDLE_TIMEOUT, setSPLASH_IDLE_TIMEOUT ] = useState<number>();
 
     useEffect(() => {
         const splashSetting = async() => {

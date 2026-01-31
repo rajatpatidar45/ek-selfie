@@ -66,12 +66,14 @@ export const ThankYouPage = () => {
     useEffect(() => {
         if (!isKioskMode) return;
 
-        const timeoutId = setTimeout(() => {
-            localStorage.removeItem("SelectedLocale");
-            navigate(PageRoutes.Language, { replace: true });
-        }, KIOSK_IDLE_TIMEOUT);
+        if(location.pathname === PageRoutes.ThankYou){
+            const timeoutId = setTimeout(() => {
+                localStorage.removeItem("SelectedLocale");
+                navigate(PageRoutes.Language, { replace: true });
+            }, KIOSK_IDLE_TIMEOUT);
+            return () => clearTimeout(timeoutId);
+        }
 
-        return () => clearTimeout(timeoutId);
     }, [isKioskMode, navigate]);
 
 
