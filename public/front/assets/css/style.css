@@ -111,10 +111,8 @@ a:hover {
   .pb-15{
     padding-bottom: 15px !important;
   }
-
-  .logo-header .main-header .position-absolute{
-        position: absolute !important;
-        /* top: 122px !important; */
+    .webcam-recorder .bottom-actions .position-absolute{
+        display: none;
     }
 
 /* ================================
@@ -464,7 +462,7 @@ a:hover {
     /* Photo Section */
     .proximus-photo-section {
         height: 100dvh;
-        background-color: var(--color-black);
+        background-color: var(--color-black) !important;
     }
 
     .white-arrow path {
@@ -594,7 +592,10 @@ a:hover {
     }
 
     .sutter-img {
-        width: 6vh;
+        width: 7vh;
+    }
+    .selfie-page .sutter-img {
+        width: 10vh;
     }
 
     .sutter-content {
@@ -1252,7 +1253,7 @@ a:hover {
     }
 
     .logo {
-        height: 50px;
+        height: 70px;
     }
 
     .heading {
@@ -1917,7 +1918,7 @@ a:hover {
         display: block !important;
     }
     #landscape-screen {
-        display: flex !important;
+        display: flex;
     }
     }
 
@@ -2404,10 +2405,6 @@ a:hover {
     .landscape-page .right{
         order: 0;
     }
-    .landscape-page .sutter-img {
-        width: 14vh;
-        padding-top: 20px !important;
-    }
    
     @media (min-width: 768px) and (max-width: 1025px) {
     .landscape-page .portrait-video video .portrait-video {
@@ -2507,4 +2504,8 @@ a:hover {
   {
     width: 675px !important;
   }
+}
+
+.webcam-recorder .live-view-page{
+    justify-content: unset !important; 
 }

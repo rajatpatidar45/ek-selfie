@@ -8,6 +8,9 @@ import { type CameraProps, CameraStatus } from '../hooks/useCamera'
 import { withCameraPermission } from '../HOC/withCameraPermission'
 import { deviceType } from '../hooks/useDeviceType'
 import { MobileSupportOnly, SplashPage } from './SplashPage'
+import { CameraTypes } from '../models/RootEnum'
+import { IS_KIOSK_MODE } from '../helpers/constants'
+import { Locals } from '../helpers/Storage'
 
 // iOS/iPadOS Stability Check Function
 export function isStableIOS(): boolean {
@@ -148,6 +151,7 @@ const Layout = ({
 	const [showLandscapePrevented, setLandscapePrevented] = useState<boolean>(true)
 	const [showIOSWarning, setShowIOSWarning] = useState<boolean>(false)
 	const [detectedVersion, setDetectedVersion] = useState<string>('Unknown')
+	const cameraType = localStorage.getItem(Locals.CAMERA_TYPE)
 
 	const { isMobile } = deviceType()
 	const location = useLocation();
@@ -282,9 +286,11 @@ const Layout = ({
 	}, [cameraStatus, settingLoading, translationLoading])
 
 	useEffect(() => {
-		if(location.pathname === '/selfie' || location.pathname === '/shoot-reel'){
-			setLandscapePrevented(false)
+		const isKioskMode = IS_KIOSK_MODE
+		const isSelfie = cameraType === CameraTypes.SELFIE && location.pathname === '/shoot-reel' && !isKioskMode;
 
+		if(location.pathname === '/selfie' || isSelfie){
+			setLandscapePrevented(false)
 		}else{
 			setLandscapePrevented(true)
 		}

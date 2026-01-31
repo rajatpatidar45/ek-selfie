@@ -10,6 +10,7 @@ import { Locals } from "../helpers/Storage";
 import { t } from "i18next";
 import CapturePictureActions from "../components/CapturePictureActions";
 import RecordIcon from "../components/common/RecordIcon";
+import BackArrowLight from "../components/common/BackArrowLight";
 
 const { isIOS } = deviceOsType();
 
@@ -466,10 +467,9 @@ const WebcamWithOverlayRecorder = () => {
 	};
 
 		// Set class based on orientation
-		const pageClass = isLandscapeOrientation ? 'landscape-page h-100vh selfie-page' : 'portrait-page live-view-page filter-page video-real-page';
+		const pageClass = isLandscapeOrientation ? 'live-view-page h-100vh selfie-page' : 'live-view-page video-page-height';
 		return (
-			<section className="proximus-form-section choose-section">
-				<div className={`proximus-photo-section justify-content-around logo-header ${pageClass}`}>
+			<section className={`proximus-photo-section webcam-recorder ${pageClass}`}>
 					<LogoHeader showBackIcon={true} />
 					{error && (
 						<div style={{ color: "crimson", marginBottom: 10, maxWidth: 600 }}>
@@ -477,12 +477,21 @@ const WebcamWithOverlayRecorder = () => {
 						</div>
 					)}
 						<>
-							<div className={`photo-video-section ${selectedHandType}`}>
+							<div className={`photo-video-section mx-auto ${selectedHandType}`}>
+								{isLandscapeOrientation && (
+									<div className="back-arrow-wrapper">
+										<BackArrowLight onClick={() => navigate(-1)} />
+									</div>
+								)}
 								<div
 									className={`ph-vd-div position-relative ${
-										!isLandscapeOrientation ? 'filter-video-h' : ''
+										!isLandscapeOrientation ? 'portrait-video' : ''
 									}`}
-									style={{ height: frameHeight }}
+									style={
+										!isLandscapeOrientation
+										? { height: frameHeight }
+										: { width: frameWidth, height: frameHeight, top: layerStyle.top }
+									} 
 								>
 									{/* Recording icon */}
 									{recording && !showRotatePrompt &&  <RecordIcon />  }
@@ -505,38 +514,62 @@ const WebcamWithOverlayRecorder = () => {
 												Your browser does not support the video tag.
 												</video>
 											</div>
-											<CapturePictureActions 
-												capturedUrl={uploadResponse ? uploadResponse?.content_url : previewUrl} 
-												sendImage={previewBlob}
-												handleRefresh={handleRetry} 
-												contentType="video"
-											/>
 										</>
 									}
 								</div>
+								{isLandscapeOrientation && (
+									<div className="bottom-actions" style={{width: 220}}>
+										<LogoHeader showBackIcon={true} />
+										{!recording && !previewUrl && !showRotatePrompt && (
+											<button 
+												className="btn" 
+												onClick={() => { overlayRef.current?.play(); startWebRecording()} } 
+											>
+												<img
+													className="sutter-img"
+													src="/front/assets/img/shutter-button.svg"
+													alt=""
+												/>
+											</button>
+											
+										)} 
+										{(previewUrl || uploadResponse) && (
+										<CapturePictureActions 
+											capturedUrl={uploadResponse ? uploadResponse?.content_url : previewUrl} 
+											sendImage={previewBlob}
+											handleRefresh={handleRetry} 
+											contentType="video"
+										/>
+										)}
+									</div>
+								)}
 							</div>
-
-							<div className="choose-div m-0">
-								<div className="logo-div logo-div-3">
-									<img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
-								</div>
+							{!isLandscapeOrientation && (
 								<div className="text-center" style={{ marginTop: 12 }}>
-									{!recording && !showRotatePrompt && (
-										<button 
-											className="btn" 
-											onClick={() => { overlayRef.current?.play(); startWebRecording()} } 
-										>
-											<img
-												className="sutter-img"
-												src="/front/assets/img/shutter-button.svg"
-												alt=""
-											/>
-										</button>
-									)} 
+									{!recording && !showRotatePrompt && !previewUrl && (
+									<button 
+										className="btn" 
+										onClick={() => { overlayRef.current?.play(); startWebRecording() }} 
+									>
+										<img
+										className="sutter-img"
+										src="/front/assets/img/shutter-button.svg"
+										alt=""
+										/>
+									</button>
+									)}
+									
+									{(previewUrl || uploadResponse) && (
+									<CapturePictureActions 
+										capturedUrl={uploadResponse?.content_url || previewUrl} 
+										sendImage={previewBlob}
+										handleRefresh={handleRetry} 
+										contentType="video"
+									/>
+									)}
 								</div>
-							</div>
+								)}
 						</>
-				</div>
 			</section>
 		);
 }
