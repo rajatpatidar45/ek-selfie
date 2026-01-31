@@ -1,50 +1,46 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { IS_KIOSK_MODE } from "../helpers/constants";
 import { PageRoutes } from "../models/RootEnum";
 import { useNavigate } from "react-router";
-import { getAppSettingsAsync, initAppSettings } from "../services/appSettingService";
+import { getAppSettingsAsync } from "../services/appSettingService";
 
 export const SplashScreen = () => {
     const isKioskMode = IS_KIOSK_MODE
     const [isIdle, setIsIdle] = useState(false);
     const navigate = useNavigate(); 
     const [splashGif, setSplashGif] = useState<string>('/assets/splash.gif');
-    const [idleTimeoutMs, setIdleTimeoutMs] = useState<number>(30000);
-    const [settingsLoaded, setSettingsLoaded] = useState<boolean>(false);
-
-    const idleTimeoutRef = useRef<number | null>(null);
+    const [SPLASH_IDLE_TIMEOUT, setSPLASH_IDLE_TIMEOUT ] = useState(60000);
+    
 
     useEffect(() => {
         const splashSetting = async() => {
-            const settings = await initAppSettings();
+            const settings = await getAppSettingsAsync();
             if(settings) {
                 setSplashGif(settings.splash_screen_gif_image );
-                setIdleTimeoutMs(parseInt(settings.splash_default_time) * 1000);
+                // setSPLASH_IDLE_TIMEOUT(parseInt(settings.splash_default_time) * 1000);
             }
-            setSettingsLoaded(true);
         }
         splashSetting();
     }, []);
     
     useEffect(() => {
-        if (!isKioskMode || !settingsLoaded) return;
+        if (!isKioskMode) return;
         let timeoutId: number;
         const resetIdleTimer = () => {
             setIsIdle(false);
-            if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
-
-            idleTimeoutRef.current = window.setTimeout(() => {
-                setIsIdle(true);
-            }, idleTimeoutMs);
+            clearTimeout(timeoutId);
+            timeoutId = window.setTimeout(() => {
+                setIsIdle(true); // Show splash
+            }, SPLASH_IDLE_TIMEOUT);
         };
         const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
-        events.forEach((e) => window.addEventListener(e, resetIdleTimer, { passive: true }));
+        events.forEach(event => window.addEventListener(event, resetIdleTimer));
         resetIdleTimer();
         return () => {
-            if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
-            events.forEach((e) => window.removeEventListener(e, resetIdleTimer));
+            clearTimeout(timeoutId);
+            events.forEach(event => window.removeEventListener(event, resetIdleTimer));
         };
-    }, [isKioskMode, settingsLoaded, idleTimeoutMs]);
+    }, [isKioskMode, SPLASH_IDLE_TIMEOUT]);
 
 
     useEffect(() => {
