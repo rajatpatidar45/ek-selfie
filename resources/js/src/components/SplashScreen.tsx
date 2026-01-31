@@ -1,45 +1,50 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { IS_KIOSK_MODE } from "../helpers/constants";
 import { PageRoutes } from "../models/RootEnum";
 import { useNavigate } from "react-router";
-import { getAppSettingsAsync } from "../services/appSettingService";
+import { getAppSettingsAsync, initAppSettings } from "../services/appSettingService";
 
 export const SplashScreen = () => {
     const isKioskMode = IS_KIOSK_MODE
     const [isIdle, setIsIdle] = useState(false);
     const navigate = useNavigate(); 
     const [splashGif, setSplashGif] = useState<string>('/assets/splash.gif');
-    const [SPLASH_IDLE_TIMEOUT, setSPLASH_IDLE_TIMEOUT ] = useState<number>(30000);
+    const [idleTimeoutMs, setIdleTimeoutMs] = useState<number>(30000);
+    const [settingsLoaded, setSettingsLoaded] = useState<boolean>(false);
+
+    const idleTimeoutRef = useRef<number | null>(null);
 
     useEffect(() => {
         const splashSetting = async() => {
-            const settings = await getAppSettingsAsync();
+            const settings = await initAppSettings();
             if(settings) {
                 setSplashGif(settings.splash_screen_gif_image );
-                setSPLASH_IDLE_TIMEOUT(parseInt(settings.splash_default_time) * 1000);
+                setIdleTimeoutMs(parseInt(settings.splash_default_time) * 1000);
             }
+            setSettingsLoaded(true);
         }
         splashSetting();
     }, []);
     
     useEffect(() => {
-        if (!isKioskMode) return;
+        if (!isKioskMode || !settingsLoaded) return;
         let timeoutId: number;
         const resetIdleTimer = () => {
             setIsIdle(false);
-            clearTimeout(timeoutId);
-            timeoutId = window.setTimeout(() => {
-                setIsIdle(true); // Show splash
-            }, SPLASH_IDLE_TIMEOUT);
+            if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
+
+            idleTimeoutRef.current = window.setTimeout(() => {
+                setIsIdle(true);
+            }, idleTimeoutMs);
         };
         const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
-        events.forEach(event => window.addEventListener(event, resetIdleTimer));
+        events.forEach((e) => window.addEventListener(e, resetIdleTimer, { passive: true }));
         resetIdleTimer();
         return () => {
-            clearTimeout(timeoutId);
-            events.forEach(event => window.removeEventListener(event, resetIdleTimer));
+            if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
+            events.forEach((e) => window.removeEventListener(e, resetIdleTimer));
         };
-    }, [isKioskMode, SPLASH_IDLE_TIMEOUT]);
+    }, [isKioskMode, settingsLoaded, idleTimeoutMs]);
 
 
     useEffect(() => {
