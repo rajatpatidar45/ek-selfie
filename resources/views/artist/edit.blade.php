@@ -57,6 +57,20 @@ label.mb-2.mt-2.facingmode{
     padding:6px 10px;
     font-size:12px;
     color:#2b2f38;
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+.video-dropzone-remove{
+    border:0;
+    background:transparent;
+    color:#b51f1f;
+    font-size:12px;
+    line-height:1;
+    cursor:pointer;
+}
+.video-dropzone-remove:hover{
+    color:#8f1515;
 }
 .video-action-buttons{
     display:flex;
@@ -556,7 +570,17 @@ label.mb-2.mt-2.facingmode{
                     pill.className = 'video-dropzone-pill';
                     pill.dataset.position = position;
                     pill.dataset.kind = kind;
-                    pill.textContent = files[position].name;
+                    const name = document.createElement('span');
+                    name.textContent = files[position].name;
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'video-dropzone-remove';
+                    remove.dataset.position = position;
+                    remove.dataset.kind = kind;
+                    remove.setAttribute('aria-label', `Remove ${files[position].name}`);
+                    remove.textContent = '×';
+                    pill.appendChild(name);
+                    pill.appendChild(remove);
                     list.appendChild(pill);
                 });
             };
@@ -616,8 +640,30 @@ label.mb-2.mt-2.facingmode{
                 });
             };
 
+            const setupRemoveHandler = (kind) => {
+                const list = document.getElementById(kind === 'video' ? 'videoDropzoneList' : 'imageDropzoneList');
+                if (!list) {
+                    return;
+                }
+                list.addEventListener('click', (event) => {
+                    const button = event.target.closest('.video-dropzone-remove');
+                    if (!button) {
+                        return;
+                    }
+                    const position = parseInt(button.dataset.position, 10);
+                    if (!Number.isInteger(position)) {
+                        return;
+                    }
+                    delete state[kind + 's'][position];
+                    renderList(kind);
+                    showError(kind, '');
+                });
+            };
+
             setupDropzone('video');
             setupDropzone('image');
+            setupRemoveHandler('video');
+            setupRemoveHandler('image');
 
             const getPositionsToUpload = () => {
                 const positions = new Set();

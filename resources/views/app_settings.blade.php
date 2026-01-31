@@ -65,6 +65,25 @@
             background: #0d6efd;
             box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
         }
+
+        .video-message-group .input-group-text {
+            background: #f1f3f5;
+            border: 1px solid #d0d7de;
+            border-right: 0;
+            padding: 8px 12px;
+            border-radius: 6px 0 0 6px;
+            font-weight: 500;
+            height: 40px;
+            line-height: 1.2;
+        }
+
+        .video-message-group .form-control {
+            border: 1px solid #d0d7de;
+            border-left: 0;
+            border-radius: 0 6px 6px 0;
+            padding: 8px 12px;
+            height: 40px;
+        }
     </style>
 @endpush
 @section('content')
@@ -228,6 +247,33 @@
                                 <!-- /.card-body -->
                             </div>
                             <!-- /.card -->
+                            <div class="card card-secondary">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <p class="mb-3"><b>Splash Screen Assets & Timing</b></p>
+                                        </div>
+                                        <div class="col-12 text-center mb-3">
+                                            <x-select-image-component name="splash_screen_gif_image" url="{{ $settings['splash_screen_gif_image'] ?? ''}}">
+                                                GIF
+                                            </x-select-image-component>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="splash_default_time">Default time (seconds)</label>
+                                                <input class="form-control" type="number" name="settings[splash_default_time]" id="splash_default_time" min="0" step="1" inputmode="numeric" value="{{ $settings['splash_default_time'] ?? '' }}" placeholder="Enter default time" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-0">
+                                                <label for="thankyou_page_time">Thankyou page time (seconds)</label>
+                                                <input class="form-control" type="number" name="settings[splash_thankyou_page_time]" id="thankyou_page_time" min="0" step="1" inputmode="numeric" value="{{ $settings['splash_thankyou_page_time'] ?? '' }}" placeholder="Enter thankyou time" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
                         </div>
                         <div class="col-6">
                             {{-- <div class="card card-primary">
@@ -344,7 +390,7 @@
                                             <div class="row form-group">
                                                 <div class="col-lg-12 col-md-12 d-flex justify-content-between">
                                                     <span>
-                                                        <p class="mb-1"><b>Passcode Protected</b></p>
+                                                        <p class="mb-1"><b>Staging Passcode Protected</b></p>
                                                     <div class="form-check form-switch p-0 m-0">
                                                         <input type="hidden" name="settings[is_protected]" value="0">
                                                         <input name="settings[is_protected]" value="1" type="checkbox" class="form-check-input m-1" {{ isset($settings['is_protected']) && $settings['is_protected'] == '1' ? 'checked' : '' }}>
@@ -352,9 +398,32 @@
                                                     </span>
                                                     {{-- <div class="row"> --}}
                                                         <div class="col-6">
-                                                            <label for="staging_passcode" class="form-label">Enter Passcode</label>
+                                                            <label for="staging_passcode" class="form-label">Enter Staging Passcode</label>
                                                             <input type="text" name="settings[staging_passcode]" id="staging_passcode" class="form-control"
                                                                 value="{{ $settings['staging_passcode'] ?? '' }}" placeholder="Enter passcode">
+                                                        </div>
+                                                        {{-- <div class="col-6">
+                                                            <label for="ip_address" class="form-label">Enter IP Address</label>
+                                                            <input type="text" name="settings[ip_address]" id="ip_address" class="form-control"
+                                                                value="{{ $settings['ip_address'] ?? '' }}" placeholder="Enter IP Address">
+                                                        </div> --}}
+                                                    {{-- </div> --}}
+                                                </div>
+                                            </div>
+                                            <div class="row form-group">
+                                                <div class="col-lg-12 col-md-12 d-flex justify-content-between">
+                                                    <span>
+                                                        <p class="mb-1"><b>Kiosk Passcode Protected</b></p>
+                                                    <div class="form-check form-switch p-0 m-0">
+                                                        <input type="hidden" name="settings[is_kiosk_protected]" value="0">
+                                                        <input name="settings[is_kiosk_protected]" value="1" type="checkbox" class="form-check-input m-1" {{ isset($settings['is_kiosk_protected']) && $settings['is_kiosk_protected'] == '1' ? 'checked' : '' }}>
+                                                    </div>
+                                                    </span>
+                                                    {{-- <div class="row"> --}}
+                                                        <div class="col-6">
+                                                            <label for="kiosk_passcode" class="form-label">Enter Kiosk Passcode</label>
+                                                            <input type="text" name="settings[kiosk_passcode]" id="kiosk_passcode" class="form-control"
+                                                                value="{{ $settings['kiosk_passcode'] ?? '' }}" placeholder="Enter passcode">
                                                         </div>
                                                         {{-- <div class="col-6">
                                                             <label for="ip_address" class="form-label">Enter IP Address</label>
@@ -410,14 +479,24 @@
                                                 <div class="col-12">
                                                     <p class="mb-3"><b>Overlays</b></p>
                                                 </div>
-                                                <div class="col-4 text-center">
-                                                    <x-select-image-component name="portrait_overlay_image" url="{{ $settings['portrait_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
-                                                        Portrait overlay
+                                                <div class="col-6 text-center mb-3">
+                                                    <x-select-image-component name="portrait_flames_overlay_image" url="{{ $settings['portrait_flames_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
+                                                        Portrait flames overlay
                                                     </x-select-image-component>
                                                 </div>
-                                                <div class="col-4 text-center">
-                                                    <x-select-image-component name="selfie_overlay_image" url="{{ $settings['selfie_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
-                                                        Selfie overlay
+                                                <div class="col-6 text-center mb-3">
+                                                    <x-select-image-component name="portrait_devils_overlay_image" url="{{ $settings['portrait_devils_overlay_image'] ?? '/images/placeholder-2-3.svg'}}">
+                                                        Portrait devils overlay
+                                                    </x-select-image-component>
+                                                </div>
+                                                <div class="col-6 text-center">
+                                                    <x-select-image-component name="selfie_flames_overlay_image" url="{{ $settings['selfie_flames_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
+                                                        Selfie flames overlay
+                                                    </x-select-image-component>
+                                                </div>
+                                                <div class="col-6 text-center">
+                                                    <x-select-image-component name="selfie_devils_overlay_image" url="{{ $settings['selfie_devils_overlay_image'] ?? '/images/placeholder-3-2.svg'}}">
+                                                        Selfie devils overlay
                                                     </x-select-image-component>
                                                 </div>
                                             </div>
@@ -476,6 +555,40 @@
                                                                 <label for="device_restriction_sub_heading">Sub heading</label>
                                                                 <input class="form-control" type="text" name="settings[device_restriction_sub_heading]" id="device_restriction_sub_heading" value="{{ $settings['device_restriction_sub_heading'] ?? '' }}" placeholder="Enter sub heading" />
                                                             </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- /.card-body -->
+                                    </div>
+                                    <div class="card card-secondary">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <p class="mb-3"><b>Video Notification Messages</b></p>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 1</span>
+                                                            <input class="form-control" type="text" name="settings[video_notification_message_1]" id="message_1" value="{{ $settings['video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 2</span>
+                                                            <input class="form-control" type="text" name="settings[video_notification_message_2]" id="message_2" value="{{ $settings['video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group mb-0">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 3</span>
+                                                            <input class="form-control" type="text" name="settings[video_notification_message_3]" id="message_3" value="{{ $settings['video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
                                                         </div>
                                                     </div>
                                                 </div>

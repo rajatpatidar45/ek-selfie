@@ -3,29 +3,39 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next';
 
 import LogoHeader from '../components/common/LogoHeader'
-import { PageRoutes } from '../models/RootEnum'
+import { FunFactors, PageRoutes } from '../models/RootEnum'
 import { Locals } from '../helpers/Storage';
 import { useAppSelector } from '../redux/store';
 import { useWindowSize } from '../hooks/useWidnowSize';
+import { IS_KIOSK_MODE } from '../helpers/constants';
 
 const ChooseLanguage = () => {
     
     const navigate = useNavigate()
     const { t, i18n } = useTranslation();
     const windowSizes = useWindowSize()
+    const isKioskMode = IS_KIOSK_MODE 
 
     const { appSettings } = useAppSelector((state) => state.appSettingsReducer)
 
     const HandlePressOnLanguage = (lng: string) => {
         localStorage.setItem(Locals.SELECTED_LOCALE, lng);
         i18n.changeLanguage(lng)
-        navigate(PageRoutes.FunFactor.replace(':locale', lng))
+       if(isKioskMode){
+            navigate(PageRoutes.TEAM, {replace: true})
+        }else{
+            navigate(PageRoutes.FunFactor.replace(':locale', lng))
+        }
     }
 
     useEffect(() => {
         const selectedLocale = localStorage.getItem(Locals.SELECTED_LOCALE);
         if(selectedLocale){
-            navigate(PageRoutes.FunFactor, {replace: true})
+            if(isKioskMode){
+                navigate(PageRoutes.TEAM, {replace: true})
+            }else{
+                navigate(PageRoutes.FunFactor, {replace: true})
+            }
         }
     },[])
 

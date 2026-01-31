@@ -23,7 +23,7 @@ class Media extends Model
 
     public function players()
     {
-        return $this->belongsToMany(Artist::class, 'model_meta', 'model_id', 'value')->where(['key' => 'players', 'model_type' => get_class($this)]);
+        return $this->belongsToMany(Artist::class, 'model_meta', 'model_id', 'value')->withPivot('position')->where(['key' => 'players', 'model_type' => get_class($this)]);
     }
 
     public function team()

@@ -31,8 +31,11 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
 	}, [teamState])
 
     const handleSelection = (team_id: string, replace: boolean = false) => {
+        if (!team_id) {
+            return;
+        }
         localStorage.setItem(Locals.TEAM_ID, team_id);
-        navigate(PageRoutes.Registration, {replace})
+        navigate(PageRoutes.Registration, {replace: true})
     }
 
     useEffect(() => {
@@ -45,14 +48,25 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
 
     const Loading = <Loader text={t('choose_team.loading')} />
 
+    // useEffect(() => {
+    //     if(teamState?.teams?.length === 0){
+    //         handleSelection("", true)
+    //     }else if(teamState?.teams?.length === 1){
+    //         handleSelection(teamState?.teams[0]?.id, true)
+    //         localStorage.setItem(Locals.TEAM_NAME, teamState?.teams[0]?.name)
+    //     }
+    // }, [teamState.teams])
+
     useEffect(() => {
-        if(teamState?.teams?.length === 0){
-            handleSelection("", true)
-        }else if(teamState?.teams?.length === 1){
-            handleSelection(teamState?.teams[0]?.id, true)
+        if (teamState?.loading !== false) return;
+        if (teamState?.teams?.length === 1) {
+            const teamId = teamState?.teams[0]?.id?.toString() ?? "";
+            if (teamId) {
+                handleSelection(teamId, true)
+            }
             localStorage.setItem(Locals.TEAM_NAME, teamState?.teams[0]?.name)
         }
-    }, [teamState.teams])
+    }, [teamState.teams, teamState.loading])
 
     const renderTeams = teamState.teams?.map((team) => {
         const teamKey = `team_${team.id}`;

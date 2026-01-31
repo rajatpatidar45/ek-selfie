@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
-import { Spinner } from '../components/common/Spinner'
 // import { useTranslation } from '../hooks/useTranslation'
 import { CameraTypes, FunFactors, PageRoutes } from '../models/RootEnum'
 import type { ArtistState } from '../redux/slices/ArtistSlice'
@@ -30,7 +29,6 @@ const Page = ({
 
 	const [isLoading, setLoading] = useState(false)
 	const [isLoadingMedia, setLoadingMedia] = useState(false)
-	const [isSubmitting, setSubmitting] = useState(false)
 	const [selectedArtists, setSelectedArtists] = useState<Artist[]>([])
 	const [canBeSelect, setCanBeSelect] = useState<number[]>([])
 
@@ -50,7 +48,6 @@ const Page = ({
 	const isKioskMode = IS_KIOSK_MODE;
 	const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
 	const userCameraType = localStorage.getItem(Locals.CAMERA_TYPE);
-	const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
 	const selectedArtistRef = useRef<HTMLDivElement | null>(null);
 	const prevSelectedIdsRef = useRef<number[]>([]);
 	const listWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -112,17 +109,57 @@ const Page = ({
 			canBeSelect.includes((artist.id ?? -1) as number)
 		);
 
+		const sortBySelectedCount = (artists: Artist[]) => {
+			return [...artists].sort((a, b) => {
+				const countDiff = (b.selected_count ?? 0) - (a.selected_count ?? 0);
+				if (countDiff !== 0) return countDiff;
+				const nameA = (a.name ?? '').toLowerCase();
+				const nameB = (b.name ?? '').toLowerCase();
+				if (nameA < nameB) return -1;
+				if (nameA > nameB) return 1;
+				return (a.id ?? 0) - (b.id ?? 0);
+			});
+		};
+
 		if (selectedCameraType === CameraTypes.SELFIE) {
 			if (selectedArtists.length > 0) {
 				return selectedArtists;
 			}
-			return eligibleArtists;
+			return sortBySelectedCount(eligibleArtists);
 		}
+
+		const nextPosition = Math.min(selectedArtists.length + 1, 4);
+		const getSelectedCountForPosition = (artist: Artist, position: number) => {
+			switch (position) {
+				case 1:
+					return artist.selected_count_1 ?? 0;
+				case 2:
+					return artist.selected_count_2 ?? 0;
+				case 3:
+					return artist.selected_count_3 ?? 0;
+				case 4:
+					return artist.selected_count_4 ?? 0;
+				default:
+					return 0;
+			}
+		};
+
+		const sortedEligibleArtists = [...eligibleArtists].sort((a, b) => {
+			const countDiff =
+				getSelectedCountForPosition(b, nextPosition) -
+				getSelectedCountForPosition(a, nextPosition);
+			if (countDiff !== 0) return countDiff;
+			const nameA = (a.name ?? '').toLowerCase();
+			const nameB = (b.name ?? '').toLowerCase();
+			if (nameA < nameB) return -1;
+			if (nameA > nameB) return 1;
+			return (a.id ?? 0) - (b.id ?? 0);
+		});
 
 		const selectedIds = new Set(selectedArtists.map((artist) => artist.id));
 		return [
 			...selectedArtists,
-			...eligibleArtists.filter((artist) => !selectedIds.has(artist.id)),
+			...sortedEligibleArtists.filter((artist) => !selectedIds.has(artist.id)),
 		];
 	}, [artistState?.artists, selectedArtists, canBeSelect, selectedCameraType])
 
@@ -246,11 +283,7 @@ const Page = ({
 		navigate(PageRoutes.Background);
 	}
 
-	const handleTakePhoto3 = async () => {
-		if (isSubmitting) {
-			return;
-		}
-		setSubmitting(true);
+	const handleChooseLocation = () => {
 		const payload: any = {};
 		const isSelfie = selectedCameraType === CameraTypes.SELFIE;
 		const selfiePosition =
@@ -273,36 +306,9 @@ const Page = ({
 		}
 		payload['camera_type'] = localStorage.getItem(Locals.CAMERA_TYPE) ?? 'portrait';
 		payload['hand_type'] = localStorage.getItem(Locals.HAND_TYPE) ?? 'left';
-
-		try {
-			console.log("Payload to send:", payload);
-			const response = await fetch('/api/get-videos', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(payload),
-			});
-			const data = await response.json();
-			console.log("Response from server:", data);
-			if(data?.data?.status == 'processing_running') {
-				setModal({ show: true, message: 'Processing time may vary depending on demand. We\'ll check automatically for you.' });
-				return;
-			} else if(data?.data?.status == 'processing_started') {
-				setModal({ show: true, message: 'Processing time may vary depending on demand. We\'ll check automatically for you.' });
-				return;
-			} else if(data?.data?.status == false) {
-				setModal({ show: true, message: data?.data?.message || 'Unable to process your request at this time.' });
-				return;
-			}
-			localStorage.setItem('player_video', JSON.stringify(data));
-			// localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
-			navigate(PageRoutes.Background);
-		} catch (error) {
-			// handle error
-		} finally {
-			setSubmitting(false);
-		}
+		localStorage.setItem(Locals.PLAYER_PAYLOAD, JSON.stringify(payload));
+		navigate(PageRoutes.Background);
 	}
-	
 
 	useEffect(() => {
         setTimeout(() => {
@@ -442,8 +448,8 @@ const Page = ({
 			<div className="fixed-bottom-container">
 				{(visibleArtists.length > 0) && selectedArtists.length > 0 && (
 					<div className="player-btn text-center">
-						<button type="button" onClick={() => handleTakePhoto3()} className="main-btn" disabled={isSubmitting}>
-							{'select Background'}
+						<button type="button" onClick={() => handleChooseLocation()} className="main-btn">
+							{'Choose Location'}
 						</button>
 					</div>
 				)}
@@ -459,121 +465,9 @@ const Page = ({
 					</div>
 				}
 			</div>
-
-			{modal.show && (
-				<>
-				<div className='modal-overlay-artist-page'>
-					<div
-						className="modal-container "
-						id="modal"
-						role="dialog"
-						aria-modal="true"
-						tabIndex={-1}
-					>
-						<div className='model-header'>
-							<button className="dismiss" onClick={() => setModal({ show: false, message: '' })} aria-label="Close">
-							✕
-							</button>
-							<header className="title">
-								<span className="emoji">
-									 <svg
-										xmlns="http://www.w3.org/2000/svg"
-										width={24}
-										height={24}
-										viewBox="0 0 100 100"
-										style={{ enableBackground: "new 0 0 512 512" }}
-										xmlSpace="preserve"
-										>
-										<g>
-											<g style={{ fill: "#f9c442", opacity: 1 }}>
-											<path d="M36.98 37.41s20.28 20.36 20.4 28.92-20.71 28.76-20.71 28.76 20.2-20.82 28.76-20.7 28.92 20.4 28.92 20.4-20.28-20.36-20.4-28.92 20.71-28.76 20.71-28.76-20.2 20.82-28.76 20.7-28.92-20.4-28.92-20.4z" />
-											<path d="M9.57 11s4.63 4.65 4.66 6.61-4.73 6.57-4.73 6.57 4.62-4.76 6.57-4.73c1.96.03 6.61 4.66 6.61 4.66s-4.63-4.65-4.66-6.61 4.73-6.57 4.73-6.57-4.62 4.76-6.57 4.73C14.22 15.63 9.57 11 9.57 11z" />
-											<path d="M79.39 29.04s4.63 4.65 4.66 6.61-4.73 6.57-4.73 6.57 4.62-4.76 6.57-4.73c1.96.03 6.61 4.66 6.61 4.66s-4.63-4.65-4.66-6.61 4.73-6.57 4.73-6.57-4.62 4.76-6.57 4.73-6.61-4.66-6.61-4.66z" />
-											<path d="M4.74 49.11s3.39 3.41 3.41 4.84-3.47 4.81-3.47 4.81 3.38-3.48 4.81-3.47c1.43.02 4.84 3.41 4.84 3.41s-3.39-3.41-3.41-4.84 3.47-4.81 3.47-4.81-3.38 3.48-4.81 3.47c-1.43-.02-4.84-3.41-4.84-3.41z" />
-											<path d="M86 68.88s3.39 3.41 3.41 4.84-3.47 4.81-3.47 4.81 3.38-3.48 4.81-3.47 4.84 3.41 4.84 3.41-3.39-3.41-3.41-4.84 3.47-4.81 3.47-4.81-3.38 3.48-4.81 3.47c-1.43-.02-4.84-3.41-4.84-3.41z" />
-											<path d="M31.26 10.52S44.3 23.61 44.38 29.11 31.06 47.6 31.06 47.6s12.99-13.39 18.49-13.31 18.59 13.12 18.59 13.12S55.1 34.32 55.02 28.82s13.32-18.49 13.32-18.49-12.99 13.39-18.49 13.31-18.59-13.12-18.59-13.12z" />
-											<path d="M20.04 66.23s8.7 8.73 8.75 12.41-8.89 12.34-8.89 12.34 8.67-8.93 12.34-8.88 12.41 8.75 12.41 8.75-8.7-8.73-8.75-12.41 8.89-12.34 8.89-12.34-8.67 8.93-12.34 8.88-12.41-8.75-12.41-8.75z" />
-											</g>
-										</g>
-										</svg>
-								</span>
-								<span>Magic in progress</span>
-							</header>
-							<p className="subtitle" aria-live="polite">
-							We’re putting your video together.
-							</p>
-						</div>
-						<div className="spinner"></div>
-							<div className="side-stars left">
-								{[
-								{ x: "-74px", y: "-18px", s: 1, d: "0ms" },
-								{ x: "-62px", y: "14px", s: 0.9, d: "120ms" },
-								{ x: "-48px", y: "-36px", s: 0.7, d: "260ms" },
-								{ x: "-86px", y: "28px", s: 0.8, d: "420ms" },
-								{ x: "-52px", y: "42px", s: 0.7, d: "640ms" }
-								].map((s, i) => (
-								<span
-									key={i}
-									style={{ "--x": s.x, "--y": s.y, "--s": s.s, "--d": s.d }}
-								/>
-								))}
-							</div>
-							<div className="side-stars right">
-								{[
-								{ x: "74px", y: "-18px", s: 1, d: "80ms" },
-								{ x: "62px", y: "12px", s: 0.9, d: "240ms" },
-								{ x: "48px", y: "-34px", s: 0.7, d: "380ms" },
-								{ x: "86px", y: "26px", s: 0.8, d: "540ms" },
-								{ x: "52px", y: "40px", s: 0.7, d: "760ms" }
-								].map((s, i) => (
-								<span
-									key={i}
-									style={{ "--x": s.x, "--y": s.y, "--s": s.s, "--d": s.d }}
-								/>
-								))}
-							</div>
-						<p className="expected">
-						Expected time: <strong>about 2 minutes</strong>
-						</p>
-						<button className="primary"  onClick={() => setModal({ show: false, message: '' })}>
-						<span className="hourglass">
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								viewBox="0 0 24 24"
-								width="24"
-								height="24"
-								style={{ display: "block" }}
-							>
-								<path
-								d="M21 4a1 1 0 0 0-1 1v1.004A10.02 10.02 0 0 0 12 2a9.946 9.946 0 0 0-9.753 7.778 1 1 0 0 0 1.951.444A7.955 7.955 0 0 1 12 4c2.885 0 5.502 1.565 6.914 4H17a1 1 0 1 0 0 2h4a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM3 20a1 1 0 0 0 1-1v-1.025A9.924 9.924 0 0 0 12 22a9.946 9.946 0 0 0 9.753-7.778 1 1 0 0 0-1.951-.444A7.955 7.955 0 0 1 12 20c-2.886 0-5.478-1.528-6.908-4H7a1 1 0 1 0 0-2H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1z"
-								style={{
-									fill: "#542791",
-									opacity: 1
-								}}
-								/>
-							</svg>
-						</span>
-						<span className="btnlabel">Check again</span>
-						</button>
-						<p className="helper">{modal.message}</p>
-						{/* <p className="helper">Processing time may vary depending on demand. We'll check automatically for you.</p> */}
-
-						<div className='footer'>
-							<button className="link" onClick={() => setModal({ show: false, message: '' })}>Close</button>
-						</div>
-					</div>
-				</div>
-				</>
-			)}
-			{isSubmitting && (
-				<div className="modal-overlay-artist-page">
-					<div className="">
-						<Spinner animating={true} color="white" height="2rem" />
-					</div>
-				</div>
-			)}
-		</section>
+</section>
 	)
 }
 
 export default withArtists(Page)
+

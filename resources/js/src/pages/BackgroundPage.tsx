@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
+import { Spinner } from '../components/common/Spinner'
 // import { useTranslation } from '../hooks/useTranslation'
 import { CameraTypes, PageRoutes } from '../models/RootEnum'
 import type { ArtistState } from '../redux/slices/ArtistSlice'
@@ -53,6 +54,11 @@ const BackgroundPage = ({
     const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
     const [showPrompt, setShowPrompt] = useState(false);
     const [promptValue, setPromptValue] = useState("");
+    const [isStandardBackgroundSelected, setIsStandardBackgroundSelected] = useState(false);
+    const [isGenerateBackgroundSelected, setIsGenerateBackgroundSelected] = useState(false);
+    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
+    const [isSubmitting, setSubmitting] = useState(false);
+    const [isChecking, setChecking] = useState(false);
 
 
     // select bg
@@ -179,6 +185,106 @@ const BackgroundPage = ({
         navigate(PageRoutes.WebcamRecorder);    
     }
 
+    const proceedAfterVideoReady = () => {
+        if (isStandardBackgroundSelected) {
+            handleTakeStandardPhoto();
+            return;
+        }
+
+        if (isGenerateBackgroundSelected) {
+            setShowPrompt(true);
+            return;
+        }
+
+        handleTakePhoto();
+    };
+
+    const fetchPlayerVideo = async (payload: Record<string, unknown>) => {
+        const response = await fetch('/api/get-videos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        const status = data?.data?.status;
+        if (status === 'processing_running' || status === 'processing_started') {
+            return { status: 'processing', data };
+        }
+        if (status === false) {
+            return { status: 'error', data };
+        }
+        return { status: 'ready', data };
+    };
+
+    const getPayload = () => {
+        const raw = localStorage.getItem(Locals.PLAYER_PAYLOAD);
+        if (!raw) return null;
+        try {
+            return JSON.parse(raw);
+        } catch {
+            return null;
+        }
+    };
+
+    const handleConfirmSelection = async () => {
+        if (isSubmitting) {
+            return;
+        }
+        const payload = getPayload();
+        if (!payload) {
+            setModal({ show: true, message: 'Please select your artists again.' });
+            return;
+        }
+        setSubmitting(true);
+        try {
+            const result = await fetchPlayerVideo(payload);
+            if (result.status === 'processing') {
+                setModal({ show: true, message: 'Processing time may vary depending on demand. We\'ll check automatically for you.' });
+                return;
+            }
+            if (result.status === 'error') {
+                setModal({ show: true, message: result?.data?.data?.message || 'Unable to process your request at this time.' });
+                return;
+            }
+            localStorage.setItem('player_video', JSON.stringify(result.data));
+            proceedAfterVideoReady();
+        } catch (error) {
+            setModal({ show: true, message: 'Unable to process your request at this time.' });
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleCheckAgain = async () => {
+        if (isChecking) {
+            return;
+        }
+        const payload = getPayload();
+        if (!payload) {
+            setModal({ show: true, message: 'Please select your artists again.' });
+            return;
+        }
+        setChecking(true);
+        try {
+            const result = await fetchPlayerVideo(payload);
+            if (result.status === 'processing') {
+                setModal({ show: true, message: 'Still processing. Please check again in a moment.' });
+                return;
+            }
+            if (result.status === 'error') {
+                setModal({ show: true, message: result?.data?.data?.message || 'Unable to process your request at this time.' });
+                return;
+            }
+            localStorage.setItem('player_video', JSON.stringify(result.data));
+            setModal({ show: false, message: '' });
+            proceedAfterVideoReady();
+        } catch (error) {
+            setModal({ show: true, message: 'Unable to check status right now. Please try again.' });
+        } finally {
+            setChecking(false);
+        }
+    };
+
     useEffect(() => {
         setTimeout(() => {
             const HeaderHeight = document.querySelector('.arrow')?.clientHeight ?? 48;
@@ -221,8 +327,15 @@ const BackgroundPage = ({
     if (error) return <div>{error}</div>;
 
     if (isLoading) {
-        return <Loader text={t('choose_bg.loading')} />;
+        // return <Loader text={t('choose_bg.loading')} />;
+        return <Loader text={'Loading Locations'} />;
     }
+
+    const handleOverlayClick = (e) => {
+        if (e.target.id === 'modal-overlay-artist-page') {
+            setModal({ show: false, message: '' });
+        }
+    };
 
     return (
         <div>
@@ -238,36 +351,53 @@ const BackgroundPage = ({
                             </div>
                             <div className="players-section">
                                 {appSettings?.is_no_background === '1' && (
-                                    <div className="text-center players-div">
+                                    <div className={`text-center players-div ${isStandardBackgroundSelected ? 'selected' : ''}`}>
                                         <LazyLoadImage
                                             src={appSettings?.no_background_image || "/images/no-background.png"}
                                             alt="standard background"
                                             className="player-img"
                                             effect="blur"
-                                            onClick={() => handleTakeStandardPhoto()}
+                                            onClick={() => {
+                                                setBackgroundImage(null);
+                                                setIsGenerateBackgroundSelected(false);
+                                                setIsStandardBackgroundSelected((prev) => !prev);
+                                            }}
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">no background</p> {/* show name too */}
+                                            <p className="player-head">Current Location</p> {/* show name too */}
                                         </div>
                                     </div>
                                 )}
                                 {appSettings?.is_generate_background === '1' && (
-                                    <div className="text-center players-div">
+                                    <div className={`text-center players-div ${isGenerateBackgroundSelected ? 'selected' : ''}`}>
                                         <LazyLoadImage
                                             src={appSettings?.generate_background_image || "/images/generate-background.png"}
                                             alt="generate background"
                                             className="player-img"
                                             effect="blur"
-                                            onClick={() => setShowPrompt(true)}
+                                            onClick={() => {
+                                                setBackgroundImage(null);
+                                                setIsStandardBackgroundSelected(false);
+                                                setIsGenerateBackgroundSelected((prev) => !prev);
+                                            }}
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">generate background</p> {/* show name too */}
+                                            <p className="player-head">Generate Background</p>
                                         </div>
                                     </div>
                                 )}
                             </div>
+                            {((backgroundImage?.id ?? 0) > 0 || isStandardBackgroundSelected || isGenerateBackgroundSelected) && (
+                                <div className="fixed-bottom-container">
+                                    <div className="player-btn text-center">
+                                        <button type="button" onClick={handleConfirmSelection} className="main-btn" disabled={isSubmitting}>
+                                            {t('choose_artist.confirm')}
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     ) : (
                         <div className="text-center">data is not available</div>
@@ -282,37 +412,46 @@ const BackgroundPage = ({
                     </div>
                     <div className="container">
                         <div className="question-section">
-                            <h3 className="question">{t('choose_bg.select_a_background')}</h3>
+                            {/* <h3 className="question">{t('choose_bg.select_a_background')}</h3> */}
+                            <h3 className="question">{'I want to be in ....'}</h3>
                         </div>
                         <div className="players-section-wrapper">
                             <div className="players-section">
                                 {appSettings?.is_no_background === '1' && (
-                                    <div className="text-center players-div">
+                                    <div className={`text-center players-div ${isStandardBackgroundSelected ? 'selected' : ''}`}>
                                         <LazyLoadImage
                                             src={appSettings?.no_background_image || "/images/no-background.png"}
                                             alt="no background"
                                             className="player-img"
                                             effect="blur"
-                                            onClick={() => handleTakeStandardPhoto()}
+                                            onClick={() => {
+                                                setBackgroundImage(null);
+                                                setIsGenerateBackgroundSelected(false);
+                                                setIsStandardBackgroundSelected((prev) => !prev);
+                                            }}
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">no background</p> {/* show name too */}
+                                            <p className="player-head">Current Location</p> {/* show name too */}
                                         </div>
                                     </div>
                                 )}
                                 {appSettings?.is_generate_background === '1' && (
-                                    <div className="text-center players-div">
+                                    <div className={`text-center players-div ${isGenerateBackgroundSelected ? 'selected' : ''}`}>
                                         <LazyLoadImage
                                             src={appSettings?.generate_background_image || "/images/generate-background.png"}
                                             alt="generate background"
                                             className="player-img"
                                             effect="blur"
-                                            onClick={() => setShowPrompt(true)}
+                                            onClick={() => {
+                                                setBackgroundImage(null);
+                                                setIsStandardBackgroundSelected(false);
+                                                setIsGenerateBackgroundSelected((prev) => !prev);
+                                            }}
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">generate background</p> {/* show name too */}
+                                            <p className="player-head">Generate Background</p>
                                         </div>
                                     </div>
                                 )}
@@ -353,6 +492,8 @@ const BackgroundPage = ({
                                                 } else {
                                                     setBackgroundImage(bg);
                                                 }
+                                                setIsStandardBackgroundSelected(false);
+                                                setIsGenerateBackgroundSelected(false);
                                             }}
                                         />
                                         <CheckPlayer />
@@ -365,9 +506,9 @@ const BackgroundPage = ({
                         </div>
                     </div>
                     <div className="fixed-bottom-container">
-                        {(backgroundImage?.id ?? 0) > 0 &&
+                        {((backgroundImage?.id ?? 0) > 0 || isStandardBackgroundSelected || isGenerateBackgroundSelected) &&
                             <div className="player-btn text-center">
-                                <button type="button" onClick={() => handleTakePhoto()} className="main-btn">
+                                <button type="button" onClick={handleConfirmSelection} className="main-btn" disabled={isSubmitting}>
                                     {/* {!selectedMedia ? t('choose_artist.confirm') : t('choose_artist.take_photo')} */}
                                     {t('choose_artist.confirm')}
 
@@ -378,6 +519,87 @@ const BackgroundPage = ({
 
 
                 </section>
+            )}
+            {modal.show && (
+                <>
+                <div className='modal-overlay-artist-page' id='modal-overlay-artist-page' onClick={handleOverlayClick}>
+                    <div
+                        className="modal-container "
+                        id="modal"
+                        role="dialog"
+                        aria-modal="true"
+                        tabIndex={-1}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className='model-header'>
+                            <header className="title">
+                                <span className="emoji">
+                                     <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width={24}
+                                        height={24}
+                                        viewBox="0 0 100 100"
+                                        style={{ enableBackground: "new 0 0 512 512" }}
+                                        xmlSpace="preserve"
+                                        >
+                                        <g>
+                                            <g style={{ fill: "#f9c442", opacity: 1 }}>
+                                            <path d="M36.98 37.41s20.28 20.36 20.4 28.92-20.71 28.76-20.71 28.76 20.2-20.82 28.76-20.7 28.92 20.4 28.92 20.4-20.28-20.36-20.4-28.92 20.71-28.76 20.71-28.76-20.2 20.82-28.76 20.7-28.92-20.4-28.92-20.4z" />
+                                            <path d="M9.57 11s4.63 4.65 4.66 6.61-4.73 6.57-4.73 6.57 4.62-4.76 6.57-4.73c1.96.03 6.61 4.66 6.61 4.66s-4.63-4.65-4.66-6.61 4.73-6.57 4.73-6.57-4.62 4.76-6.57 4.73C14.22 15.63 9.57 11 9.57 11z" />
+                                            <path d="M79.39 29.04s4.63 4.65 4.66 6.61-4.73 6.57-4.73 6.57 4.62-4.76 6.57-4.73c1.96.03 6.61 4.66 6.61 4.66s-4.63-4.65-4.66-6.61 4.73-6.57 4.73-6.57-4.62 4.76-6.57 4.73-6.61-4.66-6.61-4.66z" />
+                                            <path d="M4.74 49.11s3.39 3.41 3.41 4.84-3.47 4.81-3.47 4.81 3.38-3.48 4.81-3.47c1.43.02 4.84 3.41 4.84 3.41s-3.39-3.41-3.41-4.84 3.47-4.81 3.47-4.81-3.38 3.48-4.81 3.47c-1.43-.02-4.84-3.41-4.84-3.41z" />
+                                            <path d="M86 68.88s3.39 3.41 3.41 4.84-3.47 4.81-3.47 4.81 3.38-3.48 4.81-3.47 4.84 3.41 4.84 3.41-3.39-3.41-3.41-4.84 3.47-4.81 3.47-4.81-3.38 3.48-4.81 3.47c-1.43-.02-4.84-3.41-4.84-3.41z" />
+                                            <path d="M31.26 10.52S44.3 23.61 44.38 29.11 31.06 47.6 31.06 47.6s12.99-13.39 18.49-13.31 18.59 13.12 18.59 13.12S55.1 34.32 55.02 28.82s13.32-18.49 13.32-18.49-12.99 13.39-18.49 13.31-18.59-13.12-18.59-13.12z" />
+                                            <path d="M20.04 66.23s8.7 8.73 8.75 12.41-8.89 12.34-8.89 12.34 8.67-8.93 12.34-8.88 12.41 8.75 12.41 8.75-8.7-8.73-8.75-12.41 8.89-12.34 8.89-12.34-8.67 8.93-12.34 8.88-12.41-8.75-12.41-8.75z" />
+                                            </g>
+                                        </g>
+                                        </svg>
+                                </span>
+                                <span>Magic in progress</span>
+                            </header>
+                            <p className="subtitle" aria-live="polite">
+                            Weâ€™re putting your video together.
+                            </p>
+                        </div>
+                        <div className="spinner"></div>
+                            <div className="side-stars left">
+                                {[
+                                { x: "-74px", y: "-18px", s: 1, d: "0ms" },
+                                { x: "-62px", y: "14px", s: 0.9, d: "120ms" },
+                                { x: "-48px", y: "-36px", s: 0.7, d: "260ms" },
+                                { x: "-86px", y: "28px", s: 0.8, d: "420ms" },
+                                { x: "-52px", y: "42px", s: 0.7, d: "640ms" }
+                                ].map((s, i) => (
+                                <span
+                                    key={i}
+                                    style={{ "--x": s.x, "--y": s.y, "--s": s.s, "--d": s.d }}
+                                />
+                                ))}
+                            </div>
+                            <div className="side-stars right">
+                                {[
+                                { x: "74px", y: "-18px", s: 1, d: "80ms" },
+                                { x: "62px", y: "12px", s: 0.9, d: "240ms" },
+                                { x: "48px", y: "-34px", s: 0.7, d: "380ms" },
+                                { x: "86px", y: "26px", s: 0.8, d: "540ms" },
+                                { x: "52px", y: "40px", s: 0.7, d: "760ms" }
+                                ].map((s, i) => (
+                                <span
+                                    key={i}
+                                    style={{ "--x": s.x, "--y": s.y, "--s": s.s, "--d": s.d }}
+                                />
+                                ))}
+                            </div>
+                        <p className="expected">
+                        Expected time: <strong>about 2 minutes</strong>
+                        </p>
+                        <button className="primary" onClick={handleCheckAgain} disabled={isChecking} aria-busy={isChecking}>
+                        <span className="btnlabel">{isChecking ? 'Checking...' : 'Check again'}</span>
+                        </button>
+                        <p className="helper">{modal.message}</p>
+                    </div>
+                </div>
+                </>
             )}
             {showPrompt && (
                 <div className="prompt-overlay">
@@ -419,6 +641,13 @@ const BackgroundPage = ({
                                 Confirm
                             </button>
                         </div>
+                    </div>
+                </div>
+            )}
+            {isSubmitting && (
+                <div className="modal-overlay-artist-page">
+                    <div className="">
+                        <Spinner animating={true} color="white" height="2rem" />
                     </div>
                 </div>
             )}

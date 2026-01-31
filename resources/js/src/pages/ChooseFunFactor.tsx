@@ -15,6 +15,7 @@ import { Locals } from '../helpers/Storage';
 import { useWindowSize } from '../hooks/useWidnowSize';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import ImageLoader from '../components/common/ImageLoader';
+import { IS_KIOSK_MODE } from '../helpers/constants';
 
 const ChooseFunFactor = () => {
     
@@ -52,6 +53,12 @@ const ChooseFunFactor = () => {
             })
         }
     }, [appSettings?.app_team_enabled])
+
+    useEffect(() => {
+        if(IS_KIOSK_MODE){
+            navigate(PageRoutes.TEAM)
+        }
+    }, [navigate])
 
     return (
         <section className="proximus-section bg-overlay">

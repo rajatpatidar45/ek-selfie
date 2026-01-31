@@ -21,11 +21,25 @@ class Constants
     const APP_SETTINGS_BUTTON_BACKGROUND_COLOR = 'button_background_color';
     const APP_SETTINGS_PORTRAIT_OVERLAY_IMAGE = "portrait_overlay_image";
     const APP_SETTINGS_SELFIE_OVERLAY_IMAGE = "selfie_overlay_image";
+    const APP_SETTINGS_PORTRAIT_FLAMES_OVERLAY_IMAGE = "portrait_flames_overlay_image";
+    const APP_SETTINGS_PORTRAIT_DEVILS_OVERLAY_IMAGE = "portrait_devils_overlay_image";
+    const APP_SETTINGS_SELFIE_FLAMES_OVERLAY_IMAGE = "selfie_flames_overlay_image";
+    const APP_SETTINGS_SELFIE_DEVILS_OVERLAY_IMAGE = "selfie_devils_overlay_image";
+    const APP_SETTINGS_SPLASH_SCREEN_GIF_IMAGE = "splash_screen_gif_image";
+    const APP_SETTINGS_SPLASH_DEFAULT_TIME = "splash_default_time";
+    const APP_SETTINGS_SPLASH_THANKYOU_PAGE_TIME = "splash_thankyou_page_time";
+    const APP_SETTINGS_VIDEO_NOTIFICATION_MESSAGE_1 = "video_notification_message_1";
+    const APP_SETTINGS_VIDEO_NOTIFICATION_MESSAGE_2 = "video_notification_message_2";
+    const APP_SETTINGS_VIDEO_NOTIFICATION_MESSAGE_3 = "video_notification_message_3";
     const APP_SETTINGS_PORTRAIT_RIGHT_GIF = "portrait_right_gif";
     const APP_SETTINGS_PORTRAIT_MIDDLE_GIF = "portrait_middle_gif";
     const APP_SETTINGS_SELFIE_LEFT_GIF = "selfie_left_gif";
     const APP_SETTINGS_SELFIE_RIGHT_GIF = "selfie_right_gif";
     const SELFIE_GIF_LOCALES = ['en', 'nl', 'fr', 'de'];
+    Const APP_SETTINGS_IS_PROTECTED = "settings.is_protected";
+    Const APP_SETTINGS_STAGING_PASSCODE = "settings.staging_passcode";   
+    Const APP_SETTINGS_IS_KIOSK_PROTECTED = "settings.is_kiosk_protected";
+    Const APP_SETTINGS_KIOSK_PASSCODE = "settings.kiosk_passcode";
 
     /**Artist */
     const ARTIST_IMAGES = "artist_images";
