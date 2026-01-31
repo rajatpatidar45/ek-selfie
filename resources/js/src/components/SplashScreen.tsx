@@ -21,7 +21,7 @@ export const SplashScreen = () => {
         }
         splashSetting();
     }, []);
-
+    
     useEffect(() => {
         if (!isKioskMode) return;
         let timeoutId: number;
@@ -39,7 +39,7 @@ export const SplashScreen = () => {
             clearTimeout(timeoutId);
             events.forEach(event => window.removeEventListener(event, resetIdleTimer));
         };
-    }, [isKioskMode]);
+    }, [isKioskMode, SPLASH_IDLE_TIMEOUT]);
 
 
     useEffect(() => {
