@@ -92,7 +92,7 @@
         <noscript>You need to enable JavaScript to run this app.</noscript>
        
         @if(($is_staging_enabled &&  !$is_passcode_validated && !$is_kiosk_enabled) || ($is_kiosk_enabled && $is_kiosk_protection_enabled && !$is_passcode_validated) )
-            @include('coode_page')
+            @include('components.passcode_page')
         @else
             <div id="root"></div>
         @endif

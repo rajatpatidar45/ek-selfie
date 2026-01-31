@@ -10,6 +10,7 @@ import { deviceType } from '../hooks/useDeviceType'
 import { MobileSupportOnly, SplashPage } from './SplashPage'
 import { getAppSettingsAsync } from '../services/appSettingService'
 import { SplashScreen } from '../components/SplashScreen'
+import { IS_KIOSK_MODE } from '../helpers/constants'
 
 // iOS/iPadOS Stability Check Function
 export async function isStableIOS(): Promise<boolean> {
@@ -181,11 +182,16 @@ const Layout = ({
 	const location = useLocation();
 	const { t } = useTranslation();
 	const settings = appSettings;
+	const isKioskMode = IS_KIOSK_MODE;
 
 	// Mobile OS Stability Check - with async Android detection
 	useEffect(() => {
 		const checkMobileStability = async () => {
 			try {
+				if (isKioskMode) {
+					setShowIOSWarning(false);
+					return;
+				}
 				const ua = navigator.userAgent || "";
 				
 				// Use helper function for cleaner desktop detection
@@ -326,7 +332,7 @@ const Layout = ({
 		/>
 	)
 
-	if (showIOSWarning) {
+	if (showIOSWarning && !isKioskMode) {
 		const ua = navigator.userAgent || "";
 		const isIPhone = /iPhone|iPod/.test(ua);
 		const isIPad = /iPad/.test(ua) || 
