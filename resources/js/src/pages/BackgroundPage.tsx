@@ -365,7 +365,7 @@ const BackgroundPage = ({
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">Current Location</p> {/* show name too */}
+                                            <p className="player-head">{appSettings?.no_background_name ?? 'Current Background'}</p> {/* show name too */}
                                         </div>
                                     </div>
                                 )}
@@ -384,7 +384,7 @@ const BackgroundPage = ({
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">Generate Background</p>
+                                            <p className="player-head">{appSettings?.generate_background_name ?? 'Generate Background'}</p>
                                         </div>
                                     </div>
                                 )}
@@ -432,7 +432,7 @@ const BackgroundPage = ({
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">Current Location</p> {/* show name too */}
+                                            <p className="player-head">{appSettings?.no_background_name ?? 'Current Background'}</p> {/* show name too */}
                                         </div>
                                     </div>
                                 )}
@@ -451,7 +451,7 @@ const BackgroundPage = ({
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">Generate Background</p>
+                                            <p className="player-head">{appSettings?.generate_background_name ?? 'Generate Background'}</p>
                                         </div>
                                     </div>
                                 )}

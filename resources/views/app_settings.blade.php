@@ -438,7 +438,7 @@
                                     <div class="card card-secondary">
                                         <div class="card-body">
                                             <div class="row form-group mb-0">
-                                                <div class="col-lg-6 col-md-6">
+                                                <div class="col-lg-6 col-md-6 col-6">
                                                     <div class="border rounded p-3">
                                                         <span class="d-flex mb-2">
                                                             <p class="mb-1"><b>No background</b></p>
@@ -452,9 +452,14 @@
                                                                No background image
                                                             </x-select-image-component>
                                                         </div>
+                                                        <div class="mt-3 text-center">
+                                                            <label for="no_background_name" class="form-label small text-muted mb-1 d-block">Name</label>
+                                                            <input type="text" name="settings[no_background_name]" id="no_background_name" class="form-control form-control-sm w-75 mx-auto"
+                                                                value="{{ $settings['no_background_name'] ?? '' }}" placeholder="Enter name">
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                 <div class="col-lg-6 col-md-6">
+                                                 <div class="col-lg-6 col-md-6 col-6">
                                                     <div class="border rounded p-3">
                                                         <span class="d-flex mb-2">
                                                             <p class="mb-1"><b>Generate background</b></p>
@@ -467,6 +472,32 @@
                                                            <x-select-image-component name="generate_background_image" url="{{ $settings['generate_background_image'] ?? ''}}">
                                                               Generate background image
                                                             </x-select-image-component>
+                                                        </div>
+                                                        <div class="mt-3 text-center">
+                                                            <label for="generate_background_name" class="form-label small text-muted mb-1 d-block">Name</label>
+                                                            <input type="text" name="settings[generate_background_name]" id="generate_background_name" class="form-control form-control-sm w-75 mx-auto"
+                                                                value="{{ $settings['generate_background_name'] ?? '' }}" placeholder="Enter name">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-6 col-md-6 col-6 mt-3">
+                                                    <div class="border rounded p-3">
+                                                        <span class="d-flex mb-2">
+                                                            <p class="mb-1"><b>Video Reel</b></p>
+                                                            <div class="form-check form-switch p-0 m-0 ml-2">
+                                                                <input type="hidden" name="settings[is_video_reel]" value="0">
+                                                                <input name="settings[is_video_reel]" value="1" type="checkbox" class="form-check-input m-1" {{ isset($settings['is_video_reel']) && $settings['is_video_reel'] == '1' ? 'checked' : '' }}>
+                                                            </div>
+                                                        </span>
+                                                        <div class="text-center no-background-div">
+                                                        <x-select-image-component name="video_reel_image" url="{{ $settings['video_reel_image'] ?? ''}}">
+                                                            Video reel image
+                                                            </x-select-image-component>
+                                                        </div>
+                                                        <div class="mt-3 text-center">
+                                                            <label for="video_reel_name" class="form-label small text-muted mb-1 d-block">Name</label>
+                                                            <input type="text" name="settings[video_reel_name]" id="video_reel_name" class="form-control form-control-sm w-75 mx-auto"
+                                                                value="{{ $settings['video_reel_name'] ?? '' }}" placeholder="Enter name">
                                                         </div>
                                                     </div>
                                                 </div>
