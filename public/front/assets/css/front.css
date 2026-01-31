@@ -876,13 +876,16 @@ body {
 
 .record-icon {
     padding-top: 10px;
-    padding-left: 45px;
+    padding-left: 10px;
     position: absolute;
     z-index: 9;
 }
 .record-icon img{
     width: 25px;
     height: 25px;
+}
+.right .record-icon{
+    right: 10px !important;
 }
 
 .btn.main-btn.upload-btn.primary-btn {

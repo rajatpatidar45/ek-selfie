@@ -181,6 +181,9 @@ const BackgroundPage = ({
             navigate(PageRoutes.Liveview);
         }
     };
+    const handleTakeVideo = () => {
+        navigate(PageRoutes.WebcamRecorder);    
+    }
 
     const proceedAfterVideoReady = () => {
         if (isStandardBackgroundSelected) {
@@ -452,6 +455,19 @@ const BackgroundPage = ({
                                         </div>
                                     </div>
                                 )}
+                                    <div className="text-center players-div">
+                                        <LazyLoadImage
+                                            src="/images/take-video.png"
+                                            alt="shoot -reel"
+                                            className="player-img"
+                                            effect="blur"
+                                            onClick={() => handleTakeVideo()}
+                                        />
+                                        <CheckPlayer />
+                                        <div className="head-div text-center">
+                                            <p className="player-head">Shoot reel</p> {/* show name too */}
+                                        </div>
+                                    </div>
                                 {backgrounds.map((bg) => (
                                     <div
                                         className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`}

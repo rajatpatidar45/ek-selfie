@@ -18,6 +18,7 @@ export enum PageRoutes {
   Root = '/',
   Background = '/background',
   VideoPage = '/video-pages',
+  WebcamRecorder = '/shoot-reel',
 }
 
 export enum FunFactors {

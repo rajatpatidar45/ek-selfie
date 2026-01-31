@@ -111,6 +111,9 @@ a:hover {
   .pb-15{
     padding-bottom: 15px !important;
   }
+    .webcam-recorder .bottom-actions .position-absolute{
+        display: none;
+    }
 
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
@@ -459,7 +462,7 @@ a:hover {
     /* Photo Section */
     .proximus-photo-section {
         height: 100dvh;
-        background-color: var(--color-black);
+        background-color: var(--color-black) !important;
     }
 
     .white-arrow path {
@@ -589,7 +592,10 @@ a:hover {
     }
 
     .sutter-img {
-        width: 6vh;
+        width: 7vh;
+    }
+    .selfie-page .sutter-img {
+        width: 10vh;
     }
 
     .sutter-content {
@@ -666,8 +672,10 @@ a:hover {
         width: 100%;
         text-align: center;
     }
-   
-
+    .video-real-page .photo-video-section{
+        display: flex;
+        justify-content: center;
+    }
     /* Arrows */
     .select-arrow svg {
         width: 35px;
@@ -1213,7 +1221,7 @@ a:hover {
     }
 
     .logo {
-        height: 50px;
+        height: 70px;
     }
 
     .heading {
@@ -1874,6 +1882,9 @@ a:hover {
     .proximus-form-section {
         display: none !important;
     }
+     .proximus-form-section:not(.landscape-page) {
+        display: block !important;
+    }
     #landscape-screen {
         display: flex;
     }
@@ -2336,6 +2347,99 @@ a:hover {
         height: 100vh;
     }
 
+/* ********************* */
+
+/* portrait-page */
+    .portrait-page .logo-div-3 {
+        display: none;
+    }
+
+    .portrait-page .position-relative{
+        margin: auto;
+    }
+
+@media only screen and (max-width: 400px) {
+    .portrait-page .ph-vd-div {
+        /* width: 80%; */
+        text-align: center;
+        margin: auto;
+    }
+}
+
+@media only screen and (max-width: 1024px){
+    .portrait-page .ph-vd-div {
+    width: 90%;
+    text-align: center
+    }
+}
+  
+/* landscape-page */
+   .landscape-page .logo-div-2 {
+        display:none;
+    }
+    .landscape-page .choose-div{
+        justify-content: center !important;
+    }
+    .landscape-page {
+        display: flex;
+    }
+    .landscape-page .left{
+        order: 3;
+    }
+    .landscape-page .right{
+        order: 0;
+    }
+   
+    @media (min-width: 768px) and (max-width: 1025px) {
+    .landscape-page .portrait-video video .portrait-video {
+        height: 390px !important;
+        width: 575px !important;
+    }
+    .video-real-page .ph-vd-div {
+        width: 72%;
+    }
+
+    .landscape-page{
+        align-items: center;
+    }
+
+    .landscape-page .main-header .position-absolute{
+        top:0;
+        left: 15px;
+        z-index: 3;
+    }
+}
+
+    /* Small-Mobile Landscape */
+   @media (min-width: 500px) and (max-width: 999px) {
+     
+    .landscape-page .photo-video-section {
+        width: auto;
+        height: 75%;
+        margin: auto 0;
+    }
+}
+    /* Mobile Landscape */
+   @media (min-width: 670px) and (max-width: 999px) {
+     
+    .landscape-page .photo-video-section {
+        width: auto;
+        height: 100%;
+    }
+}
+
+    /* Tablet Landscape */
+   @media (min-width: 1000px) and (max-width: 1024px) 
+    and (orientation: landscape) {
+    
+        .landscape-page .photo-video-section {
+        width: 75%;
+        height: 510px;
+    }
+}
+   
+/* ********************** */
+    
 @media (min-width: 980px) and (max-width: 1024px) {
   .portrait-video,
   .portrait-video video,
@@ -2384,4 +2488,8 @@ a:hover {
   {
     width: 675px !important;
   }
+}
+
+.webcam-recorder .live-view-page{
+    justify-content: unset !important; 
 }

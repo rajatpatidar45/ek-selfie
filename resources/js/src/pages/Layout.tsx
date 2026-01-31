@@ -8,9 +8,11 @@ import { type CameraProps, CameraStatus } from '../hooks/useCamera'
 import { withCameraPermission } from '../HOC/withCameraPermission'
 import { deviceType } from '../hooks/useDeviceType'
 import { MobileSupportOnly, SplashPage } from './SplashPage'
+import { CameraTypes } from '../models/RootEnum'
+import { IS_KIOSK_MODE } from '../helpers/constants'
+import { Locals } from '../helpers/Storage'
 import { getAppSettingsAsync } from '../services/appSettingService'
 import { SplashScreen } from '../components/SplashScreen'
-import { IS_KIOSK_MODE } from '../helpers/constants'
 
 // iOS/iPadOS Stability Check Function
 export async function isStableIOS(): Promise<boolean> {
@@ -176,7 +178,9 @@ const Layout = ({
 	const [showLandscapePrevented, setLandscapePrevented] = useState<boolean>(true)
 	const [showIOSWarning, setShowIOSWarning] = useState<boolean>(false)
 	const [detectedVersion, setDetectedVersion] = useState<string>('Unknown')
+	const cameraType = localStorage.getItem(Locals.CAMERA_TYPE)
 	const [deviceTypeDetected, setDeviceTypeDetected] = useState<string>('Unknown')
+
 
 	const { isMobile } = deviceType()
 	const location = useLocation();
@@ -317,7 +321,11 @@ const Layout = ({
 	}, [cameraStatus, settingLoading, translationLoading, t])
 
 	useEffect(() => {
-		if(location.pathname === '/selfie'){
+
+		const isKioskMode = IS_KIOSK_MODE
+		const isSelfie = cameraType === CameraTypes.SELFIE && location.pathname === '/shoot-reel' && !isKioskMode;
+
+		if(location.pathname === '/selfie' || isSelfie){
 			setLandscapePrevented(false)
 		}else{
 			setLandscapePrevented(true)
@@ -387,7 +395,7 @@ const Layout = ({
 				}}
 			>
 				<h5>This app works only on mobile and tablet devices</h5>
-				{!showLandscapePrevented && 'landscape notice'}
+				{/* {!showLandscapePrevented && 'landscape notice'} */}
 				<p>Please go back to portrait mode for the best experience.</p>
 			</div>
 
