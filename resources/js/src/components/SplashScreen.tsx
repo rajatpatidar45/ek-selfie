@@ -4,24 +4,24 @@ import { PageRoutes } from "../models/RootEnum";
 import { useNavigate } from "react-router";
 import { getAppSettingsAsync } from "../services/appSettingService";
 
-export const SplashScreen = () => {
+export const SplashScreen = ( { reDirectTime }: { reDirectTime: number } ) => {
     const isKioskMode = IS_KIOSK_MODE
     const [isIdle, setIsIdle] = useState(false);
     const navigate = useNavigate(); 
     const [splashGif, setSplashGif] = useState<string>('/assets/splash.gif');
-    const [SPLASH_IDLE_TIMEOUT, setSPLASH_IDLE_TIMEOUT ] = useState<number>(30000);
+    
 
     useEffect(() => {
         const splashSetting = async() => {
             const settings = await getAppSettingsAsync();
             if(settings) {
                 setSplashGif(settings.splash_screen_gif_image );
-                setSPLASH_IDLE_TIMEOUT(parseInt(settings.splash_default_time) * 1000);
+                // setSPLASH_IDLE_TIMEOUT(parseInt(settings.splash_default_time) * 1000);
             }
         }
         splashSetting();
     }, []);
-
+    
     useEffect(() => {
         if (!isKioskMode) return;
         let timeoutId: number;
@@ -30,7 +30,7 @@ export const SplashScreen = () => {
             clearTimeout(timeoutId);
             timeoutId = window.setTimeout(() => {
                 setIsIdle(true); // Show splash
-            }, SPLASH_IDLE_TIMEOUT);
+            }, reDirectTime);
         };
         const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
         events.forEach(event => window.addEventListener(event, resetIdleTimer));
@@ -39,8 +39,7 @@ export const SplashScreen = () => {
             clearTimeout(timeoutId);
             events.forEach(event => window.removeEventListener(event, resetIdleTimer));
         };
-    }, [isKioskMode]);
-
+    }, [isKioskMode, reDirectTime]);
 
     useEffect(() => {
         if (isIdle) {

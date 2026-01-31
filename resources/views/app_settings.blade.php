@@ -390,7 +390,7 @@
                                             <div class="row form-group">
                                                 <div class="col-lg-12 col-md-12 d-flex justify-content-between">
                                                     <span>
-                                                        <p class="mb-1"><b>Passcode Protected</b></p>
+                                                        <p class="mb-1"><b>Staging Passcode Protected</b></p>
                                                     <div class="form-check form-switch p-0 m-0">
                                                         <input type="hidden" name="settings[is_protected]" value="0">
                                                         <input name="settings[is_protected]" value="1" type="checkbox" class="form-check-input m-1" {{ isset($settings['is_protected']) && $settings['is_protected'] == '1' ? 'checked' : '' }}>
@@ -398,9 +398,32 @@
                                                     </span>
                                                     {{-- <div class="row"> --}}
                                                         <div class="col-6">
-                                                            <label for="staging_passcode" class="form-label">Enter Passcode</label>
+                                                            <label for="staging_passcode" class="form-label">Enter Staging Passcode</label>
                                                             <input type="text" name="settings[staging_passcode]" id="staging_passcode" class="form-control"
                                                                 value="{{ $settings['staging_passcode'] ?? '' }}" placeholder="Enter passcode">
+                                                        </div>
+                                                        {{-- <div class="col-6">
+                                                            <label for="ip_address" class="form-label">Enter IP Address</label>
+                                                            <input type="text" name="settings[ip_address]" id="ip_address" class="form-control"
+                                                                value="{{ $settings['ip_address'] ?? '' }}" placeholder="Enter IP Address">
+                                                        </div> --}}
+                                                    {{-- </div> --}}
+                                                </div>
+                                            </div>
+                                            <div class="row form-group">
+                                                <div class="col-lg-12 col-md-12 d-flex justify-content-between">
+                                                    <span>
+                                                        <p class="mb-1"><b>Kiosk Passcode Protected</b></p>
+                                                    <div class="form-check form-switch p-0 m-0">
+                                                        <input type="hidden" name="settings[is_kiosk_protected]" value="0">
+                                                        <input name="settings[is_kiosk_protected]" value="1" type="checkbox" class="form-check-input m-1" {{ isset($settings['is_kiosk_protected']) && $settings['is_kiosk_protected'] == '1' ? 'checked' : '' }}>
+                                                    </div>
+                                                    </span>
+                                                    {{-- <div class="row"> --}}
+                                                        <div class="col-6">
+                                                            <label for="kiosk_passcode" class="form-label">Enter Kiosk Passcode</label>
+                                                            <input type="text" name="settings[kiosk_passcode]" id="kiosk_passcode" class="form-control"
+                                                                value="{{ $settings['kiosk_passcode'] ?? '' }}" placeholder="Enter passcode">
                                                         </div>
                                                         {{-- <div class="col-6">
                                                             <label for="ip_address" class="form-label">Enter IP Address</label>

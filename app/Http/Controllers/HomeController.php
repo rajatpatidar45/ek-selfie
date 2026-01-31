@@ -35,43 +35,26 @@ class HomeController extends Controller
         $response['nonce'] = $nonce;
         $is_staging_enabled = AppSettings::where('key', 'is_protected')->where('value', 1)->exists();
         $is_staging_enabled = $is_staging_enabled ? true : false;
+        $is_kiosk_protection_enabled = AppSettings::where('key', 'is_kiosk_protected')->where('value', 1)->exists();
+        $is_kiosk_protection_enabled = $is_kiosk_protection_enabled ? true : false;
         $userKey =  Session::getId();
         
         $host = $request->getHost();
-        $is_kiosk_enabled = false;
+        $is_kiosk_enabled = preg_match('/(^|-)kiosk(-|\.|$)/', $request->getHost()) === 1;
+        Log::info('HomeController', [
+            'host' => $host,
+            'is_kiosk_enabled' => $is_kiosk_enabled,
+        ]);
         $is_passcode_validated = true;
-
-        $is_kiosk_enabled = str_starts_with($host, 'kiosk.') ? true : false;
-        $is_passcode_validated = $is_kiosk_enabled ? false : true;
-
-        // $host = $request->getRequestUri();
-        // Log::info("Request Host: " . $host);
-       
-
-        // if (strpos($host, '?') !== false) {
-        //     $afterQuestionMark = substr($host, strpos($host, '?') + 1);
-        //     if (stripos($afterQuestionMark, 'kiosk') !== false) {
-        //         $is_passcode_validated = false;
-        //     }
-        // }
-
-        // Temporary kiosk detection using query string
-        // if ($request->has('kiosk')) {
-        //     $is_kiosk_enabled = true;
-        //     $is_passcode_validated = false;
-        // }
-
-        if (Cache::get("has_passed_test_gate_{$userKey}", false) == true) {
-            $is_staging_enabled = false;
-            $is_passcode_validated = true;
-        }
-
-        // Log::info('is_passcode_validated: ' . ($is_passcode_validated ? 'true' : 'false'));
-        // Log::info('is_staging_enabled: ' . ($is_staging_enabled ? 'true' : 'false'));
-        // Log::info('is_kiosk_enabled: ' . ($is_kiosk_enabled ? 'true' : 'false'));
-
-        // $ip_address = $request->header('X-Forwarded-For');
-
-        return view('home', $response, compact(['is_staging_enabled', 'is_kiosk_enabled', 'is_passcode_validated']));
+        $staging_cache_key = "has_passed_test_gate_{$userKey}";
+        $kiosk_cache_key = "has_passed_kiosk_test_gate_{$userKey}";
+        $is_passcode_validated = $is_kiosk_enabled ? Cache::has($kiosk_cache_key): Cache::has($staging_cache_key);
+        Log::info('Blade check', [
+            'is_staging_enabled' => $is_staging_enabled,
+            'is_kiosk_enabled' => $is_kiosk_enabled,
+            'is_kiosk_protection_enabled' => $is_kiosk_protection_enabled,
+            'is_passcode_validated' => $is_passcode_validated,
+        ]);
+        return view('home', $response, compact(['is_staging_enabled', 'is_kiosk_enabled', 'is_passcode_validated','is_kiosk_protection_enabled']));
     }
 }

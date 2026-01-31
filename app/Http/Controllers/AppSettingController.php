@@ -68,6 +68,7 @@ class AppSettingController extends Controller
     }
 
     public function update(Request $request){
+        // print_r($request->all()); exit;
         $validationRules = [
             Constants::APP_SETTINGS_APP_BACKGROUND_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE => ['mimes:jpeg,png,jpg'],
@@ -85,6 +86,8 @@ class AppSettingController extends Controller
             Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_SELFIE_LEFT_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_SELFIE_RIGHT_GIF => ['mimes:gif'],
+            Constants::APP_SETTINGS_STAGING_PASSCODE => ['nullable','required_if:settings.is_protected,1','digits:4'],
+            Constants::APP_SETTINGS_KIOSK_PASSCODE => ['nullable','required_if:settings.is_kiosk_protected,1','digits:4'],
             'settings.ios_version' => ['nullable', 'integer'],
             'settings.ipad_version' => ['nullable', 'integer'],
             'settings.android_version' => ['nullable', 'integer'],
@@ -95,7 +98,15 @@ class AppSettingController extends Controller
             $validationRules[Constants::APP_SETTINGS_PORTRAIT_RIGHT_GIF . '_' . $locale] = ['mimes:gif'];
             $validationRules[Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF . '_' . $locale] = ['mimes:gif'];
         }
-        $this->validate($request, $validationRules);
+        $validationMessages = [
+            'settings.staging_passcode.required_if' => 'Please enter a staging passcode when staging protection is enabled.',
+            'settings.staging_passcode.digits'      => 'The staging passcode must be exactly 4 digits.',
+
+            'settings.kiosk_passcode.required_if'   => 'Please enter a kiosk passcode when kiosk protection is enabled.',
+            'settings.kiosk_passcode.digits'        => 'The kiosk passcode must be exactly 4 digits.',
+        ];
+
+        $this->validate($request, $validationRules, $validationMessages);
 
         $requeseted_background_image = $request->file( Constants::APP_SETTINGS_APP_BACKGROUND_IMAGE);
         $requeseted_welcome_background_image = $request->file( Constants::APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE);
@@ -399,35 +410,50 @@ class AppSettingController extends Controller
     }
 
     public function verifyPasscode(Request $request) {
+        $isKiosk = (bool) $request->is_kiosk_type;
+
+        // Determine which passcode field and validation message to use
+        $passcodeField = $isKiosk ? 'kiosk_passcode' : 'staging_passcode';
+        $passcodeLabel = $isKiosk ? 'kiosk toegangscode' : 'staging toegangscode';
+
+        // Validate dynamically
         $request->validate(
             [
-            'staging_passcode' => 'required|string',
+                $passcodeField => 'required|string|digits:4',
             ],
             [
-                'staging_passcode.required' => 'Het veld voor de toegangscode is verplicht',
+                "$passcodeField.required" => "Het veld voor de $passcodeLabel is verplicht",
+                "$passcodeField.digits"   => "De $passcodeLabel moet exact 4 cijfers bevatten",
             ]
         );
+        try {
+                $cacheKey = $isKiosk 
+                    ? "has_passed_kiosk_test_gate_" . Session::getId() 
+                    : "has_passed_test_gate_" . Session::getId();
 
-       try {
-            $passcode = $request->input('staging_passcode');
-            $app_setting = AppSettings::where('key', 'staging_passcode')->pluck('value')->first();
-            Log::info("Passcode: $passcode, App Setting: $app_setting");
-        if ($passcode == $app_setting) {
-            $userKey = Session::getId();
-            Log::info("User Key: $userKey");
-            Cache::put("has_passed_test_gate_{$userKey}", true, now()->addDay());
-            Log::info("Cache Set: " . Cache::get("has_passed_test_gate_{$userKey}", false));
-            return redirect()->back()->with('status', 'ok');
-        } else {
-            Log::info("Invalid Passcode Attempt: $passcode");
-            return redirect()->back()
-                ->withErrors(['staging_passcode' => 'Ongeldige toegangscode'])
-                ->withInput();
-        }
-        return redirect()->back()->with('error', 'Toegangscode');
-       } catch (Exception $e) {
-            Log::error($e);
-            return redirect()->back()->with('error', 'Er is een fout opgetreden. Probeer het opnieuw.');
-       }
+                Log::info(($isKiosk ? "Verifying kiosk passcode" : "Verifying staging passcode"));
+
+                // Get input and stored passcode
+                $passcode = $request->input($passcodeField);
+                $appSetting = AppSettings::where('key', $passcodeField)->value('value');
+
+                Log::info("Passcode: $passcode, App Setting: $appSetting");
+
+                // Validate passcode
+                if ($passcode == $appSetting) {
+                    Cache::put($cacheKey, true, now()->addDay());
+                    Log::info("Cache Set: " . Cache::get($cacheKey, false));
+
+                    return redirect()->back()->with('status', 'ok');
+                } else {
+                    Log::info("Invalid Passcode Attempt: $passcode");
+                    return redirect()->back()
+                        ->withErrors([$passcodeField => 'Ongeldige toegangscode'])
+                        ->withInput();
+                }
+            } catch (Exception $e) {
+                Log::error($e);
+                return redirect()->back()->with('error', 'Er is een fout opgetreden. Probeer het opnieuw.');
+            }
     }
 }

@@ -9,6 +9,7 @@ export enum Locals {
   REGISTRATION_DATA_EXPIRE_AT ='RegistrationDataExpireAt',
   SELECTED_LOCALE = 'SelectedLocale',
   SELECTED_MEDIA = 'SelectedMedia',
+  PLAYER_PAYLOAD = 'PlayerPayload',
   MAIL_RECIPIENT_ID = 'MailRecipientId',
 }
 
