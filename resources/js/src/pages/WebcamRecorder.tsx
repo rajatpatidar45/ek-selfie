@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Webcam from "react-webcam";
 import LogoHeader from "../components/common/LogoHeader";
 import { deviceOsType } from "../hooks/useDeviceType";
-import { API_BASE_URL, IS_KIOSK_MODE } from "../helpers/constants";
+import { APP_BASE_URL, IS_KIOSK_MODE } from "../helpers/constants";
 import { FrameSize, useWindowSize } from "../hooks/useWidnowSize";
 import { CameraTypes, HandTypes } from "../models/RootEnum";
 import { Locals } from "../helpers/Storage";
@@ -389,7 +389,7 @@ const WebcamWithOverlayRecorder = () => {
 		return (
 			<video
 				ref={overlayRef}
-				src={isIOS ? `${API_BASE_URL}/storage/${player_mp4_video}` : `${API_BASE_URL}/storage/${player_webm_video}`}
+				src={isIOS ? `${APP_BASE_URL}/storage/${player_mp4_video}` : `${APP_BASE_URL}/storage/${player_webm_video}`}
 				crossOrigin="anonymous"
 				style={{
 				position: "absolute",

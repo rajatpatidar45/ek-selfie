@@ -10,6 +10,7 @@ import { Locals } from '../helpers/Storage'
 import { withFields } from '../HOC/withFields'
 import { Loader } from '../components/common/Loader'
 import { IS_KIOSK_MODE } from '../helpers/constants'
+import BackArrow from '../components/common/BackArrow'
 
 const Registration = ({
     fieldState,
@@ -38,7 +39,8 @@ const Registration = ({
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
 
     useEffect(() => {
-        if (app_registration_required == '0' || isKioskMode) {
+        if (app_registration_required == '0') {
+        // if (app_registration_required == '0' || isKioskMode) {
             console.log("Registration not required, redirecting...");
             handleSubmitForm(true)
         }else{
@@ -54,12 +56,17 @@ const Registration = ({
         }
     }, [app_registration_required, navigate])
 
-    if (isKioskMode) {
-        return null;
-    }
+    // if (isKioskMode) {
+    //     return null;
+    // }
 
     return (
         <section className="proximus-form-section">
+            {isKioskMode && (
+                <div className="arrow">
+                    <BackArrow onClick={() => navigate(PageRoutes.TEAM)} />
+                </div>
+            )}
             <div className="container">
                 <div className="form-main-div">
                     <div className="heading-div text-center">
