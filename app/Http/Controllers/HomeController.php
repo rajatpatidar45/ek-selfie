@@ -40,7 +40,7 @@ class HomeController extends Controller
         $userKey =  Session::getId();
         
         $host = $request->getHost();
-        $is_kiosk_enabled = true;
+        $is_kiosk_enabled = false;
         $is_passcode_validated = true;
 
         $is_kiosk_enabled = str_contains($host, 'kiosk.');
