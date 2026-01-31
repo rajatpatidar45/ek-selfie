@@ -40,7 +40,7 @@ class HomeController extends Controller
         $userKey =  Session::getId();
         
         $host = $request->getHost();
-        $is_kiosk_enabled = preg_match('/(^|\.)kiosk[-.]/', $host) === 1;
+        $is_kiosk_enabled = preg_match('/(^|-)kiosk(-|\.|$)/', $request->getHost()) === 1;
         Log::info('HomeController', [
             'host' => $host,
             'is_kiosk_enabled' => $is_kiosk_enabled,
