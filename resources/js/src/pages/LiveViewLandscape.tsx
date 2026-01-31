@@ -126,7 +126,7 @@ const LiveViewLandscape = () => {
 		const key = teamId === '2' ? 'selfie_flames_overlay_image' : 'selfie_devils_overlay_image';
 		const is_kiosk = IS_KIOSK_MODE;
 
-		AppSettingApi.getSettingsValue([key], is_kiosk === true)
+		AppSettingApi.getSettingsValue([key], is_kiosk)
 			.then((res) => {
 				console.log("Overlay Image Data:", res);
 			const overlayUrl = res?.data?.data?.values?.[key] ?? "";
