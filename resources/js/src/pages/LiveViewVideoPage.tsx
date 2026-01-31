@@ -18,7 +18,7 @@ import { Media } from '../models/Media'
 import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
 import { deviceOsType } from '../hooks/useDeviceType'
-import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, IS_KIOSK_MODE, API_BASE_URL } from "../helpers/constants";
+import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, IS_KIOSK_MODE, APP_BASE_URL } from "../helpers/constants";
 import { useCloudinary } from '../context/CloudinaryContext';
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
@@ -396,7 +396,7 @@ const LiveViewVideoPage = () => {
 						// setCapturedUrl(processedImage);
 
 						const processedImage = await mergeImages([cloudBlobUrl, selectedUrl], { crossOrigin: 'anonymous' })
-						const overlayUrl = overlayImageUrl || `${API_BASE_URL}/storage/media/app_overlays/portrait.png`
+						const overlayUrl = overlayImageUrl || `${APP_BASE_URL}/storage/media/app_overlays/portrait.png`
 						const overlayBlob = await (await fetch(overlayUrl, { mode: 'cors' })).blob();
 						const resizedOverlayBlob = await resizeImage(overlayBlob, {
 							width: mainWidth,
@@ -518,8 +518,8 @@ const LiveViewVideoPage = () => {
 				{/* { isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4`} /> :
 					<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} />
 				} */}
-				{ isIOS === true ? <source src={`${API_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4`} /> :
-					<source src={`${API_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} />
+				{ isIOS === true ? <source src={`${APP_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4`} /> :
+					<source src={`${APP_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} />
 				}
 				Your browser does not support the video tag.
 			</video>
@@ -565,8 +565,8 @@ const LiveViewVideoPage = () => {
 			}}
                preload="auto">
 
-			{ isIOS === true ? <source src={`${API_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} /> :
-			<source src={`${API_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} /> }
+			{ isIOS === true ? <source src={`${APP_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} /> :
+			<source src={`${APP_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} /> }
 
 			{/* { isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
 			<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} /> } */}

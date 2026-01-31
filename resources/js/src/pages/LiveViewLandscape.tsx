@@ -17,7 +17,7 @@ import { useNavigate } from 'react-router-dom'
 import { deviceOsType } from '../hooks/useDeviceType'
 import BackArrowLight from '../components/common/BackArrowLight'
 import { useCloudinary } from '../context/CloudinaryContext';
-import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, API_BASE_URL, IS_KIOSK_MODE } from "../helpers/constants";
+import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, APP_BASE_URL, IS_KIOSK_MODE } from "../helpers/constants";
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
@@ -391,7 +391,7 @@ const LiveViewLandscape = () => {
 								// setCapturedUrl(processedImage);
 
 								const processedImage = await mergeImages([cloudBlobUrl, selectedUrl], { crossOrigin: 'anonymous' })
-								const overlayUrl = overlayImageUrl || `${API_BASE_URL}/storage/media/app_overlays/selfie.png`
+								const overlayUrl = overlayImageUrl || `${APP_BASE_URL}/storage/media/app_overlays/selfie.png`
 								const overlayBlob = await (await fetch(overlayUrl, { mode: 'cors' })).blob();
 								const resizedOverlayBlob = await resizeImage(overlayBlob, {
 									width: mainWidth,
@@ -509,10 +509,10 @@ const LiveViewLandscape = () => {
                     setVideoLoaded(true)
                 }}			>
 				{isIOS ?
-					<source src={`${API_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} />
+					<source src={`${APP_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} />
 					:
 					//<source src={`https://res.cloudinary.com/dsbuwa2mo/video/upload/h_500,w_750/v1716383888/Selfie-Meunier-Right_In_lq61az.webm`} type={`video/webm`} />
-					<source src={`${API_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} />
+					<source src={`${APP_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} />
 				}
 				{/* {isIOS ?
 					<source src={Utils.getImagePath(selectedMedia?.asset_ios, true)} type={`video/mp4;codecs=hvc1`} />
