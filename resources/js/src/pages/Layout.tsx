@@ -183,6 +183,7 @@ const Layout = ({
 	const { t } = useTranslation();
 	const settings = appSettings;
 	const isKioskMode = IS_KIOSK_MODE;
+	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
 
 	// Mobile OS Stability Check - with async Android detection
 	useEffect(() => {
@@ -377,7 +378,7 @@ const Layout = ({
 
 	return (
 		<> 
-			<SplashScreen />
+			<SplashScreen reDirectTime={reDirectTime} />
 			<div 
 				id={`landscape-screen`}
 				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
