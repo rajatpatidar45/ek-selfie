@@ -55,21 +55,11 @@ export const SplashScreen = () => {
     return (
         <>
             {isIdle && isKioskMode && !location.pathname.toLowerCase().includes('thankyou') && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100vw',
-                    height: '100vh',
-                    background: 'rgba(0,0,0,0.85)',
-                    zIndex: 9999,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                }}
+                <div 
+                    className="splash-screen-overlay"
                     onClick={() => setIsIdle(false)}
                 >
-                    <img src={splashGif} alt="Splash" style={{ maxWidth: '100vw', maxHeight: '100vh' }} />
+                    <img src={splashGif} alt="Splash" className="splash-image" />
                 </div>
             )}
         </>
