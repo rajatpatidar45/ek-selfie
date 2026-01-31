@@ -8,11 +8,15 @@ import { type CameraProps, CameraStatus } from '../hooks/useCamera'
 import { withCameraPermission } from '../HOC/withCameraPermission'
 import { deviceType } from '../hooks/useDeviceType'
 import { MobileSupportOnly, SplashPage } from './SplashPage'
+import { getAppSettingsAsync } from '../services/appSettingService'
+import { SplashScreen } from '../components/SplashScreen'
 
 // iOS/iPadOS Stability Check Function
-export function isStableIOS(): boolean {
+export async function isStableIOS(): Promise<boolean> {
 	const ua = navigator.userAgent || "";
 	console.log(`User Agent: ${ua}`);
+
+	const settings = await getAppSettingsAsync();
 
 	// Check for iPhone/iPod
 	const isIPhone = /iPhone|iPod/.test(ua);
@@ -35,10 +39,10 @@ export function isStableIOS(): boolean {
 		console.log(`iOS Version (OS pattern): ${version}`);
 		// iPhone/iPod needs iOS 18+
 		if (isIPhone) {
-			return version >= 18;
+			return version >= settings.ios_version;
 		}
 		// iPad needs iPadOS 15+
-		return version >= 15;
+		return version >= settings.ipad_version;
 	}
 
 	// Pattern 2: Version/14.0 (Safari - works for both iOS and iPadOS)
@@ -48,10 +52,10 @@ export function isStableIOS(): boolean {
 		console.log(`iOS/iPadOS Version (Version pattern): ${version}`);
 		// iPhone/iPod needs iOS 18+
 		if (isIPhone) {
-			return version >= 18;
+			return version >= settings.ios_version;
 		}
 		// iPad needs iPadOS 15+
-		return version >= 15;
+		return version >= settings.ipad_version;
 	}
 
 	// Pattern 3: For iPadOS 13+ that reports as Mac
@@ -68,6 +72,9 @@ export function isStableIOS(): boolean {
 
 // Android Stability Check Function - Async version with Client Hints
 export async function isStableAndroidAsync(): Promise<boolean> {
+
+	const settings = await getAppSettingsAsync();
+
 	const ua = navigator.userAgent || "";
 
 	const isAndroid = /Android/.test(ua);
@@ -91,7 +98,7 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 					if (hints.model) {
 						console.log(`Device Model: ${hints.model}`);
 					}
-					return version >= 10; // Android 10+
+					return version >= settings.android_version;
 				}
 			}
 		}
@@ -106,15 +113,18 @@ export async function isStableAndroidAsync(): Promise<boolean> {
 		console.log(`Android Version (UA String): ${version}`);
 		
 		// Check for Android 10+
-		return version >= 10;
+		return version >= settings.android_version;
 	}
 
-	// console.log('Android Version: Could not detect');
+	console.log('Android Version: Could not detect');
 	return false;
 }
 
 // Synchronous fallback for Android
-export function isStableAndroid(): boolean {
+export async function isStableAndroid(): Promise<boolean> {
+
+	const settings = await getAppSettingsAsync();
+
 	const ua = navigator.userAgent || "";
 
 	const isAndroid = /Android/.test(ua);
@@ -131,7 +141,24 @@ export function isStableAndroid(): boolean {
 	console.log(`Android Version (Sync): ${version}`);
 	
 	// Check for Android 10+
-	return version >= 10;
+	return version >= settings.android_version;
+}
+
+// Helper function to detect if device is desktop
+function isDesktopDevice(): boolean {
+	const ua = navigator.userAgent || "";
+	
+	// Check 1: Traditional desktop OS patterns (exclude mobile indicators)
+	const hasDesktopOS = /Windows NT|Macintosh|Linux x86_64|X11/.test(ua) && 
+		!/Android|Mobile|Tablet|iPhone|iPad|iPod/.test(ua);
+	
+	// Check 2: No touch capability (most reliable indicator)
+	const hasNoTouch = navigator.maxTouchPoints <= 1 && !('ontouchstart' in window);
+	
+	// Check 3: Large screen size typical of desktops/laptops
+	const hasLargeScreen = window.innerWidth >= 1024 && window.innerHeight >= 768;
+	
+	return (hasDesktopOS && hasNoTouch) || (hasLargeScreen && hasNoTouch && !('ontouchstart' in window));
 }
 
 const Layout = ({
@@ -148,124 +175,115 @@ const Layout = ({
 	const [showLandscapePrevented, setLandscapePrevented] = useState<boolean>(true)
 	const [showIOSWarning, setShowIOSWarning] = useState<boolean>(false)
 	const [detectedVersion, setDetectedVersion] = useState<string>('Unknown')
-	const [detectedOS, setDetectedOS] = useState<string>('Unknown')
+	const [deviceTypeDetected, setDeviceTypeDetected] = useState<string>('Unknown')
 
 	const { isMobile } = deviceType()
 	const location = useLocation();
 	const { t } = useTranslation();
+	const settings = appSettings;
 
 	// Mobile OS Stability Check - with async Android detection
 	useEffect(() => {
 		const checkMobileStability = async () => {
-			const ua = navigator.userAgent || "";
-			
-			// Enhanced desktop detection
-			const isDesktop = 
-				// Check 1: Traditional desktop OS patterns
-				(/Windows NT|Macintosh|Linux x86_64|X11/.test(ua) && 
-				 !/Android|Mobile|Tablet/.test(ua) && 
-				 navigator.maxTouchPoints <= 1) ||
-				// Check 2: Large screen size (desktop/laptop typical resolution)
-				(window.screen.width >= 1024 && window.screen.height >= 768 && 
-				 navigator.maxTouchPoints <= 1) ||
-				// Check 3: Chrome DevTools detection
-				(/Chrome/.test(ua) && window.innerWidth >= 800 && 
-				 !('ontouchstart' in window) && navigator.maxTouchPoints === 0);
-			
-			if (isDesktop) {
-				console.log('Desktop device detected - skipping mobile OS check');
-				console.log(`Screen: ${window.screen.width}x${window.screen.height}, Touch points: ${navigator.maxTouchPoints}`);
-				return; // Don't check mobile OS versions for desktop
-			}
-			
-			const isIPhone = /iPhone|iPod/.test(ua);
-			const isIPad = /iPad/.test(ua) || 
-				(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-			const isIOS = isIPhone || isIPad;
-			const isAndroid = /Android/.test(ua);
-			const isAndroidTablet = isAndroid && !/Mobile/.test(ua);
-			
-			console.log(`Device detection - iOS: ${isIOS}, iPad: ${isIPad}, Android: ${isAndroid}, Android Tablet: ${isAndroidTablet}`);
-			
-			// Extra safety: if neither iOS nor Android, skip check
-			if (!isIOS && !isAndroid) {
-				console.log('Not a mobile device - skipping OS version check');
-				return;
-			}
-			
-			let isStable = false;
-			let currentVersion = 'Unknown';
-			let osName = 'Unknown';
-			
-			if (isIOS) {
-				// Set OS name
-				osName = isIPad ? 'iPadOS' : 'iOS';
+			try {
+				const ua = navigator.userAgent || "";
 				
-				// Detect iOS version
-				let match = ua.match(/OS (\d+)_(\d+)?/);
-				if (match) {
-					currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
-				} else {
-					match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
-					if (match) {
-						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
-					} else if (isIPad) {
-						// iPadOS that reports as Mac without version info
-						// Cannot confirm version, so mark as unknown
-						currentVersion = 'Unknown';
-					}
+				// Use helper function for cleaner desktop detection
+				if (isDesktopDevice()) {
+					console.log('Desktop device detected - skipping mobile OS check');
+					console.log(`Screen: ${window.innerWidth}x${window.innerHeight}, Touch points: ${navigator.maxTouchPoints}`);
+					return;
 				}
 				
-				isStable = isStableIOS();
-				console.log(`isStableIOS/iPadOS: ${isStable}, Version: ${currentVersion}`);
-				setDetectedVersion(currentVersion);
-				setDetectedOS(osName);
-			} else if (isAndroid) {
-				// Set OS name
-				osName = isAndroidTablet ? 'Android (Tablet)' : 'Android';
+				const isIPhone = /iPhone|iPod/.test(ua);
+				const isIPad = /iPad/.test(ua) || 
+					(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+				const isIOS = isIPhone || isIPad;
+				const isAndroid = /Android/.test(ua);
+				const isAndroidTablet = isAndroid && !/Mobile/.test(ua);
 				
-				// Try async detection first for version
-				try {
-					if ('userAgentData' in navigator) {
-						const uaData = (navigator as any).userAgentData;
-						
-						if (uaData && typeof uaData.getHighEntropyValues === 'function') {
-							const hints = await uaData.getHighEntropyValues(['platformVersion']);
-							
-							if (hints.platformVersion) {
-								currentVersion = hints.platformVersion;
-							}
+				console.log(`Device detection - iOS: ${isIOS}, iPad: ${isIPad}, Android: ${isAndroid}, Android Tablet: ${isAndroidTablet}`);
+				
+				// Extra safety: if neither iOS nor Android, skip check
+				if (!isIOS && !isAndroid) {
+					console.log('Not a mobile device - skipping OS version check');
+					return;
+				}
+				
+				let isStable = false;
+				let currentVersion = 'Unknown';
+				let detectedDeviceType = 'Unknown';
+				
+				if (isIOS) {
+					// Detect iOS version
+					let match = ua.match(/OS (\d+)_(\d+)?/);
+					if (match) {
+						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+					} else {
+						match = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
+						if (match) {
+							currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+						} else if (isIPad) {
+							currentVersion = 'Unknown';
 						}
 					}
-				} catch (error) {
-					console.warn('Client Hints API failed for version:', error);
-				}
-				
-				// Fallback to UA string for version
-				if (currentVersion === 'Unknown') {
-					const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
-					if (match) {
-						currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+					
+					// ✅ FIXED: Now properly awaits the async function
+					isStable = await isStableIOS();
+					detectedDeviceType = isIPad ? 'iPadOS' : 'iOS';
+					console.log(`isStableIOS/iPadOS: ${isStable}, Version: ${currentVersion}`);
+					setDetectedVersion(currentVersion);
+					setDeviceTypeDetected(detectedDeviceType);
+				} else if (isAndroid) {
+					// Try async detection first for version
+					try {
+						if ('userAgentData' in navigator) {
+							const uaData = (navigator as any).userAgentData;
+							
+							if (uaData && typeof uaData.getHighEntropyValues === 'function') {
+								const hints = await uaData.getHighEntropyValues(['platformVersion']);
+								
+								if (hints.platformVersion) {
+									currentVersion = hints.platformVersion;
+								}
+							}
+						}
+					} catch (error) {
+						console.warn('Client Hints API failed for version:', error);
 					}
+					
+					// Fallback to UA string for version
+					if (currentVersion === 'Unknown') {
+						const match = ua.match(/Android (\d+)(?:\.(\d+))?/);
+						if (match) {
+							currentVersion = match[2] ? `${match[1]}.${match[2]}` : match[1];
+						}
+					}
+					
+					// ✅ FIXED: Now properly awaits the async function
+					try {
+						isStable = await isStableAndroidAsync();
+						detectedDeviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
+						console.log(`isStableAndroid ${detectedDeviceType} (async): ${isStable}, Version: ${currentVersion}`);
+					} catch (error) {
+						console.error('Async stability check failed:', error);
+						// Fallback to sync version
+						isStable = await isStableAndroid();
+						detectedDeviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
+						console.log(`isStableAndroid ${detectedDeviceType} (sync fallback): ${isStable}, Version: ${currentVersion}`);
+					}
+					
+					setDetectedVersion(currentVersion);
+					setDeviceTypeDetected(detectedDeviceType);
 				}
 				
-				// Check stability
-				try {
-					isStable = await isStableAndroidAsync();
-					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (async): ${isStable}, Version: ${currentVersion}`);
-				} catch (error) {
-					isStable = isStableAndroid();
-					console.log(`isStableAndroid ${isAndroidTablet ? '(Tablet)' : '(Phone)'} (sync fallback): ${isStable}, Version: ${currentVersion}`);
+				// ✅ FIXED: Show warning if explicitly unsupported
+				if ((isIOS || isAndroid) && !isStable) {
+					setShowIOSWarning(true);
 				}
-				
-				setDetectedVersion(currentVersion);
-				setDetectedOS(osName);
-			}
-			
-			// Only show warning if explicitly unsupported
-			if ((isIOS || isAndroid) && !isStable) {
-				// Show warning even if version is Unknown for iPadOS
-				setShowIOSWarning(true);
+			} catch (error) {
+				console.error('Mobile stability check failed:', error);
+				// Don't block users if detection fails, but log the error
 			}
 		};
 
@@ -289,12 +307,11 @@ const Layout = ({
 
 		setLoading(isLoading)
 
-	}, [cameraStatus, settingLoading, translationLoading])
+	}, [cameraStatus, settingLoading, translationLoading, t])
 
 	useEffect(() => {
-		if(location.pathname === '/selfie' || location.pathname === '/shoot-reel'){
+		if(location.pathname === '/selfie'){
 			setLandscapePrevented(false)
-
 		}else{
 			setLandscapePrevented(true)
 		}
@@ -318,14 +335,12 @@ const Layout = ({
 		const isAndroid = /Android/.test(ua);
 		const isAndroidTablet = isAndroid && !/Mobile/.test(ua);
 		
-		let deviceType = 'Mobile';
+		let displayDeviceType = 'Mobile';
 		if (isIOS) {
-			deviceType = isIPad ? 'iPadOS' : 'iOS';
+			displayDeviceType = isIPad ? 'iPadOS' : 'iOS';
 		} else if (isAndroid) {
-			deviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
+			displayDeviceType = isAndroidTablet ? 'Android (Tablet)' : 'Android';
 		}
-		
-		const minVersion = isIOS ? (isIPad ? '15' : '18') : '10';
 		
 		return (
 			<main className="wearing-page">
@@ -337,16 +352,11 @@ const Layout = ({
 					</div>
 					<div className="content-section">
 						<div className="warning-icon">
-							<img src={`/front/assets/img/error.png`} className="img-fluid" alt="" />
+							<img src={settings?.device_restriction_logo} className="img-fluid" alt="" />
 						</div>
-						<h1 className="error-title">Device not supported!</h1>
+						<h1 className="error-title">{settings?.device_restriction_heading}</h1>
 						<p className="error-message">
-							Your device is not supported by this app.<br />
-							<strong>Detected OS: {detectedOS}</strong><br />
-							<strong>Current Version: {detectedVersion}</strong><br />
-							<strong>Minimum Required: {deviceType} {minVersion}</strong><br />
-							Please update your device<br />
-							for the best experience.
+							{settings?.device_restriction_sub_heading}
 						</p>
 					</div>
 					<div className="flag-footer">
@@ -360,7 +370,8 @@ const Layout = ({
 	}
 
 	return (
-		<>
+		<> 
+			<SplashScreen />
 			<div 
 				id={`landscape-screen`}
 				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
@@ -369,7 +380,7 @@ const Layout = ({
 				}}
 			>
 				<h5>This app works only on mobile and tablet devices</h5>
-				{/* {!showLandscapePrevented && 'landscape notice'} */}
+				{!showLandscapePrevented && 'landscape notice'}
 				<p>Please go back to portrait mode for the best experience.</p>
 			</div>
 
