@@ -56,6 +56,7 @@ class AppSettingsController extends Controller
             }
             
         }
+        unset($settings['staging_passcode'],$settings['kiosk_passcode']);
         return $settings;
     }
 

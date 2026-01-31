@@ -36,6 +36,10 @@ class Constants
     const APP_SETTINGS_SELFIE_LEFT_GIF = "selfie_left_gif";
     const APP_SETTINGS_SELFIE_RIGHT_GIF = "selfie_right_gif";
     const SELFIE_GIF_LOCALES = ['en', 'nl', 'fr', 'de'];
+    Const APP_SETTINGS_IS_PROTECTED = "settings.is_protected";
+    Const APP_SETTINGS_STAGING_PASSCODE = "settings.staging_passcode";   
+    Const APP_SETTINGS_IS_KIOSK_PROTECTED = "settings.is_kiosk_protected";
+    Const APP_SETTINGS_KIOSK_PASSCODE = "settings.kiosk_passcode";
 
     /**Artist */
     const ARTIST_IMAGES = "artist_images";

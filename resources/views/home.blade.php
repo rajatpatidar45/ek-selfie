@@ -90,23 +90,11 @@
         </noscript>
         <!-- End Google Tag Manager (noscript) -->
         <noscript>You need to enable JavaScript to run this app.</noscript>
-        @if($is_staging_enabled)
-                @include('components.passcode_page')
+       
+        @if(($is_staging_enabled &&  !$is_passcode_validated && !$is_kiosk_enabled) || ($is_kiosk_enabled && $is_kiosk_protection_enabled && !$is_passcode_validated) )
+            @include('coode_page')
         @else
-        @php
-            // Log::info('is_passcode_validated: ' . ($is_passcode_validated ? 'true' : 'false'));
-        @endphp
-            @if($is_passcode_validated == false)
-                @include('components.passcode_page')
-            @else
-                {{-- Inject kiosk mode flag for React --}}
-                {{-- <script>
-                    window.APP_CONFIG = {
-                        isKioskMode: @json($is_kiosk_enabled ?? false)
-                    }; --}}
-                </script>
-                <div id="root"></div>
-            @endif
+            <div id="root"></div>
         @endif
     </body> 
 
