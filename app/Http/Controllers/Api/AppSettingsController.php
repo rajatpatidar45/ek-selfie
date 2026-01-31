@@ -7,13 +7,42 @@ use App\Models\AppSettings;
 use App\Utils\Constants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class AppSettingsController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
+        //    $host_url = 'https://dev-kiosk-selfie-v2.onmymobile.be';
+        //    $isKiosk = str_contains($host_url, 'kiosk');
+        //    Log::info('kiosk url'.$isKiosk);
+
+        //     $storage_url = 'https://dev-selfie-v2.onmymobile.be'; // e.g. https://dev-selfie-v2.onmymobile.be
+        //     $config_url =  config('app.url');
+        //     Log::info('config url'.$config_url);
+        //     if ($isKiosk) {
+        //         $parsed = parse_url($storage_url);
+        //         $scheme = $parsed['scheme'] ?? 'https';
+        //         $host   = $parsed['host'] ?? '';
+
+        //         // If already has kiosk somewhere, keep as-is
+        //         if (!str_contains($host, 'kiosk')) {
+
+        //             // dev-xxxx  -> dev-kiosk-xxxx
+        //             if (str_starts_with($host, 'dev-')) {
+        //                 $host = 'dev-kiosk-' . substr($host, 4); // remove "dev-"
+        //             } else {
+        //                 // xxxx -> kiosk-xxxx
+        //                 $host = 'kiosk-' . $host;
+        //             }
+        //         }
+
+        //         $storage_url = $scheme . '://' . $host;
+        //     }
+
+        //     Log::info('STORAGE URL: ' . $storage_url);
         $settings = AppSettings::get()->pluck('value', 'key')->toArray();
 
         if(isset($settings['app_locale'])){
@@ -35,7 +64,9 @@ class AppSettingsController extends Controller
         $validator = Validator::make($request->all(), [
             'keys' => 'nullable|array|min:1',
             'keys.*' => 'string',
+            'is_kiosk' => 'required'
         ]);
+        Log::info('show request '.$request->is_kiosk);
 
         if ($validator->fails()) {
             return response()->json([
@@ -62,10 +93,29 @@ class AppSettingsController extends Controller
                     'message' => 'Setting not found',
                 ], 404);
             }
+           
+            $storage_url = config('app.url');
+            Log::info('config url'. $storage_url);
 
+            if ($request->is_kiosk == 'true') {
+                Log::info('inside the kiosk condition');
+                $parsed = parse_url($storage_url);
+                $scheme = $parsed['scheme'] ?? 'https';
+                $host   = $parsed['host'] ?? '';
+                    
+                    if (str_starts_with($host, 'dev-')) {
+                        $host = 'dev-kiosk-' . substr($host, 4); // remove "dev-"
+                    } else {
+                        // xxxx -> kiosk-xxxx
+                        $host = 'kiosk-' . $host;
+                    }
+                  $storage_url = $scheme . '://' . $host;
+            }
+
+            Log::info('STORAGE URL: ' . $storage_url);
             $values = [];
             foreach ($settings as $key => $value) {
-                $values[$key] = config('app.url') . '/storage/' . $value;
+                $values[$key] = $storage_url . '/storage/' . $value;
             }
 
             return response()->json([

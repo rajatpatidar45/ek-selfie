@@ -17,7 +17,7 @@ import { useNavigate } from 'react-router-dom'
 import { deviceOsType } from '../hooks/useDeviceType'
 import BackArrowLight from '../components/common/BackArrowLight'
 import { useCloudinary } from '../context/CloudinaryContext';
-import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, API_BASE_URL } from "../helpers/constants";
+import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, API_BASE_URL, IS_KIOSK_MODE } from "../helpers/constants";
 import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
@@ -124,8 +124,9 @@ const LiveViewLandscape = () => {
 	useEffect(() => {
 		const teamId = localStorage.getItem(Locals.TEAM_ID);
 		const key = teamId === '2' ? 'selfie_flames_overlay_image' : 'selfie_devils_overlay_image';
+		const is_kiosk = IS_KIOSK_MODE;
 
-		AppSettingApi.getSettingsValue([key])
+		AppSettingApi.getSettingsValue([key], is_kiosk)
 			.then((res) => {
 				console.log("Overlay Image Data:", res);
 			const overlayUrl = res?.data?.data?.values?.[key] ?? "";

@@ -130,21 +130,22 @@ const LiveViewVideoPage = () => {
 				});
 		}, [])
 
-		useEffect(() => {
-			const teamId = localStorage.getItem(Locals.TEAM_ID);
-			const key = teamId === '2' ? 'portrait_flames_overlay_image' : 'portrait_devils_overlay_image';
+	useEffect(() => {
+		const teamId = localStorage.getItem(Locals.TEAM_ID);
+		const key = teamId === '2' ? 'portrait_flames_overlay_image' : 'portrait_devils_overlay_image';
+		const is_kiosk = IS_KIOSK_MODE ;
 
-			AppSettingApi.getSettingsValue([key])
-				.then((res) => {
-					console.log("Overlay Image Data:", res);
-				const overlayUrl = res?.data?.data?.values?.[key] ?? "";
-				setOverlayImageUrl(overlayUrl);
-				console.log("Overlay image URL:", overlayUrl);
-				})
-				.catch((err) => {
-				console.error("Failed to load overlay image URL", err);
-				});
-			}, []);
+		AppSettingApi.getSettingsValue([key], is_kiosk)
+			.then((res) => {
+				console.log("Overlay Image Data:", res);
+			const overlayUrl = res?.data?.data?.values?.[key] ?? "";
+			setOverlayImageUrl(overlayUrl);
+			console.log("Overlay image URL:", overlayUrl);
+			})
+			.catch((err) => {
+			console.error("Failed to load overlay image URL", err);
+			});
+		}, []);
 
 
 	const logImageState = (
