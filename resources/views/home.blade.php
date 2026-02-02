@@ -19,14 +19,14 @@
                 if (n) j.setAttribute('nonce', n.nonce || n.getAttribute('nonce'));
 
                 f.parentNode.insertBefore(j, f);
-            })(window, document, 'script', 'dataLayer', 'GTM-MVZCFLB5');
+            })(window, document, 'script', 'dataLayer', '{{ env('GTM_KEY') }}');
         </script>
         <script nonce="{{ $nonce }}">
             window.dataLayer = window.dataLayer || [];
             function gtag(){ dataLayer.push(arguments); }
             gtag('js', new Date());
 
-            gtag('config', 'GTM-MVZCFLB5', {
+            gtag('config', '{{ env('GTM_KEY') }}', {
                 page_path: window.location.pathname + window.location.search
             });
         </script>
