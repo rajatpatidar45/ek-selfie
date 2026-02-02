@@ -628,6 +628,9 @@ i.fa.fa-close {
 }
 
 /******************** Selfie 2.0 *********************/
+.select-image-wrapper{
+    position: relative !important;
+}
 
 .select-image-wrapper .thumbnail-img{
     border-radius: 50%;
@@ -662,7 +665,7 @@ i.fa.fa-close {
 
 .select-image-wrapper .edit-thumbnail-wrapper{
     position: absolute;
-    bottom: 25px;
+    bottom: 16px;
     left: calc(50% - 25px);
     display: flex;
     justify-content: center;
@@ -672,7 +675,7 @@ i.fa.fa-close {
     border: none;
 }
 .no-background-div .select-image-wrapper .edit-thumbnail-wrapper{
-    bottom: 40px !important;
+    bottom: 16px !important;
 }
 .create-image-input .select-image-wrapper .edit-thumbnail-wrapper{
     position: relative;
