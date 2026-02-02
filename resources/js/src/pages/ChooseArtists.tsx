@@ -31,6 +31,7 @@ const Page = ({
 	const [isLoadingMedia, setLoadingMedia] = useState(false)
 	const [selectedArtists, setSelectedArtists] = useState<Artist[]>([])
 	const [canBeSelect, setCanBeSelect] = useState<number[]>([])
+	const [selectedPlayersInfo, setSelectedPlayersInfo] = useState<{id: number, name: string}[]>([])
 
 	const [medias, setMedias] = useState<Media[]>([])
 	const [selectedMedia, setSelectedMedia] = useState<Media | null>()
@@ -283,12 +284,33 @@ const Page = ({
 		navigate(PageRoutes.Background);
 	}
 
+	const updateSelectedPlayersInfo = () => {
+		const playersInfo: {id: number, name: string}[] = [];
+		const isSelfie = selectedCameraType === CameraTypes.SELFIE;
+		selectedArtists.forEach((player, idx) => {
+			if (isSelfie && idx > 0) {
+				return;
+			}
+			// Store player info for other purposes
+			playersInfo.push({
+				id: player.id || 0,
+				name: player.name || ''
+			});
+		});
+		// Update the state with selected players info
+		setSelectedPlayersInfo(playersInfo);
+		// Return the data for immediate use
+		return playersInfo;
+	};
+
 	const handleChooseLocation = () => {
 		const payload: any = {};
 		const isSelfie = selectedCameraType === CameraTypes.SELFIE;
 		const selfiePosition =
-			selectedHandType === 'left' ? 6 : selectedHandType === 'right' ? 5 : 1;
-
+		selectedHandType === 'left' ? 6 : selectedHandType === 'right' ? 5 : 1;
+		// Update selected players info first and get the data
+		const playersData = updateSelectedPlayersInfo();
+		console.log('selectedPlayersInfo', playersData);
 		selectedArtists.forEach((player, idx) => {
 			if (isSelfie && idx > 0) {
 				return;

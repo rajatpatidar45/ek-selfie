@@ -18,6 +18,7 @@ import { LazyLoadImage } from 'react-lazy-load-image-component';
 import { AppSettingApi } from '../Apis/PROXClient'
 import { BackgroundApi } from '../Apis/PROXClient';
 import TagManager from 'react-gtm-module';
+import { getAppSettingsAsync } from '../services/appSettingService'
 import ImageLoader from '../components/common/ImageLoader'
 // import { Filter } from '../interface/FilterServiceInterface'; 
 
@@ -56,10 +57,14 @@ const BackgroundPage = ({
     const [promptValue, setPromptValue] = useState("");
     const [isStandardBackgroundSelected, setIsStandardBackgroundSelected] = useState(false);
     const [isGenerateBackgroundSelected, setIsGenerateBackgroundSelected] = useState(false);
-    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
+    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: true, message: '' });
     const [isSubmitting, setSubmitting] = useState(false);
     const [isChecking, setChecking] = useState(false);
-
+    const [modelmessage, setModelmessage] = useState<any>(null);
+    const [currentMessage, setCurrentMessage] = useState<string>('');
+    const [messageIndex, setMessageIndex] = useState<number>(0);
+    const [isAnimating, setIsAnimating] = useState<boolean>(false);
+    const [selectedPlayerNames, setSelectedPlayerNames] = useState<string[]>([]);
 
     // select bg
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
@@ -97,6 +102,136 @@ const BackgroundPage = ({
             setLoadingMedia(false)
         })
     }, [])
+     useEffect(() => {
+        const fetchAppSettings = async () => {
+            try {
+                const message = await getAppSettingsAsync();
+                setModelmessage(message);
+            } catch (error) {
+                console.error('Failed to fetch app settings:', error);
+            }
+        };
+        fetchAppSettings();
+    }, []);
+    const getMessagesWithPlayerNames = () => {
+        if (!modelmessage) return [];
+        const baseMessages = [
+            modelmessage.video_notification_message_1,
+            modelmessage.video_notification_message_2,
+            modelmessage.video_notification_message_3
+        ].filter(msg => msg && msg.trim() !== '');
+        // Handle distribution of player names across messages
+        return baseMessages.map((msg, index) => {
+            if (selectedPlayerNames.length === 0) {
+                return msg;
+            }
+            if (selectedPlayerNames.length === 1) {
+                // Single player - replace {Player} with the name
+                return msg.replace('{Player}', selectedPlayerNames[0]);
+            }
+            // Multiple players - distribute according to specific rules
+            let currentPlayers;
+            if (selectedPlayerNames.length === 2) {
+                // 2 players: Message 1 shows player1, Message 2 shows player2, Message 3 shows original message
+                if (index < 2) {
+                    currentPlayers = [selectedPlayerNames[index]];
+                } else {
+                    // Message 3 - return original message without {Player} replacement
+                    return msg.replace('{Player}', '');
+                }
+            } else if (selectedPlayerNames.length === 3) {
+                // 3 players: Each message shows one player
+                currentPlayers = [selectedPlayerNames[index % 3]];
+            } else if (selectedPlayerNames.length === 4) {
+                // 4 players: Message 1 shows 2 players, Message 2 shows 1, Message 3 shows 1
+                if (index === 0) {
+                    currentPlayers = selectedPlayerNames.slice(0, 2); // First 2 players
+                } else if (index === 1) {
+                    currentPlayers = [selectedPlayerNames[2]]; // 3rd player
+                } else {
+                    currentPlayers = [selectedPlayerNames[3]]; // 4th player
+                }
+            } else if (selectedPlayerNames.length === 1) {
+                // 1 player: Only first message shows the player
+                if (index === 0) {
+                    currentPlayers = [selectedPlayerNames[0]];
+                } else {
+                    // Other messages - skip player replacement
+                    return msg;
+                }
+            } else {
+                // For more than 4 players, distribute evenly
+                const playersPerMessage = Math.ceil(selectedPlayerNames.length / baseMessages.length);
+                const startIndex = index * playersPerMessage;
+                const endIndex = Math.min(startIndex + playersPerMessage, selectedPlayerNames.length);
+                currentPlayers = selectedPlayerNames.slice(startIndex, endIndex);
+                if (currentPlayers.length === 0) {
+                    currentPlayers = [selectedPlayerNames[0]];
+                }
+            }
+            if (currentPlayers.length === 0) {
+
+                return msg;
+            }
+            let playerNamesStr;
+            if (currentPlayers.length === 1) {
+                playerNamesStr = currentPlayers[0];
+            } else if (currentPlayers.length === 2) {
+                playerNamesStr = `${currentPlayers[0]} and ${currentPlayers[1]}`;
+            } else {
+                // For 3+ players, use commas and 'and' for the last one
+                const allButLast = currentPlayers.slice(0, -1).join(', ');
+                const last = currentPlayers[currentPlayers.length - 1];
+                playerNamesStr = `${allButLast}, and ${last}`;
+            }
+            return msg.replace('{Player}', playerNamesStr);
+        });
+    };
+    useEffect(() => {
+        if (!modelmessage) return;
+        const messages = getMessagesWithPlayerNames();
+        if (messages.length === 0) return;
+        const interval = setInterval(() => {
+            // Start fade out
+            setIsAnimating(true);
+            // After fade out, change message and fade in
+            setTimeout(() => {
+                setMessageIndex((prevIndex) => (prevIndex + 1) % messages.length);
+                setIsAnimating(false);
+            }, 500); // Half second for fade out
+        }, 10000); // 10 seconds
+        return () => clearInterval(interval);
+    }, [modelmessage, selectedPlayerNames]);
+    useEffect(() => {
+        if (!modelmessage) return;
+        const messages = getMessagesWithPlayerNames();
+        if (messages.length > 0) {
+            setCurrentMessage(messages[messageIndex]);
+        }
+    }, [messageIndex, modelmessage, selectedPlayerNames]);
+    const extractPlayerNamesFromPayload = () => {
+        const payload = getPayload();
+        if (!payload) return;
+        const playerIds: number[] = [];
+        // Extract player IDs from payload
+        for (let i = 1; i <= 4; i++) {
+            const playerId = payload[`player${i}`];
+            if (playerId && typeof playerId === 'number') {
+                playerIds.push(playerId);
+            }
+        }
+        // Get artist names from artistState using the player IDs
+        if (artistState?.artists && artistState.artists.length > 0) {
+            const names = playerIds.map(id => {
+                const artist = artistState.artists?.find(a => a.id === id);
+                return artist ? artist.name || '' : '';
+            }).filter(name => name !== '');
+            setSelectedPlayerNames(names);
+        }
+    };
+    useEffect(() => {
+        extractPlayerNamesFromPayload();
+    }, [artistState?.artists]);
 
     const Loading = <Loader text={t('choose_artist.loading')} />
 
@@ -558,7 +693,7 @@ const BackgroundPage = ({
                                 <span>Magic in progress</span>
                             </header>
                             <p className="subtitle" aria-live="polite">
-                            Weâ€™re putting your video together.
+                            We're putting your video together.
                             </p>
                         </div>
                         <div className="spinner"></div>
@@ -593,6 +728,12 @@ const BackgroundPage = ({
                         <p className="expected">
                         Expected time: <strong>about 2 minutes</strong>
                         </p>
+                           <p className="fun" >
+							<span className={isAnimating ? 'fade-out' : 'swap'}>
+								{currentMessage}
+							</span>
+						</p>
+                        <p></p>
                         <button className="primary" onClick={handleCheckAgain} disabled={isChecking} aria-busy={isChecking}>
                         <span className="btnlabel">{isChecking ? 'Checking...' : 'Check again'}</span>
                         </button>

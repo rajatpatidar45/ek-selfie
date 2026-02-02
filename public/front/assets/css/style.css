@@ -912,7 +912,7 @@ a:hover {
     background: #80808014;
     padding: 20px 0px 15px !important;
     border-bottom: 1px solid #80808012;
-    margin-bottom: 10px !important;
+    margin-bottom: 30px !important;
   }
 
   .modal-overlay-artist-page .modal-container .footer{
@@ -939,7 +939,7 @@ a:hover {
   .modal-overlay-artist-page .modal-container .subtitle {
     margin: 10px 0px 0px !important;
     font-size: 14px;
-    color: #6b7280;
+    color: var(--bs-body-color);
     transition: opacity 220ms ease, transform 220ms ease;
   }
 
@@ -1072,11 +1072,13 @@ a:hover {
   .modal-overlay-artist-page .modal-container .expected {
     margin: 0 0 2px;
     font-size: 14px;
-    color: #6b7280;
+    color: var(--bs-body-color);;
+    margin-top: 10px !important;
+
   }
 
   .modal-overlay-artist-page .modal-container .expected strong {
-    color: #6b7280;
+    color:  var(--bs-body-color);
     font-family: var(--primary-extrabold) !important;
   }
 
@@ -1181,8 +1183,43 @@ a:hover {
   }
 }
 /* modal css end chooseArtists */
-}
 
+   .fun {
+        position: relative;
+        padding: 5px 10px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--bs-body-color);
+        font-weight: 500;
+        width: 100%;
+        max-width: 280px;
+    }
+
+    .fun span {
+        display: inline-block;
+        transition: opacity 500ms ease, transform 500ms ease;
+    }
+
+    .fun span.fade-out {
+        opacity: 0;
+        transform: translateY(-3px);
+    }
+
+    .swap {
+        animation: swapIn 800ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes swapIn {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
 
 /* ================================
    SMALL MOBILE (max-width: 380px)
