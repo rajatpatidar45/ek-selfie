@@ -70,7 +70,7 @@ const BackgroundPage = ({
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
 
     // const backgroundImage2 = localStorage.getItem('backgroundImage');
-    //
+    // 
 
     // useEffect(() => {
     //     setLoading(artistState?.loading ?? false)
