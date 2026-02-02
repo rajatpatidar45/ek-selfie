@@ -57,7 +57,7 @@ const BackgroundPage = ({
     const [promptValue, setPromptValue] = useState("");
     const [isStandardBackgroundSelected, setIsStandardBackgroundSelected] = useState(false);
     const [isGenerateBackgroundSelected, setIsGenerateBackgroundSelected] = useState(false);
-    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: true, message: '' });
+    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
     const [isSubmitting, setSubmitting] = useState(false);
     const [isChecking, setChecking] = useState(false);
     const [modelmessage, setModelmessage] = useState<any>(null);
@@ -733,11 +733,9 @@ const BackgroundPage = ({
 								{currentMessage}
 							</span>
 						</p>
-                        <p></p>
                         <button className="primary" onClick={handleCheckAgain} disabled={isChecking} aria-busy={isChecking}>
-                        <span className="btnlabel">{isChecking ? 'Checking...' : 'Check again'}</span>
+                            <span className="btnlabel">{isChecking ? 'Checking...' : 'Check again'}</span>
                         </button>
-                        <p className="helper">{modal.message}</p>
                     </div>
                 </div>
                 </>
