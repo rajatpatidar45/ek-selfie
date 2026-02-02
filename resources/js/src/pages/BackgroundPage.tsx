@@ -60,7 +60,7 @@ const BackgroundPage = ({
     const [isStandardBackgroundSelected, setIsStandardBackgroundSelected] = useState(false);
     const [isGenerateBackgroundSelected, setIsGenerateBackgroundSelected] = useState(false);
     const [isShootReelSelected, setIsShootReelSelected] = useState(false);
-    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: true, message: '' });
+    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
     const [isSubmitting, setSubmitting] = useState(false);
     const [isChecking, setChecking] = useState(false);
     const [modelmessage, setModelmessage] = useState<any>(null);
@@ -121,15 +121,30 @@ const BackgroundPage = ({
         if (!modelmessage) return [];
         // Get background image name from localStorage for {select location} replacement
         let backgroundImageName = '';
+        let standard_background = localStorage.getItem('standard_background') == 'true' ? true : false;
+        let ai_background = localStorage.getItem('ai_background') == 'true' ? true : false;
+        let video_reel = localStorage.getItem('video_reel') == 'true' ? true : false;
         const storedBackgroundImage = localStorage.getItem('backgroundImage');
-        if (storedBackgroundImage) {
+        if (storedBackgroundImage && !standard_background) {
             try {
                 const bgData = JSON.parse(storedBackgroundImage);
                 backgroundImageName = bgData?.name || '';
             } catch (error) {
                 console.error('Error parsing backgroundImage from localStorage:', error);
             }
-        }
+        } else if (standard_background) {
+            console.log('we are inside else')
+            backgroundImageName = 'Current Location';
+        } else if (ai_background) {
+            console.log('we are inside else')
+            backgroundImageName = 'AI Generated';
+        } else if (video_reel) {
+            console.log('we are inside else')
+            backgroundImageName = 'Video Reel';
+        } else {
+            console.log('we are inside else')
+            backgroundImageName = '';
+        } 
         console.log('Background image name:', backgroundImageName);
         console.log('Selected player names:', selectedPlayerNames);
         
@@ -415,6 +430,9 @@ const BackgroundPage = ({
         }
         setSubmitting(true);
         localStorage.setItem('backgroundImage', JSON.stringify(backgroundImage));
+        // localStorage.setItem('standard_background', 'true');
+        // localStorage.setItem('video_reel', 'true');
+        // localStorage.setItem('ai_background', 'true');
         try {
             const result = await fetchPlayerVideo(payload);
             setVideoStatus(result.status);
