@@ -20,6 +20,7 @@ export interface ArtistModel {
   clearSelectedArtist?(): void
   register?(user: Register): Promise<Register>
   app_registration_required?: string | null
+  kiosk_registration_required?: string | null
 }
 
 /**
@@ -68,6 +69,7 @@ export function withArtists<P>(WrappedComponent: React.ComponentType<P>) {
         getSelectedArtist={artistModel.getSelectedArtist}
         register={registerService.register}
         app_registration_required={appSettingState?.appSettings?.app_registration_required}
+        kiosk_registration_required={appSettingState?.appSettings?.kiosk_registration_required}
       />
     )
   }

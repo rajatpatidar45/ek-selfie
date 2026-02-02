@@ -16,17 +16,23 @@ class GuestcamServiceProvider extends ServiceProvider
         $this->validateEnvironmentVariables();
         $base_url = config('guestcamclient.web_url') . '/api/' . config('guestcamclient.client_name') . '/' . config('guestcamclient.event_name');
         $api_token = config('guestcamclient.api_token');
-        $this->app->singleton(GuestcamClientService::class, function ($app) use($base_url, $api_token) {
-            $client = new GuzzleClient([
-                'base_uri' => $base_url,
-                'headers' => [
-                    'api-token' => $api_token,
-                    'Content-Type' => 'application/json',
-                    'Origin' => $_SERVER['SERVER_ADDR'],
-                ],
-                'timeout' => 30,
-            ]);
-            return new GuestcamClientService($base_url,$client);
+        $this->app->singleton(GuestcamClientService::class, function ($app) use ($base_url, $api_token) {
+        $headers = [
+            'api-token' => $api_token,
+            'Origin'    => $_SERVER['SERVER_ADDR'],
+        ];
+
+        if (config('services.app_env') == 'production') {
+            $headers['Content-Type'] = 'application/json';
+        }
+
+        $client = new \GuzzleHttp\Client([
+            'base_uri' => $base_url,
+            'headers'  => $headers,
+            'timeout'  => 30,
+        ]);
+
+            return new GuestcamClientService($base_url, $client);
         });
     }
 
