@@ -101,6 +101,8 @@ class GuestcamClientService {
     {
         Log::info('inside upload_media in guestcam client service');
         $data = json_decode($data, true);
+        $mail_recipient_id = !empty($data['id']) ? $data['id'] : (config('services.app_env') == 'production' ? 51583 : 50014);
+        // $mail_recipient_id = !empty($data['id']) ? $data['id'] : null;
         $payload = [
             'name' => $data['name'],
             'secure_url' => $data['final_secure_url'],
@@ -109,7 +111,7 @@ class GuestcamClientService {
             'width' => $data['width'],
             'height' => $data['height'],
             'bytes' => $data['bytes'],
-            'mail_recipient_id' => config('services.app_env') == 'production' ? 51583 : 50014,
+            'mail_recipient_id' => $mail_recipient_id,
         ];
 
          Log::info($payload);
