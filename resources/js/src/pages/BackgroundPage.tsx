@@ -57,7 +57,7 @@ const BackgroundPage = ({
     const [promptValue, setPromptValue] = useState("");
     const [isStandardBackgroundSelected, setIsStandardBackgroundSelected] = useState(false);
     const [isGenerateBackgroundSelected, setIsGenerateBackgroundSelected] = useState(false);
-    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
+    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: true, message: '' });
     const [isSubmitting, setSubmitting] = useState(false);
     const [isChecking, setChecking] = useState(false);
     const [modelmessage, setModelmessage] = useState<any>(null);
@@ -137,7 +137,7 @@ const BackgroundPage = ({
                     currentPlayers = [selectedPlayerNames[index]];
                 } else {
                     // Message 3 - return original message without {Player} replacement
-                    return msg.replace('{Player}', '');
+                    return msg.replace('{Player}', selectedPlayerNames[0]);
                 }
             } else if (selectedPlayerNames.length === 3) {
                 // 3 players: Each message shows one player
