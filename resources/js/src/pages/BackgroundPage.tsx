@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
@@ -67,6 +67,7 @@ const BackgroundPage = ({
     const [messageIndex, setMessageIndex] = useState<number>(0);
     const [isAnimating, setIsAnimating] = useState<boolean>(false);
     const [selectedPlayerNames, setSelectedPlayerNames] = useState<string[]>([]);
+    const [videoStatus, setVideoStatus] = useState<string>('');
 
     // select bg
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
@@ -369,9 +370,8 @@ const BackgroundPage = ({
     };
 
     const handleConfirmSelection = async () => {
-        if (isSubmitting) {
-            return;
-        }
+        if (isSubmitting) return;
+        
         const payload = getPayload();
         if (!payload) {
             setModal({ show: true, message: 'Please select your artists again.' });
@@ -380,6 +380,7 @@ const BackgroundPage = ({
         setSubmitting(true);
         try {
             const result = await fetchPlayerVideo(payload);
+            setVideoStatus(result.status);
             if (result.status === 'processing') {
                 setModal({ show: true, message: 'Processing time may vary depending on demand. We\'ll check automatically for you.' });
                 return;
@@ -397,18 +398,23 @@ const BackgroundPage = ({
         }
     };
 
-    const handleCheckAgain = async () => {
-        if (isChecking) {
-            return;
-        }
+    const handleCheckAgain = useCallback(async () => {
+        if (isChecking) return;
+
         const payload = getPayload();
         if (!payload) {
             setModal({ show: true, message: 'Please select your artists again.' });
             return;
         }
+
         setChecking(true);
         try {
             const result = await fetchPlayerVideo(payload);
+
+            if (result.status !== videoStatus) {
+                setVideoStatus(result.status);
+            }
+
             if (result.status === 'processing') {
                 setModal({ show: true, message: 'Still processing. Please check again in a moment.' });
                 return;
@@ -425,7 +431,17 @@ const BackgroundPage = ({
         } finally {
             setChecking(false);
         }
-    };
+    }, [isChecking, videoStatus]);
+
+    useEffect(() => {
+        if (videoStatus !== 'processing') return;
+
+        const intervalId = setInterval(() => {
+            handleCheckAgain();
+        }, 10000);
+
+        return () => clearInterval(intervalId);
+    }, [videoStatus, handleCheckAgain]);
 
     useEffect(() => {
         setTimeout(() => {
