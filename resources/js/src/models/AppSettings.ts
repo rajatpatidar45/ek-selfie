@@ -45,6 +45,8 @@ export interface AppSettings {
 
     app_registration_required?: string | undefined
 
+    kiosk_registration_required?: string | undefined
+
     /** Team feature is enabled or not  */
     app_team_enabled?: string | undefined
 

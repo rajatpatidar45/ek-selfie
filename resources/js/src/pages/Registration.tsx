@@ -14,7 +14,8 @@ import BackArrow from '../components/common/BackArrow'
 
 const Registration = ({
     fieldState,
-    app_registration_required
+    app_registration_required,
+    kiosk_registration_required
 }: {fieldState: FieldState} & ArtistModel ) => {
     const navigate = useNavigate()
     const [isLoading, setLoading] = useState(false)
@@ -37,20 +38,38 @@ const Registration = ({
     }
     const isKioskMode = IS_KIOSK_MODE;
     console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
+    console.log({kiosk_registration_required})
 
     useEffect(() => {
-        if (app_registration_required == '0') {
-        // if (app_registration_required == '0' || isKioskMode) {
-            console.log("Registration not required, redirecting...");
-            handleSubmitForm(true)
-        }else{
-            console.log("Registration required, staying on registration page.");
-            const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
-            const registration_data_expire_at = localStorage.getItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
-            if (registration_data) {
-                const registration_data_parsed = JSON.parse(registration_data);
-                if (registration_data_parsed && registration_data_expire_at && (new Date().getTime() < Number(registration_data_expire_at))) {
-                    handleSubmitForm(true)
+        if(isKioskMode){
+            if(kiosk_registration_required == '0'){
+                console.log("Kiosk registration not required, redirecting...");
+                handleSubmitForm(true)
+            } else {
+                console.log("Kiosk registration required, staying on registration page.");
+                const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
+                const registration_data_expire_at = localStorage.getItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
+                if (registration_data) {
+                    const registration_data_parsed = JSON.parse(registration_data);
+                    if (registration_data_parsed && registration_data_expire_at && (new Date().getTime() < Number(registration_data_expire_at))) {
+                        handleSubmitForm(true)
+                    }
+                }
+            }
+        }else {
+            if (app_registration_required == '0') {
+            // if (app_registration_required == '0' || isKioskMode) {
+                console.log("Registration not required, redirecting...");
+                handleSubmitForm(true)
+            }else{
+                console.log("Registration required, staying on registration page.");
+                const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
+                const registration_data_expire_at = localStorage.getItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
+                if (registration_data) {
+                    const registration_data_parsed = JSON.parse(registration_data);
+                    if (registration_data_parsed && registration_data_expire_at && (new Date().getTime() < Number(registration_data_expire_at))) {
+                        handleSubmitForm(true)
+                    }
                 }
             }
         }
