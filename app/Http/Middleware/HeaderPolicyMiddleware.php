@@ -41,8 +41,10 @@ class HeaderPolicyMiddleware
  
         $request->attributes->set('nonce', $nonce);
         $response = $next($request);
-        $response->header('Permissions-Policy', 'geolocation=(self), microphone=(), camera=(self)');
-        $response->header('Content-Security-Policy', $csp);
+        if(config('services.app_env') === 'production'){
+            $response->header('Permissions-Policy', 'geolocation=(self), microphone=(), camera=(self)');
+            $response->header('Content-Security-Policy', $csp);
+        }
         $response->header('Strict-Transport-Security', 'max-age=31536000; includeSubdomains');
         return $response;
     }

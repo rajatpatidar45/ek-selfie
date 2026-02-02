@@ -109,7 +109,7 @@ class GuestcamClientService {
             'width' => $data['width'],
             'height' => $data['height'],
             'bytes' => $data['bytes'],
-            'mail_recipient_id' => 51583,
+            'mail_recipient_id' => config('services.app_env') == 'production' ? 51583 : 50014,
         ];
 
          Log::info($payload);

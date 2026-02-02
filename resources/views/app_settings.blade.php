@@ -356,9 +356,15 @@
                                                 <div class="col-lg-6 col-md-12">
                                                     {{-- App registraion start --}}
                                                     <x-checkbox-component name="settings[app_registration_required]" checked="{{ isset($settings['app_registration_required']) && $settings['app_registration_required'] == 1 ? true : false }}">
-                                                        Registration
+                                                        App Registration
                                                     </x-checkbox-component>
                                                     {{-- App registration end --}}
+
+                                                    {{-- Kiosk registraion start --}}
+                                                    <x-checkbox-component name="settings[kiosk_registration_required]" checked="{{ isset($settings['kiosk_registration_required']) && $settings['kiosk_registration_required'] == 1 ? true : false }}">
+                                                       Kiosk Registration
+                                                    </x-checkbox-component>
+                                                    {{-- Kiosk registration end --}}
 
                                                     <div class="form-group">
                                                         <label>Registration data will expire after (In hours)</label>
