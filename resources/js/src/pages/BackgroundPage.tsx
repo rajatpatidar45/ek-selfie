@@ -20,6 +20,7 @@ import { BackgroundApi } from '../Apis/PROXClient';
 import TagManager from 'react-gtm-module';
 import { getAppSettingsAsync } from '../services/appSettingService'
 import ImageLoader from '../components/common/ImageLoader'
+import { set } from 'date-fns'
 // import { Filter } from '../interface/FilterServiceInterface'; 
 
 const BackgroundPage = ({
@@ -57,6 +58,7 @@ const BackgroundPage = ({
     const [promptValue, setPromptValue] = useState("");
     const [isStandardBackgroundSelected, setIsStandardBackgroundSelected] = useState(false);
     const [isGenerateBackgroundSelected, setIsGenerateBackgroundSelected] = useState(false);
+    const [isShootReelSelected, setIsShootReelSelected] = useState(false);
     const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
     const [isSubmitting, setSubmitting] = useState(false);
     const [isChecking, setChecking] = useState(false);
@@ -331,6 +333,11 @@ const BackgroundPage = ({
             return;
         }
 
+        if (isShootReelSelected) {
+            handleTakeVideo();
+            return;
+        }
+
         handleTakePhoto();
     };
 
@@ -495,6 +502,7 @@ const BackgroundPage = ({
                                             onClick={() => {
                                                 setBackgroundImage(null);
                                                 setIsGenerateBackgroundSelected(false);
+                                                setIsShootReelSelected(false);
                                                 setIsStandardBackgroundSelected((prev) => !prev);
                                             }}
                                         />
@@ -514,12 +522,33 @@ const BackgroundPage = ({
                                             onClick={() => {
                                                 setBackgroundImage(null);
                                                 setIsStandardBackgroundSelected(false);
+                                                setIsShootReelSelected(false);
                                                 setIsGenerateBackgroundSelected((prev) => !prev);
                                             }}
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
                                             <p className="player-head">{appSettings?.generate_background_name ?? 'Generate Background'}</p>
+                                        </div>
+                                    </div>
+                                )}
+                                {appSettings?.is_video_reel === '1' && (
+                                    <div className={`text-center players-div ${isShootReelSelected ? 'selected' : ''}`}>
+                                        <LazyLoadImage
+                                            src={appSettings?.video_reel_image || "/images/take-video.png"}
+                                            alt="shoot reel"
+                                            className="player-img"
+                                            effect="blur"
+                                            onClick={() => {
+                                                setBackgroundImage(null);
+                                                setIsGenerateBackgroundSelected(false);
+                                                setIsStandardBackgroundSelected(false);
+                                                setIsShootReelSelected((prev) => !prev);
+                                            }}
+                                        />
+                                        <CheckPlayer />
+                                        <div className="head-div text-center">
+                                            <p className="player-head">{appSettings?.video_reel_name ?? 'Shoot Reel'}</p>
                                         </div>
                                     </div>
                                 )}
@@ -562,6 +591,7 @@ const BackgroundPage = ({
                                             onClick={() => {
                                                 setBackgroundImage(null);
                                                 setIsGenerateBackgroundSelected(false);
+                                                setIsShootReelSelected(false);
                                                 setIsStandardBackgroundSelected((prev) => !prev);
                                             }}
                                         />
@@ -581,6 +611,7 @@ const BackgroundPage = ({
                                             onClick={() => {
                                                 setBackgroundImage(null);
                                                 setIsStandardBackgroundSelected(false);
+                                                setIsShootReelSelected(false);
                                                 setIsGenerateBackgroundSelected((prev) => !prev);
                                             }}
                                         />
@@ -590,19 +621,26 @@ const BackgroundPage = ({
                                         </div>
                                     </div>
                                 )}
-                                    <div className="text-center players-div">
+                                {appSettings?.is_video_reel === '1' && (
+                                    <div className={`text-center players-div ${isShootReelSelected ? 'selected' : ''}`}>
                                         <LazyLoadImage
-                                            src="/images/take-video.png"
-                                            alt="shoot -reel"
+                                            src={appSettings?.video_reel_image || "/images/take-video.png"}
+                                            alt="shoot reel"
                                             className="player-img"
                                             effect="blur"
-                                            onClick={() => handleTakeVideo()}
+                                            onClick={() => {
+                                                setBackgroundImage(null);
+                                                setIsGenerateBackgroundSelected(false);
+                                                setIsStandardBackgroundSelected(false);
+                                                setIsShootReelSelected((prev) => !prev);
+                                            }}
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">Shoot reel</p> {/* show name too */}
+                                            <p className="player-head">{appSettings?.video_reel_name ?? 'Shoot Reel'}</p>
                                         </div>
                                     </div>
+                                )}
                                 {backgrounds.map((bg) => (
                                     <div
                                         className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`}
@@ -629,6 +667,7 @@ const BackgroundPage = ({
                                                 }
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsGenerateBackgroundSelected(false);
+                                                setIsShootReelSelected(false);
                                             }}
                                         />
                                         <CheckPlayer />
@@ -641,7 +680,7 @@ const BackgroundPage = ({
                         </div>
                     </div>
                     <div className="fixed-bottom-container">
-                        {((backgroundImage?.id ?? 0) > 0 || isStandardBackgroundSelected || isGenerateBackgroundSelected) &&
+                        {((backgroundImage?.id ?? 0) > 0 || isStandardBackgroundSelected || isGenerateBackgroundSelected || isShootReelSelected) &&
                             <div className="player-btn text-center">
                                 <button type="button" onClick={handleConfirmSelection} className="main-btn" disabled={isSubmitting}>
                                     {/* {!selectedMedia ? t('choose_artist.confirm') : t('choose_artist.take_photo')} */}
@@ -796,10 +835,3 @@ const BackgroundPage = ({
 }
 
 export default withArtists(BackgroundPage)
-
-
-
-
-
-
-
