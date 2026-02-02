@@ -41,10 +41,6 @@ class HomeController extends Controller
         
         $host = $request->getHost();
         $is_kiosk_enabled = preg_match('/(^|-)kiosk(-|\.|$)/', $request->getHost()) === 1;
-        Log::info('HomeController', [
-            'host' => $host,
-            'is_kiosk_enabled' => $is_kiosk_enabled,
-        ]);
         $is_passcode_validated = true;
         $staging_cache_key = "has_passed_test_gate_{$userKey}";
         $kiosk_cache_key = "has_passed_kiosk_test_gate_{$userKey}";
