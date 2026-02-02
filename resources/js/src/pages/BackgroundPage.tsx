@@ -60,7 +60,7 @@ const BackgroundPage = ({
     const [isStandardBackgroundSelected, setIsStandardBackgroundSelected] = useState(false);
     const [isGenerateBackgroundSelected, setIsGenerateBackgroundSelected] = useState(false);
     const [isShootReelSelected, setIsShootReelSelected] = useState(false);
-    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
+    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: true, message: '' });
     const [isSubmitting, setSubmitting] = useState(false);
     const [isChecking, setChecking] = useState(false);
     const [modelmessage, setModelmessage] = useState<any>(null);
@@ -119,30 +119,45 @@ const BackgroundPage = ({
     }, []);
     const getMessagesWithPlayerNames = () => {
         if (!modelmessage) return [];
-        const backgroundImageData = localStorage.getItem('backgroundImage'); // Get background image name from localStorage
+        // Get background image name from localStorage for {select location} replacement
         let backgroundImageName = '';
-        if (backgroundImageData) {
+        const storedBackgroundImage = localStorage.getItem('backgroundImage');
+        if (storedBackgroundImage) {
             try {
-                const bgImage = JSON.parse(backgroundImageData);
-                backgroundImageName = bgImage.name || '';
-            } catch (e) {
-                backgroundImageName = '';
+                const bgData = JSON.parse(storedBackgroundImage);
+                backgroundImageName = bgData?.name || '';
+            } catch (error) {
+                console.error('Error parsing backgroundImage from localStorage:', error);
             }
         }
+        console.log('Background image name:', backgroundImageName);
+        console.log('Selected player names:', selectedPlayerNames);
+        
         const baseMessages = [
             modelmessage.video_notification_message_1,
             modelmessage.video_notification_message_2,
             modelmessage.video_notification_message_3
-        ].filter(msg => msg && msg.trim() !== '');  // Handle distribution of player names across messages
+        ].filter(msg => msg && msg.trim() !== '');
+        console.log('Base messages:', baseMessages);
+        
+        // Handle distribution of player names across messages
         return baseMessages.map((msg, index) => {
-             let processedMessage = msg;
-            processedMessage = processedMessage.replace('{select location}', backgroundImageName);  // Replace {select location} with background image name
+            let processedMessage = msg;
+            console.log(`Processing message ${index}:`, msg);
+            
+            // Replace {select location} with background image name
+            processedMessage = processedMessage.replace('{select location}', backgroundImageName);
+            console.log('After location replacement:', processedMessage);
+            
             if (selectedPlayerNames.length === 0) {
+                console.log('No player names found, returning message as-is');
                 return processedMessage;
             }
             if (selectedPlayerNames.length === 1) {
                 // Single player - replace {Player} with the name
-                 processedMessage = processedMessage.replace('{Player}', selectedPlayerNames[0]);
+                const finalMessage = processedMessage.replace(/{player}/gi, selectedPlayerNames[0]);
+                console.log('Final message (single player):', finalMessage);
+                return finalMessage;
             }
             // Multiple players - distribute according to specific rules
             let currentPlayers;
@@ -152,7 +167,9 @@ const BackgroundPage = ({
                     currentPlayers = [selectedPlayerNames[index]];
                 } else {
                     // Message 3 - return original message without {Player} replacement
-                     processedMessage = processedMessage.replace('{Player}', selectedPlayerNames[0]);
+                    const finalMessage = processedMessage.replace(/{player}/gi, selectedPlayerNames[0]);
+                    console.log('Final message (2 players, message 3):', finalMessage);
+                    return finalMessage;
                 }
             } else if (selectedPlayerNames.length === 3) {
                 // 3 players: Each message shows one player
@@ -172,6 +189,7 @@ const BackgroundPage = ({
                     currentPlayers = [selectedPlayerNames[0]];
                 } else {
                     // Other messages - skip player replacement
+                    console.log('Skipping player replacement for message', index);
                     return processedMessage;
                 }
             } else {
@@ -185,7 +203,7 @@ const BackgroundPage = ({
                 }
             }
             if (currentPlayers.length === 0) {
-
+                console.log('No current players found');
                 return processedMessage;
             }
             let playerNamesStr;
@@ -199,7 +217,9 @@ const BackgroundPage = ({
                 const last = currentPlayers[currentPlayers.length - 1];
                 playerNamesStr = `${allButLast}, and ${last}`;
             }
-            return processedMessage.replace('{Player}', playerNamesStr);
+            const finalMessage = processedMessage.replace(/{player}/gi, playerNamesStr);
+            console.log('Final message (multiple players):', finalMessage);
+            return finalMessage;
         });
     };
     useEffect(() => {
@@ -226,6 +246,7 @@ const BackgroundPage = ({
     }, [messageIndex, modelmessage, selectedPlayerNames]);
     const extractPlayerNamesFromPayload = () => {
         const payload = getPayload();
+        console.log('Payload from localStorage:', payload);
         if (!payload) return;
         const playerIds: number[] = [];
         // Extract player IDs from payload
@@ -235,12 +256,15 @@ const BackgroundPage = ({
                 playerIds.push(playerId);
             }
         }
+        console.log('Extracted player IDs:', playerIds);
         // Get artist names from artistState using the player IDs
         if (artistState?.artists && artistState.artists.length > 0) {
+            console.log('Available artists:', artistState.artists);
             const names = playerIds.map(id => {
                 const artist = artistState.artists?.find(a => a.id === id);
                 return artist ? artist.name || '' : '';
             }).filter(name => name !== '');
+            console.log('Extracted player names:', names);
             setSelectedPlayerNames(names);
         }
     };
@@ -390,6 +414,7 @@ const BackgroundPage = ({
             return;
         }
         setSubmitting(true);
+        localStorage.setItem('backgroundImage', JSON.stringify(backgroundImage));
         try {
             const result = await fetchPlayerVideo(payload);
             setVideoStatus(result.status);
