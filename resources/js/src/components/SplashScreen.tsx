@@ -3,6 +3,7 @@ import { IS_KIOSK_MODE } from "../helpers/constants";
 import { PageRoutes } from "../models/RootEnum";
 import { useNavigate } from "react-router";
 import { getAppSettingsAsync } from "../services/appSettingService";
+import { Locals } from "../helpers/Storage";
 
 export const SplashScreen = ( { reDirectTime }: { reDirectTime: number } ) => {
     const isKioskMode = IS_KIOSK_MODE
@@ -45,7 +46,9 @@ export const SplashScreen = ( { reDirectTime }: { reDirectTime: number } ) => {
         if (isIdle) {
             const navTimeout = setTimeout(() => {
                 navigate(PageRoutes.Language, { replace: true });
-                localStorage.removeItem('SelectedLocale');
+                localStorage.removeItem(Locals.REGISTRATION_DATA);
+                localStorage.removeItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
+                localStorage.removeItem(Locals.SELECTED_LOCALE);
             }, 2000); 
             return () => clearTimeout(navTimeout);
         }

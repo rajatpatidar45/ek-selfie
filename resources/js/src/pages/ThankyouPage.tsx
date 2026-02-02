@@ -64,20 +64,6 @@ export const ThankYouPage = () => {
 
 
     useEffect(() => {
-        if (!isKioskMode) return;
-
-        if(location.pathname === PageRoutes.ThankYou){
-            const timeoutId = setTimeout(() => {
-                localStorage.removeItem("SelectedLocale");
-                navigate(PageRoutes.Language, { replace: true });
-            }, KIOSK_IDLE_TIMEOUT);
-            return () => clearTimeout(timeoutId);
-        }
-
-    }, [isKioskMode, navigate]);
-
-
-    useEffect(() => {
         if (mediaObject?.name) {
             const newSharePageUrl = `${ApiContants.GUESTCAM_SHARE_PAGE_URL}/${ApiContants.GUESTCAM_CLIENT_NAME}/${ApiContants.GUESTCAM_EVENT_NAME}/${mediaObject?.name}`;
             setSharePageUrl(newSharePageUrl);
@@ -299,6 +285,19 @@ export const ThankYouPage = () => {
             setQrLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (!isKioskMode) return;
+
+        if(location.pathname === PageRoutes.ThankYou && qrUrl){
+            const timeoutId = setTimeout(() => {
+                localStorage.clear();
+                navigate(PageRoutes.Language, { replace: true });
+            }, KIOSK_IDLE_TIMEOUT);
+            return () => clearTimeout(timeoutId);
+        }
+
+    }, [isKioskMode, navigate, qrUrl]);
 
     useEffect(() => {
         if (showQrCode) {
