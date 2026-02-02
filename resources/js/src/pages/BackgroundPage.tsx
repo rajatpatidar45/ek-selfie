@@ -119,19 +119,30 @@ const BackgroundPage = ({
     }, []);
     const getMessagesWithPlayerNames = () => {
         if (!modelmessage) return [];
+        const backgroundImageData = localStorage.getItem('backgroundImage'); // Get background image name from localStorage
+        let backgroundImageName = '';
+        if (backgroundImageData) {
+            try {
+                const bgImage = JSON.parse(backgroundImageData);
+                backgroundImageName = bgImage.name || '';
+            } catch (e) {
+                backgroundImageName = '';
+            }
+        }
         const baseMessages = [
             modelmessage.video_notification_message_1,
             modelmessage.video_notification_message_2,
             modelmessage.video_notification_message_3
-        ].filter(msg => msg && msg.trim() !== '');
-        // Handle distribution of player names across messages
+        ].filter(msg => msg && msg.trim() !== '');  // Handle distribution of player names across messages
         return baseMessages.map((msg, index) => {
+             let processedMessage = msg;
+            processedMessage = processedMessage.replace('{select location}', backgroundImageName);  // Replace {select location} with background image name
             if (selectedPlayerNames.length === 0) {
-                return msg;
+                return processedMessage;
             }
             if (selectedPlayerNames.length === 1) {
                 // Single player - replace {Player} with the name
-                return msg.replace('{Player}', selectedPlayerNames[0]);
+                 processedMessage = processedMessage.replace('{Player}', selectedPlayerNames[0]);
             }
             // Multiple players - distribute according to specific rules
             let currentPlayers;
@@ -141,7 +152,7 @@ const BackgroundPage = ({
                     currentPlayers = [selectedPlayerNames[index]];
                 } else {
                     // Message 3 - return original message without {Player} replacement
-                    return msg.replace('{Player}', selectedPlayerNames[0]);
+                     processedMessage = processedMessage.replace('{Player}', selectedPlayerNames[0]);
                 }
             } else if (selectedPlayerNames.length === 3) {
                 // 3 players: Each message shows one player
@@ -161,7 +172,7 @@ const BackgroundPage = ({
                     currentPlayers = [selectedPlayerNames[0]];
                 } else {
                     // Other messages - skip player replacement
-                    return msg;
+                    return processedMessage;
                 }
             } else {
                 // For more than 4 players, distribute evenly
@@ -175,7 +186,7 @@ const BackgroundPage = ({
             }
             if (currentPlayers.length === 0) {
 
-                return msg;
+                return processedMessage;
             }
             let playerNamesStr;
             if (currentPlayers.length === 1) {
@@ -188,7 +199,7 @@ const BackgroundPage = ({
                 const last = currentPlayers[currentPlayers.length - 1];
                 playerNamesStr = `${allButLast}, and ${last}`;
             }
-            return msg.replace('{Player}', playerNamesStr);
+            return processedMessage.replace('{Player}', playerNamesStr);
         });
     };
     useEffect(() => {
