@@ -54,4 +54,6 @@ export interface AppSettings {
     registration_expire_after?: string | undefined
 
     button_text_color?: string | undefined
+
+    splash_default_time?: number | undefined
 }

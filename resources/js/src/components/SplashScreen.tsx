@@ -5,7 +5,8 @@ import { useNavigate } from "react-router";
 import { getAppSettingsAsync } from "../services/appSettingService";
 import { Locals } from "../helpers/Storage";
 
-export const SplashScreen = ( { reDirectTime }: { reDirectTime: number } ) => {
+// Add combinationReady and modalOpen props
+export const SplashScreen = ( { reDirectTime, combinationReady, modalOpen }: { reDirectTime: number, combinationReady: boolean, modalOpen: boolean } ) => {
     const isKioskMode = IS_KIOSK_MODE
     const [isIdle, setIsIdle] = useState(false);
     const navigate = useNavigate(); 
@@ -24,7 +25,8 @@ export const SplashScreen = ( { reDirectTime }: { reDirectTime: number } ) => {
     }, []);
     
     useEffect(() => {
-        if (!isKioskMode) return;
+        // Only start idle timer if combination is ready and modal is closed
+        if (!isKioskMode || !combinationReady || modalOpen) return;
         let timeoutId: number;
         const resetIdleTimer = () => {
             setIsIdle(false);
@@ -40,7 +42,7 @@ export const SplashScreen = ( { reDirectTime }: { reDirectTime: number } ) => {
             clearTimeout(timeoutId);
             events.forEach(event => window.removeEventListener(event, resetIdleTimer));
         };
-    }, [isKioskMode, reDirectTime]);
+    }, [isKioskMode, reDirectTime, combinationReady, modalOpen]);
 
     useEffect(() => {
         if (isIdle) {

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
 import { Spinner } from '../components/common/Spinner'
+import { SplashScreen } from '../components/SplashScreen'
 // import { useTranslation } from '../hooks/useTranslation'
 import { CameraTypes, PageRoutes } from '../models/RootEnum'
 import type { ArtistState } from '../redux/slices/ArtistSlice'
@@ -398,8 +399,11 @@ const BackgroundPage = ({
         }
     };
 
+    const reDirectTime =(modelmessage?.splash_default_time ?? 60) * 1000
+
     const handleCheckAgain = useCallback(async () => {
         if (isChecking) return;
+            <SplashScreen reDirectTime={reDirectTime} combinationReady={videoStatus === 'true'} modalOpen={modal.show} />
 
         const payload = getPayload();
         if (!payload) {
@@ -456,7 +460,6 @@ const BackgroundPage = ({
     useEffect(() => {
         AppSettingApi.getSettings()
             .then((res) => {
-                console.log("app settings", res?.data);
                 setAppSettings(res.data);
             })
             .catch((err) => {
