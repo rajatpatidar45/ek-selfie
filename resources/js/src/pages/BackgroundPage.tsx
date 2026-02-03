@@ -80,7 +80,7 @@ const BackgroundPage = ({
         };
     }, []);
 
-    const processing = videoStatus === 'processing';
+    const processing = videoStatus === 'processing_running' || videoStatus === 'processing_started';
     const modalOpen = modal.show;
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
 

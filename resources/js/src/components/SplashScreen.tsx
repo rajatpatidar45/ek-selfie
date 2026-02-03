@@ -39,16 +39,16 @@ export const SplashScreen = ({
     }, []);
 
     useEffect(() => {
-        if (!isKioskMode) return;
+        if (!isKioskMode || processing || modalOpen) {
+            setIsIdle(false);
+            return;
+        }
         let timeoutId: number;
         const resetIdleTimer = () => {
             setIsIdle(false);
             clearTimeout(timeoutId);
             timeoutId = window.setTimeout(() => {
-                // Only set idle if not processing, not modal, and videoCombination is empty
-                if (!processing && !modalOpen) {
-                    setIsIdle(true);
-                }
+                setIsIdle(true);
             }, reDirectTime);
         };
         const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
