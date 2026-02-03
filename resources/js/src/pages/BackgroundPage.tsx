@@ -447,11 +447,13 @@ const BackgroundPage = ({
         if (videoStatus !== 'processing' || !modal.show) return;
 
         const intervalId = setInterval(() => {
-            handleCheckAgain();
+            if (modal.show) {
+                handleCheckAgain();
+            }
         }, 10000);
 
         return () => clearInterval(intervalId);
-    }, [videoStatus, handleCheckAgain]);
+    }, [videoStatus, handleCheckAgain, modal.show]);
 
     useEffect(() => {
         setTimeout(() => {
