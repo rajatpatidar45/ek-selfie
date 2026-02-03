@@ -13,6 +13,7 @@ import { IS_KIOSK_MODE } from '../helpers/constants'
 import { Locals } from '../helpers/Storage'
 import { getAppSettingsAsync } from '../services/appSettingService'
 import { SplashScreen } from '../components/SplashScreen'
+import { useSplashUi } from '../context/SplashUiContext'
 
 // iOS/iPadOS Stability Check Function
 export async function isStableIOS(): Promise<boolean> {
@@ -187,6 +188,7 @@ const Layout = ({
 	const { t } = useTranslation();
 	const settings = appSettings;
 	const isKioskMode = IS_KIOSK_MODE;
+	const { processing, modalOpen } = useSplashUi();
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
 
 
@@ -387,7 +389,7 @@ const Layout = ({
 
 	return (
 		<> 
-			<SplashScreen reDirectTime={reDirectTime} />
+			<SplashScreen reDirectTime={reDirectTime} processing={processing} modalOpen={modalOpen} />
 			<div 
 				id={`landscape-screen`}
 				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 

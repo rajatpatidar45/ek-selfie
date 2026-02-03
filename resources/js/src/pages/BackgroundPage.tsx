@@ -22,6 +22,7 @@ import { getAppSettingsAsync } from '../services/appSettingService'
 import ImageLoader from '../components/common/ImageLoader'
 import { set } from 'date-fns'
 import { SplashScreen } from '../components/SplashScreen';
+import { useSplashUi } from '../context/SplashUiContext'
 
 const BackgroundPage = ({
     artistState,
@@ -68,24 +69,28 @@ const BackgroundPage = ({
     const [isAnimating, setIsAnimating] = useState<boolean>(false);
     const [selectedPlayerNames, setSelectedPlayerNames] = useState<string[]>([]);
     const [videoStatus, setVideoStatus] = useState<string>('');
-    // For splash screen logic
-    const [lastActivity, setLastActivity] = useState(Date.now());
-     const reDirectTime =(modelmessage?.splash_default_time ?? 60) * 1000;
-    useEffect(() => {
-        const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
-        const resetTimer = () => setLastActivity(Date.now());
-        events.forEach(event => window.addEventListener(event, resetTimer));
-        return () => {
-            events.forEach(event => window.removeEventListener(event, resetTimer));
-        };
-    }, []);
-
-    const processing = videoStatus === 'processing' ;
-    const modalOpen = modal.show;
+    const { setProcessing, setModalOpen } = useSplashUi();
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
 
-    console.log({processing, modalOpen});
+    useEffect(() => {
+        setProcessing(
+            videoStatus === "processing" ||
+            videoStatus === "processing_started" ||
+            videoStatus === "processing_running"
+        );
+    }, [videoStatus, setProcessing]);
 
+    useEffect(() => {
+        setModalOpen(modal.show);
+    }, [modal.show, setModalOpen]);
+
+    useEffect(() => {
+        return () => {
+            setProcessing(false);
+            setModalOpen(false);
+        };
+    }, [setProcessing, setModalOpen]);
+            
     useEffect(() => {
         setLoadingMedia(true)
         const query = 'camera_type=' + selectedCameraType + '&locale=' + i18n.language;
@@ -501,12 +506,6 @@ const BackgroundPage = ({
 
     return (
         <div>
-            {/* SplashScreen: only show if not processing, not modal, and videoCombination is empty */}
-            <SplashScreen
-                reDirectTime={reDirectTime}
-                processing={processing}
-                modalOpen={modalOpen}
-            />
             {backgrounds.length === 0 ? (
                 <>
                     {appSettings?.is_no_background === '1' || appSettings?.is_generate_background === '1' ? (
