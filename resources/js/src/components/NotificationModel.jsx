@@ -37,7 +37,7 @@ const NotificationModel = ({ currentMessage, handleOverlayClick, handleCheckAgai
                         <span>Magic in progress</span>
                     </header>
                     <p className="subtitle" aria-live="polite">
-                    We're putting your video together.
+                    We are putting your video together.
                     </p>
                 </div>
                 <div className="spinner"></div>
@@ -70,7 +70,7 @@ const NotificationModel = ({ currentMessage, handleOverlayClick, handleCheckAgai
                         ))}
                     </div>
                 <p className="expected">
-                Expected time: <strong>about 2 minutes</strong>
+                Expected time: <strong>about a few minutes</strong>
                 </p>
                     <p className="fun" >
                     <span className={isAnimating ? 'fade-out' : 'swap'}>

@@ -766,7 +766,7 @@ const BackgroundPage = ({
 
                 </section>
             )}
-            {modal.show && (
+            {modal.show && modal.message && (
                 <NotificationModel 
                     currentMessage={currentMessage} 
                     isAnimating={isAnimating}
