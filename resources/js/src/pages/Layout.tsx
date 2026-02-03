@@ -190,18 +190,6 @@ const Layout = ({
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
 
 
-	const [combinationReady, setCombinationReady] = useState(true);
-	const [modalOpen, setModalOpen] = useState(false);
-	useEffect(() => {
-		if (location.pathname.toLowerCase().includes('background')) {
-			setCombinationReady(sessionStorage.getItem('videoStatus') === 'ready');
-			setModalOpen(sessionStorage.getItem('modalOpen') === 'true');
-		} else {
-			setCombinationReady(true);
-			setModalOpen(false);
-		}
-	}, [location.pathname]);
-
 	// Mobile OS Stability Check - with async Android detection
 	useEffect(() => {
 		const checkMobileStability = async () => {
@@ -399,11 +387,7 @@ const Layout = ({
 
 	return (
 		<> 
-			<SplashScreen 
-				reDirectTime={reDirectTime} 
-				combinationReady={combinationReady} 
-				modalOpen={modalOpen} 
-			/>
+			<SplashScreen reDirectTime={reDirectTime} />
 			<div 
 				id={`landscape-screen`}
 				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
