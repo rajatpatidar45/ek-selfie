@@ -444,7 +444,7 @@ const BackgroundPage = ({
     }, [isChecking, videoStatus]);
 
     useEffect(() => {
-        if (videoStatus !== 'processing') return;
+        if (videoStatus !== 'processing' && !modal.show) return;
 
         const intervalId = setInterval(() => {
             handleCheckAgain();
