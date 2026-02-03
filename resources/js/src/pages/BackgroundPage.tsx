@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
 import { Spinner } from '../components/common/Spinner'
-import { SplashScreen } from '../components/SplashScreen'
 // import { useTranslation } from '../hooks/useTranslation'
 import { CameraTypes, PageRoutes } from '../models/RootEnum'
 import type { ArtistState } from '../redux/slices/ArtistSlice'
@@ -22,7 +21,7 @@ import TagManager from 'react-gtm-module';
 import { getAppSettingsAsync } from '../services/appSettingService'
 import ImageLoader from '../components/common/ImageLoader'
 import { set } from 'date-fns'
-// import { Filter } from '../interface/FilterServiceInterface'; 
+import { SplashScreen } from '../components/SplashScreen';
 
 const BackgroundPage = ({
     artistState,
@@ -60,7 +59,7 @@ const BackgroundPage = ({
     const [isStandardBackgroundSelected, setIsStandardBackgroundSelected] = useState(false);
     const [isGenerateBackgroundSelected, setIsGenerateBackgroundSelected] = useState(false);
     const [isShootReelSelected, setIsShootReelSelected] = useState(false);
-    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
+    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: true, message: '' });
     const [isSubmitting, setSubmitting] = useState(false);
     const [isChecking, setChecking] = useState(false);
     const [modelmessage, setModelmessage] = useState<any>(null);
@@ -68,17 +67,24 @@ const BackgroundPage = ({
     const [messageIndex, setMessageIndex] = useState<number>(0);
     const [isAnimating, setIsAnimating] = useState<boolean>(false);
     const [selectedPlayerNames, setSelectedPlayerNames] = useState<string[]>([]);
-    const [videoStatus, setVideoStatus] = useState<string>('');
+    const [videoStatus, setVideoStatus] = useState<string>('processing');
+    // For splash screen logic
+    const [lastActivity, setLastActivity] = useState(Date.now());
+     const reDirectTime =(modelmessage?.splash_default_time ?? 60) * 1000;
+    useEffect(() => {
+        const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
+        const resetTimer = () => setLastActivity(Date.now());
+        events.forEach(event => window.addEventListener(event, resetTimer));
+        return () => {
+            events.forEach(event => window.removeEventListener(event, resetTimer));
+        };
+    }, []);
 
-    // select bg
+    const processing = videoStatus === 'processing';
+    const modalOpen = modal.show;
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
 
-    // const backgroundImage2 = localStorage.getItem('backgroundImage');
-    // 
-
-    // useEffect(() => {
-    //     setLoading(artistState?.loading ?? false)
-    // }, [artistState])
+    console.log({processing, modalOpen});
 
     useEffect(() => {
         setLoadingMedia(true)
@@ -294,8 +300,6 @@ const BackgroundPage = ({
     }
 
     const handleTakePromptPhoto = () => {
-        // console.log('inside handleTakePromptPhoto');
-
         localStorage.setItem('ai_background', 'true');
         localStorage.setItem('standard_background', 'false');
         localStorage.setItem('prompt', JSON.stringify(promptValue));
@@ -399,11 +403,8 @@ const BackgroundPage = ({
         }
     };
 
-    const reDirectTime =(modelmessage?.splash_default_time ?? 60) * 1000
-
     const handleCheckAgain = useCallback(async () => {
         if (isChecking) return;
-            <SplashScreen reDirectTime={reDirectTime} combinationReady={videoStatus === 'true'} modalOpen={modal.show} />
 
         const payload = getPayload();
         if (!payload) {
@@ -500,6 +501,12 @@ const BackgroundPage = ({
 
     return (
         <div>
+            {/* SplashScreen: only show if not processing, not modal, and videoCombination is empty */}
+            <SplashScreen
+                reDirectTime={reDirectTime}
+                processing={processing}
+                modalOpen={modalOpen}
+            />
             {backgrounds.length === 0 ? (
                 <>
                     {appSettings?.is_no_background === '1' || appSettings?.is_generate_background === '1' ? (

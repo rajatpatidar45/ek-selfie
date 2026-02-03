@@ -5,44 +5,60 @@ import { useNavigate } from "react-router";
 import { getAppSettingsAsync } from "../services/appSettingService";
 import { Locals } from "../helpers/Storage";
 
-// Add combinationReady and modalOpen props
-export const SplashScreen = ( { reDirectTime, combinationReady, modalOpen }: { reDirectTime: number, combinationReady: boolean, modalOpen: boolean } ) => {
-    const isKioskMode = IS_KIOSK_MODE
+// Add props: processing, modalOpen, videoCombination
+export const SplashScreen = ({
+    reDirectTime,
+    processing = false,
+    modalOpen = false,
+}: {
+    reDirectTime: number,
+    processing?: boolean,
+    modalOpen?: boolean,
+}) => {
+    const isKioskMode = IS_KIOSK_MODE;
     const [isIdle, setIsIdle] = useState(false);
-    const navigate = useNavigate(); 
+    const navigate = useNavigate();
     const [splashGif, setSplashGif] = useState<string>('/assets/splash.gif');
-    
+    console.log({ processing, modalOpen });
+
+    // Reset idle if processing or modal open
+    useEffect(() => {
+        if (processing || modalOpen) {
+            setIsIdle(false);
+        }
+    }, [processing, modalOpen]);
 
     useEffect(() => {
-        const splashSetting = async() => {
+        const splashSetting = async () => {
             const settings = await getAppSettingsAsync();
-            if(settings) {
-                setSplashGif(settings.splash_screen_gif_image );
-                // setSPLASH_IDLE_TIMEOUT(parseInt(settings.splash_default_time) * 1000);
+            if (settings) {
+                setSplashGif(settings.splash_screen_gif_image);
             }
-        }
+        };
         splashSetting();
     }, []);
-    
+
     useEffect(() => {
-        // Only start idle timer if combination is ready and modal is closed
-        if (!isKioskMode || !combinationReady || modalOpen) return;
+        if (!isKioskMode) return;
         let timeoutId: number;
         const resetIdleTimer = () => {
             setIsIdle(false);
             clearTimeout(timeoutId);
             timeoutId = window.setTimeout(() => {
-                setIsIdle(true); // Show splash
+                // Only set idle if not processing, not modal, and videoCombination is empty
+                if (!processing && !modalOpen) {
+                    setIsIdle(true);
+                }
             }, reDirectTime);
         };
-        const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+        const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
         events.forEach(event => window.addEventListener(event, resetIdleTimer));
         resetIdleTimer();
         return () => {
             clearTimeout(timeoutId);
             events.forEach(event => window.removeEventListener(event, resetIdleTimer));
         };
-    }, [isKioskMode, reDirectTime, combinationReady, modalOpen]);
+    }, [isKioskMode, reDirectTime, processing, modalOpen]);
 
     useEffect(() => {
         if (isIdle) {
@@ -51,15 +67,18 @@ export const SplashScreen = ( { reDirectTime, combinationReady, modalOpen }: { r
                 localStorage.removeItem(Locals.REGISTRATION_DATA);
                 localStorage.removeItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
                 localStorage.removeItem(Locals.SELECTED_LOCALE);
-            }, 2000); 
+            }, 2000);
             return () => clearTimeout(navTimeout);
         }
     }, [isIdle, navigate]);
 
+    // Only show splash if: idle, kiosk, not processing, not modal, and videoCombination is empty, and not on thankyou page
+    const shouldShowSplash = isIdle && isKioskMode && !processing && !modalOpen && !location.pathname.toLowerCase().includes('thankyou');
+
     return (
         <>
-            {isIdle && isKioskMode && !location.pathname.toLowerCase().includes('thankyou') && (
-                <div 
+            {shouldShowSplash && (
+                <div
                     className="splash-screen-overlay"
                     onClick={() => setIsIdle(false)}
                 >
@@ -68,4 +87,4 @@ export const SplashScreen = ( { reDirectTime, combinationReady, modalOpen }: { r
             )}
         </>
     );
-}
+};
