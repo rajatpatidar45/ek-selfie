@@ -76,7 +76,7 @@ const BackgroundPage = ({
     // const backgroundImage2 = localStorage.getItem('backgroundImage');
     // 
 
-     useEffect(() => {
+    useEffect(() => {
         setModalOpen(modal.show);
     }, [modal.show, setModalOpen]);
 
