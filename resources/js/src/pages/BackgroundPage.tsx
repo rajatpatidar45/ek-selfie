@@ -59,7 +59,7 @@ const BackgroundPage = ({
     const [isStandardBackgroundSelected, setIsStandardBackgroundSelected] = useState(false);
     const [isGenerateBackgroundSelected, setIsGenerateBackgroundSelected] = useState(false);
     const [isShootReelSelected, setIsShootReelSelected] = useState(false);
-    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: true, message: '' });
+    const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
     const [isSubmitting, setSubmitting] = useState(false);
     const [isChecking, setChecking] = useState(false);
     const [modelmessage, setModelmessage] = useState<any>(null);
@@ -67,7 +67,7 @@ const BackgroundPage = ({
     const [messageIndex, setMessageIndex] = useState<number>(0);
     const [isAnimating, setIsAnimating] = useState<boolean>(false);
     const [selectedPlayerNames, setSelectedPlayerNames] = useState<string[]>([]);
-    const [videoStatus, setVideoStatus] = useState<string>('processing');
+    const [videoStatus, setVideoStatus] = useState<string>('');
     // For splash screen logic
     const [lastActivity, setLastActivity] = useState(Date.now());
      const reDirectTime =(modelmessage?.splash_default_time ?? 60) * 1000;
