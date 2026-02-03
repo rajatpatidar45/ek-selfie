@@ -79,7 +79,7 @@ const BackgroundPage = ({
     // useEffect(() => {
     //     setLoading(artistState?.loading ?? false)
     // }, [artistState])
-
+    const [locationName, setLocationName] = useState<string>('');
     useEffect(() => {
         setLoadingMedia(true)
         const query = 'camera_type=' + selectedCameraType + '&locale=' + i18n.language;
@@ -121,32 +121,20 @@ const BackgroundPage = ({
         if (!modelmessage) return [];
         // Get background image name from localStorage for {select location} replacement
         let backgroundImageName = '';
-        let standard_background = localStorage.getItem('standard_background') == 'true' ? true : false;
-        let ai_background = localStorage.getItem('ai_background') == 'true' ? true : false;
-        let video_reel = localStorage.getItem('video_reel') == 'true' ? true : false;
-        const storedBackgroundImage = localStorage.getItem('backgroundImage');
-        if (storedBackgroundImage && !standard_background) {
-            try {
-                const bgData = JSON.parse(storedBackgroundImage);
-                backgroundImageName = bgData?.name || '';
-            } catch (error) {
-                console.error('Error parsing backgroundImage from localStorage:', error);
-            }
-        } else if (standard_background) {
-            console.log('we are inside else')
+        if (locationName === 'standard_background') {
+            console.log('we are inside else standard_background')
             backgroundImageName = 'Current Location';
-        } else if (ai_background) {
-            console.log('we are inside else')
+        } else if (locationName === 'ai_background') {
+            console.log('we are inside else ai_background')
             backgroundImageName = 'AI Generated';
-        } else if (video_reel) {
-            console.log('we are inside else')
+        } else if (locationName === 'video_reel') {
+            console.log('we are inside else video_reel')
             backgroundImageName = 'Video Reel';
         } else {
             console.log('we are inside else')
-            backgroundImageName = '';
+            console.log('locationName', locationName)
+            backgroundImageName = locationName
         } 
-        console.log('Background image name:', backgroundImageName);
-        console.log('Selected player names:', selectedPlayerNames);
         
         const baseMessages = [
             modelmessage.video_notification_message_1,
@@ -419,6 +407,10 @@ const BackgroundPage = ({
             return null;
         }
     };
+    const handleStoreBackgroundName = (BgName: string) => {
+        console.log(BgName);
+        setLocationName(BgName);
+    }
 
     const handleConfirmSelection = async () => {
         if (isSubmitting) return;
@@ -429,10 +421,6 @@ const BackgroundPage = ({
             return;
         }
         setSubmitting(true);
-        localStorage.setItem('backgroundImage', JSON.stringify(backgroundImage));
-        // localStorage.setItem('standard_background', 'true');
-        // localStorage.setItem('video_reel', 'true');
-        // localStorage.setItem('ai_background', 'true');
         try {
             const result = await fetchPlayerVideo(payload);
             setVideoStatus(result.status);
@@ -577,6 +565,7 @@ const BackgroundPage = ({
                                                 setIsGenerateBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
                                                 setIsStandardBackgroundSelected((prev) => !prev);
+                                                handleStoreBackgroundName('standard_background')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -597,6 +586,7 @@ const BackgroundPage = ({
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
                                                 setIsGenerateBackgroundSelected((prev) => !prev);
+                                                handleStoreBackgroundName('ai_background')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -617,6 +607,7 @@ const BackgroundPage = ({
                                                 setIsGenerateBackgroundSelected(false);
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsShootReelSelected((prev) => !prev);
+                                                handleStoreBackgroundName('video_reel')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -666,6 +657,7 @@ const BackgroundPage = ({
                                                 setIsGenerateBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
                                                 setIsStandardBackgroundSelected((prev) => !prev);
+                                                handleStoreBackgroundName('standard_background')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -686,6 +678,7 @@ const BackgroundPage = ({
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
                                                 setIsGenerateBackgroundSelected((prev) => !prev);
+                                                handleStoreBackgroundName('ai_background')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -706,6 +699,7 @@ const BackgroundPage = ({
                                                 setIsGenerateBackgroundSelected(false);
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsShootReelSelected((prev) => !prev);
+                                                handleStoreBackgroundName('video_reel')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -741,6 +735,7 @@ const BackgroundPage = ({
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsGenerateBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
+                                                handleStoreBackgroundName(bg.name)
                                             }}
                                         />
                                         <CheckPlayer />
