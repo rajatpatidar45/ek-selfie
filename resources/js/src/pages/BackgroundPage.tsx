@@ -766,15 +766,6 @@ const BackgroundPage = ({
 
                 </section>
             )}
-            {modal.show && modal.message && (
-                <NotificationModel 
-                    currentMessage={currentMessage} 
-                    isAnimating={isAnimating}
-                    isChecking={isChecking}
-                    handleCheckAgain={() => handleCheckAgain()} 
-                    handleOverlayClick={() => setModal({ show: false, message: '' })} 
-                />
-            )}
             {showPrompt && (
                 <div className="prompt-overlay">
                     <div className="prompt-modal">
@@ -817,6 +808,15 @@ const BackgroundPage = ({
                         </div>
                     </div>
                 </div>
+            )}
+            {modal.show && (
+                <NotificationModel 
+                    currentMessage={currentMessage} 
+                    isAnimating={isAnimating}
+                    isChecking={isChecking}
+                    handleCheckAgain={() => handleCheckAgain()} 
+                    handleOverlayClick={() => setModal({ show: false, message: '' })} 
+                />
             )}
             {isSubmitting && (
                 <div className="modal-overlay-artist-page">
