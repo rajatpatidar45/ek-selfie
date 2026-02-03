@@ -13,6 +13,7 @@ import { IS_KIOSK_MODE } from '../helpers/constants'
 import { Locals } from '../helpers/Storage'
 import { getAppSettingsAsync } from '../services/appSettingService'
 import { SplashScreen } from '../components/SplashScreen'
+import { useSplashUi } from '../context/SplashUiContext'
 
 // iOS/iPadOS Stability Check Function
 export async function isStableIOS(): Promise<boolean> {
@@ -187,20 +188,9 @@ const Layout = ({
 	const { t } = useTranslation();
 	const settings = appSettings;
 	const isKioskMode = IS_KIOSK_MODE;
+	const { processing, modalOpen } = useSplashUi();
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
 
-
-	const [combinationReady, setCombinationReady] = useState(true);
-	const [modalOpen, setModalOpen] = useState(false);
-	useEffect(() => {
-		if (location.pathname.toLowerCase().includes('background')) {
-			setCombinationReady(sessionStorage.getItem('videoStatus') === 'ready');
-			setModalOpen(sessionStorage.getItem('modalOpen') === 'true');
-		} else {
-			setCombinationReady(true);
-			setModalOpen(false);
-		}
-	}, [location.pathname]);
 
 	// Mobile OS Stability Check - with async Android detection
 	useEffect(() => {
@@ -399,11 +389,7 @@ const Layout = ({
 
 	return (
 		<> 
-			<SplashScreen 
-				reDirectTime={reDirectTime} 
-				combinationReady={combinationReady} 
-				modalOpen={modalOpen} 
-			/>
+			<SplashScreen reDirectTime={reDirectTime} processing={processing} modalOpen={modalOpen} />
 			<div 
 				id={`landscape-screen`}
 				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 

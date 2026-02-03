@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
 import { Spinner } from '../components/common/Spinner'
-import { SplashScreen } from '../components/SplashScreen'
 // import { useTranslation } from '../hooks/useTranslation'
 import { CameraTypes, PageRoutes } from '../models/RootEnum'
 import type { ArtistState } from '../redux/slices/ArtistSlice'
@@ -22,7 +21,8 @@ import TagManager from 'react-gtm-module';
 import { getAppSettingsAsync } from '../services/appSettingService'
 import ImageLoader from '../components/common/ImageLoader'
 import { set } from 'date-fns'
-// import { Filter } from '../interface/FilterServiceInterface'; 
+import { SplashScreen } from '../components/SplashScreen';
+import { useSplashUi } from '../context/SplashUiContext'
 
 const BackgroundPage = ({
     artistState,
@@ -69,17 +69,28 @@ const BackgroundPage = ({
     const [isAnimating, setIsAnimating] = useState<boolean>(false);
     const [selectedPlayerNames, setSelectedPlayerNames] = useState<string[]>([]);
     const [videoStatus, setVideoStatus] = useState<string>('');
-
-    // select bg
+    const { setProcessing, setModalOpen } = useSplashUi();
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
 
-    // const backgroundImage2 = localStorage.getItem('backgroundImage');
-    // 
+    useEffect(() => {
+        setProcessing(
+            videoStatus === "processing" ||
+            videoStatus === "processing_started" ||
+            videoStatus === "processing_running"
+        );
+    }, [videoStatus, setProcessing]);
 
     useEffect(() => {
         setModalOpen(modal.show);
     }, [modal.show, setModalOpen]);
 
+    useEffect(() => {
+        return () => {
+            setProcessing(false);
+            setModalOpen(false);
+        };
+    }, [setProcessing, setModalOpen]);
+            
     useEffect(() => {
         setLoadingMedia(true)
         const query = 'camera_type=' + selectedCameraType + '&locale=' + i18n.language;
@@ -332,8 +343,6 @@ const BackgroundPage = ({
     }
 
     const handleTakePromptPhoto = () => {
-        // console.log('inside handleTakePromptPhoto');
-
         localStorage.setItem('ai_background', 'true');
         localStorage.setItem('standard_background', 'false');
         localStorage.setItem('prompt', JSON.stringify(promptValue));
@@ -441,11 +450,8 @@ const BackgroundPage = ({
         }
     };
 
-    const reDirectTime =(modelmessage?.splash_default_time ?? 60) * 1000
-
     const handleCheckAgain = useCallback(async () => {
         if (isChecking) return;
-            <SplashScreen reDirectTime={reDirectTime} combinationReady={videoStatus === 'true'} modalOpen={modal.show} />
 
         const payload = getPayload();
         if (!payload) {
@@ -480,14 +486,16 @@ const BackgroundPage = ({
     }, [isChecking, videoStatus]);
 
     useEffect(() => {
-        if (videoStatus !== 'processing') return;
+        if (videoStatus !== 'processing' || !modal.show) return;
 
         const intervalId = setInterval(() => {
-            handleCheckAgain();
+            if (modal.show) {
+                handleCheckAgain();
+            }
         }, 10000);
 
         return () => clearInterval(intervalId);
-    }, [videoStatus, handleCheckAgain]);
+    }, [videoStatus, handleCheckAgain, modal.show]);
 
     useEffect(() => {
         setTimeout(() => {
