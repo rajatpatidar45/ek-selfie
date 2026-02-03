@@ -373,14 +373,22 @@ button[type="submit"]:not([disabled]) .spinner-border{
     height: 56px !important;
     width: 61px;
 }
+hr{
+    border-top: 1px solid rgb(0 0 0 / 68%) !important;
+}
 
 .color-paletee {
-    display: flex;
-    gap: 10px;
     position: relative;
-    justify-content: space-between;
     align-items: center;
     margin-bottom: 0.5rem;
+    text-align: center;
+}
+.color-paletee span{
+    font-weight: bold;
+}
+
+.color-paletee .input-color-wrapper{
+    margin-top: 6px;
 }
 
 .app_color {
@@ -455,12 +463,10 @@ table.dataTable>thead .sorting_desc:after {
     padding: 7px;
 }
 
-.input-color-wrapper {
-    background: white;
-    box-shadow: 1em 1em 1em rgba(0, 0, 0, 0.1);
+/* .input-color-wrapper {
     display: flex;
     flex-direction: column;
-}
+} */
 
 input[type="color"] {
     appearance: none;
@@ -652,7 +658,7 @@ i.fa.fa-close {
 }
 
 .select-image-wrapper.nine-by-sixteen .thumbnail-img{
-    width: 253px !important;
+    width: 203px !important;
     aspect-ratio: 9/16 !important;
     height: auto;
     border-radius: 0;
