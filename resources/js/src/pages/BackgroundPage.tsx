@@ -590,7 +590,8 @@ const BackgroundPage = ({
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
                                                 setIsGenerateBackgroundSelected((prev) => !prev);
-                                                handleStoreBackgroundName('ai_background')
+                                                handleStoreBackgroundName('ai_background');
+                                                setShowPrompt(true);
                                             }}
                                         />
                                         <CheckPlayer />
@@ -682,7 +683,8 @@ const BackgroundPage = ({
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
                                                 setIsGenerateBackgroundSelected((prev) => !prev);
-                                                handleStoreBackgroundName('ai_background')
+                                                handleStoreBackgroundName('ai_background');
+                                                setShowPrompt(true);
                                             }}
                                         />
                                         <CheckPlayer />
