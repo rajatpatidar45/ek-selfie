@@ -39,23 +39,29 @@ export const SplashScreen = ({
     }, []);
 
     useEffect(() => {
-        if (!isKioskMode || processing || modalOpen) {
-            setIsIdle(false);
-            return;
-        }
-        let timeoutId: number;
+        let timeoutId: number | null = null;
+        const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
         const resetIdleTimer = () => {
             setIsIdle(false);
-            clearTimeout(timeoutId);
+            if (timeoutId) clearTimeout(timeoutId);
             timeoutId = window.setTimeout(() => {
                 setIsIdle(true);
             }, reDirectTime);
         };
-        const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
+
+        if (!isKioskMode || processing || modalOpen) {
+            setIsIdle(false);
+            // Remove listeners if present
+            events.forEach(event => window.removeEventListener(event, resetIdleTimer));
+            if (timeoutId) clearTimeout(timeoutId);
+            return;
+        }
+
+        // When modal/processing just closed, restart timer
         events.forEach(event => window.addEventListener(event, resetIdleTimer));
         resetIdleTimer();
         return () => {
-            clearTimeout(timeoutId);
+            if (timeoutId) clearTimeout(timeoutId);
             events.forEach(event => window.removeEventListener(event, resetIdleTimer));
         };
     }, [isKioskMode, reDirectTime, processing, modalOpen]);
