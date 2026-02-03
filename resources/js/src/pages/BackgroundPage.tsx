@@ -76,10 +76,10 @@ const BackgroundPage = ({
     // const backgroundImage2 = localStorage.getItem('backgroundImage');
     // 
 
-    // useEffect(() => {
-    //     setLoading(artistState?.loading ?? false)
-    // }, [artistState])
-    const [locationName, setLocationName] = useState<string>('');
+     useEffect(() => {
+        setModalOpen(modal.show);
+    }, [modal.show, setModalOpen]);
+
     useEffect(() => {
         setLoadingMedia(true)
         const query = 'camera_type=' + selectedCameraType + '&locale=' + i18n.language;
