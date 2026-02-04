@@ -22,6 +22,7 @@ import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
 import { AppSettingApi, GifImageApi } from '../Apis/PROXClient'
+import { useSplashUi } from '../context/SplashUiContext'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -98,6 +99,8 @@ const LiveViewLandscape = () => {
 	const [videoLoaded, setVideoLoaded] = useState<boolean>(false);
 	const [gifKey, setGifKey] = React.useState(0);
 	const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
+	const { setProcessing, setModalOpen } = useSplashUi();
+	const [isImageProcessed, setIsImageProcessed] = useState<boolean>(false);
 
 	const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 	const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -120,6 +123,17 @@ const LiveViewLandscape = () => {
 				console.error(err);
 			});
 	}, [])
+
+    useEffect(() => {
+        setModalOpen(isImageProcessed);
+    }, [isImageProcessed, setModalOpen]);
+
+    useEffect(() => {
+        return () => {
+            setProcessing(false);
+            setModalOpen(false);
+        };
+    }, [setProcessing, setModalOpen]);
 
 	useEffect(() => {
 		const teamId = localStorage.getItem(Locals.TEAM_ID);
@@ -405,6 +419,7 @@ const LiveViewLandscape = () => {
 								const finalOverlayImage = await mergeImages([processedImage, overlayResizedUrl], { crossOrigin: 'anonymous' })
 								const blob = Utils.convertBase64ToBlob(finalOverlayImage);
 								setCapturedUrl(finalOverlayImage);
+								setIsImageProcessed(false);
 
 								setSendImage(blob);
 								}catch (err) {
@@ -499,6 +514,7 @@ const LiveViewLandscape = () => {
 				}}
 				onPlay={() => {
 +					setIsVideoPlaying(true);
+					setIsImageProcessed(true);
 					setGifKey(prev => prev + 1);
 				}}
 				onEnded={() => {

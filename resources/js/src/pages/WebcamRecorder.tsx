@@ -11,6 +11,8 @@ import { t } from "i18next";
 import CapturePictureActions from "../components/CapturePictureActions";
 import RecordIcon from "../components/common/RecordIcon";
 import BackArrowLight from "../components/common/BackArrowLight";
+import { useSplashUi } from "../context/SplashUiContext";
+import { set } from "date-fns";
 
 const { isIOS } = deviceOsType();
 
@@ -150,11 +152,24 @@ const WebcamWithOverlayRecorder = () => {
 	const [selectedCameraType, setCameraType] = useState<string | null>(localCameraType);
 	const [orientation, setOrientation] = useState(getOrientation());
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 });
+    const { setProcessing, setModalOpen } = useSplashUi();
+	const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
 
 	const player_video = JSON.parse(localStorage.getItem('player_video') || '{}');
 	const player_video_object = player_video?.data?.video;
 	const player_webm_video = player_video_object?.asset_webm;
 	const player_mp4_video = player_video_object?.asset_mp4;
+
+    useEffect(() => {
+        setModalOpen(isVideoPlaying);
+    }, [isVideoPlaying, setModalOpen]);
+
+    useEffect(() => {
+        return () => {
+            setProcessing(false);
+            setModalOpen(false);
+        };
+    }, [setProcessing, setModalOpen]);
 
 	// Orientation event handling
 	useEffect(() => {
@@ -403,7 +418,8 @@ const WebcamWithOverlayRecorder = () => {
 			}}
 				playsInline
 				muted
-				onEnded={stopWebRecording}
+				onPlay={() => setIsVideoPlaying(true)}
+				onEnded={() => { setIsVideoPlaying(false); stopWebRecording(); }}
 			/>
 		);
 	}, [player_mp4_video, player_webm_video]);
