@@ -494,7 +494,7 @@ const BackgroundPage = ({
             if (modal.show) {
                 handleCheckAgain();
             }
-        }, 10000);
+        }, 20000);
 
         return () => clearInterval(intervalId);
     }, [videoStatus, handleCheckAgain, modal.show]);
