@@ -23,6 +23,7 @@ import ImageLoader from '../components/common/ImageLoader'
 import { set } from 'date-fns'
 import { SplashScreen } from '../components/SplashScreen';
 import { useSplashUi } from '../context/SplashUiContext'
+import NotificationModel from '../components/NotificationModel'
 
 const BackgroundPage = ({
     artistState,
@@ -71,6 +72,7 @@ const BackgroundPage = ({
     const [videoStatus, setVideoStatus] = useState<string>('');
     const { setProcessing, setModalOpen } = useSplashUi();
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
+    const [locationName, setLocationName] = useState<string>('');
 
     useEffect(() => {
         setProcessing(
@@ -128,21 +130,50 @@ const BackgroundPage = ({
         };
         fetchAppSettings();
     }, []);
-    const getMessagesWithPlayerNames = () => {
+    const messages = React.useMemo(() => {
         if (!modelmessage) return [];
+        // Get background image name from localStorage for {select location} replacement
+        let backgroundImageName = '';
+        if (locationName === 'standard_background') {
+            console.log('we are inside else standard_background')
+            backgroundImageName = 'Current Location';
+        } else if (locationName === 'ai_background') {
+            console.log('we are inside else ai_background')
+            backgroundImageName = 'AI Generated';
+        } else if (locationName === 'video_reel') {
+            console.log('we are inside else video_reel')
+            backgroundImageName = 'Video Reel';
+        } else {
+            console.log('we are inside else')
+            console.log('locationName', locationName)
+            backgroundImageName = locationName
+        } 
+        
         const baseMessages = [
             modelmessage.video_notification_message_1,
             modelmessage.video_notification_message_2,
             modelmessage.video_notification_message_3
         ].filter(msg => msg && msg.trim() !== '');
+        console.log('Base messages:', baseMessages);
+        
         // Handle distribution of player names across messages
         return baseMessages.map((msg, index) => {
+            let processedMessage = msg;
+            console.log(`Processing message ${index}:`, msg);
+            
+            // Replace {select location} with background image name
+            processedMessage = processedMessage.replace('{select location}', backgroundImageName);
+            console.log('After location replacement:', processedMessage);
+            
             if (selectedPlayerNames.length === 0) {
-                return msg;
+                console.log('No player names found, returning message as-is');
+                return processedMessage;
             }
             if (selectedPlayerNames.length === 1) {
                 // Single player - replace {Player} with the name
-                return msg.replace('{Player}', selectedPlayerNames[0]);
+                const finalMessage = processedMessage.replace(/{player}/gi, selectedPlayerNames[0]);
+                console.log('Final message (single player):', finalMessage);
+                return finalMessage;
             }
             // Multiple players - distribute according to specific rules
             let currentPlayers;
@@ -152,7 +183,9 @@ const BackgroundPage = ({
                     currentPlayers = [selectedPlayerNames[index]];
                 } else {
                     // Message 3 - return original message without {Player} replacement
-                    return msg.replace('{Player}', selectedPlayerNames[0]);
+                    const finalMessage = processedMessage.replace(/{player}/gi, selectedPlayerNames[0]);
+                    console.log('Final message (2 players, message 3):', finalMessage);
+                    return finalMessage;
                 }
             } else if (selectedPlayerNames.length === 3) {
                 // 3 players: Each message shows one player
@@ -171,11 +204,10 @@ const BackgroundPage = ({
                 if (index === 0) {
                     currentPlayers = [selectedPlayerNames[0]];
                 } else {
-                    // Other messages - skip player replacement
-                    return msg;
+                    console.log('Skipping player replacement for message', index);
+                    return processedMessage;
                 }
             } else {
-                // For more than 4 players, distribute evenly
                 const playersPerMessage = Math.ceil(selectedPlayerNames.length / baseMessages.length);
                 const startIndex = index * playersPerMessage;
                 const endIndex = Math.min(startIndex + playersPerMessage, selectedPlayerNames.length);
@@ -185,8 +217,8 @@ const BackgroundPage = ({
                 }
             }
             if (currentPlayers.length === 0) {
-
-                return msg;
+                console.log('No current players found');
+                return processedMessage;
             }
             let playerNamesStr;
             if (currentPlayers.length === 1) {
@@ -194,17 +226,17 @@ const BackgroundPage = ({
             } else if (currentPlayers.length === 2) {
                 playerNamesStr = `${currentPlayers[0]} and ${currentPlayers[1]}`;
             } else {
-                // For 3+ players, use commas and 'and' for the last one
                 const allButLast = currentPlayers.slice(0, -1).join(', ');
                 const last = currentPlayers[currentPlayers.length - 1];
                 playerNamesStr = `${allButLast}, and ${last}`;
             }
-            return msg.replace('{Player}', playerNamesStr);
+            const finalMessage = processedMessage.replace(/{player}/gi, playerNamesStr);
+            console.log('Final message (multiple players):', finalMessage);
+            return finalMessage;
         });
-    };
+    }, [modelmessage, selectedPlayerNames, locationName]);
     useEffect(() => {
         if (!modelmessage) return;
-        const messages = getMessagesWithPlayerNames();
         if (messages.length === 0) return;
         const interval = setInterval(() => {
             // Start fade out
@@ -216,31 +248,33 @@ const BackgroundPage = ({
             }, 500); // Half second for fade out
         }, 10000); // 10 seconds
         return () => clearInterval(interval);
-    }, [modelmessage, selectedPlayerNames]);
+    }, [modelmessage, selectedPlayerNames, messages.length]);
+
     useEffect(() => {
         if (!modelmessage) return;
-        const messages = getMessagesWithPlayerNames();
         if (messages.length > 0) {
             setCurrentMessage(messages[messageIndex]);
         }
-    }, [messageIndex, modelmessage, selectedPlayerNames]);
+    }, [messageIndex, modelmessage, selectedPlayerNames, messages]);
     const extractPlayerNamesFromPayload = () => {
         const payload = getPayload();
+        console.log('Payload from localStorage:', payload);
         if (!payload) return;
         const playerIds: number[] = [];
-        // Extract player IDs from payload
         for (let i = 1; i <= 4; i++) {
             const playerId = payload[`player${i}`];
             if (playerId && typeof playerId === 'number') {
                 playerIds.push(playerId);
             }
         }
-        // Get artist names from artistState using the player IDs
+        console.log('Extracted player IDs:', playerIds);
         if (artistState?.artists && artistState.artists.length > 0) {
+            console.log('Available artists:', artistState.artists);
             const names = playerIds.map(id => {
                 const artist = artistState.artists?.find(a => a.id === id);
                 return artist ? artist.name || '' : '';
             }).filter(name => name !== '');
+            console.log('Extracted player names:', names);
             setSelectedPlayerNames(names);
         }
     };
@@ -340,7 +374,8 @@ const BackgroundPage = ({
         }
 
         if (isGenerateBackgroundSelected) {
-            setShowPrompt(true);
+            handleTakePromptPhoto();
+            setShowPrompt(false);
             return;
         }
 
@@ -378,9 +413,19 @@ const BackgroundPage = ({
             return null;
         }
     };
+    const handleStoreBackgroundName = (BgName: string) => {
+        console.log(BgName);
+        setLocationName(BgName);
+    }
 
     const handleConfirmSelection = async () => {
         if (isSubmitting) return;
+        
+        // If generate background is selected, show prompt instead of calling API
+        if (isGenerateBackgroundSelected) {
+            setShowPrompt(true);
+            return;
+        }
         
         const payload = getPayload();
         if (!payload) {
@@ -450,7 +495,7 @@ const BackgroundPage = ({
             if (modal.show) {
                 handleCheckAgain();
             }
-        }, 10000);
+        }, 20000);
 
         return () => clearInterval(intervalId);
     }, [videoStatus, handleCheckAgain, modal.show]);
@@ -500,11 +545,11 @@ const BackgroundPage = ({
         return <Loader text={'Loading Locations'} />;
     }
 
-    const handleOverlayClick = (e) => {
-        if (e.target.id === 'modal-overlay-artist-page') {
-            setModal({ show: false, message: '' });
-        }
-    };
+    // const handleOverlayClick = (e) => {
+    //     if (e.target.id === 'modal-overlay-artist-page') {
+    //         setModal({ show: false, message: '' });
+    //     }
+    // };
 
     return (
         <div>
@@ -531,6 +576,7 @@ const BackgroundPage = ({
                                                 setIsGenerateBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
                                                 setIsStandardBackgroundSelected((prev) => !prev);
+                                                handleStoreBackgroundName('standard_background')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -551,6 +597,7 @@ const BackgroundPage = ({
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
                                                 setIsGenerateBackgroundSelected((prev) => !prev);
+                                                handleStoreBackgroundName('ai_background')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -571,6 +618,7 @@ const BackgroundPage = ({
                                                 setIsGenerateBackgroundSelected(false);
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsShootReelSelected((prev) => !prev);
+                                                handleStoreBackgroundName('video_reel')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -620,6 +668,7 @@ const BackgroundPage = ({
                                                 setIsGenerateBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
                                                 setIsStandardBackgroundSelected((prev) => !prev);
+                                                handleStoreBackgroundName('standard_background')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -640,6 +689,7 @@ const BackgroundPage = ({
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
                                                 setIsGenerateBackgroundSelected((prev) => !prev);
+                                                handleStoreBackgroundName('ai_background')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -660,6 +710,7 @@ const BackgroundPage = ({
                                                 setIsGenerateBackgroundSelected(false);
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsShootReelSelected((prev) => !prev);
+                                                handleStoreBackgroundName('video_reel')
                                             }}
                                         />
                                         <CheckPlayer />
@@ -695,6 +746,7 @@ const BackgroundPage = ({
                                                 setIsStandardBackgroundSelected(false);
                                                 setIsGenerateBackgroundSelected(false);
                                                 setIsShootReelSelected(false);
+                                                handleStoreBackgroundName(bg.name)
                                             }}
                                         />
                                         <CheckPlayer />
@@ -720,91 +772,6 @@ const BackgroundPage = ({
 
 
                 </section>
-            )}
-            {modal.show && (
-                <>
-                <div className='modal-overlay-artist-page' id='modal-overlay-artist-page' onClick={handleOverlayClick}>
-                    <div
-                        className="modal-container "
-                        id="modal"
-                        role="dialog"
-                        aria-modal="true"
-                        tabIndex={-1}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className='model-header'>
-                            <header className="title">
-                                <span className="emoji">
-                                     <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width={24}
-                                        height={24}
-                                        viewBox="0 0 100 100"
-                                        style={{ enableBackground: "new 0 0 512 512" }}
-                                        xmlSpace="preserve"
-                                        >
-                                        <g>
-                                            <g style={{ fill: "#f9c442", opacity: 1 }}>
-                                            <path d="M36.98 37.41s20.28 20.36 20.4 28.92-20.71 28.76-20.71 28.76 20.2-20.82 28.76-20.7 28.92 20.4 28.92 20.4-20.28-20.36-20.4-28.92 20.71-28.76 20.71-28.76-20.2 20.82-28.76 20.7-28.92-20.4-28.92-20.4z" />
-                                            <path d="M9.57 11s4.63 4.65 4.66 6.61-4.73 6.57-4.73 6.57 4.62-4.76 6.57-4.73c1.96.03 6.61 4.66 6.61 4.66s-4.63-4.65-4.66-6.61 4.73-6.57 4.73-6.57-4.62 4.76-6.57 4.73C14.22 15.63 9.57 11 9.57 11z" />
-                                            <path d="M79.39 29.04s4.63 4.65 4.66 6.61-4.73 6.57-4.73 6.57 4.62-4.76 6.57-4.73c1.96.03 6.61 4.66 6.61 4.66s-4.63-4.65-4.66-6.61 4.73-6.57 4.73-6.57-4.62 4.76-6.57 4.73-6.61-4.66-6.61-4.66z" />
-                                            <path d="M4.74 49.11s3.39 3.41 3.41 4.84-3.47 4.81-3.47 4.81 3.38-3.48 4.81-3.47c1.43.02 4.84 3.41 4.84 3.41s-3.39-3.41-3.41-4.84 3.47-4.81 3.47-4.81-3.38 3.48-4.81 3.47c-1.43-.02-4.84-3.41-4.84-3.41z" />
-                                            <path d="M86 68.88s3.39 3.41 3.41 4.84-3.47 4.81-3.47 4.81 3.38-3.48 4.81-3.47 4.84 3.41 4.84 3.41-3.39-3.41-3.41-4.84 3.47-4.81 3.47-4.81-3.38 3.48-4.81 3.47c-1.43-.02-4.84-3.41-4.84-3.41z" />
-                                            <path d="M31.26 10.52S44.3 23.61 44.38 29.11 31.06 47.6 31.06 47.6s12.99-13.39 18.49-13.31 18.59 13.12 18.59 13.12S55.1 34.32 55.02 28.82s13.32-18.49 13.32-18.49-12.99 13.39-18.49 13.31-18.59-13.12-18.59-13.12z" />
-                                            <path d="M20.04 66.23s8.7 8.73 8.75 12.41-8.89 12.34-8.89 12.34 8.67-8.93 12.34-8.88 12.41 8.75 12.41 8.75-8.7-8.73-8.75-12.41 8.89-12.34 8.89-12.34-8.67 8.93-12.34 8.88-12.41-8.75-12.41-8.75z" />
-                                            </g>
-                                        </g>
-                                        </svg>
-                                </span>
-                                <span>Magic in progress</span>
-                            </header>
-                            <p className="subtitle" aria-live="polite">
-                            We are putting your video together.
-                            </p>
-                        </div>
-                        <div className="spinner"></div>
-                            <div className="side-stars left">
-                                {[
-                                { x: "-74px", y: "-18px", s: 1, d: "0ms" },
-                                { x: "-62px", y: "14px", s: 0.9, d: "120ms" },
-                                { x: "-48px", y: "-36px", s: 0.7, d: "260ms" },
-                                { x: "-86px", y: "28px", s: 0.8, d: "420ms" },
-                                { x: "-52px", y: "42px", s: 0.7, d: "640ms" }
-                                ].map((s, i) => (
-                                <span
-                                    key={i}
-                                    style={{ "--x": s.x, "--y": s.y, "--s": s.s, "--d": s.d }}
-                                />
-                                ))}
-                            </div>
-                            <div className="side-stars right">
-                                {[
-                                { x: "74px", y: "-18px", s: 1, d: "80ms" },
-                                { x: "62px", y: "12px", s: 0.9, d: "240ms" },
-                                { x: "48px", y: "-34px", s: 0.7, d: "380ms" },
-                                { x: "86px", y: "26px", s: 0.8, d: "540ms" },
-                                { x: "52px", y: "40px", s: 0.7, d: "760ms" }
-                                ].map((s, i) => (
-                                <span
-                                    key={i}
-                                    style={{ "--x": s.x, "--y": s.y, "--s": s.s, "--d": s.d }}
-                                />
-                                ))}
-                            </div>
-                        <p className="expected">
-                        Expected time: <strong>about 2 minutes</strong>
-                        </p>
-                           <p className="fun" >
-							<span className={isAnimating ? 'fade-out' : 'swap'}>
-								{currentMessage}
-							</span>
-						</p>
-                        <button className="primary" onClick={handleCheckAgain} disabled={isChecking} aria-busy={isChecking}>
-                            <span className="btnlabel">{isChecking ? 'Checking...' : 'Check again'}</span>
-                        </button>
-                    </div>
-                </div>
-                </>
             )}
             {showPrompt && (
                 <div className="prompt-overlay">
@@ -838,9 +805,33 @@ const BackgroundPage = ({
                         <div className="prompt-btn-wrapper mt-2">
                             <button
                                 className="main-btn confirm-btn"
-                                onClick={() => {
-                                    handleTakePromptPhoto();
+                                onClick={async () => {
                                     setShowPrompt(false);
+                                    
+                                    const payload = getPayload();
+                                    if (!payload) {
+                                        setModal({ show: true, message: 'Please select your artists again.' });
+                                        return;
+                                    }
+                                    setSubmitting(true);
+                                    try {
+                                        const result = await fetchPlayerVideo(payload);
+                                        setVideoStatus(result.status);
+                                        if (result.status === 'processing') {
+                                            setModal({ show: true, message: 'Processing time may vary depending on demand. We\'ll check automatically for you.' });
+                                            return;
+                                        }
+                                        if (result.status === 'error') {
+                                            setModal({ show: true, message: result?.data?.data?.message || 'Unable to process your request at this time.' });
+                                            return;
+                                        }
+                                        localStorage.setItem('player_video', JSON.stringify(result.data));
+                                        handleTakePromptPhoto();
+                                    } catch (error) {
+                                        setModal({ show: true, message: 'Unable to process your request at this time.' });
+                                    } finally {
+                                        setSubmitting(false);
+                                    }
                                 }}
                             >
                                 Confirm
@@ -848,6 +839,15 @@ const BackgroundPage = ({
                         </div>
                     </div>
                 </div>
+            )}
+            {modal.show && (
+                <NotificationModel 
+                    currentMessage={currentMessage} 
+                    isAnimating={isAnimating}
+                    isChecking={isChecking}
+                    handleCheckAgain={() => handleCheckAgain()} 
+                    handleOverlayClick={() => setModal({ show: false, message: '' })} 
+                />
             )}
             {isSubmitting && (
                 <div className="modal-overlay-artist-page">
