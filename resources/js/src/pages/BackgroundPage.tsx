@@ -374,7 +374,8 @@ const BackgroundPage = ({
         }
 
         if (isGenerateBackgroundSelected) {
-            setShowPrompt(true);
+            handleTakePromptPhoto();
+            setShowPrompt(false);
             return;
         }
 
