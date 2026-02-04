@@ -28,24 +28,24 @@ use App\Http\Controllers\VideoController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-    Route::options('/client-media', function () {
-        $allowedOrigins = [
-            'https://dev-selfie-v2.onmymobile.be',
-            'https://dev-kiosk-selfie-v2.onmymobile.be',
-        ];
+    // Route::options('/client-media', function () {
+    //     $allowedOrigins = [
+    //         'https://dev-selfie-v2.onmymobile.be',
+    //         'https://dev-kiosk-selfie-v2.onmymobile.be',
+    //     ];
 
-        $origin = request()->headers->get('Origin');
+    //     $origin = request()->headers->get('Origin');
 
-        if (in_array($origin, $allowedOrigins)) {
-            return response()->noContent()
-                ->header('Access-Control-Allow-Origin', $origin)
-                ->header('Access-Control-Allow-Methods', 'POST, GET, OPTIONS')
-                ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-                ->header('Access-Control-Allow-Credentials', 'true');
-        }
+    //     if (in_array($origin, $allowedOrigins)) {
+    //         return response()->noContent()
+    //             ->header('Access-Control-Allow-Origin', $origin)
+    //             ->header('Access-Control-Allow-Methods', 'POST, GET, OPTIONS')
+    //             ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+    //             ->header('Access-Control-Allow-Credentials', 'true');
+    //     }
 
-        return response()->noContent();
-    });
+    //     return response()->noContent();
+    // });
 
 Route::post('upload', [ImageUploadController::class, "upload"]);
 Route::get('app_settings', [AppSettingsController::class, "index"]);
