@@ -1187,7 +1187,7 @@ a:hover {
 }
 /* modal css end chooseArtists */
 
-   .fun {
+    .fun {
         position: relative;
         padding: 0px 10px;
         font-size: 14px;
@@ -1197,33 +1197,64 @@ a:hover {
         font-weight: 500;
         width: 100%;
         max-width: 280px;
+
         display: flex;
         justify-content: center;
         align-items: center;
+        text-align: center;
+
+        overflow: hidden;
+
+        /* iOS Safari rendering fixes */
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
     }
 
     .fun span {
-        display: inline-block;
+        display: block;
+        width: 100%;
+
         transition: opacity 500ms ease, transform 500ms ease;
+        -webkit-transition: opacity 500ms ease, -webkit-transform 500ms ease;
+
+        will-change: opacity, transform;
+
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
     }
 
     .fun span.fade-out {
         opacity: 0;
-        transform: translateY(-3px);
+        transform: translate3d(0, -3px, 0);
+        -webkit-transform: translate3d(0, -3px, 0);
     }
 
     .swap {
         animation: swapIn 800ms cubic-bezier(0.22, 1, 0.36, 1);
+        -webkit-animation: swapIn 800ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes swapIn {
         from {
             opacity: 0;
-            transform: translateY(-4px);
+            transform: translate3d(0, -4px, 0);
         }
         to {
             opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @-webkit-keyframes swapIn {
+        from {
+            opacity: 0;
+            -webkit-transform: translate3d(0, -4px, 0);
+        }
+        to {
+            opacity: 1;
+            -webkit-transform: translate3d(0, 0, 0);
         }
     }
 }
