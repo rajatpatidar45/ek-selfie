@@ -19,13 +19,8 @@ return [
 
     'allowed_methods' => ['*'],
 
-    // 'allowed_origins' => ['*'],
-    'allowed_origins' => [
-        'https://selfie-app.be',
-        'https://dev-selfie-app.be',
-        'https://kiosk-selfie-app.be',
-        'https://dev-kiosk-selfie-app.be',
-    ],
+    'allowed_origins' => ['*'],
+   
 
     'allowed_origins_patterns' => [],
 
