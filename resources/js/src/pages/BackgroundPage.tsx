@@ -420,6 +420,12 @@ const BackgroundPage = ({
     const handleConfirmSelection = async () => {
         if (isSubmitting) return;
         
+        // If generate background is selected, show prompt instead of calling API
+        if (isGenerateBackgroundSelected) {
+            setShowPrompt(true);
+            return;
+        }
+        
         const payload = getPayload();
         if (!payload) {
             setModal({ show: true, message: 'Please select your artists again.' });
@@ -798,9 +804,33 @@ const BackgroundPage = ({
                         <div className="prompt-btn-wrapper mt-2">
                             <button
                                 className="main-btn confirm-btn"
-                                onClick={() => {
-                                    handleTakePromptPhoto();
+                                onClick={async () => {
                                     setShowPrompt(false);
+                                    
+                                    const payload = getPayload();
+                                    if (!payload) {
+                                        setModal({ show: true, message: 'Please select your artists again.' });
+                                        return;
+                                    }
+                                    setSubmitting(true);
+                                    try {
+                                        const result = await fetchPlayerVideo(payload);
+                                        setVideoStatus(result.status);
+                                        if (result.status === 'processing') {
+                                            setModal({ show: true, message: 'Processing time may vary depending on demand. We\'ll check automatically for you.' });
+                                            return;
+                                        }
+                                        if (result.status === 'error') {
+                                            setModal({ show: true, message: result?.data?.data?.message || 'Unable to process your request at this time.' });
+                                            return;
+                                        }
+                                        localStorage.setItem('player_video', JSON.stringify(result.data));
+                                        handleTakePromptPhoto();
+                                    } catch (error) {
+                                        setModal({ show: true, message: 'Unable to process your request at this time.' });
+                                    } finally {
+                                        setSubmitting(false);
+                                    }
                                 }}
                             >
                                 Confirm
