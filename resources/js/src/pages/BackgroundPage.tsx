@@ -759,7 +759,7 @@ const BackgroundPage = ({
                                 <span>Magic in progress</span>
                             </header>
                             <p className="subtitle" aria-live="polite">
-                            We're putting your video together.
+                            We are putting your video together.
                             </p>
                         </div>
                         <div className="spinner"></div>
