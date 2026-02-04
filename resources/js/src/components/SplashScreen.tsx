@@ -20,11 +20,8 @@ export const SplashScreen = ({
   const [isIdle, setIsIdle] = useState(false);
   const [splashGif, setSplashGif] = useState("/assets/splash.gif");
 
-  // ---------------- refs ----------------
   const timeoutRef = useRef<number | null>(null);
   const navTimeoutRef = useRef<number | null>(null);
-  const startTimeRef = useRef<number | null>(null);
-  const logIntervalRef = useRef<number | null>(null);
 
   const processingRef = useRef(processing);
   const modalOpenRef = useRef(modalOpen);
@@ -40,17 +37,11 @@ export const SplashScreen = ({
     return !kioskRef.current || processingRef.current || modalOpenRef.current;
   }, []);
 
-  // ---------------- helpers ----------------
   const clearIdleTimer = useCallback(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-    if (logIntervalRef.current) {
-      clearInterval(logIntervalRef.current);
-      logIntervalRef.current = null;
-    }
-    startTimeRef.current = null;
   }, []);
 
   const clearNavTimer = useCallback(() => {
@@ -60,56 +51,24 @@ export const SplashScreen = ({
     }
   }, []);
 
-  // ---------------- idle timer ----------------
   const resetIdleTimer = useCallback(() => {
-    setIsIdle(false);
+    // ✅ IMPORTANT: while splash is visible, DO NOT reset/hide it via global events
+    if (isIdle) return;
+
     clearIdleTimer();
     clearNavTimer();
 
-    startTimeRef.current = Date.now();
-    const total = redirectRef.current;
-
-    console.log(
-      "%c[SPLASH] Idle timer started",
-      "color: #4caf50",
-      { totalMs: total, processing: processingRef.current, modalOpen: modalOpenRef.current }
-    );
-
-    // ⏳ log remaining time every second
-    logIntervalRef.current = window.setInterval(() => {
-      if (!startTimeRef.current) return;
-
-      const elapsed = Date.now() - startTimeRef.current;
-      const remaining = Math.max(total - elapsed, 0);
-
-      console.log(
-        `%c[SPLASH] Remaining: ${remaining}ms (${Math.ceil(remaining / 1000)}s)`,
-        "color: #03a9f4",
-        { blocked: isBlocked() }
-      );
-    }, 1000);
-
     timeoutRef.current = window.setTimeout(() => {
-      if (isBlocked()) {
-        console.warn(
-          "%c[SPLASH] Timeout fired but BLOCKED → ignored",
-          "color: orange",
-          { processing: processingRef.current, modalOpen: modalOpenRef.current }
-        );
-        return;
-      }
+      // don’t show splash if blocked at the moment timer fires
+      if (!isBlocked()) setIsIdle(true);
+    }, redirectRef.current);
+  }, [clearIdleTimer, clearNavTimer, isBlocked, isIdle]);
 
-      console.log("%c[SPLASH] Idle reached → showing splash", "color: red");
-      setIsIdle(true);
-    }, total);
-  }, [clearIdleTimer, clearNavTimer, isBlocked]);
-
-  // ---------------- listeners ----------------
+  // global activity listeners (only when NOT idle)
   useEffect(() => {
     const events = ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "click"];
 
     if (isBlocked()) {
-      console.log("%c[SPLASH] Blocked → timers disabled", "color: gray");
       setIsIdle(false);
       clearIdleTimer();
       clearNavTimer();
@@ -117,50 +76,44 @@ export const SplashScreen = ({
       return;
     }
 
-    events.forEach(e =>
-      window.addEventListener(e, resetIdleTimer, { passive: true } as any)
-    );
-
-    resetIdleTimer();
+    // ✅ attach only when splash NOT showing
+    if (!isIdle) {
+      events.forEach(e => window.addEventListener(e, resetIdleTimer));
+      resetIdleTimer();
+    }
 
     return () => {
       events.forEach(e => window.removeEventListener(e, resetIdleTimer));
       clearIdleTimer();
       clearNavTimer();
     };
-  }, [resetIdleTimer, clearIdleTimer, clearNavTimer, isBlocked]);
+  }, [resetIdleTimer, clearIdleTimer, clearNavTimer, isBlocked, isIdle]);
 
-  // ---------------- redirect ----------------
+  // optional auto-redirect after splash shows (if you want)
   useEffect(() => {
     if (!isIdle) return;
 
     clearNavTimer();
     navTimeoutRef.current = window.setTimeout(() => {
       if (isBlocked()) {
-        console.warn("%c[SPLASH] Redirect cancelled (blocked)", "color: orange");
         setIsIdle(false);
         return;
       }
 
-      console.log("%c[SPLASH] Redirecting to Language page", "color: red");
-      navigate(PageRoutes.Language, { replace: true });
-
+      // navigate(PageRoutes.Language, { replace: true });
       localStorage.removeItem(Locals.REGISTRATION_DATA);
       localStorage.removeItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
       localStorage.removeItem(Locals.SELECTED_LOCALE);
-    }, 2000);
+    }, 1000);
 
     return () => clearNavTimer();
   }, [isIdle, navigate, clearNavTimer, isBlocked]);
 
-  // ---------------- gif ----------------
   useEffect(() => {
     (async () => {
       try {
         const settings = await getAppSettingsAsync();
-        if (settings?.splash_screen_gif_image) {
-          setSplashGif(settings.splash_screen_gif_image);
-        }
+        if (settings?.splash_screen_gif_image) setSplashGif(settings.splash_screen_gif_image);
       } catch {}
     })();
   }, []);
@@ -172,10 +125,21 @@ export const SplashScreen = ({
     !modalOpen &&
     !window.location.pathname.toLowerCase().includes("thankyou");
 
+  const handleSplashClick = (e: React.PointerEvent) => {
+    console.log("[SPLASH] CLICK");
+    e.preventDefault();
+    e.stopPropagation();
+    navigate(PageRoutes.Language, { replace: true });
+    setIsIdle(false); // hide splash after click
+  };
+
   return (
     <>
       {shouldShowSplash && (
-        <div className="splash-screen-overlay" onClick={() => setIsIdle(false)}>
+        <div
+          className="splash-screen-overlay"
+          onPointerDownCapture={handleSplashClick}   // ✅ capture beats window click handlers
+        >
           <img src={splashGif} alt="Splash" className="splash-image" />
         </div>
       )}
