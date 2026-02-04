@@ -66,6 +66,7 @@ class GuestcamClientController extends Controller
 
     public function mediaObjects(Request $request)
     {
+        set_time_limit(120);
         try{
             $fullUrl = null;
             $event_id = Str::uuid(); //we do not have event id so we generate a random one.
