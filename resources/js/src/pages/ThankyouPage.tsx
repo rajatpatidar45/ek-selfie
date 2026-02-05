@@ -39,6 +39,7 @@ export const ThankYouPage = () => {
     const [retryFormData, setRetryFormData] = useState<FormData | null>(null);
     const isKioskMode = IS_KIOSK_MODE;
     const standard_background = localStorage.getItem('standard_background');
+    const video_reel = localStorage.getItem('video_reel');
     const captureUrl = state?.capturedUrl;
     const KIOSK_IDLE_TIMEOUT = parseInt(appSettings?.splash_thankyou_page_time) * 1000 ; 
     console.log({appSettings});
@@ -109,6 +110,10 @@ export const ThankYouPage = () => {
             } 
             else if (standard_background == 'true') {
                 console.log('standard_background is true');
+                latestUpload = null;
+            } 
+            else if (video_reel == 'true') {
+                console.log('video_reel is true');
                 latestUpload = null;
             } 
             else {
