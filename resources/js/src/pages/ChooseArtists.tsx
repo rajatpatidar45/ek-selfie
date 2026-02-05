@@ -17,6 +17,7 @@ import { LazyLoadImage } from 'react-lazy-load-image-component';
 import TagManager from 'react-gtm-module';
 import ImageLoader from '../components/common/ImageLoader'
 import { IS_KIOSK_MODE } from '../helpers/constants'
+import { Spinner } from '../components/common/Spinner'
 
 const Page = ({
 	artistState,
@@ -52,6 +53,7 @@ const Page = ({
 	const selectedArtistRef = useRef<HTMLDivElement | null>(null);
 	const prevSelectedIdsRef = useRef<number[]>([]);
 	const listWrapperRef = useRef<HTMLDivElement | null>(null);
+	const [isSubmitting, setSubmitting] = useState(false);
 
 	const hasVideoForPosition = (artist: Artist, position: number) => {
 		const videos = artist.videos ?? [];
@@ -214,7 +216,23 @@ const Page = ({
 
 	// 	setSelectedArtists(tmpSelectedArtists);
 	// }
-	
+
+	 const fetchPlayerVideo = async (payload: Record<string, unknown>) => {
+        const response = await fetch('/api/get-videos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        const status = data?.data?.status;
+        if (status === 'processing_running' || status === 'processing_started') {
+            return { status: 'processing', data };
+        }
+        if (status === false) {
+            return { status: 'error', data };
+        }
+        return { status: 'ready', data };
+    };
 	
 
 	const handleChooseArtist = (artist: Artist) => {
@@ -303,7 +321,7 @@ const Page = ({
 		return playersInfo;
 	};
 
-	const handleChooseLocation = () => {
+	const handleChooseLocation = async () => {
 		const payload: any = {};
 		const isSelfie = selectedCameraType === CameraTypes.SELFIE;
 		const selfiePosition =
@@ -329,6 +347,18 @@ const Page = ({
 		payload['camera_type'] = localStorage.getItem(Locals.CAMERA_TYPE) ?? 'portrait';
 		payload['hand_type'] = localStorage.getItem(Locals.HAND_TYPE) ?? 'left';
 		localStorage.setItem(Locals.PLAYER_PAYLOAD, JSON.stringify(payload));
+		setSubmitting(true);
+		try {
+            const result = await fetchPlayerVideo(payload);
+            if (result.status === 'error') {
+				console.log(result.data);
+                return;
+            }
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setSubmitting(false);
+        }
 		navigate(PageRoutes.Background);
 	}
 
@@ -487,6 +517,14 @@ const Page = ({
 					</div>
 				}
 			</div>
+
+			{isSubmitting && (
+				<div className="modal-overlay-artist-page">
+					<div className="">
+						<Spinner animating={true} color="white" height="2rem" />
+					</div>
+				</div>
+			)}
 </section>
 	)
 }
