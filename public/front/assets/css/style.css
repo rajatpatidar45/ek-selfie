@@ -1210,15 +1210,15 @@ a:hover {
     .fun span {
         display: block;
         width: 100%;
-        transition: opacity 450ms ease, transform 450ms ease;
-        -webkit-transition: opacity 450ms ease, -webkit-transform 450ms ease;
+        transition: opacity 600ms ease, transform 600ms ease;
+        -webkit-transition: opacity 600ms ease, -webkit-transform 600ms ease;
         will-change: opacity, transform;
     }
 
     .fun span.fade-out {
         opacity: 0;
-        transform: translate3d(0, 6px, 0); /* 👈 downwards */
-        -webkit-transform: translate3d(0, 6px, 0);
+        transform: translate3d(0, 3px, 0); /* 👈 downwards */
+        -webkit-transform: translate3d(0, 3px, 0);
     }
 
     .swap {
@@ -1228,21 +1228,21 @@ a:hover {
     @keyframes swapIn {
         from {
             opacity: 0;
-            transform: translate3d(0, 6px, 0); /* 👈 from bottom */
+            transform: translate3d(0, 3px, 0); /* 👈 from bottom */
         }
         to {
             opacity: 1;
-            transform: translate3d(0, 0, 0);
+            transform: translate3d(0, 0px, 0);
         }
     }
     @-webkit-keyframes swapIn {
         from {
             opacity: 0;
-            -webkit-transform: translate3d(0, 6px, 0);
+            -webkit-transform: translate3d(0, 3px, 0);
         }
         to {
             opacity: 1;
-            -webkit-transform: translate3d(0, 0, 0);
+            -webkit-transform: translate3d(0, 0px, 0);
         }
     }
 }
