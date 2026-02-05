@@ -317,6 +317,7 @@ const BackgroundPage = ({
     const handleTakePhoto = () => {
         localStorage.setItem('ai_background', 'false');
         localStorage.setItem('standard_background', 'false');
+        localStorage.setItem('video_reel', 'false');
         backgrounds.forEach(backgroundImage => {
             TagManager.dataLayer({
                 dataLayer: {
@@ -341,6 +342,7 @@ const BackgroundPage = ({
     const handleTakePromptPhoto = () => {
         localStorage.setItem('ai_background', 'true');
         localStorage.setItem('standard_background', 'false');
+        localStorage.setItem('video_reel', 'false');
         localStorage.setItem('prompt', JSON.stringify(promptValue));
         // ✅ Save selected background to localStorage here
         // if (backgroundImage) {
@@ -357,6 +359,7 @@ const BackgroundPage = ({
     const handleTakeStandardPhoto = () => {
         localStorage.setItem('standard_background', 'true');
         localStorage.setItem('ai_background', 'false');
+         localStorage.setItem('video_reel', 'false');
         if (selectedCameraType === CameraTypes.SELFIE) {
             navigate(PageRoutes.SelfieCamera);
         } else {
@@ -364,6 +367,9 @@ const BackgroundPage = ({
         }
     };
     const handleTakeVideo = () => {
+        localStorage.setItem('standard_background', 'false');
+        localStorage.setItem('ai_background', 'false');
+        localStorage.setItem('video_reel', 'true');
         navigate(PageRoutes.WebcamRecorder);    
     }
 
