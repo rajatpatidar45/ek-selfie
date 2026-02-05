@@ -1187,9 +1187,9 @@ a:hover {
 }
 /* modal css end chooseArtists */
 
-    .fun {
+   .fun {
         position: relative;
-        padding: 0px 10px;
+        padding: 0 10px;
         font-size: 14px;
         min-height: 60px;
         line-height: 1.5;
@@ -1197,60 +1197,48 @@ a:hover {
         font-weight: 500;
         width: 100%;
         max-width: 280px;
-
         display: flex;
-        justify-content: center;
         align-items: center;
+        justify-content: center;
         text-align: center;
-
         overflow: hidden;
-
-        /* iOS Safari rendering fixes */
-        -webkit-backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;  /* iOS Safari stability */
         backface-visibility: hidden;
         transform: translateZ(0);
-        -webkit-transform: translateZ(0);
     }
 
     .fun span {
         display: block;
         width: 100%;
-
-        transition: opacity 500ms ease, transform 500ms ease;
-        -webkit-transition: opacity 500ms ease, -webkit-transform 500ms ease;
-
+        transition: opacity 450ms ease, transform 450ms ease;
+        -webkit-transition: opacity 450ms ease, -webkit-transform 450ms ease;
         will-change: opacity, transform;
-
-        -webkit-backface-visibility: hidden;
-        backface-visibility: hidden;
     }
 
     .fun span.fade-out {
         opacity: 0;
-        transform: translate3d(0, -3px, 0);
-        -webkit-transform: translate3d(0, -3px, 0);
+        transform: translate3d(0, 6px, 0); /* 👈 downwards */
+        -webkit-transform: translate3d(0, 6px, 0);
     }
 
     .swap {
-        animation: swapIn 800ms cubic-bezier(0.22, 1, 0.36, 1);
-        -webkit-animation: swapIn 800ms cubic-bezier(0.22, 1, 0.36, 1);
+        animation: swapIn 600ms cubic-bezier(0.22, 1, 0.36, 1);
+        -webkit-animation: swapIn 600ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     @keyframes swapIn {
         from {
             opacity: 0;
-            transform: translate3d(0, -4px, 0);
+            transform: translate3d(0, 6px, 0); /* 👈 from bottom */
         }
         to {
             opacity: 1;
             transform: translate3d(0, 0, 0);
         }
     }
-
     @-webkit-keyframes swapIn {
         from {
             opacity: 0;
-            -webkit-transform: translate3d(0, -4px, 0);
+            -webkit-transform: translate3d(0, 6px, 0);
         }
         to {
             opacity: 1;
