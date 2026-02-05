@@ -4,6 +4,7 @@ import { PageRoutes } from "../models/RootEnum";
 import { useNavigate } from "react-router";
 import { getAppSettingsAsync } from "../services/appSettingService";
 import { Locals } from "../helpers/Storage";
+import { useSplashUi } from "../context/SplashUiContext";
 
 export const SplashScreen = ({
   reDirectTime,
@@ -16,6 +17,7 @@ export const SplashScreen = ({
 }) => {
   const navigate = useNavigate();
   const isKioskMode = IS_KIOSK_MODE;
+  const { setSplashVisible } = useSplashUi();
 
   const [isIdle, setIsIdle] = useState(false);
   const [splashGif, setSplashGif] = useState("/assets/splash.gif");
@@ -91,12 +93,14 @@ export const SplashScreen = ({
 
   // optional auto-redirect after splash shows (if you want)
   useEffect(() => {
+    setSplashVisible(isIdle);
     if (!isIdle) return;
 
     clearNavTimer();
     navTimeoutRef.current = window.setTimeout(() => {
       if (isBlocked()) {
         setIsIdle(false);
+        setSplashVisible(false);
         return;
       }
 
@@ -107,7 +111,7 @@ export const SplashScreen = ({
     }, 1000);
 
     return () => clearNavTimer();
-  }, [isIdle, navigate, clearNavTimer, isBlocked]);
+  }, [isIdle, navigate, clearNavTimer, isBlocked, setSplashVisible]);
 
   useEffect(() => {
     (async () => {
@@ -131,6 +135,7 @@ export const SplashScreen = ({
     e.stopPropagation();
     navigate(PageRoutes.Language, { replace: true });
     setIsIdle(false); // hide splash after click
+    setSplashVisible(false);
   };
 
   return (

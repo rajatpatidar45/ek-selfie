@@ -8,6 +8,7 @@ import { Locals } from '../helpers/Storage';
 import { useAppSelector } from '../redux/store';
 import { useWindowSize } from '../hooks/useWidnowSize';
 import { IS_KIOSK_MODE } from '../helpers/constants';
+import { useSplashUi } from '../context/SplashUiContext';
 
 const ChooseLanguage = () => {
     
@@ -15,6 +16,7 @@ const ChooseLanguage = () => {
     const { t, i18n } = useTranslation();
     const windowSizes = useWindowSize()
     const isKioskMode = IS_KIOSK_MODE 
+    const { splashVisible } = useSplashUi();
 
     const { appSettings } = useAppSelector((state) => state.appSettingsReducer)
 
@@ -50,7 +52,9 @@ const ChooseLanguage = () => {
                         </h3>
                     })}
 
-                    <div className="proximus-btn-section">
+                    <div className="proximus-btn-section"
+                        style={{display: `${splashVisible ? 'none' : ''}`}}
+                    >
                         {appSettings?.languages?.map(language => {
                             return <button type="button"
                                 key={language?.locale}
