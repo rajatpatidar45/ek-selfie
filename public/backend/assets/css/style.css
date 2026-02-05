@@ -724,6 +724,10 @@ i.fa.fa-close {
 .upload-widget{
     cursor: pointer;
 }
+.note{
+    font-size: 11px;
+    color: #808080;
+}
 
   #gradient-preview {
             width: 253px;

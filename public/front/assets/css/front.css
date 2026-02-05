@@ -658,6 +658,9 @@ body {
     border: 2px solid white !important;
     animation: zoom-in-zoom-out 0.5s ease-in-out !important;
 }
+.webcam-recorder .captured-img-wrapper .captured-img{
+    max-width: 507px !important;
+}
 
 .filter-page .captured-img-wrapper .captured-img {
     transform: rotate(352deg);
@@ -1052,9 +1055,12 @@ body {
     width: 100%;
     }
     }
-@media (min-width: 768px) and (max-width: 1024px) { 
+@media (min-width: 767px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
     top: -4%;
+}
+.webcam-recorder .captured-img-wrapper .captured-img{
+    max-width: 376px !important;
 }
 }
 @media (min-width: 600px) and (max-width: 780px) { 

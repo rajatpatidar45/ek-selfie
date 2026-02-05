@@ -549,8 +549,9 @@
                                 <div class="card-body">
                                     <div class="row">
                                         <div class="col-12">
-                                            <p class="mb-3"><b>Video Notification Messages</b></p>
+                                            <p class="mb-3"><b>Notification Messages</b></p>
                                         </div>
+                                        <p class="note"><b>Note:</b> If you want to display the selected players name in the message, you need to use the <b>{player}</b> placeholder. Similarly, to show the selected location, you must use the <b>{select location}</b> placeholder in the message.</p>
                                         <div class="col-12">
                                             <div class="form-group video-message-group">
                                                 <div class="input-group">
