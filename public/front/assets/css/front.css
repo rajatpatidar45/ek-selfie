@@ -648,6 +648,9 @@ body {
     height: 75%;
     width: 75%;
 }
+.selfie-page .selfie-webcam .captured-img-wrapper .captured-img{
+    height: auto !important;
+}
 .portrait-video .captured-img-wrapper .captured-img{
     transform: rotate(352deg) !important;
     max-width: 520px !important;
@@ -1047,6 +1050,9 @@ body {
     
     .flag-footer{
     margin-right: 0px;
+    }
+    .selfie-page .sutter-img {
+        width: 15vh;
     }
 }
 @media (max-width: 380px) {

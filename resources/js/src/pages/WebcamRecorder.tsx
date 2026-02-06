@@ -501,7 +501,7 @@ const WebcamWithOverlayRecorder = () => {
 								)}
 								<div
 									className={`ph-vd-div position-relative ${
-										!isLandscapeOrientation ? 'portrait-video webcam' : ''
+										!isLandscapeOrientation ? 'portrait-video webcam' : 'selfie-webcam'
 									}`}
 									style={
 										!isLandscapeOrientation
