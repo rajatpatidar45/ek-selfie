@@ -562,7 +562,7 @@ const BackgroundPage = ({
             {backgrounds.length === 0 ? (
                 <>
                     {appSettings?.is_no_background === '1' || appSettings?.is_generate_background === '1' ? (
-                        <div className="container">
+                        <div className="container background-page">
                             <div className="arrow">
                                 <BackArrow onClick={() => navigate(PageRoutes.Artists)} />
                             </div>

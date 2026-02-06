@@ -1496,6 +1496,9 @@ a:hover {
         gap: 25px;
         padding: 0px 30px;
     }
+    .background-page .players-section {
+        padding: 0px 30px 70px !important;
+    }
 
     .question {
         font-size: 32px;
