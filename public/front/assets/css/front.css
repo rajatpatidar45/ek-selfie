@@ -1072,6 +1072,6 @@ body {
 }
 @media (min-width: 767px) and (max-width: 830px) { 
     .webcam-recorder .captured-img-wrapper .captured-img{
-        max-width: 376px !important;
+        max-width: 367px !important;
     }
 }
