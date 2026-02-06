@@ -56,11 +56,23 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
      */
     protected function gate(): void
     {
-        Gate::define('viewTelescope', function (User $user) {
-            return in_array($user->email, [
-                'rahul.singh@snayvik.com',
-                'rahul@pixelstudio.be'
+        Gate::define('viewTelescope', function ($user = null) {
+            $user = $user ?? auth('web')->user();
+
+            // Log for debug
+            Log::info('Telescope access check', [
+                'env' => app()->environment(),
+                'user_email' => $user?->email,
+                'role' => $user?->role ?? 'null',
             ]);
+
+            // // Allow all in local, restrict in production
+            // if (app()->environment('production')) {
+            //     return true;
+            // }
+
+            // Only admins in production
+            return $user && $user->role === 'admin';
         });
     }
 }

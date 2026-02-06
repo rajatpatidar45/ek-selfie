@@ -42,7 +42,7 @@ return [
     |
     */
 
-    'path' => env('TELESCOPE_PATH', 'telescope'),
+    'path' => env('TELESCOPE_PATH', 'admin/telescope'),
 
     /*
     |--------------------------------------------------------------------------
@@ -91,10 +91,10 @@ return [
     | the existing middleware. Or, you can simply stick with this list.
     |
     */
-
+   'always_authenticate' => true,
     'middleware' => [
         'web',
-        Authorize::class,
+        'auth',
     ],
 
     /*
