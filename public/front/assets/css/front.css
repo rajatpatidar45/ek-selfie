@@ -1059,9 +1059,6 @@ body {
 .filter-page .captured-img-wrapper .captured-img{
     top: -4%;
 }
-.webcam-recorder .captured-img-wrapper .captured-img{
-    max-width: 376px !important;
-}
 }
 @media (min-width: 600px) and (max-width: 780px) { 
 .portrait-video .captured-img-wrapper .captured-img{
@@ -1072,4 +1069,9 @@ body {
 .filter-page .captured-img-wrapper .captured-img {
     width: 50%;
 }
+}
+@media (min-width: 767px) and (max-width: 830px) { 
+    .webcam-recorder .captured-img-wrapper .captured-img{
+        max-width: 376px !important;
+    }
 }

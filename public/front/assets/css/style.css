@@ -2537,6 +2537,13 @@ a:hover {
     height: 750px !important;
     width: 500px !important;
   }
+  .webcam-recorder,
+  .portrait-video video,
+  .portrait-video .image
+  {
+    height: 730px !important;
+    width: 500px !important;
+  }
   .upload-category .category-img
    {
     width: 150px !important;

@@ -727,15 +727,16 @@ i.fa.fa-close {
 .note{
     font-size: 11px;
     color: #808080;
+    margin-bottom: 4px;
 }
 
   #gradient-preview {
-            width: 253px;
-            height: 460px;
-            background: linear-gradient(to right, red, blue);
-            margin-bottom: 10px;
-            max-width: 354px;
-        }
+        width: 253px;
+        height: 460px;
+        background: linear-gradient(to right, red, blue);
+        margin-bottom: 10px;
+        max-width: 354px;
+    }
 
         .color-input {
             margin-bottom: 5px;
