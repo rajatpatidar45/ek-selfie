@@ -2541,7 +2541,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    height: 730px !important;
+    height: 700px !important;
     width: 500px !important;
   }
   .upload-category .category-img
@@ -2551,8 +2551,11 @@ a:hover {
   }
 
   .video-page-height .photo-video-section {
-        height: 745px !important;
-    }
+    height: 745px !important;
+   }
+  .webcam-recorder .photo-video-section {
+    height: 700px !important; 
+ } 
 }
 
 @media (min-width: 980px) and (max-width: 1024px) {

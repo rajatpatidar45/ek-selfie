@@ -12,7 +12,7 @@ export const initAppSettings = () => {
   if (!settingsPromise) {
     settingsPromise = AppSettingApiData().then((data) => {
       appSettings = data;
-      console.log('App Settings Loaded:', appSettings);
+      // console.log('App Settings Loaded:', appSettings);
       return data;
     });
   }
