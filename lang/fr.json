@@ -46,6 +46,7 @@
   "choose_bg": {
     "loading" : "Chargement des arrière-plans...",
     "select_a_background": "Sélectionnez un arrière-plan",
+    "i_want_to_be": "Je veux être dans ....",
     "scan_qr": "Scannez le code QR pour télécharger et partager votre photo",
     "prompt_heading": "Saisissez votre texte ici",
     "prompt_warning": "Veuillez éviter d'utiliser des virgules, des barres obliques ou des caractères spéciaux. Gardez votre texte simple et naturel.",

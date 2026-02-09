@@ -658,7 +658,7 @@ const BackgroundPage = ({
                     <div className="container">
                         <div className="question-section">
                             {/* <h3 className="question">{t('choose_bg.select_a_background')}</h3> */}
-                            <h3 className="question">{'I want to be in ....'}</h3>
+                            <h3 className="question">{t('choose_bg.i_want_to_be')}</h3>
                         </div>
                         <div className="players-section-wrapper">
                             <div className="players-section">
