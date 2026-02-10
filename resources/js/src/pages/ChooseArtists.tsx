@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
 // import { useTranslation } from '../hooks/useTranslation'
-import { CameraTypes, FunFactors, PageRoutes } from '../models/RootEnum'
+import { CameraTypes, FunFactors, PageRoutes, HandTypes } from '../models/RootEnum'
 import type { ArtistState } from '../redux/slices/ArtistSlice'
 import { useTranslation } from 'react-i18next';
 import BackArrow from '../components/common/BackArrow'
@@ -90,7 +90,7 @@ const Page = ({
 	useEffect(() => {
 		const allArtists = artistState?.artists ?? [];
 		const nextPosition = selectedCameraType === CameraTypes.SELFIE
-			? 1
+			? (selectedHandType === HandTypes.LEFT ? 6 : 5 )
 			: Math.min(selectedArtists.length + 1, 4);
 
 		if (selectedCameraType !== CameraTypes.SELFIE && selectedArtists.length >= 4) {
@@ -104,7 +104,7 @@ const Page = ({
 			.filter((id): id is number => typeof id === 'number');
 
 		setCanBeSelect(eligibleIds);
-	}, [artistState?.artists, selectedArtists, selectedCameraType])
+	}, [artistState?.artists, selectedArtists, selectedCameraType, selectedHandType])
 
 	const visibleArtists = useMemo(() => {
 		const allArtists = artistState?.artists ?? [];
