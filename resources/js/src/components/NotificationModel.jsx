@@ -1,5 +1,7 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 const NotificationModel = ({ currentMessage, handleOverlayClick, handleCheckAgain, isAnimating, isChecking }) => {
+    const { t } = useTranslation();
     return (
         <div className='modal-overlay-artist-page' id='modal-overlay-artist-page' onClick={handleOverlayClick}>
             <div
@@ -34,10 +36,10 @@ const NotificationModel = ({ currentMessage, handleOverlayClick, handleCheckAgai
                                 </g>
                                 </svg>
                         </span>
-                        <span>Magic in progress</span>
+                        <span>{t('background_page.model_heading')}</span>
                     </header>
                     <p className="subtitle" aria-live="polite">
-                    We are putting your video together.
+                        {t('background_page.model_subheading')}
                     </p>
                 </div>
                 <div className="spinner"></div>
@@ -70,7 +72,7 @@ const NotificationModel = ({ currentMessage, handleOverlayClick, handleCheckAgai
                         ))}
                     </div>
                 <p className="expected">
-                Expected time: <strong>about a few minutes</strong>
+                    {t('background_page.model_expected_time_label')} <strong>{t('background_page.model_expected_time_value')}</strong>
                 </p>
                     <p className="fun" >
                     <span className={isAnimating ? 'fade-out' : 'swap'}>
@@ -78,7 +80,7 @@ const NotificationModel = ({ currentMessage, handleOverlayClick, handleCheckAgai
                     </span>
                 </p>
                 <button className="primary" onClick={handleCheckAgain} disabled={isChecking} aria-busy={isChecking}>
-                    <span className="btnlabel">{isChecking ? 'Checking...' : 'Check again'}</span>
+                    <span className="btnlabel">{isChecking ? t('background_page.model_checking') : t('background_page.model_check_again')}</span>
                 </button>
             </div>
         </div>

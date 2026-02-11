@@ -544,14 +544,32 @@
                                 <!-- /.card-body -->
                             </div>
                         </div>
-                        <div class="col-12">
+                        <div class="col-6">
                             <div class="card card-secondary">
-                                <div class="card-body row">
+                                <div class="card-body">
                                     <p class="mb-4"><b>Notification Messages</b></p>
-                                    <div class="row">
-                                        <div class="col-6 mb-4">
-                                            <p class="mb-3"><b>English</b></p>
-                                            <div class="col-12">
+                                    
+                                    <!-- Tabs Navigation -->
+                                    <ul class="nav nav-pills selfie-tabs gap-2" role="tablist">
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link active" id="english-tab" data-bs-toggle="tab" data-bs-target="#english" type="button" role="tab" aria-controls="english" aria-selected="true">English</button>
+                                        </li>
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link" id="french-tab" data-bs-toggle="tab" data-bs-target="#french" type="button" role="tab" aria-controls="french" aria-selected="false">Français</button>
+                                        </li>
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link" id="dutch-tab" data-bs-toggle="tab" data-bs-target="#dutch" type="button" role="tab" aria-controls="dutch" aria-selected="false">Nederlands</button>
+                                        </li>
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link" id="german-tab" data-bs-toggle="tab" data-bs-target="#german" type="button" role="tab" aria-controls="german" aria-selected="false">German</button>
+                                        </li>
+                                    </ul>
+                                    
+                                    <!-- Tabs Content -->
+                                    <div class="tab-content pt-3">
+                                        <!-- English Tab -->
+                                        <div class="tab-pane fade show active" id="english" role="tabpanel" aria-labelledby="english-tab">
+                                            <div class="row">
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
@@ -578,14 +596,15 @@
                                                 </div>
                                             </div>
                                         </div>
-                                         <div class="col-6 mb-4">
-                                            <p class="mb-3"><b>Français</b></p>
-                                            <div class="col-12">
+                                        
+                                        <!-- French Tab -->
+                                        <div class="tab-pane fade" id="french" role="tabpanel" aria-labelledby="french-tab">
+                                            <div class="row">
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
                                                             <span class="input-group-text">Message 1</span>
-                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_1]" id="message_1" value="{{ $settings['fr_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
+                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_1]" id="fr_message_1" value="{{ $settings['fr_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -593,7 +612,7 @@
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
                                                             <span class="input-group-text">Message 2</span>
-                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_2]" id="message_2" value="{{ $settings['fr_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_2]" id="fr_message_2" value="{{ $settings['fr_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -601,20 +620,21 @@
                                                     <div class="form-group video-message-group mb-0">
                                                         <div class="input-group">
                                                             <span class="input-group-text">Message 3</span>
-                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_3]" id="message_3" value="{{ $settings['fr_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_3]" id="fr_message_3" value="{{ $settings['fr_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                         <div class="col-6">
-                                            <p class="mb-3"><b>Nederlands</b></p>
-                                            <div class="col-12">
+                                        
+                                        <!-- Dutch Tab -->
+                                        <div class="tab-pane fade" id="dutch" role="tabpanel" aria-labelledby="dutch-tab">
+                                            <div class="row">
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
                                                             <span class="input-group-text">Message 1</span>
-                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_1]" id="message_1" value="{{ $settings['nl_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
+                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_1]" id="nl_message_1" value="{{ $settings['nl_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -622,7 +642,7 @@
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
                                                             <span class="input-group-text">Message 2</span>
-                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_2]" id="message_2" value="{{ $settings['nl_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_2]" id="nl_message_2" value="{{ $settings['nl_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -630,20 +650,21 @@
                                                     <div class="form-group video-message-group mb-0">
                                                         <div class="input-group">
                                                             <span class="input-group-text">Message 3</span>
-                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_3]" id="message_3" value="{{ $settings['nl_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_3]" id="nl_message_3" value="{{ $settings['nl_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-6">
-                                            <p class="mb-3"><b>German</b></p>
-                                            <div class="col-12">
+                                        
+                                        <!-- German Tab -->
+                                        <div class="tab-pane fade" id="german" role="tabpanel" aria-labelledby="german-tab">
+                                            <div class="row">
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
                                                             <span class="input-group-text">Message 1</span>
-                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_1]" id="message_1" value="{{ $settings['de_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
+                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_1]" id="de_message_1" value="{{ $settings['de_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -651,7 +672,7 @@
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
                                                             <span class="input-group-text">Message 2</span>
-                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_2]" id="message_2" value="{{ $settings['de_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_2]" id="de_message_2" value="{{ $settings['de_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -659,15 +680,16 @@
                                                     <div class="form-group video-message-group mb-0">
                                                         <div class="input-group">
                                                             <span class="input-group-text">Message 3</span>
-                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_3]" id="message_3" value="{{ $settings['de_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_3]" id="de_message_3" value="{{ $settings['de_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
+                                    
                                     <p class="note mt-3"><b>Note:</b> If you want to display the selected players name in the message, you need to use the <b>{player}</b> placeholder. Similarly, to show the selected location, you must use the <b>{location}</b> placeholder in the message.</p>
-                                <!-- /.card-body -->
+                                </div>
                             </div>                                   
                         </div>
                          

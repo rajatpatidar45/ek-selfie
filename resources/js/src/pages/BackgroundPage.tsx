@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import BackArrow from '../components/common/BackArrow'
 import CheckPlayer from '../components/common/CheckPlayer'
 import { Artist } from '../models/Artist'
-import { Locals } from '../helpers/Storage'
+import { Locals } from '../helpers/Storage';
 import { MediaApi } from '../Apis/PROXClient'
 import { Media } from '../models/Media'
 import { useWindowSize } from '../hooks/useWidnowSize'
@@ -132,29 +132,50 @@ const BackgroundPage = ({
     }, []);
     const messages = React.useMemo(() => {
         if (!modelmessage) return [];
-        // Get background image name from localStorage for {location} replacement
+        const currentLocale = localStorage.getItem(Locals.SELECTED_LOCALE) || 'en';
         let backgroundImageName = '';
         if (locationName === 'standard_background') {
-            console.log('we are inside else standard_background')
+            // console.log('we are inside else standard_background')
             backgroundImageName = 'Current Location';
         } else if (locationName === 'ai_background') {
-            console.log('we are inside else ai_background')
+            // console.log('we are inside else ai_background')
             backgroundImageName = 'AI Generated';
         } else if (locationName === 'video_reel') {
-            console.log('we are inside else video_reel')
+            // console.log('we are inside else video_reel')
             backgroundImageName = 'Video Reel';
         } else {
             console.log('we are inside else')
             console.log('locationName', locationName)
             backgroundImageName = locationName
         } 
-        
-        const baseMessages = [
-            modelmessage.video_notification_message_1,
-            modelmessage.video_notification_message_2,
-            modelmessage.video_notification_message_3
-        ].filter(msg => msg && msg.trim() !== '');
-        console.log('Base messages:', baseMessages);
+        let baseMessages = [];
+        if (currentLocale === 'fr') {
+            baseMessages = [
+                modelmessage.fr_video_notification_message_1,
+                modelmessage.fr_video_notification_message_2,
+                modelmessage.fr_video_notification_message_3
+            ];
+        } else if (currentLocale === 'nl') {
+            baseMessages = [
+                modelmessage.nl_video_notification_message_1,
+                modelmessage.nl_video_notification_message_2,
+                modelmessage.nl_video_notification_message_3
+            ];
+        } else if (currentLocale === 'de') {
+            baseMessages = [
+                modelmessage.de_video_notification_message_1,
+                modelmessage.de_video_notification_message_2,
+                modelmessage.de_video_notification_message_3
+            ];
+        } else {
+            baseMessages = [
+                modelmessage.video_notification_message_1,
+                modelmessage.video_notification_message_2,
+                modelmessage.video_notification_message_3
+            ]; // Default to English (en)
+        }
+        baseMessages = baseMessages.filter(msg => msg && msg.trim() !== '');
+        console.log('Base messages for locale', currentLocale, ':', baseMessages);
         
         // Handle distribution of player names across messages
         return baseMessages.map((msg, index) => {

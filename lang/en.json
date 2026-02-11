@@ -116,5 +116,13 @@
     "yes": "Yes",
     "no_retry": "No (retry)",
     "please_wait": "Please wait"
+  },
+   "background_page": {
+    "model_heading": "Magic in progress",
+    "model_subheading": "We are putting your video together.",
+    "model_expected_time_label": "Expected time:",
+    "model_expected_time_value": "about a few minutes",
+    "model_check_again": "Check again",
+    "model_checking": "Checking..."
   }
 }
