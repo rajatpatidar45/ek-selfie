@@ -2538,14 +2538,14 @@ a:hover {
   .portrait-video .image
   {
     height: 750px !important;
-    width: 500px !important;
+    width: 480px !important;
   }
   .webcam,
   .portrait-video video,
   .portrait-video .image
   {
     height: 700px !important;
-    width: 500px !important;
+    width: 480px !important;
   }
   .upload-category .category-img
    {

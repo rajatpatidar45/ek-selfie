@@ -504,10 +504,10 @@ const WebcamWithOverlayRecorder = () => {
 										!isLandscapeOrientation ? 'portrait-video webcam' : 'selfie-webcam'
 									}`}
 									style={
-										!isLandscapeOrientation
-										? { height: frameHeight }
-										: { width: frameWidth, height: frameHeight, top: layerStyle.top }
-									} 
+										!isLandscapeOrientation || orientation.includes('portrait')
+											? { height: frameHeight }
+											: { width: frameWidth, height: frameHeight, top: layerStyle.top }
+										}
 								>
 									{/* Recording icon */}
 									{recording && !showRotatePrompt &&  <RecordIcon />  }
