@@ -544,40 +544,129 @@
                                 <!-- /.card-body -->
                             </div>
                         </div>
-                        <div class="col-6">
+                        <div class="col-12">
                             <div class="card card-secondary">
-                                <div class="card-body">
+                                <div class="card-body row">
+                                    <p class="mb-4"><b>Notification Messages</b></p>
                                     <div class="row">
-                                        <div class="col-12">
-                                            <p class="mb-3"><b>Notification Messages</b></p>
-                                        </div>
-                                        <p class="note"><b>Note:</b> If you want to display the selected players name in the message, you need to use the <b>{player}</b> placeholder. Similarly, to show the selected location, you must use the <b>{location}</b> placeholder in the message.</p>
-                                        <div class="col-12">
-                                            <div class="form-group video-message-group">
-                                                <div class="input-group">
-                                                    <span class="input-group-text">Message 1</span>
-                                                    <input class="form-control" type="text" name="settings[video_notification_message_1]" id="message_1" value="{{ $settings['video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
+                                        <div class="col-6 mb-4">
+                                            <p class="mb-3"><b>English</b></p>
+                                            <div class="col-12">
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 1</span>
+                                                            <input class="form-control" type="text" name="settings[video_notification_message_1]" id="message_1" value="{{ $settings['video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 2</span>
+                                                            <input class="form-control" type="text" name="settings[video_notification_message_2]" id="message_2" value="{{ $settings['video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group mb-0">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 3</span>
+                                                            <input class="form-control" type="text" name="settings[video_notification_message_3]" id="message_3" value="{{ $settings['video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-12">
-                                            <div class="form-group video-message-group">
-                                                <div class="input-group">
-                                                    <span class="input-group-text">Message 2</span>
-                                                    <input class="form-control" type="text" name="settings[video_notification_message_2]" id="message_2" value="{{ $settings['video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                         <div class="col-6 mb-4">
+                                            <p class="mb-3"><b>Français</b></p>
+                                            <div class="col-12">
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 1</span>
+                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_1]" id="message_1" value="{{ $settings['fr_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 2</span>
+                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_2]" id="message_2" value="{{ $settings['fr_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group mb-0">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 3</span>
+                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_3]" id="message_3" value="{{ $settings['fr_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-12">
-                                            <div class="form-group video-message-group mb-0">
-                                                <div class="input-group">
-                                                    <span class="input-group-text">Message 3</span>
-                                                    <input class="form-control" type="text" name="settings[video_notification_message_3]" id="message_3" value="{{ $settings['video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                         <div class="col-6">
+                                            <p class="mb-3"><b>Nederlands</b></p>
+                                            <div class="col-12">
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 1</span>
+                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_1]" id="message_1" value="{{ $settings['nl_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 2</span>
+                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_2]" id="message_2" value="{{ $settings['nl_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group mb-0">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 3</span>
+                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_3]" id="message_3" value="{{ $settings['nl_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <p class="mb-3"><b>German</b></p>
+                                            <div class="col-12">
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 1</span>
+                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_1]" id="message_1" value="{{ $settings['de_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 2</span>
+                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_2]" id="message_2" value="{{ $settings['de_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group mb-0">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 3</span>
+                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_3]" id="message_3" value="{{ $settings['de_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
+                                    <p class="note mt-3"><b>Note:</b> If you want to display the selected players name in the message, you need to use the <b>{player}</b> placeholder. Similarly, to show the selected location, you must use the <b>{location}</b> placeholder in the message.</p>
                                 <!-- /.card-body -->
                             </div>                                   
                         </div>
