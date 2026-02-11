@@ -19,6 +19,17 @@ const ChooseLanguage = () => {
     const { splashVisible } = useSplashUi();
 
     const { appSettings } = useAppSelector((state) => state.appSettingsReducer)
+    const [disableButtons, setDisableButtons] = React.useState(false);
+
+    React.useEffect(() => {
+        if (!splashVisible) {
+            setDisableButtons(true);
+            const timer = setTimeout(() => {
+                setDisableButtons(false);
+            }, 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [splashVisible]);
 
     const HandlePressOnLanguage = (lng: string) => {
         localStorage.setItem(Locals.SELECTED_LOCALE, lng);
@@ -60,6 +71,7 @@ const ChooseLanguage = () => {
                                 key={language?.locale}
                                 onClick={() => HandlePressOnLanguage(language?.locale ?? 'en')}
                                 className="main-btn width-btn secondary-btn"
+                                disabled={disableButtons}
                             >
                                 {language?.name}
                             </button>
