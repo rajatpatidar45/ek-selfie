@@ -132,7 +132,7 @@ const BackgroundPage = ({
     }, []);
     const messages = React.useMemo(() => {
         if (!modelmessage) return [];
-        // Get background image name from localStorage for {select location} replacement
+        // Get background image name from localStorage for {location} replacement
         let backgroundImageName = '';
         if (locationName === 'standard_background') {
             console.log('we are inside else standard_background')
@@ -161,8 +161,8 @@ const BackgroundPage = ({
             let processedMessage = msg;
             console.log(`Processing message ${index}:`, msg);
             
-            // Replace {select location} with background image name
-            processedMessage = processedMessage.replace('{select location}', backgroundImageName);
+            // Replace {location} with background image name
+            processedMessage = processedMessage.replace('{location}', backgroundImageName);
             console.log('After location replacement:', processedMessage);
             
             if (selectedPlayerNames.length === 0) {
