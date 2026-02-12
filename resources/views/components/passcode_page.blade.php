@@ -70,6 +70,7 @@
 
 <script>
     document.getElementById('passcodeForm').addEventListener('submit', function(e) {
+        console.log('Custom submit handler triggered'); // Debug log
         e.preventDefault();
         const submitBtn = document.getElementById('submitBtn');
         const btnText = submitBtn.querySelector('.btn-text');
@@ -77,6 +78,7 @@
         submitBtn.classList.add('loading');
         submitBtn.disabled = true;
         setTimeout(() => {
+            console.log('Submitting form after 5 seconds'); // Debug log
             document.getElementById('passcodeForm').submit();
         }, 5000);
     });
