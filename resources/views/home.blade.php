@@ -77,7 +77,6 @@
         <link rel="stylesheet" href="{{ asset('front/assets/css/bootstrap.min.css') }}" />
         <link rel="stylesheet" href="{{ asset('front/assets/css/front.css?v='.date('YmdHi')) }}" />
         <link rel="stylesheet" href="{{ asset('front/assets/css/style.css?v='.date('YmdHi')) }}" />
-        <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v='.date('YmdHi')) }}" />
         @vite(['resources/js/app.js'])
 
     </head>
