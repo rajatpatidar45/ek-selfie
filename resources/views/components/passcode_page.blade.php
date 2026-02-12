@@ -69,17 +69,24 @@
 </style>
 
 <script>
-    document.getElementById('passcodeForm').addEventListener('submit', function(e) {
-        console.log('Custom submit handler triggered'); // Debug log
-        e.preventDefault();
-        const submitBtn = document.getElementById('submitBtn');
-        const btnText = submitBtn.querySelector('.btn-text');
-        btnText.innerText = 'Submitting...';
-        submitBtn.classList.add('loading');
-        submitBtn.disabled = true;
-        setTimeout(() => {
-            console.log('Submitting form after 5 seconds'); // Debug log
-            document.getElementById('passcodeForm').submit();
-        }, 5000);
+    document.addEventListener('DOMContentLoaded', function() {
+        const passcodeForm = document.getElementById('passcodeForm');
+        if (passcodeForm) {
+            passcodeForm.addEventListener('submit', function(e) {
+                console.log('Custom submit handler triggered'); // Debug log
+                e.preventDefault();
+                const submitBtn = document.getElementById('submitBtn');
+                const btnText = submitBtn.querySelector('.btn-text');
+                btnText.innerText = 'Submitting...';
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+                setTimeout(() => {
+                    console.log('Submitting form after 5 seconds'); // Debug log
+                    passcodeForm.submit();
+                }, 5000);
+            });
+        } else {
+            console.log('passcodeForm not found'); // Debug log
+        }
     });
 </script>
