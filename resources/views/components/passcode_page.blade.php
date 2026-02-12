@@ -69,13 +69,15 @@
 </style>
 
 <script>
-    document.getElementById('passcodeForm').addEventListener('submit', function() {
-        // e.preventDefault();
+    document.getElementById('passcodeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
         const submitBtn = document.getElementById('submitBtn');
         const btnText = submitBtn.querySelector('.btn-text');
         btnText.innerText = 'Submitting...';
         submitBtn.classList.add('loading');
         submitBtn.disabled = true;
-        // setTimeout(() => document.getElementById('passcodeForm').submit(), 5000);
+        setTimeout(() => {
+            document.getElementById('passcodeForm').submit();
+        }, 5000);
     });
 </script>
