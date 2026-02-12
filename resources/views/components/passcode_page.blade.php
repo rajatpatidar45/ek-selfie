@@ -76,6 +76,6 @@
         btnText.innerText = 'Submitting...';
         submitBtn.classList.add('loading');
         submitBtn.disabled = true;
-        setTimeout(() => document.getElementById('passcodeForm').submit(), 1000);
+        setTimeout(() => document.getElementById('passcodeForm').submit(), 5000);
     });
 </script>
