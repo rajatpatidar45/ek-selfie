@@ -152,18 +152,18 @@
     $(document).ready(function() {
         var passcodeForm = $('#passcodeForm');
         if (passcodeForm.length) {
-            passcodeForm.on('submit', function(e) {
+            passcodeForm.on('submit', function() {
                 console.log('Custom submit handler triggered'); // Debug log
-                e.preventDefault();
+                // e.preventDefault();
                 var submitBtn = $('#submitBtn');
                 var btnText = submitBtn.find('.btn-text');
                 btnText.text('Submitting...');
                 submitBtn.addClass('loading');
                 submitBtn.prop('disabled', true);
-                setTimeout(function() {
-                    console.log('Submitting form after 5 seconds'); // Debug log
-                    passcodeForm[0].submit();
-                }, 5000);
+                // setTimeout(function() {
+                //     console.log('Submitting form after 5 seconds'); // Debug log
+                //     passcodeForm[0].submit();
+                // }, 5000);
             });
         } else {
             console.log('passcodeForm not found'); // Debug log

@@ -22,7 +22,7 @@
             </div>
             <button type="submit" id="submitBtn">
                 <span class="btn-text">Submit</span>
-                <span class="loader" style="display: none;"></span>
+                <span class="loader d-none" style=""></span>
             </button>
         </form>
         <div class="info-text">
