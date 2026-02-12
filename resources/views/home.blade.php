@@ -146,6 +146,30 @@
         }
     </script>
 
+    {{-- Custom script to handle passcode form submission --}}
+    <script nonce="{{ $nonce}}">
+    $(document).ready(function() {
+        var passcodeForm = $('#passcodeForm');
+        if (passcodeForm.length) {
+            passcodeForm.on('submit', function() {
+                console.log('Custom submit handler triggered'); // Debug log
+                // e.preventDefault();
+                var submitBtn = $('#submitBtn');
+                var btnText = submitBtn.find('.btn-text');
+                btnText.text('Submitting...');
+                submitBtn.addClass('loading');
+                submitBtn.prop('disabled', true);
+                // setTimeout(function() {
+                //     console.log('Submitting form after 5 seconds'); // Debug log
+                //     passcodeForm[0].submit();
+                // }, 5000);
+            });
+        } else {
+            console.log('passcodeForm not found'); // Debug log
+        }
+    });
+    </script>
+
     <script src="{{ asset('front/assets/js/bootstrap.min.js') }}"></script>
     <script src="{{ asset('front/assets/js/font-awesome.min.js') }}"></script>
     {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/regular.min.js"></script> --}}

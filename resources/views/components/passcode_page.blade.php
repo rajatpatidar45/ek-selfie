@@ -22,7 +22,7 @@
             </div>
             <button type="submit" id="submitBtn">
                 <span class="btn-text">Submit</span>
-                <span class="loader" style="display: none;"></span>
+                <span class="loader d-none" style=""></span>
             </button>
         </form>
         <div class="info-text">
@@ -30,50 +30,3 @@
         </div>
     </div>
 </div>
-<style>
-    button {
-        position: relative;
-        padding: 8px 20px;
-        font-size: 16px;
-        cursor: pointer;
-    }
-
-    .loader {
-        border: 2px solid #f3f3f3;
-        border-top: 2px solid #3498db;
-        border-radius: 50%;
-        width: 16px;
-        height: 16px;
-        animation: spin 0.8s linear infinite;
-        vertical-align: middle;
-        margin-left: 8px;
-    }
-
-    @keyframes spin {
-        0% {
-            transform: rotate(0deg);
-        }
-
-        100% {
-            transform: rotate(360deg);
-        }
-    }
-
-    button.loading .btn-text {
-        opacity: 0.6;
-    }
-
-    button.loading .loader {
-        display: inline-block !important;
-    }
-</style>
-
-<script>
-    document.getElementById('passcodeForm').addEventListener('submit', function() {
-        const submitBtn = document.getElementById('submitBtn');
-        const btnText = submitBtn.querySelector('.btn-text');
-        btnText.innerText = 'Submitting...';
-        submitBtn.classList.add('loading');
-        submitBtn.disabled = true;
-    });
-</script>
