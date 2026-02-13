@@ -267,12 +267,12 @@ const WebcamWithOverlayRecorder = () => {
 					ctx.scale(-1, 1);
 					drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
 					ctx.restore();
-				}else if (isKioskMode) {
-					ctx.save();
-					ctx.translate(w, 0);
-					ctx.scale(-1, 1);
-					drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
-					ctx.restore();
+				// }else if (isKioskMode) {
+				// 	ctx.save();
+				// 	ctx.translate(w, 0);
+				// 	ctx.scale(-1, 1);
+				// 	drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
+				// 	ctx.restore();
 				} else {
 					drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
 				}
@@ -450,7 +450,7 @@ const WebcamWithOverlayRecorder = () => {
 			if (isKioskMode) {
 				// aspectRatio = 2 / 3;
 				facingMode = 'user';
-				mirrored = true;
+				// mirrored = true;
 			} else if (isSelfie && isLandscapeOrientation) {
 				// aspectRatio = 3 / 2;
 				facingMode = 'user';
