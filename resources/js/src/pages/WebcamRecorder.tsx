@@ -260,7 +260,22 @@ const WebcamWithOverlayRecorder = () => {
 
 			// CAMERA
 			if (camVideo && camVideo.readyState >= 2 && camVideo.videoWidth) {
-				drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
+				// Mirror if isSelfie && isLandscapeOrientation
+				if (isSelfie && isLandscapeOrientation) {
+					ctx.save();
+					ctx.translate(w, 0);
+					ctx.scale(-1, 1);
+					drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
+					ctx.restore();
+				}else if (isKioskMode) {
+					ctx.save();
+					ctx.translate(w, 0);
+					ctx.scale(-1, 1);
+					drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
+					ctx.restore();
+				} else {
+					drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
+				}
 			}
 
 			// OVERLAY
@@ -429,16 +444,20 @@ const WebcamWithOverlayRecorder = () => {
 		// Only render webcam if orientation is allowed
 		if (showRotatePrompt) return null;
 			let aspectRatio = 2 / 3;
-			let facingMode = selectedCameraType == CameraTypes.SELFIE ? 'user' : 'environment';
+			let mirrored = false;
+			let facingMode;
 			// let mirrored = selectedCameraType == CameraTypes.SELFIE;
 			if (isKioskMode) {
 				aspectRatio = 2 / 3;
 				facingMode = 'user';
-				// mirrored = true;
+				mirrored = true;
 			} else if (isSelfie && isLandscapeOrientation) {
 				aspectRatio = 3 / 2;
+				facingMode = 'user';
+				mirrored = true;
 			} else if (isPortrait && isPortraitOrientation) {
 				aspectRatio = 2 / 3;
+				facingMode = 'environment';
 			}
 			return (
 				<Webcam
@@ -452,7 +471,7 @@ const WebcamWithOverlayRecorder = () => {
 					}}
 					height={frameHeight}
 					width={frameWidth}
-					// mirrored={mirrored}
+					mirrored={mirrored}
 					onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
 					onLoad={() => {}}
 					imageSmoothing={true}
