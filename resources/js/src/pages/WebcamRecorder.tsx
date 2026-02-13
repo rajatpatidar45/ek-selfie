@@ -443,20 +443,20 @@ const WebcamWithOverlayRecorder = () => {
 	const RenderWebcam = useMemo(() => {
 		// Only render webcam if orientation is allowed
 		if (showRotatePrompt) return null;
-			let aspectRatio = 2 / 3;
+			// let aspectRatio = 2 / 3;
 			let mirrored = false;
 			let facingMode;
 			// let mirrored = selectedCameraType == CameraTypes.SELFIE;
 			if (isKioskMode) {
-				aspectRatio = 2 / 3;
+				// aspectRatio = 2 / 3;
 				facingMode = 'user';
 				mirrored = true;
 			} else if (isSelfie && isLandscapeOrientation) {
-				aspectRatio = 3 / 2;
+				// aspectRatio = 3 / 2;
 				facingMode = 'user';
 				mirrored = true;
 			} else if (isPortrait && isPortraitOrientation) {
-				aspectRatio = 2 / 3;
+				// aspectRatio = 2 / 3;
 				facingMode = 'environment';
 			}
 			return (
@@ -467,7 +467,7 @@ const WebcamWithOverlayRecorder = () => {
 					screenshotQuality={1}
 					videoConstraints={{
 						facingMode: facingMode,
-						aspectRatio: aspectRatio,
+						aspectRatio: 1.5,
 					}}
 					height={frameHeight}
 					width={frameWidth}
@@ -476,13 +476,13 @@ const WebcamWithOverlayRecorder = () => {
 					onLoad={() => {}}
 					imageSmoothing={true}
 					style={{
-						position: "relative",
-						inset: 0,
-						width: "100%",
-						height: "100%",
+						// position: "relative",
+						// inset: 0,
+						// width: "100%",
+						// height: "100%",
 						objectFit: "cover",
-						objectPosition: "center",
-						zIndex: 1,
+						// objectPosition: "center",
+						// zIndex: 1,
 					}}
 					onUserMediaError={(err) => {
 						console.error("[onUserMediaError]", err);
