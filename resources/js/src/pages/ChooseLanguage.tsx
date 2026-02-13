@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next';
 
@@ -19,9 +19,9 @@ const ChooseLanguage = () => {
     const { splashVisible } = useSplashUi();
 
     const { appSettings } = useAppSelector((state) => state.appSettingsReducer)
-    const [disableButtons, setDisableButtons] = React.useState(false);
+    const [disableButtons, setDisableButtons] = useState(false);
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!splashVisible) {
             setDisableButtons(true);
             const timer = setTimeout(() => {
