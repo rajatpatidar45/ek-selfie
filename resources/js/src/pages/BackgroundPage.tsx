@@ -144,8 +144,8 @@ const BackgroundPage = ({
             // console.log('we are inside else video_reel')
             backgroundImageName = 'Video Reel';
         } else {
-            console.log('we are inside else')
-            console.log('locationName', locationName)
+            // console.log('we are inside else')
+            // console.log('locationName', locationName)
             backgroundImageName = locationName
         } 
         let baseMessages = [];
@@ -175,44 +175,35 @@ const BackgroundPage = ({
             ]; // Default to English (en)
         }
         baseMessages = baseMessages.filter(msg => msg && msg.trim() !== '');
-        console.log('Base messages for locale', currentLocale, ':', baseMessages);
+        // console.log('Base messages for locale', currentLocale, ':', baseMessages);
         
-        // Handle distribution of player names across messages
-        return baseMessages.map((msg, index) => {
+        return baseMessages.map((msg, index) => {   // Handle distribution of player names across messages
             let processedMessage = msg;
-            console.log(`Processing message ${index}:`, msg);
-            
-            // Replace {location} with background image name
-            processedMessage = processedMessage.replace('{location}', backgroundImageName);
-            console.log('After location replacement:', processedMessage);
+            // console.log(`Processing message ${index}:`, msg);
+            processedMessage = processedMessage.replace('{location}', backgroundImageName);  // Replace {location} with background image name
+            // console.log('After location replacement:', processedMessage);
             
             if (selectedPlayerNames.length === 0) {
-                console.log('No player names found, returning message as-is');
+                // console.log('No player names found, returning message as-is');
                 return processedMessage;
             }
-            if (selectedPlayerNames.length === 1) {
-                // Single player - replace {Player} with the name
+            if (selectedPlayerNames.length === 1) { // Single player - replace {Player} with the name
                 const finalMessage = processedMessage.replace(/{player}/gi, selectedPlayerNames[0]);
-                console.log('Final message (single player):', finalMessage);
+                // console.log('Final message (single player):', finalMessage);
                 return finalMessage;
             }
-            // Multiple players - distribute according to specific rules
             let currentPlayers;
             if (selectedPlayerNames.length === 2) {
-                // 2 players: Message 1 shows player1, Message 2 shows player2, Message 3 shows original message
-                if (index < 2) {
+                if (index < 2) { // 2 players: Message 1 shows player1, Message 2 shows player2, Message 3 shows original message
                     currentPlayers = [selectedPlayerNames[index]];
                 } else {
-                    // Message 3 - return original message without {Player} replacement
-                    const finalMessage = processedMessage.replace(/{player}/gi, selectedPlayerNames[0]);
-                    console.log('Final message (2 players, message 3):', finalMessage);
+                    const finalMessage = processedMessage.replace(/{player}/gi, selectedPlayerNames[0]); // Message 3 - return original message without {Player} replacement
+                    // console.log('Final message (2 players, message 3):', finalMessage);
                     return finalMessage;
                 }
             } else if (selectedPlayerNames.length === 3) {
-                // 3 players: Each message shows one player
-                currentPlayers = [selectedPlayerNames[index % 3]];
-            } else if (selectedPlayerNames.length === 4) {
-                // 4 players: Message 1 shows 2 players, Message 2 shows 1, Message 3 shows 1
+                currentPlayers = [selectedPlayerNames[index % 3]]; // 3 players: Each message shows one player
+            } else if (selectedPlayerNames.length === 4) {  // 4 players: Message 1 shows 2 players, Message 2 shows 1, Message 3 shows 1
                 if (index === 0) {
                     currentPlayers = selectedPlayerNames.slice(0, 2); // First 2 players
                 } else if (index === 1) {
@@ -221,11 +212,10 @@ const BackgroundPage = ({
                     currentPlayers = [selectedPlayerNames[3]]; // 4th player
                 }
             } else if (selectedPlayerNames.length === 1) {
-                // 1 player: Only first message shows the player
-                if (index === 0) {
+                if (index === 0) {  // 1 player: Only first message shows the player
                     currentPlayers = [selectedPlayerNames[0]];
                 } else {
-                    console.log('Skipping player replacement for message', index);
+                    // console.log('Skipping player replacement for message', index);
                     return processedMessage;
                 }
             } else {
@@ -238,7 +228,7 @@ const BackgroundPage = ({
                 }
             }
             if (currentPlayers.length === 0) {
-                console.log('No current players found');
+                // console.log('No current players found');
                 return processedMessage;
             }
             let playerNamesStr;
@@ -252,7 +242,7 @@ const BackgroundPage = ({
                 playerNamesStr = `${allButLast}, and ${last}`;
             }
             const finalMessage = processedMessage.replace(/{player}/gi, playerNamesStr);
-            console.log('Final message (multiple players):', finalMessage);
+            // console.log('Final message (multiple players):', finalMessage);
             return finalMessage;
         });
     }, [modelmessage, selectedPlayerNames, locationName]);
@@ -260,10 +250,8 @@ const BackgroundPage = ({
         if (!modelmessage) return;
         if (messages.length === 0) return;
         const interval = setInterval(() => {
-            // Start fade out
-            setIsAnimating(true);
-            // After fade out, change message and fade in
-            setTimeout(() => {
+            setIsAnimating(true); // Start fade out
+            setTimeout(() => {  // After fade out, change message and fade in
                 setMessageIndex((prevIndex) => (prevIndex + 1) % messages.length);
                 setIsAnimating(false);
             }, 500); // Half second for fade out
@@ -279,7 +267,7 @@ const BackgroundPage = ({
     }, [messageIndex, modelmessage, selectedPlayerNames, messages]);
     const extractPlayerNamesFromPayload = () => {
         const payload = getPayload();
-        console.log('Payload from localStorage:', payload);
+        // console.log('Payload from localStorage:', payload);
         if (!payload) return;
         const playerIds: number[] = [];
         for (let i = 1; i <= 4; i++) {
@@ -288,14 +276,14 @@ const BackgroundPage = ({
                 playerIds.push(playerId);
             }
         }
-        console.log('Extracted player IDs:', playerIds);
+        // console.log('Extracted player IDs:', playerIds);
         if (artistState?.artists && artistState.artists.length > 0) {
-            console.log('Available artists:', artistState.artists);
+            // console.log('Available artists:', artistState.artists);
             const names = playerIds.map(id => {
                 const artist = artistState.artists?.find(a => a.id === id);
                 return artist ? artist.name || '' : '';
             }).filter(name => name !== '');
-            console.log('Extracted player names:', names);
+            // console.log('Extracted player names:', names);
             setSelectedPlayerNames(names);
         }
     };
@@ -306,25 +294,17 @@ const BackgroundPage = ({
     const Loading = <Loader text={t('choose_artist.loading')} />
 
     useEffect(() => {
-
-        /** Getting ids of selected artists */
-        const seletedArtistsIds = selectedArtists.map(sa => sa.id);
-
-        /** Filtering all those medias where all seletedArtistsIds are available. */
-        const availablemediaItemsAfterFilter = medias.filter((c) => {
+        const seletedArtistsIds = selectedArtists.map(sa => sa.id); /** Getting ids of selected artists */
+        const availablemediaItemsAfterFilter = medias.filter((c) => { /** Filtering all those medias where all seletedArtistsIds are available. */
             if (selectedCameraType === CameraTypes.SELFIE) {
                 return selectedCameraType === c.camera_type && selectedHandType === c.hand_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
             }
 
             return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
         });
-
-        /** Storing in the state all players ids which is making combinations to selectedArtists */
-        const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
+        const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);  /** Storing in the state all players ids which is making combinations to selectedArtists */
         setCanBeSelect(canBeSelectIds ?? []);
-
-        /** Finding first media where criteria met. */
-        const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {
+        const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {  /** Finding first media where criteria met. */
             return av.players_ids?.sort().join(',') === seletedArtistsIds?.sort()?.join(',');
         });
 
@@ -348,7 +328,6 @@ const BackgroundPage = ({
             });
         });
         // console.log('inside hadleTakePhoto');
-        // ✅ Save selected background to localStorage here
         if (backgroundImage) {
             localStorage.setItem('backgroundImage', JSON.stringify(backgroundImage));
             // LocalStorage.setBackgroundImage(backgroundImage);
@@ -365,11 +344,6 @@ const BackgroundPage = ({
         localStorage.setItem('standard_background', 'false');
         localStorage.setItem('video_reel', 'false');
         localStorage.setItem('prompt', JSON.stringify(promptValue));
-        // ✅ Save selected background to localStorage here
-        // if (backgroundImage) {
-        //     localStorage.setItem('backgroundImage', JSON.stringify(backgroundImage));
-        //     // LocalStorage.setBackgroundImage(backgroundImage);
-        // }
         if (selectedCameraType === CameraTypes.SELFIE) {
             navigate(PageRoutes.SelfieCamera);
         } else {
@@ -447,9 +421,7 @@ const BackgroundPage = ({
 
     const handleConfirmSelection = async () => {
         if (isSubmitting) return;
-        
-        // If generate background is selected, show prompt instead of calling API
-        if (isGenerateBackgroundSelected) {
+        if (isGenerateBackgroundSelected) {  // If generate background is selected, show prompt instead of calling API
             setShowPrompt(true);
             return;
         }
@@ -563,21 +535,11 @@ const BackgroundPage = ({
                 setLoading(false);
             });
     }, []);
-
-    // if (loading) return <div>Loading...</div>; 
     if (error) return <div>{error}</div>;
 
     if (isLoading) {
-        // return <Loader text={t('choose_bg.loading')} />;
         return <Loader text={'Loading Locations'} />;
     }
-
-    // const handleOverlayClick = (e) => {
-    //     if (e.target.id === 'modal-overlay-artist-page') {
-    //         setModal({ show: false, message: '' });
-    //     }
-    // };
-
     return (
         <div>
             {backgrounds.length === 0 ? (
