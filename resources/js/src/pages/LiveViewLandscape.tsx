@@ -67,6 +67,7 @@ const LiveViewLandscape = () => {
 	const [cameraKey, setCameraKey] = useState(0);
 
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize()
+	const isPortrait = height >= width;
 
 	const [frame, setFrame] = useState<FrameSize>({ width, height, originalHeight, originalWidth, frameWidth, frameHeight })
 	const [increasableNumber, setIncreasableNumber] = useState<number>(0)
@@ -603,7 +604,11 @@ const LiveViewLandscape = () => {
 		<section className="proximus-photo-section live-view-page h-100vh selfie-page">
 			<LogoHeader showBackIcon />
 			{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
-				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+				<div className="ph-vd-div position-relative portrait-video"  style={
+						isPortrait
+						? { height: frameHeight, width: "100%" }
+						: { width: frameWidth, height: frameHeight }
+					}>
 					{RenderWebcam}
 					{component}
 					{ rotateComponent }
