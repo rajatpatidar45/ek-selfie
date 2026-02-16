@@ -1,113 +1,159 @@
-import { useEffect, useState } from "react";
-import { Locals } from "../helpers/Storage";
-
+import { useEffect, useState } from 'react'
+import { Locals } from '../helpers/Storage';
+import { CameraTypes } from '../models/RootEnum';
 export type FrameSize = {
-  width: number;
-  height: number;
-  originalWidth: number;
-  originalHeight: number;
-  frameWidth: number;
-  frameHeight: number;
-};
-
+  width: number
+  height: number,
+  originalWidth: number
+  originalHeight: number,
+  frameWidth: number,
+  frameHeight: number,
+}
 export function useWindowSize() {
-  const getViewportSize = () => {
-    const vv: any = window.visualViewport;
-    const docEl = document.documentElement;
+    const frameWidthHeightRatio = 3/2;
+    const borderWidthInFrame = 0;
+    // Initialize state with undefined width/height so server and client renders match
+    const width =  window.innerWidth
+    const height =  window.innerHeight
+    const ratio = window.devicePixelRatio
+    const originalWidth =  width * ratio
+    const originalHeight =  height * ratio
 
-    const candidatesW: number[] = [];
-    const candidatesH: number[] = [];
+    let isLanscape = width > height;
 
-    if (vv?.width) candidatesW.push(vv.width);
-    if (window.innerWidth) candidatesW.push(window.innerWidth);
-    if (docEl?.clientWidth) candidatesW.push(docEl.clientWidth);
-
-    if (vv?.height) candidatesH.push(vv.height);
-    if (window.innerHeight) candidatesH.push(window.innerHeight);
-    if (docEl?.clientHeight) candidatesH.push(docEl.clientHeight);
-
-    const vw = candidatesW.length ? Math.min(...candidatesW) : window.innerWidth;
-    const vh = candidatesH.length ? Math.min(...candidatesH) : window.innerHeight;
-
-    return { vw, vh };
-  };
-
-  const computeFrame = () => {
-    const { vw, vh } = getViewportSize();
-
-    const isFilterMode = localStorage.getItem(Locals.FUN_FACTOR) === "filter";
-
-    // ❗ DPR intentionally removed → zoom stable
-    const originalWidth = Math.round(vw);
-    const originalHeight = Math.round(vh);
-
-    const SAFE_TOP = isFilterMode ? 160 : 180;
-    const SAFE_SIDE = 200;
-
-    let frameHeight = Math.max(300, vh - SAFE_TOP);
-    let frameWidth = (frameHeight * 2) / 3;
-
-    if (frameWidth > vw) {
-      frameWidth = vw;
-      frameHeight = (frameWidth * 3) / 2;
-    }
-
-    const isLandscape = vw > vh;
-
-    if (isLandscape) {
-      frameHeight = vh;
-      frameWidth = (frameHeight * 3) / 2;
-
-      if (frameWidth > vw - SAFE_SIDE) {
-        frameWidth = vw - SAFE_SIDE;
-        frameHeight = (frameWidth * 2) / 3;
+    let isFilterMode = localStorage.getItem(Locals.FUN_FACTOR) === 'filter' ? true : false;
+    let frameHeight =  isFilterMode ? (height - 190) : (height - 200)
+      let frameWidth =  frameHeight*2/3
+  
+      if(frameWidth > width){
+        frameWidth = width
+        frameHeight = frameWidth * 3/2
       }
+
+    if(isLanscape){
+      frameHeight =  height
+      frameWidth =  frameHeight*3/2
+
+      if(frameWidth > (width - 220)){
+        frameWidth = width - 220;
+        frameHeight = frameWidth * 2/3
+      }
+  
+      // if(frameWidth > width){
+      //   frameWidth = width
+      //   frameHeight = frameWidth * 3/2
+      // }
     }
 
-    return {
-      width: Math.round(vw),
-      height: Math.round(vh),
+  const [windowSize, setWindowSize] = useState<FrameSize>({width,
+      height,
       originalWidth,
-      originalHeight,
-      frameWidth: Math.round(frameWidth),
-      frameHeight: Math.round(frameHeight),
-    };
-  };
-
-  const [windowSize, setWindowSize] = useState<FrameSize>(computeFrame());
+      originalHeight, frameWidth, frameHeight })
 
   useEffect(() => {
-    let timeout: number | null = null;
+    // Stabilized handler to compute viewport and frame sizes.
+    // Use visualViewport when available (more accurate on mobile), and debounce updates
+    let timeoutId: number | null = null
 
-    const update = (delay = 120) => {
-      if (timeout) clearTimeout(timeout);
+    const getViewportSize = () => {
+      const vv = (window as any).visualViewport
+      const docEl = document && document.documentElement
 
-      timeout = window.setTimeout(() => {
-        setWindowSize(computeFrame());
-        timeout = null;
-      }, delay);
-    };
+      const candidatesW: number[] = []
+      const candidatesH: number[] = []
 
-    const onResize = () => update();
+      if (vv && typeof vv.width === 'number') candidatesW.push(vv.width)
+      if (typeof window.innerWidth === 'number') candidatesW.push(window.innerWidth)
+      if (docEl && typeof docEl.clientWidth === 'number') candidatesW.push(docEl.clientWidth)
+
+      if (vv && typeof vv.height === 'number') candidatesH.push(vv.height)
+      if (typeof window.innerHeight === 'number') candidatesH.push(window.innerHeight)
+      if (docEl && typeof docEl.clientHeight === 'number') candidatesH.push(docEl.clientHeight)
+
+      // Choose the smallest candidate to avoid inflated values from browsers that report full document size
+      const vw = candidatesW.length ? Math.min(...candidatesW) : window.innerWidth
+      const vh = candidatesH.length ? Math.min(...candidatesH) : window.innerHeight
+
+      return { vw, vh }
+    }
+
+    const computeAndSet = () => {
+      const { vw: curWidth, vh: curHeight } = getViewportSize()
+      const isFilterMode = localStorage.getItem(Locals.FUN_FACTOR) === 'filter'
+
+      const ratio = window.devicePixelRatio || 1
+      const originalWidth = Math.round(curWidth * ratio)
+      const originalHeight = Math.round(curHeight * ratio)
+
+      let frameHeight = isFilterMode ? (curHeight - 190) : (curHeight - 200)
+      let frameWidth = frameHeight * 2 / 3
+
+      if (frameWidth > curWidth) {
+        frameWidth = curWidth
+        frameHeight = frameWidth * 3 / 2
+      }
+
+      const isLandscape = curWidth > curHeight
+      if (isLandscape) {
+        frameHeight = curHeight
+        frameWidth = frameHeight * 3 / 2
+
+        if (frameWidth > (curWidth - 220)) {
+          frameWidth = curWidth - 220
+          frameHeight = frameWidth * 2 / 3
+        }
+      }
+
+      setWindowSize({
+        width: Math.round(curWidth),
+        height: Math.round(curHeight),
+        originalWidth,
+        originalHeight,
+        frameWidth: Math.round(frameWidth),
+        frameHeight: Math.round(frameHeight),
+      })
+    }
+
+    const schedule = (delay = 120) => {
+      if (timeoutId) {
+        clearTimeout(timeoutId)
+        timeoutId = null
+      }
+      timeoutId = window.setTimeout(() => {
+        computeAndSet()
+        timeoutId = null
+      }, delay)
+    }
+
+    const onResize = () => schedule()
     const onOrientation = () => {
-      setWindowSize(computeFrame());
-      update(260);
-    };
+      // run immediately then schedule another run to catch stabilized values
+      computeAndSet()
+      schedule(260)
+    }
 
-    const vv: any = window.visualViewport;
-    const onVvResize = vv ? () => update(60) : null;
+    // visualViewport provides more accurate visible viewport height on Android (accounts for URL bar)
+    const vv = (window as any).visualViewport
+    const onVvResize = vv ? () => schedule(60) : null
 
-    window.addEventListener("resize", onResize);
-    window.addEventListener("orientationchange", onOrientation);
-    vv?.addEventListener?.("resize", onVvResize);
+    window.addEventListener('resize', onResize)
+    window.addEventListener('orientationchange', onOrientation)
+    if (vv && typeof vv.addEventListener === 'function' && onVvResize) {
+      vv.addEventListener('resize', onVvResize)
+    }
+
+    // initial
+    computeAndSet()
 
     return () => {
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("orientationchange", onOrientation);
-      vv?.removeEventListener?.("resize", onVvResize);
-      if (timeout) clearTimeout(timeout);
-    };
-  }, []);
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onOrientation)
+      if (vv && typeof vv.removeEventListener === 'function' && onVvResize) {
+        vv.removeEventListener('resize', onVvResize)
+      }
+      if (timeoutId) clearTimeout(timeoutId)
+    }
+  }, []) // Empty array ensures that effect is only run on mount
 
-  return windowSize;
+  return windowSize
 }
