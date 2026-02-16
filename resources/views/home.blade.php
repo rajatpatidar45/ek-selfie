@@ -48,7 +48,7 @@
         <meta name="theme-color" content="#ffffff">
         <meta http-equiv="ScreenOrientation" content="autoRotate:disabled">
 
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
         <meta name="theme-color" content="#000000" />
         <!-- <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests"> -->
         <link rel="apple-touch-icon" href="/logo192.png" />

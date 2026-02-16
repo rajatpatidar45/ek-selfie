@@ -234,11 +234,73 @@ const LiveViewLandscape = () => {
 
 	useEffect(() => {
 		window.addEventListener('orientationchange', updateOrientation);
-		window.addEventListener('resize', updateOrientation); // ✅ extra safety for old iPads
+		window.addEventListener('resize', updateOrientation);
 
 		return () => {
 			window.removeEventListener('orientationchange', updateOrientation);
 			window.removeEventListener('resize', updateOrientation);
+		};
+	}, []);
+
+	useEffect(() => {
+		// Prevent zoom functionality
+		const preventZoom = (e: Event) => {
+			if (e instanceof WheelEvent && e.ctrlKey) {
+				e.preventDefault();
+				return false;
+			}
+			if (e instanceof TouchEvent && e.touches.length === 2) {
+				e.preventDefault();
+				return false;
+			}
+		};
+
+		const preventKeyboardZoom = (e: KeyboardEvent) => {
+			if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '0' || e.key === '=')) {
+				e.preventDefault();
+				return false;
+			}
+		};
+
+		const preventTouchZoom = (e: TouchEvent) => {
+			if (e.touches.length > 1) {
+				e.preventDefault();
+				return false;
+			}
+		};
+
+		// Add event listeners
+		document.addEventListener('wheel', preventZoom, { passive: false });
+		document.addEventListener('keydown', preventKeyboardZoom);
+		document.addEventListener('touchstart', preventTouchZoom, { passive: false });
+		document.addEventListener('touchmove', preventTouchZoom, { passive: false });
+
+		// Prevent double tap zoom
+		let lastTouchEnd = 0;
+		const preventDoubleTapZoom = (e: TouchEvent) => {
+			const now = Date.now();
+			if (now - lastTouchEnd <= 300) {
+				e.preventDefault();
+				return false;
+			}
+			lastTouchEnd = now;
+		};
+
+		document.addEventListener('touchend', preventDoubleTapZoom);
+
+		// Set viewport meta tag to prevent zoom
+		const viewport = document.querySelector('meta[name="viewport"]');
+		if (viewport) {
+			viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+		}
+
+		return () => {
+			// Clean up event listeners
+			document.removeEventListener('wheel', preventZoom);
+			document.removeEventListener('keydown', preventKeyboardZoom);
+			document.removeEventListener('touchstart', preventTouchZoom);
+			document.removeEventListener('touchmove', preventTouchZoom);
+			document.removeEventListener('touchend', preventDoubleTapZoom);
 		};
 	}, []);
 
@@ -627,11 +689,11 @@ const LiveViewLandscape = () => {
 				</div>
 				<div className="bottom-actions" style={{width: 220}}>
 					<LogoHeader />
-					<CapturePictureActions sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+					<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 				</div>
 			</div>}
 
-				<CapturePictureActions sendImage={sendImage} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+				<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 		</section>
 	)
 }
