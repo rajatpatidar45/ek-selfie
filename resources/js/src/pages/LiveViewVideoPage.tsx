@@ -26,6 +26,8 @@ import HighQualityCamera from './HighQualityCamera'
 import { AppSettingApi, GifImageApi } from '../Apis/PROXClient'
 import { set } from 'date-fns'
 import { useSplashUi } from '../context/SplashUiContext'
+import { LoadImageWithTimeout } from '../components/liveviewpage/LoadImageWithTimeout'
+import { WaitForImageReady } from '../components/liveviewpage/WaitForImageReady'
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -108,6 +110,7 @@ const LiveViewVideoPage = () => {
 	const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
 	const { setProcessing, setModalOpen } = useSplashUi();
 	const [isImageProcessed, setIsImageProcessed] = useState<boolean>(false);
+	const [isUploadFailed, setIsUploadFailed] = useState(false);
 	
 		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -161,7 +164,6 @@ const LiveViewVideoPage = () => {
 			});
 		}, []);
 
-
 	const logImageState = (
 		label: string,
 		img: HTMLImageElement | null
@@ -182,41 +184,6 @@ const LiveViewVideoPage = () => {
 			});
 		};
 
-	const waitForImageReady = (img: HTMLImageElement): Promise<void> => {
-		return new Promise((resolve, reject) => {
-			if (!img) {
-				reject(new Error("waitForImageReady: image is null"));
-				return;
-			}
-
-			// If image already fully loaded
-			if (img.complete && img.naturalWidth > 0) {
-				// Decode to be 100% safe for canvas
-				if ("decode" in img) {
-					img.decode().then(resolve).catch(reject);
-				} else {
-					resolve();
-				}
-				return;
-			}
-
-			// Otherwise wait for load
-			img.onload = async () => {
-				try {
-					if ("decode" in img) {
-					await img.decode();
-					}
-					resolve();
-				} catch (e) {
-					reject(e);
-				}
-			};
-
-			img.onerror = () => {
-			reject(new Error("waitForImageReady: image failed to load"));
-			};
-		});
-	};
 
 	const updateOrientation = event => {
 		setOrientation(getOrientation())
@@ -383,7 +350,13 @@ const LiveViewVideoPage = () => {
 			}
 		} else {
 			const uploaded = await uploadImageToCloudinary(rawImage);
-			if (!uploaded || !isMounted) return;
+			if (!uploaded || !isMounted) {
+				console.error("uploadImageToCloudinary Failed:", uploaded);
+				setIsUploadFailed(true);
+				alert("cloudinary upload failed, please try again");
+				window.location.reload();
+				return;
+			}
 
 			mainImageUrl = uploaded.secure_url;
 			setMainImageUrl(mainImageUrl);
@@ -412,7 +385,7 @@ const LiveViewVideoPage = () => {
 		const img = new Image();
 		img.src = mainImageUrl;
 		setShowLoader(true);
-		img.onload = () => {
+		img.onload = async () => {
 			const mainWidth = img.width;
 			const mainHeight = img.height;
 			let finalUrl = ''; // declare once, use later
@@ -430,7 +403,7 @@ const LiveViewVideoPage = () => {
 			} else{
 				finalUrl = mainImageUrl;
 			}
-
+			console.log("Final image URL:", finalUrl);
 			if (isMounted) {
 				const finalImage = new Image();
 				finalImage.src = finalUrl;
@@ -441,11 +414,14 @@ const LiveViewVideoPage = () => {
 					return window.URL.createObjectURL(blob);
 					};
 
-				finalImage.onload = async () => {
+					try{
+						// finalImage.onload = async () => {
+						console.log({finalImage});
+						console.log({finalUrl});
+						await LoadImageWithTimeout(finalImage); //same as finalImage.onload
 					if (isMounted) {
-						try{
 							logImageState("BEFORE wait", staticRef.current);
-							await waitForImageReady(staticRef.current!);
+							await WaitForImageReady(staticRef.current!);
 							logImageState("AFTER wait and BEFORE resizeImage", staticRef.current);
 							const resizedSelectedImage = await resizeImage(staticRef!.current!, {
 							width: originalWidth, //selectedRef!.current!.clientWidth,
@@ -489,15 +465,19 @@ const LiveViewVideoPage = () => {
 						setCapturedUrl(finalOverlayImage);
 
 						setSendImage(blob);
-						}catch(e) {
-							 console.error("Error during image processing, something went wrong:", e);
-							 alert("Try again, something went wrong.");
-							 window.location.reload();
-						}
 					}
-				};
+				} catch(e) {
+					setIsUploadFailed(true);
+					console.error("something went wrong in processing image:");
+					console.error({ e });
+					alert("Try again, something went wrong.");
+					window.location.reload();
+				}
+				// };
 
-				finalImage.onerror = () => {
+				finalImage.onerror = (e) => {
+					console.error("Final image error event:", e);
+					console.error({ e });
 					console.error("Failed to load final image:", finalUrl);
 					setShowLoader(false);
 				};
@@ -609,7 +589,7 @@ const LiveViewVideoPage = () => {
 					</div>
 				)
 			):(
-				rawImage && rawImage.length > 0 && (
+				rawImage && rawImage.length > 0 && !isUploadFailed && (
 					<div className="captured-img-wrapper">
 						<ImageAnimationLoader final_image={capturedUrl} captured_image={rawImage} />
 					</div>
