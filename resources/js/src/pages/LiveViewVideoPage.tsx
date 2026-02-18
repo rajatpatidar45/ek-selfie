@@ -212,64 +212,111 @@ const LiveViewVideoPage = () => {
 	/****** Orientation change event code end */
 
 	useEffect(() => {
-		// Prevent zoom functionality
+		// Enhanced zoom prevention
 		const preventZoom = (e: Event) => {
+			// Prevent wheel zoom
 			if (e instanceof WheelEvent && e.ctrlKey) {
 				e.preventDefault();
+				e.stopPropagation();
 				return false;
 			}
+			// Prevent pinch zoom
 			if (e instanceof TouchEvent && e.touches.length === 2) {
 				e.preventDefault();
+				e.stopPropagation();
 				return false;
 			}
 		};
 
 		const preventKeyboardZoom = (e: KeyboardEvent) => {
-			if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '0' || e.key === '=')) {
+			// Prevent keyboard zoom shortcuts
+			if ((e.ctrlKey || e.metaKey) && 
+				(e.key === '+' || e.key === '-' || e.key === '0' || e.key === '=' || e.key === '_' || 
+				 e.keyCode === 61 || e.keyCode === 173 || e.keyCode === 48 || e.keyCode === 109 || e.keyCode === 187)) {
 				e.preventDefault();
+				e.stopPropagation();
 				return false;
 			}
 		};
 
 		const preventTouchZoom = (e: TouchEvent) => {
+			// Prevent any multi-touch gestures
 			if (e.touches.length > 1) {
 				e.preventDefault();
+				e.stopPropagation();
 				return false;
 			}
 		};
 
-		// Add event listeners
-		document.addEventListener('wheel', preventZoom, { passive: false });
-		document.addEventListener('keydown', preventKeyboardZoom);
-		document.addEventListener('touchstart', preventTouchZoom, { passive: false });
-		document.addEventListener('touchmove', preventTouchZoom, { passive: false });
+		// Enhanced event listeners with capture phase
+		document.addEventListener('wheel', preventZoom, { passive: false, capture: true });
+		document.addEventListener('keydown', preventKeyboardZoom, { capture: true });
+		document.addEventListener('touchstart', preventTouchZoom, { passive: false, capture: true });
+		document.addEventListener('touchmove', preventTouchZoom, { passive: false, capture: true });
+		document.addEventListener('touchend', preventTouchZoom, { passive: false, capture: true });
 
-		// Prevent double tap zoom
+		// Prevent double tap zoom with more aggressive timing
 		let lastTouchEnd = 0;
 		const preventDoubleTapZoom = (e: TouchEvent) => {
 			const now = Date.now();
 			if (now - lastTouchEnd <= 300) {
 				e.preventDefault();
+				e.stopPropagation();
 				return false;
 			}
 			lastTouchEnd = now;
 		};
 
-		document.addEventListener('touchend', preventDoubleTapZoom);
+		document.addEventListener('touchend', preventDoubleTapZoom, { passive: false, capture: true });
 
-		// Set viewport meta tag to prevent zoom
+		// Prevent context menu (can trigger zoom on some devices)
+		const preventContextMenu = (e: Event) => {
+			e.preventDefault();
+			e.stopPropagation();
+			return false;
+		};
+		document.addEventListener('contextmenu', preventContextMenu);
+
+		// Set and enforce viewport meta tag
+		const setViewport = () => {
+			const viewport = document.querySelector('meta[name="viewport"]');
+			if (viewport) {
+				viewport.setAttribute('content', 
+					'width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover'
+				);
+			}
+		};
+		setViewport();
+
+		// Monitor viewport changes
+		const observer = new MutationObserver(() => {
+			setViewport();
+		});
 		const viewport = document.querySelector('meta[name="viewport"]');
 		if (viewport) {
-			viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+			observer.observe(viewport, { attributes: true, attributeFilter: ['content'] });
 		}
 
+		// Prevent zoom at window level
+		const preventWindowZoom = (e: any) => {
+			if (e.ctrlKey && (e.deltaY || e.detail)) {
+				e.preventDefault();
+				return false;
+			}
+		};
+		window.addEventListener('wheel', preventWindowZoom, { passive: false, capture: true });
+
 		return () => {
-			// Clean up event listeners
+			// Clean up all event listeners
 			document.removeEventListener('wheel', preventZoom);
 			document.removeEventListener('keydown', preventKeyboardZoom);
 			document.removeEventListener('touchstart', preventTouchZoom);
 			document.removeEventListener('touchmove', preventTouchZoom);
+			document.removeEventListener('touchend', preventTouchZoom);
 			document.removeEventListener('touchend', preventDoubleTapZoom);
+			document.removeEventListener('contextmenu', preventContextMenu);
+			window.removeEventListener('wheel', preventWindowZoom);
+			observer.disconnect();
 		};
 	}, []);
 
