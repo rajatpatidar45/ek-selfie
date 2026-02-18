@@ -23,6 +23,8 @@ return [
     'allowed_origins' => [
         'https://dev-selfie-v2.onmymobile.be',
         'https://dev-kiosk-selfie-v2.onmymobile.be', 
+        'https://selfie-v2.onmymobile.be',
+        'https://kiosk-selfie-v2.onmymobile.be'
     ],
    
 
