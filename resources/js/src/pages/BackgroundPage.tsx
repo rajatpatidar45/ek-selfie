@@ -73,6 +73,7 @@ const BackgroundPage = ({
     const { setProcessing, setModalOpen } = useSplashUi();
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
     const [locationName, setLocationName] = useState<string>('');
+    const player_count = localStorage.getItem('selected_player_count');
 
     useEffect(() => {
         setProcessing(
@@ -81,6 +82,12 @@ const BackgroundPage = ({
             videoStatus === "processing_running"
         );
     }, [videoStatus, setProcessing]);
+
+    useEffect(() => {
+        if (!player_count || Number(player_count) === 0) {
+            navigate(PageRoutes.Artists);
+        }
+    }, [player_count, navigate]);
 
     useEffect(() => {
         setModalOpen(modal.show);

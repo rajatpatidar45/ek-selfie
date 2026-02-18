@@ -61,6 +61,21 @@ const Page = ({
 	};
 
 	useEffect(() => {
+		if (isKioskMode && teamName === null) {
+			navigate(PageRoutes.TEAM);
+		}
+		if (!isKioskMode) {
+			if (!cameraType || cameraType.trim() === '') {
+				navigate(PageRoutes.CameraType);
+				return;
+			}
+			if (cameraType === CameraTypes.SELFIE && (!handType || handType.trim() === '')) {
+				navigate(PageRoutes.HandType);
+			}
+		}
+	}, [navigate, isKioskMode, cameraType, teamName, handType])
+
+	useEffect(() => {
 		setLoading(artistState?.loading ?? false)
 	}, [artistState])
 
