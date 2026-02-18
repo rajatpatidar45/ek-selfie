@@ -46,6 +46,7 @@
   "choose_bg": {
     "loading" : "Chargement des arrière-plans...",
     "select_a_background": "Sélectionnez un arrière-plan",
+    "i_want_to_be": "Je veux être dans ....",
     "scan_qr": "Scannez le code QR pour télécharger et partager votre photo",
     "prompt_heading": "Saisissez votre texte ici",
     "prompt_warning": "Veuillez éviter d'utiliser des virgules, des barres obliques ou des caractères spéciaux. Gardez votre texte simple et naturel.",
@@ -113,5 +114,13 @@
     "yes": "Oui",
     "no_retry": "Non (reprise)",
     "please_wait": "S'il vous plaît, attendez"
+  },
+  "background_page": {
+    "model_heading": "Magie en cours",
+    "model_subheading": "Nous assemblons votre vidéo.",
+    "model_expected_time_label": "Temps estimé :",
+    "model_expected_time_value": "environ quelques minutes",
+    "model_check_again": "Vérifier à nouveau",
+    "model_checking": "Vérification..."
   }
 }

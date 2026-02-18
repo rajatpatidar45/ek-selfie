@@ -47,6 +47,7 @@
   "choose_bg": {
     "loading" : "Achtergronden laden...",
     "select_a_background": "Selecteer een achtergrond",
+    "i_want_to_be": "Ik wil in .... zijn",
     "scan_qr": "Scan de QR-code om uw foto te downloaden en te delen",
     "prompt_heading": "Voer hier je prompt in",
     "prompt_warning": "Vermijd het gebruik van komma's, schuine strepen of speciale tekens. Houd je prompt eenvoudig en natuurlijk.",
@@ -114,6 +115,14 @@
     "yes" : "Ja",
     "no_retry" : "Nee (herneem)",
     "please_wait" : "Even geduld aub"
+  },
+  "background_page": {
+    "model_heading": "Magie in uitvoering",
+    "model_subheading": "We zijn je video aan het samenstellen.",
+    "model_expected_time_label": "Verwachte tijd:",
+    "model_expected_time_value": "ongeveer een paar minuten",
+    "model_check_again": "Opnieuw controleren",
+    "model_checking": "Controleren..."
   }
 }
 

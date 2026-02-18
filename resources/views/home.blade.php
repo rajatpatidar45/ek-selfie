@@ -19,14 +19,14 @@
                 if (n) j.setAttribute('nonce', n.nonce || n.getAttribute('nonce'));
 
                 f.parentNode.insertBefore(j, f);
-            })(window, document, 'script', 'dataLayer', 'GTM-MVZCFLB5');
+            })(window, document, 'script', 'dataLayer', '{{ env('GTM_KEY') }}');
         </script>
         <script nonce="{{ $nonce }}">
             window.dataLayer = window.dataLayer || [];
             function gtag(){ dataLayer.push(arguments); }
             gtag('js', new Date());
 
-            gtag('config', 'GTM-MVZCFLB5', {
+            gtag('config', '{{ env('GTM_KEY') }}', {
                 page_path: window.location.pathname + window.location.search
             });
         </script>
@@ -48,7 +48,7 @@
         <meta name="theme-color" content="#ffffff">
         <meta http-equiv="ScreenOrientation" content="autoRotate:disabled">
 
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
         <meta name="theme-color" content="#000000" />
         <!-- <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests"> -->
         <link rel="apple-touch-icon" href="/logo192.png" />
@@ -144,6 +144,30 @@
             document.documentElement.style.setProperty('--background-image',
                 'url(/images/background_image.jpeg)')
         }
+    </script>
+
+    {{-- Custom script to handle passcode form submission --}}
+    <script nonce="{{ $nonce}}">
+    $(document).ready(function() {
+        var passcodeForm = $('#passcodeForm');
+        if (passcodeForm.length) {
+            passcodeForm.on('submit', function() {
+                console.log('Custom submit handler triggered'); // Debug log
+                // e.preventDefault();
+                var submitBtn = $('#submitBtn');
+                var btnText = submitBtn.find('.btn-text');
+                btnText.text('Submitting...');
+                submitBtn.addClass('loading');
+                submitBtn.prop('disabled', true);
+                // setTimeout(function() {
+                //     console.log('Submitting form after 5 seconds'); // Debug log
+                //     passcodeForm[0].submit();
+                // }, 5000);
+            });
+        } else {
+            console.log('passcodeForm not found'); // Debug log
+        }
+    });
     </script>
 
     <script src="{{ asset('front/assets/js/bootstrap.min.js') }}"></script>

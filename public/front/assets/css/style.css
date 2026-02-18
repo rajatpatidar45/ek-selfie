@@ -104,13 +104,16 @@ a:hover {
     left: 0px !important;
   }
   .pb-170 {
-    padding-bottom: 225px !important;
+    padding-bottom: 250px !important;
     min-height: unset !important;
   }
 
   .pb-15{
     padding-bottom: 15px !important;
   }
+    .webcam-recorder .bottom-actions .position-absolute{
+        display: none;
+    }
 
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
@@ -459,7 +462,7 @@ a:hover {
     /* Photo Section */
     .proximus-photo-section {
         height: 100dvh;
-        background-color: var(--color-black);
+        background-color: var(--color-black) !important;
     }
 
     .white-arrow path {
@@ -589,7 +592,10 @@ a:hover {
     }
 
     .sutter-img {
-        width: 6vh;
+        width: 7vh;
+    }
+    .selfie-page .sutter-img {
+        width: 10vh;
     }
 
     .sutter-content {
@@ -666,8 +672,10 @@ a:hover {
         width: 100%;
         text-align: center;
     }
-   
-
+    .video-real-page .photo-video-section{
+        display: flex;
+        justify-content: center;
+    }
     /* Arrows */
     .select-arrow svg {
         width: 35px;
@@ -904,7 +912,7 @@ a:hover {
     background: #80808014;
     padding: 20px 0px 15px !important;
     border-bottom: 1px solid #80808012;
-    margin-bottom: 10px !important;
+    margin-bottom: 30px !important;
   }
 
   .modal-overlay-artist-page .modal-container .footer{
@@ -931,7 +939,7 @@ a:hover {
   .modal-overlay-artist-page .modal-container .subtitle {
     margin: 10px 0px 0px !important;
     font-size: 14px;
-    color: #6b7280;
+    color: var(--bs-body-color);
     transition: opacity 220ms ease, transform 220ms ease;
   }
 
@@ -1064,12 +1072,17 @@ a:hover {
   .modal-overlay-artist-page .modal-container .expected {
     margin: 0 0 2px;
     font-size: 14px;
-    color: #6b7280;
+    color: var(--bs-body-color);;
+    margin-top: 10px !important;
+
   }
 
   .modal-overlay-artist-page .modal-container .expected strong {
-    color: #6b7280;
+    color:  var(--bs-body-color);
     font-family: var(--primary-extrabold) !important;
+  }
+  .modal-overlay-artist-page .primary{
+    margin-bottom: 20px !important;
   }
 
   .modal-overlay-artist-page .modal-container .primary {
@@ -1173,8 +1186,66 @@ a:hover {
   }
 }
 /* modal css end chooseArtists */
-}
 
+   .fun {
+        position: relative;
+        padding: 0 10px;
+        font-size: 14px;
+        min-height: 60px;
+        line-height: 1.5;
+        color: var(--bs-body-color);
+        font-weight: 500;
+        width: 100%;
+        max-width: 280px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        overflow: hidden;
+        -webkit-backface-visibility: hidden;  /* iOS Safari stability */
+        backface-visibility: hidden;
+        transform: translateZ(0);
+    }
+
+    .fun span {
+        display: block;
+        width: 100%;
+        transition: opacity 600ms ease, transform 600ms ease;
+        -webkit-transition: opacity 600ms ease, -webkit-transform 600ms ease;
+        will-change: opacity, transform;
+    }
+
+    .fun span.fade-out {
+        opacity: 0;
+        transform: translate3d(0, 3px, 0); /* 👈 downwards */
+        -webkit-transform: translate3d(0, 3px, 0);
+    }
+
+    .swap {
+        animation: swapIn 600ms cubic-bezier(0.22, 1, 0.36, 1);
+        -webkit-animation: swapIn 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes swapIn {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 3px, 0); /* 👈 from bottom */
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0px, 0);
+        }
+    }
+    @-webkit-keyframes swapIn {
+        from {
+            opacity: 0;
+            -webkit-transform: translate3d(0, 3px, 0);
+        }
+        to {
+            opacity: 1;
+            -webkit-transform: translate3d(0, 0px, 0);
+        }
+    }
+}
 
 /* ================================
    SMALL MOBILE (max-width: 380px)
@@ -1213,7 +1284,7 @@ a:hover {
     }
 
     .logo {
-        height: 50px;
+        height: 70px;
     }
 
     .heading {
@@ -1424,6 +1495,9 @@ a:hover {
     .players-section {
         gap: 25px;
         padding: 0px 30px;
+    }
+    .background-page .players-section {
+        padding: 0px 30px 70px !important;
     }
 
     .question {
@@ -1737,6 +1811,8 @@ a:hover {
         transition: all 0.3s ease;
         box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         font-family: var(--bs-body-font-family);
+        position: relative;
+        cursor: pointer;
     }
         .staging-body .staging-container button[type="submit"]:hover {
         transform: translateY(-2px);
@@ -1765,6 +1841,35 @@ a:hover {
             -webkit-text-security: none;
             text-security: none;
         }
+        /* Loader and button styles for passcode form */
+        .staging-body .loader {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-left: 8px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .staging-body button.loading .btn-text {
+            opacity: 0.6;
+        }
+
+        .staging-body button.loading .loader {
+            display: inline-block !important;
+        }
+    /* End loader styles */
     /* Mobile optimization */
     @media (max-width: 480px) {
             .staging-body .staging-container{
@@ -1873,6 +1978,9 @@ a:hover {
     @media (min-width: 1025px) {
     .proximus-form-section {
         display: none !important;
+    }
+     .proximus-form-section:not(.landscape-page) {
+        display: block !important;
     }
     #landscape-screen {
         display: flex;
@@ -2083,7 +2191,7 @@ a:hover {
             height: 170px;
         }
     .pb-170 {
-        padding-bottom: 150px !important;
+        padding-bottom: 200px !important;
     }
     }
 
@@ -2107,7 +2215,7 @@ a:hover {
         margin-top: 3px;
      } */
     .pb-170 {
-        padding-bottom: 115px !important;
+        padding-bottom: 140px !important;
     }
     }
 
@@ -2326,16 +2434,113 @@ a:hover {
         width: 100vw;
         height: 100vh;
         background: rgba(0,0,0,0.85);
-        z-index: 9999;
+        z-index: 99999999;
         display: flex;
         align-items: center;
         justify-content: center;
+        pointer-events: auto !important;
+    }
+    .splash-screen-overlay *{
+        pointer-events: none;
     }
     .splash-screen-overlay .splash-image{
         width: 100vw; 
         height: 100vh;
     }
 
+/* ********************* */
+
+/* portrait-page */
+    .portrait-page .logo-div-3 {
+        display: none;
+    }
+
+    .portrait-page .position-relative{
+        margin: auto;
+    }
+
+@media only screen and (max-width: 400px) {
+    .portrait-page .ph-vd-div {
+        /* width: 80%; */
+        text-align: center;
+        margin: auto;
+    }
+}
+
+@media only screen and (max-width: 1024px){
+    .portrait-page .ph-vd-div {
+    width: 90%;
+    text-align: center
+    }
+}
+  
+/* landscape-page */
+   .landscape-page .logo-div-2 {
+        display:none;
+    }
+    .landscape-page .choose-div{
+        justify-content: center !important;
+    }
+    .landscape-page {
+        display: flex;
+    }
+    .landscape-page .left{
+        order: 3;
+    }
+    .landscape-page .right{
+        order: 0;
+    }
+   
+    @media (min-width: 768px) and (max-width: 1025px) {
+    .landscape-page .portrait-video video .portrait-video {
+        height: 390px !important;
+        width: 575px !important;
+    }
+    .video-real-page .ph-vd-div {
+        width: 72%;
+    }
+
+    .landscape-page{
+        align-items: center;
+    }
+
+    .landscape-page .main-header .position-absolute{
+        top:0;
+        left: 15px;
+        z-index: 3;
+    }
+}
+
+    /* Small-Mobile Landscape */
+   @media (min-width: 500px) and (max-width: 999px) {
+     
+    .landscape-page .photo-video-section {
+        width: auto;
+        height: 75%;
+        margin: auto 0;
+    }
+}
+    /* Mobile Landscape */
+   @media (min-width: 670px) and (max-width: 999px) {
+     
+    .landscape-page .photo-video-section {
+        width: auto;
+        height: 100%;
+    }
+}
+
+    /* Tablet Landscape */
+   @media (min-width: 1000px) and (max-width: 1024px) 
+    and (orientation: landscape) {
+    
+        .landscape-page .photo-video-section {
+        width: 75%;
+        height: 510px;
+    }
+}
+   
+/* ********************** */
+    
 @media (min-width: 980px) and (max-width: 1024px) {
   .portrait-video,
   .portrait-video video,
@@ -2364,7 +2569,14 @@ a:hover {
   .portrait-video .image
   {
     height: 750px !important;
-    width: 500px !important;
+    width: 470px !important;
+  }
+  .webcam,
+  .portrait-video video,
+  .portrait-video .image
+  {
+    height: 700px !important;
+    width: 470px !important;
   }
   .upload-category .category-img
    {
@@ -2373,8 +2585,11 @@ a:hover {
   }
 
   .video-page-height .photo-video-section {
-        height: 745px !important;
-    }
+    height: 745px !important;
+   }
+  .webcam-recorder .photo-video-section {
+    height: 700px !important; 
+ } 
 }
 
 @media (min-width: 980px) and (max-width: 1024px) {
@@ -2385,3 +2600,44 @@ a:hover {
     width: 675px !important;
   }
 }
+
+.webcam-recorder .live-view-page{
+    justify-content: unset !important; 
+}
+
+/* Loader and button styles for passcode form */
+button {
+    position: relative;
+    padding: 8px 20px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.loader {
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #3498db;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+button.loading .btn-text {
+    opacity: 0.6;
+}
+
+button.loading .loader {
+    display: inline-block !important;
+}
+/* End loader styles */

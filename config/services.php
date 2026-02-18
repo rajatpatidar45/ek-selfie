@@ -25,11 +25,12 @@ return [
         'token' => env('POSTMARK_TOKEN'),
     ],
     'token_issue_api_key' => env('TOKEN_ISSUE_API_KEY'),
+    'app_env' => env('APP_ENV'),
 
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
-
+    
 ];

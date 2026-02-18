@@ -15,6 +15,7 @@ import frTranslation from '../../../lang/fr.json';
 import { store } from './redux/store';
 import { Locals } from './helpers/Storage';
 import { initAppSettings } from './services/appSettingService';
+import { SplashUiProvider } from './context/SplashUiContext';
 
 (async () => {
   await initAppSettings();
@@ -45,7 +46,9 @@ root.render(
 		<Provider store={store}>
 			<I18nextProvider i18n={i18n}>
 				<CloudinaryProvider>
-					<App />
+					<SplashUiProvider>
+						<App />
+					</SplashUiProvider>
 				</CloudinaryProvider>
 			</I18nextProvider>
 		</Provider>

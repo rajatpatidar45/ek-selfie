@@ -19,7 +19,12 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    // 'allowed_origins' => ['*'],
+    'allowed_origins' => [
+        'https://dev-selfie-v2.onmymobile.be',
+        'https://dev-kiosk-selfie-v2.onmymobile.be', 
+    ],
+   
 
     'allowed_origins_patterns' => [],
 

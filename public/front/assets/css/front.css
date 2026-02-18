@@ -648,6 +648,9 @@ body {
     height: 75%;
     width: 75%;
 }
+.selfie-page .selfie-webcam .captured-img-wrapper .captured-img{
+    height: auto !important;
+}
 .portrait-video .captured-img-wrapper .captured-img{
     transform: rotate(352deg) !important;
     max-width: 520px !important;
@@ -657,6 +660,9 @@ body {
     aspect-ratio: 4 / 6 !important;
     border: 2px solid white !important;
     animation: zoom-in-zoom-out 0.5s ease-in-out !important;
+}
+.webcam-recorder .captured-img-wrapper .captured-img{
+    max-width: 507px !important;
 }
 
 .filter-page .captured-img-wrapper .captured-img {
@@ -876,13 +882,16 @@ body {
 
 .record-icon {
     padding-top: 10px;
-    padding-left: 45px;
+    padding-left: 10px;
     position: absolute;
     z-index: 9;
 }
 .record-icon img{
     width: 25px;
     height: 25px;
+}
+.right .record-icon{
+    right: 10px !important;
 }
 
 .btn.main-btn.upload-btn.primary-btn {
@@ -1042,6 +1051,9 @@ body {
     .flag-footer{
     margin-right: 0px;
     }
+    .selfie-page .sutter-img {
+        width: 15vh;
+    }
 }
 @media (max-width: 380px) {
     .flag-footer {
@@ -1049,7 +1061,7 @@ body {
     width: 100%;
     }
     }
-@media (min-width: 768px) and (max-width: 1024px) { 
+@media (min-width: 767px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
     top: -4%;
 }
@@ -1063,4 +1075,9 @@ body {
 .filter-page .captured-img-wrapper .captured-img {
     width: 50%;
 }
+}
+@media (min-width: 767px) and (max-width: 830px) { 
+    .webcam-recorder .captured-img-wrapper .captured-img{
+        max-width: 352px !important;
+    }
 }

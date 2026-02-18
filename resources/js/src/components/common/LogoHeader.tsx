@@ -18,6 +18,9 @@ const LogoHeader = ({showBackIcon = false}) => {
         } else if (location.pathname === PageRoutes.Liveview) {
             navigate(PageRoutes.Background);
             return;
+        } else if (location.pathname === PageRoutes.WebcamRecorder) {
+            navigate(PageRoutes.Background);
+            return;
         } else if (location.pathname === PageRoutes.FILTERS) {
             navigate(PageRoutes.FILTERS);
             return;
@@ -34,16 +37,18 @@ const LogoHeader = ({showBackIcon = false}) => {
     };
 
     return (
-        <div className="main-header">
-            {shouldShowBackArrow() && 
-                <div className="position-absolute">
-                    <BackArrowLight onClick={handleGoBack} />
-                </div>
-            }
-            <div className="logo-div">
-                <img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
-            </div>
-        </div>
+        <>
+          <div className="main-header">
+              {shouldShowBackArrow() && 
+                  <div className="position-absolute">
+                      <BackArrowLight onClick={handleGoBack} />
+                  </div>
+              }
+              <div className="logo-div">
+                  <img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
+              </div>
+          </div>
+        </>
     )
 }
 

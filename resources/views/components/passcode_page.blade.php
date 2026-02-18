@@ -10,7 +10,7 @@
             <h1 class="">You are on {{ $is_kiosk_enabled ? 'Kiosk' : 'Staging' }} Server</h1>
             <p class="subtitle">Please enter your passcode to access the {{ $is_kiosk_enabled ? 'kiosk' : 'staging' }} environment</p>
         </div>
-        <form action="{{ route('verifypasscode') }}" method="POST">
+        <form action="{{ route('verifypasscode') }}" method="POST" id="passcodeForm">
             <input type="hidden" name="is_kiosk_type" value="{{ $is_kiosk_enabled }}" />
             <div class="input-group">
                 @csrf
@@ -20,7 +20,10 @@
                     <span class="text-danger"> <b>{{ $message }}</b> </span>
                 @enderror
             </div>
-            <button type="submit">Submit</button>
+            <button type="submit" id="submitBtn">
+                <span class="btn-text">Submit</span>
+                <span class="loader d-none" style=""></span>
+            </button>
         </form>
         <div class="info-text">
             Access restricted to authorized personnel only

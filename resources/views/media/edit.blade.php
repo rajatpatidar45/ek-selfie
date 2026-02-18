@@ -66,11 +66,11 @@
                     </div>
                 </div>
 
-                <div class="col-4 text-center">
+                <a data-fancybox='gallery' href="{{ $media->overlay_image }}" class="col-4 text-center text-black text-decoration-none">
                     <x-select-image-component name="overlay_image" url="{{ $media->overlay_image }}">
-                        Overlay image
+                        <span>Overlay image</span>
                     </x-select-image-component>
-                </div>
+                </a>
 
                 {{-- <div class="col-lg-6 col-md-6 col-12 form-group">
                     <label>Team</label>

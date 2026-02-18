@@ -44,6 +44,7 @@ class AppSettingController extends Controller
             Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF,
             Constants::APP_SETTINGS_SELFIE_LEFT_GIF,
             Constants::APP_SETTINGS_SELFIE_RIGHT_GIF,
+            'video_reel_image',
             ...$selfieGifKeys,
             ...$portraitGifKeys,
         ];
@@ -86,6 +87,7 @@ class AppSettingController extends Controller
             Constants::APP_SETTINGS_PORTRAIT_MIDDLE_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_SELFIE_LEFT_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_SELFIE_RIGHT_GIF => ['mimes:gif'],
+            'video_reel_image' => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_STAGING_PASSCODE => ['nullable','required_if:settings.is_protected,1','digits:4'],
             Constants::APP_SETTINGS_KIOSK_PASSCODE => ['nullable','required_if:settings.is_kiosk_protected,1','digits:4'],
             'settings.ios_version' => ['nullable', 'integer'],
@@ -115,6 +117,7 @@ class AppSettingController extends Controller
         $requeseted_device_restriction_logo = $request->file('device_restriction_logo');
         $requeseted_no_background_image = $request->file('no_background_image');
         $requeseted_generate_background_image = $request->file('generate_background_image');
+        $requeseted_video_reel_image = $request->file('video_reel_image');
         $requeseted_portrait_overlay_image = $request->file(Constants::APP_SETTINGS_PORTRAIT_OVERLAY_IMAGE);
         $requeseted_selfie_overlay_image = $request->file(Constants::APP_SETTINGS_SELFIE_OVERLAY_IMAGE);
         $requested_portrait_flames_overlay_image = $request->file(Constants::APP_SETTINGS_PORTRAIT_FLAMES_OVERLAY_IMAGE);
@@ -145,6 +148,7 @@ class AppSettingController extends Controller
         $background_welcome_image_path =$requeseted_welcome_background_image  ? $requeseted_welcome_background_image ->store('image', 'public'): null;
         $no_background_image_path = $requeseted_no_background_image  ? $requeseted_no_background_image ->store('image', 'public'): null;
         $generate_background_image_path = $requeseted_generate_background_image  ? $requeseted_generate_background_image ->store('image', 'public'): null;
+        $video_reel_image_path = $requeseted_video_reel_image ? $requeseted_video_reel_image->store('image', 'public') : null;
         $portrait_overlay_image_path = $requeseted_portrait_overlay_image ? $requeseted_portrait_overlay_image->store('image', 'public'): null;
         $selfie_overlay_image_path = $requeseted_selfie_overlay_image ? $requeseted_selfie_overlay_image->store('image', 'public'): null;
         $portrait_flames_overlay_image_path = $requested_portrait_flames_overlay_image ? $requested_portrait_flames_overlay_image->store('image', 'public') : null;
@@ -229,6 +233,14 @@ class AppSettingController extends Controller
                 AppSettings::updateOrCreate(['key' => $key], [
                     'key' => $key,
                     'value' =>  '/storage/'.$generate_background_image_path 
+                ]);
+            }
+
+            if(!empty($video_reel_image_path)){
+                $key = 'video_reel_image';
+                AppSettings::updateOrCreate(['key' => $key], [
+                    'key' => $key,
+                    'value' =>  '/storage/'.$video_reel_image_path
                 ]);
             }
 

@@ -22,6 +22,7 @@ import LiveViewVideoPageTest from './LiveViewVideoPageTest';
 import LiveViewLandscape from './LiveViewLandscape';
 import BackgroundPage from './BackgroundPage';
 import VideoPage  from './Video-page';
+import WebcamRecorder from './WebcamRecorder';
 
 export default function SNTLRouter() {
 	return (
@@ -46,6 +47,7 @@ export default function SNTLRouter() {
 					<Route path={PageRoutes.ThankYou} element={<ThankYouPage />} />
 					<Route path={PageRoutes.Background} element={<BackgroundPage />} />
 					<Route path={PageRoutes.VideoPage} element={<VideoPage />} />
+					<Route path={PageRoutes.WebcamRecorder} element={<WebcamRecorder />} />
 				</Route>
 			</Routes>
 			<ToastContainer />

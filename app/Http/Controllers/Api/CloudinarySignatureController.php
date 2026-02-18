@@ -15,7 +15,7 @@ class CloudinarySignatureController extends Controller
             $event_id = Str::uuid(); //we do not have event id so we generate a random one.
             $timestamp = time();
             $public_id = $timestamp . '_' . $event_id . '_' . rand(0, 1000);
-            $folder = env('VITE_GUESTCAM_CLIENT_NAME') . "/" . env('VITE_GUESTCAM_EVENT_NAME') . "/assets/camara_images/" . date('Y-m-d');
+            $folder = config('guestcamclient.client_name') . "/" . config('guestcamclient.event_name') . "/assets/camara_images/" . date('Y-m-d');
 
             $params_to_sign = [
                 'timestamp' => $timestamp,
@@ -25,12 +25,12 @@ class CloudinarySignatureController extends Controller
 
             ksort($params_to_sign);
             $to_sign = urldecode(http_build_query($params_to_sign));
-            $signature = sha1($to_sign . env('CLOUDINARY_API_SECRET'));
+            $signature = sha1($to_sign . config('cloudinary.api_secret'));
 
             return [
                 'signature' => $signature,
                 'timestamp' => $timestamp,
-                'api_key'   => env('CLOUDINARY_API_KEY'),
+                'api_key'   => config('cloudinary.api_key'),
                 'folder'    => $folder,
                 'public_id' => $public_id,
             ];

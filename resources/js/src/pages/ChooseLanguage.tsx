@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next';
 
@@ -8,6 +8,7 @@ import { Locals } from '../helpers/Storage';
 import { useAppSelector } from '../redux/store';
 import { useWindowSize } from '../hooks/useWidnowSize';
 import { IS_KIOSK_MODE } from '../helpers/constants';
+import { useSplashUi } from '../context/SplashUiContext';
 
 const ChooseLanguage = () => {
     
@@ -15,8 +16,20 @@ const ChooseLanguage = () => {
     const { t, i18n } = useTranslation();
     const windowSizes = useWindowSize()
     const isKioskMode = IS_KIOSK_MODE 
+    const { splashVisible } = useSplashUi();
 
     const { appSettings } = useAppSelector((state) => state.appSettingsReducer)
+    const [disableButtons, setDisableButtons] = useState(false);
+
+    useEffect(() => {
+        if (!splashVisible) {
+            setDisableButtons(true);
+            const timer = setTimeout(() => {
+                setDisableButtons(false);
+            }, 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [splashVisible]);
 
     const HandlePressOnLanguage = (lng: string) => {
         localStorage.setItem(Locals.SELECTED_LOCALE, lng);
@@ -50,12 +63,15 @@ const ChooseLanguage = () => {
                         </h3>
                     })}
 
-                    <div className="proximus-btn-section">
+                    <div className="proximus-btn-section"
+                        style={{display: `${splashVisible ? 'none' : ''}`}}
+                    >
                         {appSettings?.languages?.map(language => {
                             return <button type="button"
                                 key={language?.locale}
                                 onClick={() => HandlePressOnLanguage(language?.locale ?? 'en')}
                                 className="main-btn width-btn secondary-btn"
+                                disabled={disableButtons}
                             >
                                 {language?.name}
                             </button>

@@ -25,8 +25,8 @@ class QrService
         // $shareUrl = "https://share.selfie-app.be/share/{$cryptData}";
         // $shareUrl = "http://127.0.0.1:8003/share/{$id}";
         $GUESTCAM_SHARE_PAGE_URL = env('GUESTCAM_SHARE_PAGE_URL');
-        $GUESTCAM_EVENT_NAME = env('GUESTCAM_EVENT_NAME');
-        $GUESTCAM_CLIENT_NAME = env('GUESTCAM_CLIENT_NAME');
+        $GUESTCAM_EVENT_NAME = config('guestcamclient.event_name');
+        $GUESTCAM_CLIENT_NAME = config('guestcamclient.client_name');
         $shareUrl = "{$GUESTCAM_SHARE_PAGE_URL}/{$GUESTCAM_CLIENT_NAME}/{$GUESTCAM_EVENT_NAME}/{$id}";
         // $qrCode = QrCode::format('png')
         //     ->size(512)

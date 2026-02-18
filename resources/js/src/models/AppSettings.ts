@@ -45,6 +45,8 @@ export interface AppSettings {
 
     app_registration_required?: string | undefined
 
+    kiosk_registration_required?: string | undefined
+
     /** Team feature is enabled or not  */
     app_team_enabled?: string | undefined
 
@@ -52,4 +54,6 @@ export interface AppSettings {
     registration_expire_after?: string | undefined
 
     button_text_color?: string | undefined
+
+    splash_default_time?: number | undefined
 }

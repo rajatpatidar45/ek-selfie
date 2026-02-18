@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { withArtists } from '../HOC/withArtists'
 import { Loader } from '../components/common/Loader'
 // import { useTranslation } from '../hooks/useTranslation'
-import { CameraTypes, FunFactors, PageRoutes } from '../models/RootEnum'
+import { CameraTypes, FunFactors, PageRoutes, HandTypes } from '../models/RootEnum'
 import type { ArtistState } from '../redux/slices/ArtistSlice'
 import { useTranslation } from 'react-i18next';
 import BackArrow from '../components/common/BackArrow'
@@ -17,6 +17,7 @@ import { LazyLoadImage } from 'react-lazy-load-image-component';
 import TagManager from 'react-gtm-module';
 import ImageLoader from '../components/common/ImageLoader'
 import { IS_KIOSK_MODE } from '../helpers/constants'
+import { Spinner } from '../components/common/Spinner'
 
 const Page = ({
 	artistState,
@@ -31,6 +32,7 @@ const Page = ({
 	const [isLoadingMedia, setLoadingMedia] = useState(false)
 	const [selectedArtists, setSelectedArtists] = useState<Artist[]>([])
 	const [canBeSelect, setCanBeSelect] = useState<number[]>([])
+	const [selectedPlayersInfo, setSelectedPlayersInfo] = useState<{id: number, name: string}[]>([])
 
 	const [medias, setMedias] = useState<Media[]>([])
 	const [selectedMedia, setSelectedMedia] = useState<Media | null>()
@@ -51,6 +53,7 @@ const Page = ({
 	const selectedArtistRef = useRef<HTMLDivElement | null>(null);
 	const prevSelectedIdsRef = useRef<number[]>([]);
 	const listWrapperRef = useRef<HTMLDivElement | null>(null);
+	const [isSubmitting, setSubmitting] = useState(false);
 
 	const hasVideoForPosition = (artist: Artist, position: number) => {
 		const videos = artist.videos ?? [];
@@ -87,7 +90,7 @@ const Page = ({
 	useEffect(() => {
 		const allArtists = artistState?.artists ?? [];
 		const nextPosition = selectedCameraType === CameraTypes.SELFIE
-			? 1
+			? (selectedHandType === HandTypes.LEFT ? 6 : 5 )
 			: Math.min(selectedArtists.length + 1, 4);
 
 		if (selectedCameraType !== CameraTypes.SELFIE && selectedArtists.length >= 4) {
@@ -101,7 +104,7 @@ const Page = ({
 			.filter((id): id is number => typeof id === 'number');
 
 		setCanBeSelect(eligibleIds);
-	}, [artistState?.artists, selectedArtists, selectedCameraType])
+	}, [artistState?.artists, selectedArtists, selectedCameraType, selectedHandType])
 
 	const visibleArtists = useMemo(() => {
 		const allArtists = artistState?.artists ?? [];
@@ -213,7 +216,23 @@ const Page = ({
 
 	// 	setSelectedArtists(tmpSelectedArtists);
 	// }
-	
+
+	 const fetchPlayerVideo = async (payload: Record<string, unknown>) => {
+        const response = await fetch('/api/get-videos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        const status = data?.data?.status;
+        if (status === 'processing_running' || status === 'processing_started') {
+            return { status: 'processing', data };
+        }
+        if (status === false) {
+            return { status: 'error', data };
+        }
+        return { status: 'ready', data };
+    };
 	
 
 	const handleChooseArtist = (artist: Artist) => {
@@ -243,7 +262,7 @@ const Page = ({
 		});
 	}
 	useEffect(() => {
-		console.log("Selected Artists:", selectedArtists);
+		// console.log("Selected Artists:", selectedArtists);
 		localStorage.setItem('selected_player_count', selectedArtists.length.toString());
 	}, [selectedArtists]);
 
@@ -283,12 +302,33 @@ const Page = ({
 		navigate(PageRoutes.Background);
 	}
 
-	const handleChooseLocation = () => {
+	const updateSelectedPlayersInfo = () => {
+		const playersInfo: {id: number, name: string}[] = [];
+		const isSelfie = selectedCameraType === CameraTypes.SELFIE;
+		selectedArtists.forEach((player, idx) => {
+			if (isSelfie && idx > 0) {
+				return;
+			}
+			// Store player info for other purposes
+			playersInfo.push({
+				id: player.id || 0,
+				name: player.name || ''
+			});
+		});
+		// Update the state with selected players info
+		setSelectedPlayersInfo(playersInfo);
+		// Return the data for immediate use
+		return playersInfo;
+	};
+
+	const handleChooseLocation = async () => {
 		const payload: any = {};
 		const isSelfie = selectedCameraType === CameraTypes.SELFIE;
 		const selfiePosition =
-			selectedHandType === 'left' ? 6 : selectedHandType === 'right' ? 5 : 1;
-
+		selectedHandType === 'left' ? 6 : selectedHandType === 'right' ? 5 : 1;
+		// Update selected players info first and get the data
+		const playersData = updateSelectedPlayersInfo();
+		console.log('selectedPlayersInfo', playersData);
 		selectedArtists.forEach((player, idx) => {
 			if (isSelfie && idx > 0) {
 				return;
@@ -307,6 +347,18 @@ const Page = ({
 		payload['camera_type'] = localStorage.getItem(Locals.CAMERA_TYPE) ?? 'portrait';
 		payload['hand_type'] = localStorage.getItem(Locals.HAND_TYPE) ?? 'left';
 		localStorage.setItem(Locals.PLAYER_PAYLOAD, JSON.stringify(payload));
+		setSubmitting(true);
+		try {
+            const result = await fetchPlayerVideo(payload);
+            if (result.status === 'error') {
+				console.log(result.data);
+                return;
+            }
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setSubmitting(false);
+        }
 		navigate(PageRoutes.Background);
 	}
 
@@ -465,6 +517,14 @@ const Page = ({
 					</div>
 				}
 			</div>
+
+			{isSubmitting && (
+				<div className="modal-overlay-artist-page">
+					<div className="">
+						<Spinner animating={true} color="white" height="2rem" />
+					</div>
+				</div>
+			)}
 </section>
 	)
 }

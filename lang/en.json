@@ -48,6 +48,7 @@
   "choose_bg": {
     "loading" : "Loading backgrounds...",
     "select_a_background": "Select a background",
+    "i_want_to_be": "I want to be in ....",
     "scan_qr": "Scan the QR code to download and share your photo",
     "prompt_heading": "Enter your prompt here",
     "prompt_warning": "Please avoid using commas, slashes, or special characters. Keep your prompt simple and natural.",
@@ -115,5 +116,13 @@
     "yes": "Yes",
     "no_retry": "No (retry)",
     "please_wait": "Please wait"
+  },
+   "background_page": {
+    "model_heading": "Magic in progress",
+    "model_subheading": "We are putting your video together.",
+    "model_expected_time_label": "Expected time:",
+    "model_expected_time_value": "about a few minutes",
+    "model_check_again": "Check again",
+    "model_checking": "Checking..."
   }
 }
