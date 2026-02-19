@@ -706,7 +706,7 @@ const WebcamWithOverlayRecorder = () => {
 							</div>
 							{!isLandscapeOrientation && (
 								<div className="text-center d-flex justify-content-center align-items-center" style={{ marginTop: 12 }}>
-									{!recording && !showRotatePrompt && !previewUrl && (
+									{!recording && !showRotatePrompt && !previewUrl && !previewBlob && (
 									<button 
 										className="btn" 
 										onClick={() => { overlayRef.current?.play(); startWebRecording() }} 
@@ -719,7 +719,7 @@ const WebcamWithOverlayRecorder = () => {
 									</button>
 									)}
 									{/* Countdown overlay */}
-									{recording && countdown !== null && countdown > 0 && (
+									{recording && countdown !== null && countdown >= 0 && (
 										<div className="video-countdown">
 											{countdown}
 										</div>
