@@ -705,7 +705,7 @@ const LiveViewLandscape = () => {
                     <BackArrowLight onClick={() => navigate(-1)} />
                 </div>
 				<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-				{isVideoPlaying && gifImageData && <img 
+				{isVideoPlaying && gifImageData && !rawImage && <img 
 					key={`${gifKey}-${gifImageData}`}
         			src={`${gifImageData}?v=${gifKey}-${Date.now()}`}  
 					className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}
