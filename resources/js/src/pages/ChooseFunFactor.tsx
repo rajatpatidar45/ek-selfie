@@ -28,13 +28,6 @@ const ChooseFunFactor = () => {
 
     const [maxListheight, setMaxListHeight] = useState('68vh')
     const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
-    const locale = localStorage.getItem(Locals.SELECTED_LOCALE);
-
-    useEffect(() => {
-        if (locale === null) {
-            navigate(PageRoutes.Root, { replace: true });
-        }
-    }, [navigate, locale]);
 
     const handleFunFactor = (factor: string) => {
         localStorage.setItem(Locals.FUN_FACTOR, factor);

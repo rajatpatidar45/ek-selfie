@@ -25,7 +25,7 @@ const ChooseCameraType = () => {
     const isKioskMode = IS_KIOSK_MODE;
     // const isKioskMode = true;
     useEffect(() => {
-        if (teamName === null) {
+        if (!isKioskMode && teamName === null) {
             navigate(PageRoutes.TEAM, { replace: true });
         }
     }, [navigate, teamName]);

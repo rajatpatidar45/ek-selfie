@@ -27,14 +27,6 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
     const locale = localStorage.getItem(Locals.SELECTED_LOCALE);
     const funfactor = localStorage.getItem(Locals.FUN_FACTOR);
 
-    useEffect(() => {
-        if (locale === null) {
-            navigate(PageRoutes.Root, { replace: true });
-        }else if (funfactor === null) {
-            navigate(PageRoutes.FunFactor, { replace: true });
-        }
-    }, [navigate, locale, funfactor]);
-
 
     useEffect(() => {
 		setLoading(teamState?.loading ?? false)
