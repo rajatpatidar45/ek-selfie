@@ -24,6 +24,8 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
     const [isLoading, setLoading] = useState(false)
     const [maxListheight, setMaxListHeight] = useState('68vh')
     const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
+    const locale = localStorage.getItem(Locals.SELECTED_LOCALE);
+    const funfactor = localStorage.getItem(Locals.FUN_FACTOR);
 
 
     useEffect(() => {

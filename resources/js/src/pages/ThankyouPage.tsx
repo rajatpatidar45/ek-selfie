@@ -260,10 +260,17 @@ export const ThankYouPage = () => {
 
     const handleFunFactor = (factor: string) => {
         localStorage.setItem(Locals.FUN_FACTOR, factor);
-        if (factor === FunFactors.PHOTO && appSettings?.app_team_enabled === "1") {
-            navigate(PageRoutes.TEAM, { replace: true });
+        if (isKioskMode) {
+            navigate(PageRoutes.Language, { replace: true });
+            localStorage.clear();
         } else {
-            navigate(PageRoutes.Registration, { replace: true });
+            if (factor === FunFactors.PHOTO && appSettings?.app_team_enabled === "1") {
+                console.log('Navigating to TEAM page');
+                navigate(PageRoutes.TEAM, { replace: true });
+            } else {
+                console.log('Navigating to REGISTRATION page');
+                navigate(PageRoutes.Registration, { replace: true });
+            }
         }
     };
 

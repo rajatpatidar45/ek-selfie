@@ -10,6 +10,7 @@ import PortraitIcon from '../components/icons/PortraitIcon'
 import SelfieIcon from '../components/icons/SelfieIcon'
 import TagManager from 'react-gtm-module';
 import { IS_KIOSK_MODE } from '../helpers/constants'
+import { use } from 'i18next'
 
 const ChooseCameraType = () => {
 
@@ -19,9 +20,15 @@ const ChooseCameraType = () => {
     const windowSizes = useWindowSize()
 
     const [maxListheight, setMaxListHeight] = useState('68vh')
+    const teamName = localStorage.getItem(Locals.TEAM_NAME);
 
     const isKioskMode = IS_KIOSK_MODE;
     // const isKioskMode = true;
+    useEffect(() => {
+        if (!isKioskMode && teamName === null) {
+            navigate(PageRoutes.TEAM, { replace: true });
+        }
+    }, [navigate, teamName]);
 
     useEffect(() => {
         if (isKioskMode) {

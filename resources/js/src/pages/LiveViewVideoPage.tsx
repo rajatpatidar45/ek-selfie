@@ -104,7 +104,7 @@ const LiveViewVideoPage = () => {
 	const getOrientation = () => window?.screen?.orientation?.type ?? 'portrait-primary';
 	const [orientation, setOrientation] = useState(getOrientation())
 	const standard_background = localStorage.getItem('standard_background');
-	const [gifImageData, setGifImageData] = useState<any>(null);
+	const [gifImageData, setGifImageData] = useState('');
 	const [videoLoaded, setVideoLoaded] = useState<boolean>(false);
 	const [gifKey, setGifKey] = React.useState(0);
 	const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
@@ -607,6 +607,7 @@ const LiveViewVideoPage = () => {
 				}}
 				 onEnded={() => {
 					setShowLoader(true);
+					setIsVideoPlaying(false);
   				}}
 				onPlay={() => {
 					setIsVideoPlaying(true);
@@ -718,9 +719,9 @@ const LiveViewVideoPage = () => {
 			<LogoHeader showBackIcon />
 			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-				{isVideoPlaying && gifImageData && <img 
-					key={gifKey} 
-					src={`${gifImageData}?v=${gifKey}`} 
+				{isVideoPlaying && !!gifImageData && <img 
+					key={`${gifKey}-${gifImageData}`}
+        			src={`${gifImageData}?v=${gifKey}-${Date.now()}`}
 					className={position === 'right' ? 'position-right' : 'position-center'} 
 					style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
 					alt='gif_image'

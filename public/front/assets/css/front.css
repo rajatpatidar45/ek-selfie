@@ -920,7 +920,7 @@ body {
 
 .main-container {
     background-color: #000;
-    height: 100dvh !important;
+    height: 100vh !important;
     display: flex;
     flex-direction: column;
     position: relative;
@@ -1053,6 +1053,9 @@ body {
     }
     .selfie-page .sutter-img {
         width: 15vh;
+    }
+    .main-container {
+        height: 100dvh !important;
     }
 }
 @media (max-width: 380px) {
