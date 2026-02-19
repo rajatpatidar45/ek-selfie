@@ -593,6 +593,7 @@ a:hover {
 
     .sutter-img {
         width: 7vh;
+        margin-bottom: 10px;
     }
     .selfie-page .sutter-img {
         width: 10vh;
@@ -2641,3 +2642,17 @@ button.loading .loader {
     display: inline-block !important;
 }
 /* End loader styles */
+.video-countdown{
+    width: 7vh;
+    height: 7vh;
+    background-color: var(--color-red);
+    color: var(--color-white);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50px;
+    margin-bottom: 10px;
+    font-weight: bold;
+    font-size: 18px;
+    font-family: var(--primary-bold);
+}
