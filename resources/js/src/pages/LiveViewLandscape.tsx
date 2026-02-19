@@ -602,12 +602,13 @@ const LiveViewLandscape = () => {
 					}
 				}}
 				onPlay={() => {
-+					setIsVideoPlaying(true);
+					setIsVideoPlaying(true);
 					setIsImageProcessed(true);
 					setGifKey(prev => prev + 1);
 				}}
 				onEnded={() => {
 					setShowLoader(true);
+					setIsVideoPlaying(false);
   				}}
 				preload="auto" onLoadedData={() => {
                     console.log('Data is loaded!')
@@ -705,8 +706,8 @@ const LiveViewLandscape = () => {
                 </div>
 				<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
 				{isVideoPlaying && gifImageData && <img 
-					key={gifKey} 
-					src={`${gifImageData}?v=${gifKey}`}  
+					key={`${gifKey}-${gifImageData}`}
+        			src={`${gifImageData}?v=${gifKey}-${Date.now()}`}  
 					className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}
 					style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
 					alt='gif_image'
