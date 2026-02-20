@@ -24,7 +24,11 @@ return [
         'https://dev-selfie-v2.onmymobile.be',
         'https://dev-kiosk-selfie-v2.onmymobile.be', 
         'https://selfie-v2.onmymobile.be',
-        'https://kiosk-selfie-v2.onmymobile.be'
+        'https://kiosk-selfie-v2.onmymobile.be',
+        'https://www.dev-selfie-v2.onmymobile.be',
+        'https://www.dev-kiosk-selfie-v2.onmymobile.be', 
+        'https://www.selfie-v2.onmymobile.be',
+        'https://www.kiosk-selfie-v2.onmymobile.be'
     ],
    
 
