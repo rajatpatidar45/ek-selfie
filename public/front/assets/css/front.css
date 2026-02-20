@@ -885,6 +885,7 @@ body {
     padding-left: 10px;
     position: absolute;
     z-index: 9;
+    left: 0;
 }
 .record-icon img{
     width: 25px;
