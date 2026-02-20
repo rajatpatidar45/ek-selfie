@@ -602,7 +602,7 @@ const BackgroundPage = ({
                                         </div>
                                     </div>
                                 )}
-                                {appSettings?.is_video_reel === '1' && (
+                                {/* {appSettings?.is_video_reel === '1' && (
                                     <div className={`text-center players-div ${isShootReelSelected ? 'selected' : ''}`}>
                                         <LazyLoadImage
                                             src={appSettings?.video_reel_image || "/images/take-video.png"}
@@ -622,7 +622,7 @@ const BackgroundPage = ({
                                             <p className="player-head">{appSettings?.video_reel_name ?? 'Shoot Reel'}</p>
                                         </div>
                                     </div>
-                                )}
+                                )} */}
                             </div>
                             {((backgroundImage?.id ?? 0) > 0 || isStandardBackgroundSelected || isGenerateBackgroundSelected) && (
                                 <div className="fixed-bottom-container">
@@ -694,7 +694,7 @@ const BackgroundPage = ({
                                         </div>
                                     </div>
                                 )}
-                                {appSettings?.is_video_reel === '1' && (
+                                {/* {appSettings?.is_video_reel === '1' && (
                                     <div className={`text-center players-div ${isShootReelSelected ? 'selected' : ''}`}>
                                         <LazyLoadImage
                                             src={appSettings?.video_reel_image || "/images/take-video.png"}
@@ -714,7 +714,7 @@ const BackgroundPage = ({
                                             <p className="player-head">{appSettings?.video_reel_name ?? 'Shoot Reel'}</p>
                                         </div>
                                     </div>
-                                )}
+                                )} */}
                                 {backgrounds.map((bg) => (
                                     <div
                                         className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`}

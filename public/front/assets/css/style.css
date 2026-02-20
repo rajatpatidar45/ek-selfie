@@ -2656,3 +2656,15 @@ button.loading .loader {
     font-size: 18px;
     font-family: var(--primary-bold);
 }
+
+.swiper-wrapper{
+  color: var(--color-white) !important;
+}
+.selfie-page-section .photo-video-wrapper{
+    width: 180px !important;
+    overflow: unset !important;
+}
+.selfie-page-section .sutter-div{
+    display: flex;
+    justify-content: center;
+}

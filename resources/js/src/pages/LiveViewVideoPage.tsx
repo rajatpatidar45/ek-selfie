@@ -28,6 +28,10 @@ import { set } from 'date-fns'
 import { useSplashUi } from '../context/SplashUiContext'
 import { LoadImageWithTimeout } from '../components/liveviewpage/LoadImageWithTimeout'
 import { WaitForImageReady } from '../components/liveviewpage/WaitForImageReady'
+import OverlayReelRecorder from '../components/OverlayReelRecorder'
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Pagination } from 'swiper/modules';
+import 'swiper/css';
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -92,11 +96,9 @@ const LiveViewVideoPage = () => {
 	const [mainImageUrl, setMainImageUrl] = useState<string>("");
 	const [overlayImageUrl, setOverlayImageUrl] = useState<string>("");
 	const player_video = JSON.parse(localStorage.getItem('player_video') || '{}');
-	console.log("Video Player Object:", player_video);
 	const player_video_object = player_video?.data?.video;
 	const player_webm_video = player_video_object?.asset_webm;
 	const player_mp4_video = player_video_object?.asset_mp4;
-	console.log("Webm Video Player Path:", player_webm_video);
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
@@ -111,6 +113,15 @@ const LiveViewVideoPage = () => {
 	const { setProcessing, setModalOpen } = useSplashUi();
 	const [isImageProcessed, setIsImageProcessed] = useState<boolean>(false);
 	const [isUploadFailed, setIsUploadFailed] = useState(false);
+	const [capturingStarted, setCapturingStarted] = useState(false);
+	const [hasStarted, setHasStarted] = useState(false);
+	const [userInteracted, setUserInteracted] = useState(false);
+	const [showSliderButton, setShowSliderButton] = useState(true);
+	const [startRecording, setStartRecording] = useState(false);
+	const [mode, setMode] = useState<"image" | "reel" >("image");
+	const [selectedMediaType, setMediaType] = useState<string>('photo');
+	const swiperRef = React.useRef(null);
+	const appSettings = useAppSettings().appSettings;
 	
 		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -154,10 +165,10 @@ const LiveViewVideoPage = () => {
 
 		AppSettingApi.getSettingsValue([key], is_kiosk)
 			.then((res) => {
-				console.log("Overlay Image Data:", res);
+				// console.log("Overlay Image Data:", res);
 			const overlayUrl = res?.data?.data?.values?.[key] ?? "";
 			setOverlayImageUrl(overlayUrl);
-			console.log("Overlay image URL:", overlayUrl);
+			// console.log("Overlay image URL:", overlayUrl);
 			})
 			.catch((err) => {
 			console.error("Failed to load overlay image URL", err);
@@ -596,10 +607,11 @@ const LiveViewVideoPage = () => {
 	const MainViewPortrait = (
 		<>
 			<img className='image' src={selectedMedia?.overlay_image ? selectedMedia?.overlay_image : "/front/assets/img/portrait_static.png?v=1"} ref={staticRef} style={{zIndex: -1, position: 'absolute', top: 0, left: 0, height: frameHeight, width: frameWidth}}/>
-			<video className='video' poster='/front/assets/img/loader-5.gif' width={frameWidth} height={frameHeight} playsInline autoPlay muted
+			<video className='video' poster='/front/assets/img/loader-5.gif' width={frameWidth} height={frameHeight} playsInline autoPlay={standard_background === 'true'? false : true} muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
 				onTimeUpdate={(res) => {
+					if ( standard_background === 'true' && !hasStarted) return;
 					const currentTime = res.target.currentTime;
 					if(!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
 						capture();
@@ -610,6 +622,7 @@ const LiveViewVideoPage = () => {
 					setIsVideoPlaying(false);
   				}}
 				onPlay={() => {
+					if (standard_background === 'true') return;
 					setIsVideoPlaying(true);
 					setIsImageProcessed(true);
 					setGifKey(prev => prev + 1);
@@ -664,6 +677,7 @@ const LiveViewVideoPage = () => {
 			style={{position: 'absolute', zIndex: 1}}
 			ref={selectedRef}
 			onTimeUpdate={(res) => {
+				if ( standard_background === 'true' && !hasStarted) return;
 				const currentTime = res.target.currentTime;
 				if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
 					capture(() => { }, () => { })
@@ -705,38 +719,177 @@ const LiveViewVideoPage = () => {
 		setShowLoader(false);
 		setUploadResponse(null);
 		setHasCaptured(false);
+		setHasStarted(false);
+		setIsVideoPlaying(false);
 		if (selectedRef.current) {
 			selectedRef.current.currentTime = 0;
 			selectedRef.current.load();
 		}
 		// setCameraKey(prev => prev + 1);
 		setGifKey(prev => prev + 1);
+		setUserInteracted(false);
+		setShowSliderButton(true);
 	}, [hqCameraRef])
 
+	const handleCapture = () => {
+		if (!selectedRef.current) return;
+
+		setUserInteracted(true);
+		setShowSliderButton(false);
+
+		setCapturingStarted(true);
+		setHasStarted(true);
+
+		selectedRef.current.currentTime = 0;
+		selectedRef.current.play();
+
+		setIsVideoPlaying(true);
+		setIsImageProcessed(true);
+		setGifKey(prev => prev + 1);
+	}
+
+	const handleCaptureReel = () => {
+		setUserInteracted(true);
+		setShowSliderButton(false);
+		setStartRecording(true);
+	}
+
+	const handleClickStart = () => {
+		if (mode === "image") {
+			handleCapture();
+		}
+		if (mode === "reel") {
+			handleCaptureReel();
+		}
+	}
 
 	return (
 		<section className="proximus-photo-section live-view-page video-page-height">
 			<LogoHeader showBackIcon />
-			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
-				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-				{isVideoPlaying && !!gifImageData && !rawImage && <img 
-					key={`${gifKey}-${gifImageData}`}
-        			src={`${gifImageData}?v=${gifKey}-${Date.now()}`}
-					className={position === 'right' ? 'position-right' : 'position-center'} 
-					style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
-					alt='gif_image'
-				/>}
-					{RenderWebcam}
-					{component}
-					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
-				</div>
-				<div className="bottom-actions" style={{width: 220}}>
-					<LogoHeader />
-					<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
-				</div>
-			</div>
+			{ standard_background === 'false' ? (
+				<>
+					<div className={`photo-video-section mx-auto ${selectedHandType}`}>
+						<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+							{isVideoPlaying && !!gifImageData && !rawImage && <img 
+								key={`${gifKey}-${gifImageData}`}
+								src={`${gifImageData}?v=${gifKey}-${Date.now()}`}
+								className={position === 'right' ? 'position-right' : 'position-center'} 
+								style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
+								alt='gif_image'
+							/>}
+							{RenderWebcam}
+							{component}
+							{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
+						</div>
+						<div className="bottom-actions" style={{width: 220}}>
+							<LogoHeader />
+							<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+						</div>
+					</div>
 
-			<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+					<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+				</>
+			):(
+				<>
+					{mode === "image" && (
+					<>
+						<div className={`photo-video-section mx-auto ${selectedHandType}`}>
+							<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+							{isVideoPlaying && !!gifImageData && !rawImage && <img 
+								key={`${gifKey}-${gifImageData}`}
+								src={`${gifImageData}?v=${gifKey}-${Date.now()}`}
+								className={position === 'right' ? 'position-right' : 'position-center'} 
+								style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
+								alt='gif_image'
+							/>}
+								{RenderWebcam}
+								{component}
+								{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
+							</div>
+							
+							<div className="bottom-actions" style={{width: 220}}>
+								<LogoHeader />
+								{userInteracted && 
+									<CapturePictureActions 
+										sendImage={sendImage as any} 
+										imageName={imageName} 
+										capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} 
+										handleRefresh={handleRefresh} 
+									/>
+								}
+							</div>
+						</div>
+						{mode === "image" && userInteracted && (
+							<CapturePictureActions 
+								sendImage={sendImage as any} 
+								imageName={imageName} 
+								capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} 
+								handleRefresh={handleRefresh} 
+							/>
+						)}
+					</>
+					)}
+					{mode === "reel" && (
+						<OverlayReelRecorder
+							webcam={RenderWebcam}
+							onCapture={startRecording}
+							setOnCapture={setStartRecording}
+							setShowSliderButton={setShowSliderButton}
+							setUserInteracted={setUserInteracted}
+						/>
+					)}
+					{showSliderButton && (
+						<div className="photo-tool-section flex-column">
+							<span className="sutter-div">
+								<button className="btn p-0" type='button' id="shutter-btn" onClick={handleClickStart}>
+									<img
+										className="sutter-img"
+										src="/front/assets/img/shutter-button.svg"
+										alt=""
+									/>
+								</button>
+							</span>
+							<Swiper
+								slidesPerView={3}
+								spaceBetween={2}
+								centeredSlides={true}
+								pagination={{ clickable: true }}
+								ref={swiperRef}
+								onActiveIndexChange={(res) => {
+									if(res.activeIndex === 0){
+										setMode('image');
+										setMediaType('photo');
+									}else{
+										setMode('reel');
+										setMediaType('video');
+									}
+								}}
+								modules={[Pagination]}
+								className="photo-video-wrapper w-50"
+							>
+								<SwiperSlide>
+									<div onClick={() => {
+										setMode('image');
+										setMediaType('photo');
+										swiperRef?.current?.swiper?.slideTo(0)
+									}} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo
+									</div>
+								</SwiperSlide>
+								{appSettings?.is_video_reel === '1' && (
+									<SwiperSlide>
+										<div onClick={() => {
+											setMode('reel');
+											setMediaType('video');
+											swiperRef?.current?.swiper?.slideTo(1)
+										}} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video
+										</div>
+									</SwiperSlide>
+								)}
+							</Swiper>
+						</div>
+					)}
+				</>
+			)}
 		</section>
 	)
 }
