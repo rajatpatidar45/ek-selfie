@@ -36,7 +36,9 @@ class SyncWebmVideos extends Command
     {
         $disk = Storage::disk('public');
         $sourceFolder = 'webm_videos';
+        $mp4SourceFolder = 'mp4_videos';
         $targetFolder = 'videos';
+        $mp4TargetFolder = 'videos/mp4';
 
         if (!$disk->exists($sourceFolder)) {
             $this->warn("Folder not found: {$sourceFolder}");
@@ -50,11 +52,13 @@ class SyncWebmVideos extends Command
         }
 
         $disk->makeDirectory($targetFolder);
+        $disk->makeDirectory($mp4TargetFolder);
 
         $createdMedia = 0;
         $createdAssets = 0;
         $skipped = 0;
         $missingArtist = 0;
+        $missingMp4 = 0;
         $invalid = 0;
         $moved = 0;
         $targetReplaced = 0;
@@ -69,6 +73,29 @@ class SyncWebmVideos extends Command
                 }
 
                 $baseName = pathinfo($filename, PATHINFO_FILENAME);
+                $mp4Filename = $baseName . '.mp4';
+                $sourceMp4Candidates = [
+                    "{$sourceFolder}/{$mp4Filename}",
+                    "{$mp4SourceFolder}/{$mp4Filename}",
+                ];
+                $sourceMp4Path = null;
+                foreach ($sourceMp4Candidates as $candidate) {
+                    if ($disk->exists($candidate)) {
+                        $sourceMp4Path = $candidate;
+                        break;
+                    }
+                }
+
+                if (!$sourceMp4Path) {
+                    $missingMp4++;
+                    Log::warning('videos:sync-webm-folder missing matching mp4', [
+                        'source_webm_path' => $path,
+                        'expected_mp4' => $sourceMp4Candidates,
+                    ]);
+                    continue;
+                }
+
+                $onlyName = $this->extractOnlyNameFromBase($baseName);
                 $players = $this->parsePlayersFromFilename($baseName);
                 if (empty($players)) {
                     $invalid++;
@@ -117,6 +144,7 @@ class SyncWebmVideos extends Command
                             'camera_type' => $cameraSettings['camera_type'],
                             'is_active' => true,
                             'hand_type' => $handType,
+                            'default_name' => $onlyName,
                         ],
                         'players' => $playerRecords,
                     ]);
@@ -127,6 +155,7 @@ class SyncWebmVideos extends Command
 
                 if ($media) {
                     $targetPath = "{$targetFolder}/{$filename}";
+                    $targetMp4Path = "{$mp4TargetFolder}/{$mp4Filename}";
                     $hasAsset = MediaAsset::where('media_id', $media->id)->exists();
 
                     if ($hasAsset) {
@@ -149,7 +178,24 @@ class SyncWebmVideos extends Command
                             $replaceCandidate = true;
                         }
 
-                        if ($disk->move($path, $targetPath)) {
+                        if ($disk->exists($targetMp4Path)) {
+                            if (!$disk->delete($targetMp4Path)) {
+                                Log::warning('videos:sync-webm-folder failed to delete existing mp4 target', [
+                                    'source_path' => $sourceMp4Path,
+                                    'target_path' => $targetMp4Path,
+                                ]);
+                                continue;
+                            }
+                            $replaceCandidate = true;
+                        }
+
+                        $webmMoved = $disk->move($path, $targetPath);
+                        $mp4Moved = false;
+                        if ($webmMoved) {
+                            $mp4Moved = $disk->move($sourceMp4Path, $targetMp4Path);
+                        }
+
+                        if ($webmMoved && $mp4Moved) {
                             $targetReady = true;
                             if ($replaceCandidate) {
                                 $targetReplaced++;
@@ -169,19 +215,18 @@ class SyncWebmVideos extends Command
                                     'media_id' => $media->id,
                                     'locale' => 'en',
                                     'webm' => $targetPath,
-                                    'mp4' => null,
+                                    'mp4' => $targetMp4Path,
                                 ],
                             ]);
                             $createdAssets++;
                             $moved++;
                         } catch (\Throwable $e) {
-                            if ($disk->exists($targetPath) && !$disk->exists($path)) {
-                                $disk->move($targetPath, $path);
-                            }
                             Log::warning('videos:sync-webm-folder failed to create asset after move', [
                                 'media_id' => $media->id,
                                 'source_path' => $path,
                                 'target_path' => $targetPath,
+                                'source_mp4_path' => $sourceMp4Path,
+                                'target_mp4_path' => $targetMp4Path,
                                 'message' => $e->getMessage(),
                             ]);
                         }
@@ -197,7 +242,7 @@ class SyncWebmVideos extends Command
 
         $summary = "Media created: {$createdMedia}; Assets created: {$createdAssets}; "
             . "Moved: {$moved}; Target replaced: {$targetReplaced}; Skipped: {$skipped}; "
-            . "Missing artist: {$missingArtist}; Invalid: {$invalid}";
+            . "Missing artist: {$missingArtist}; Missing mp4: {$missingMp4}; Invalid: {$invalid}";
 
         $this->info($summary);
         Log::info('videos:sync-webm-folder summary', [
@@ -208,8 +253,10 @@ class SyncWebmVideos extends Command
             'skipped' => $skipped,
             'missing_artist' => $missingArtist,
             'missing_artist_names' => array_values(array_unique($missingArtistNames)),
+            'missing_mp4' => $missingMp4,
             'invalid' => $invalid,
             'source_folder' => $sourceFolder,
+            'mp4_source_folder' => $mp4SourceFolder,
             'target_folder' => $targetFolder,
             'dry_run' => (bool) $this->option('dry-run'),
         ]);
@@ -293,4 +340,38 @@ class SyncWebmVideos extends Command
 
         return null;
     }
+
+    private function extractOnlyNameFromBase(string $baseName): string
+    {
+        $parts = explode('_', $baseName);
+
+        $names = [];
+        $current = [];
+
+        foreach ($parts as $part) {
+
+            // If numeric â†’ it is position marker
+            if (ctype_digit($part)) {
+                if (!empty($current)) {
+                    $names[] = implode('_', $current);
+                    $current = [];
+                }
+                continue;
+            }
+
+            // Otherwise part of name slug
+            $current[] = $part;
+        }
+
+        // Safety: in case string doesn't end with number
+        if (!empty($current)) {
+            $names[] = implode('_', $current);
+        }
+
+        sort($names);
+
+        return implode('_', $names);
+    }
+
 }
+

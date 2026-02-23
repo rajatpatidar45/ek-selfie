@@ -26,132 +26,6 @@ class VideoController extends Controller
         return view('video.index');
     }
 
-    // public function getVideos(Request $request, MediaService $mediaService)
-    // {
-    //     Log::info('before validation inside video controller\'s getVideos method');
-    //     $validator = Validator::make($request->all(), [
-    //         'player1' => 'required|string',
-    //         'position1' => 'required|integer',
-    //         'player2' => 'nullable|string',
-    //         'position2' => 'nullable|integer',
-    //         'player3' => 'nullable|string',
-    //         'position3' => 'nullable|integer',
-    //         'player4' => 'nullable|string',
-    //         'position4' => 'nullable|integer',
-    //     ]);
-    //     if ($validator->fails()) {
-    //         return response()->json([
-    //             'status' => false,
-    //             'message' => 'Validation error',
-    //             'errors' => $validator->errors()
-    //         ], 422);
-    //     }
-    //     Log::info('after validation inside video controller\'s getVideos method');
-
-    //     $videoUrl1 = null;
-    //     $videoUrl2 = null;
-    //     $videoUrl3 = null;
-    //     $videoUrl4 = null;
-
-    //     if ($request->filled('player1') && $request->filled('position1')) {
-    //         $videoUrl1 = Video::where('name', $request->input('player1'))
-    //             ->where('position', $request->input('position1'))
-    //             ->value('url');
-    //     }
-    //     if ($request->filled('player2') && $request->filled('position2')) {
-    //         $videoUrl2 = Video::where('name', $request->input('player2'))
-    //             ->where('position', $request->input('position2'))
-    //             ->value('url');
-    //     }
-    //     if ($request->filled('player3') && $request->filled('position3')) {
-    //         $videoUrl3 = Video::where('name', $request->input('player3'))
-    //             ->where('position', $request->input('position3'))
-    //             ->value('url');
-    //     }
-    //     if ($request->filled('player4') && $request->filled('position4')) {
-    //         $videoUrl4 = Video::where('name', $request->input('player4'))
-    //             ->where('position', $request->input('position4'))
-    //             ->value('url');
-    //     }
-    //     Log::info('Video URLs:', [
-    //         'videoUrl1' => $videoUrl1,
-    //         'videoUrl2' => $videoUrl2,
-    //         'videoUrl3' => $videoUrl3,
-    //         'videoUrl4' => $videoUrl4,
-    //     ]);
-    //     // for inserting
-    //     $id = Artist::where('name', $request->player1)->value('id');
-    //     $players = [['id' => $id, 'name' => $request->player1, 'position' => $request->position1]];
-    //     $name = $request->player1 . '_' . $request->position1;
-    //     $assets[] = [
-    //         'locale' => 'en',
-    //         'webm' => $videoUrl1,
-    //         'mp4' => null,
-    //     ];
-
-    //     if ($request->filled('player2') && $request->filled('position2')) {
-    //         $id = Artist::where('name', $request->player2)->value('id');
-    //         $name .= '_' . $request->player2 . '_' . $request->position2;
-    //         $players[] = ['id' => $id, 'name' => $request->player2, 'position' => $request->position2];
-    //     }
-    //     if ($request->filled('player3') && $request->filled('position3')) {
-    //         $id = Artist::where('name', $request->player3)->value('id');
-    //         $name .= '_' . $request->player3 . '_' . $request->position3;
-    //         $players[] = ['id' => $id, 'name' => $request->player3, 'position' => $request->position3];
-    //     }
-    //     if ($request->filled('player4') && $request->filled('position4')) {
-    //         $id = Artist::where('name', $request->player4)->value('id');
-    //         $name .= '_' . $request->player4 . '_' . $request->position4;
-    //         $players[] = ['id' => $id, 'name' => $request->player4, 'position' => $request->position4];
-    //     }
-
-    //     $media = $mediaService->store([
-    //         'media' => [
-    //             'name' => $name,
-    //             'players' => 'required|array',
-    //             'overlay_image' => null,
-    //             'capture_second' => $request->capture_second ?? 0,
-    //             'camera_type' => $request->camera_type ?? 'portrait',
-    //             'is_active' => $request->is_active ?? true,
-    //             'hand_type' => $request->hand_type ?? null
-    //         ],
-    //         // 'assets' => $assets,
-    //         'players' => $players,
-    //     ]);
-
-    //     $jobId = (string) Str::uuid();
-    //     ProcessVideosJob::dispatch($videoUrl1, $videoUrl2, $videoUrl3, $videoUrl4, $jobId, $media->id);
-
-    //     $video = null;
-    //     $start = time();
-    //     $timeout = 300;
-    //     set_time_limit(300);
-
-    //     while (!$video) {
-    //         // $video = ConvertedVideo::where('job_id', $jobId)->first();
-    //         $video = MediaAsset::where('job_id', $jobId)->first();
-
-    //         if ($video) {
-    //             break;
-    //         }
-
-    //         if (time() - $start > $timeout) {
-    //             return response()->json([
-    //                 'status' => false,
-    //                 'message' => 'Processing timeout',
-    //             ], 504);
-    //         }
-
-    //         sleep(5); // wait 5 seconds before checking again
-    //     }
-
-    //     return response()->json([
-    //         'status' => true,
-    //         'message' => 'Video processed successfully',
-    //         'video' => $video,
-    //     ]);
-    // }
-
     public function getVideos(Request $request, MediaService $mediaService)
     {
         Log::info('getVideos request received', $request->all());
@@ -192,6 +66,7 @@ class VideoController extends Controller
         $videoUrls = [];
         $imageUrls = [];
         $nameParts = [];
+        $onlyNames = [];
 
         for ($i = 1; $i <= 4; $i++) {
             if (!$request->filled("player$i") || !$request->filled("position$i")) {
@@ -236,6 +111,7 @@ class VideoController extends Controller
             $videoUrls[] = $video->url;
             $imageUrls[] = $video->image_url;
             $nameParts[] = "{$playerSlug}_{$position}";
+            $onlyNames[] = $playerSlug;
 
             $players[] = [
                 'id' => $playerId,
@@ -265,7 +141,7 @@ class VideoController extends Controller
             }
             $capture_second = Media::where('id', $media_id)->value('capture_second');
             $webm_media = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNotNull('asset_mp4')->first();
-            $webm_media_without_mp4 = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNull('asset_mp4')->first();
+            // $webm_media_without_mp4 = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNull('asset_mp4')->first();
             if ($webm_media) {
                 $webm_media_array = $webm_media->toArray();
                 $webm_media_array['overlay_image'] = $image;
@@ -277,21 +153,21 @@ class VideoController extends Controller
                     'video' => $webm_media_array
                 ]);
             }
-            if ($webm_media_without_mp4) {
-                return response()->json([
-                    'status' => 'processing_running',
-                    'message' => 'Video processing already in progress',
-                    'message_2' => 'asset_webm is ready but asset_mp4 is not ready',
-                    'media_id' => $media_id,
-                ]);
-            }
-            return response()->json([
-                'status' => 'processing_running',
-                'message' => 'Video processing already in progress',
-                'media_id' => $media_id,
-            ]);
+            // if ($webm_media_without_mp4) {
+            //     return response()->json([
+            //         'status' => 'processing_running',
+            //         'message' => 'Video processing already in progress',
+            //         'message_2' => 'asset_webm is ready but asset_mp4 is not ready',
+            //         'media_id' => $media_id,
+            //     ]);
+            // }
+            // return response()->json([
+            //     'status' => 'processing_running',
+            //     'message' => 'Video processing already in progress',
+            //     'media_id' => $media_id,
+            // ]);
         }
-
+        else {
         $media = $mediaService->store([
             'media' => [
                 'name' => $joinedName,
@@ -320,6 +196,56 @@ class VideoController extends Controller
             $media->id,
             $screenshotSecond
         );
+        }
+
+        // default videos (fallback for UI while job is running)
+        sort($onlyNames); // VERY IMPORTANT (order independent)
+        $onlyName = implode('_', $onlyNames);
+        $default_media = Media::where('default_name', $onlyName)->first();
+        if ($default_media) {
+            $default_overlay = $default_media->overlay_image;
+            if (empty($default_overlay)) {
+                $namePositions = $this->parseNamePositions($default_media->name);
+                $img_urls = [];
+                $allFound = true;
+                foreach ($namePositions as $np) {
+                    $img = Video::where('name', $np['name'])
+                        ->where('position', $np['position'])
+                        ->value('image_url');
+
+                    if (empty($img)) {
+                        $allFound = false;
+                        Log::info("Default media missing overlay, image not found for {$np['name']} position {$np['position']} (default overlay)");
+                        break;
+                    }
+
+                    $img_urls[] = $img; // already in position order because we sorted
+                    Log::info("Default media missing overlay, fetched image for {$np['name']} position {$np['position']}", ['url' => $img]);
+                }
+                if ($allFound && count($img_urls) > 0) {
+                    $default_overlayPath = null;
+                    $default_overlayPath = $mediaService->mergeOverlayImages($img_urls);
+                    if ($default_overlayPath) {
+                        $mediaService->updateMediaScreenshots($default_media->id, '/storage/' . $default_overlayPath);
+                        $default_overlay = '/storage/' . $default_overlayPath;
+                    }
+                    Log::info("Default media missing overlay, merged images into overlay", ['overlayPath' => $default_overlayPath]);
+                }
+            }
+            $capture_second = $default_media->capture_second;
+            $default_webm_media = MediaAsset::where('media_id', $default_media->id)->whereNotNull('asset_webm')->whereNotNull('asset_mp4')->first();
+            if ($default_webm_media) {
+                $default_media_array = $default_webm_media->toArray();
+                $default_media_array['overlay_image'] = $default_overlay ?? null;
+                $default_media_array['capture_second'] = $capture_second;
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Default video already processed',
+                    'media_id' => $default_media->id,
+                    'video' => $default_media_array
+                ]);
+            }
+        }
 
         return response()->json([
             'status' => 'processing_started',
@@ -425,148 +351,32 @@ class VideoController extends Controller
         ]);
     }
 
-    // public function mp4Callback(Request $request)
-    // {
-    //     $validator = Validator::make($request->all(), [
-    //         'id'        => 'required|exists:media_assets,id',
-    //         'asset_mp4' => 'required|file|mimetypes:video/mp4',
-    //         'locale'    => 'required|string',
-    //     ]);
+    private function parseNamePositions(string $mediaName): array
+    {
+        $parts = explode('_', $mediaName);
 
-    //     if ($validator->fails()) {
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => 'Validation error',
-    //             'errors'  => $validator->errors()
-    //         ], 422);
-    //     }
+        $result = [];
+        $currentNameParts = [];
 
-    //     $asset = MediaAsset::find($request->id);
+        foreach ($parts as $part) {
+            if (ctype_digit($part)) {
+                if (!empty($currentNameParts)) {
+                    $result[] = [
+                        'name' => implode('_', $currentNameParts),
+                        'position' => (int) $part,
+                    ];
+                    $currentNameParts = [];
+                }
+                continue;
+            }
 
-    //     // ✅ Idempotency check
-    //     if (!empty($asset->asset_mp4)) {
-    //         return response()->json([
-    //             'success' => true,
-    //             'message' => 'MP4 already exists for this asset'
-    //         ]);
-    //     }
+            $currentNameParts[] = $part;
+        }
 
-    //     // ✅ Store uploaded base MP4
-    //     $basePath = $request->file('asset_mp4')->store(
-    //         'videos/mp4',
-    //         'public'
-    //     );
+        // Sort by position to make merge deterministic (1,2,3,4...)
+        usort($result, fn ($a, $b) => $a['position'] <=> $b['position']);
 
-    //     $asset->update([
-    //         'asset_mp4' => $basePath,
-    //     ]);
+        return $result;
+    }
 
-    //     Log::info('Base MP4 stored', ['path' => $basePath]);
-
-    //     // --------------------------------------------------
-    //     // Language overlays (ALL HEVC WITH ALPHA)
-    //     // --------------------------------------------------
-
-
-    //     $languageDir = 'videos/languages';
-
-    //     // ✅ Fail if folder missing or empty
-    //     $files = Storage::disk('public')->files($languageDir);
-
-    //     if (empty($files)) {
-    //         Log::error('No language videos found', [
-    //             'path' => $languageDir,
-    //         ]);
-
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => 'No language videos found on server'
-    //         ], 500);
-    //     }
-
-    //     // ✅ Explicit language mapping (important)
-    //     $languageVideos = [
-    //         'en' => "{$languageDir}/en.mp4",
-    //         'fr' => "{$languageDir}/fr.mp4",
-    //         'nl' => "{$languageDir}/nl.mp4",
-    //     ];
-
-    //     foreach ($languageVideos as $locale => $langPath) {
-
-    //         // Skip missing language file
-    //         if (!Storage::disk('public')->exists($langPath)) {
-    //             Log::warning('Language video missing, skipping', [
-    //                 'locale' => $locale,
-    //                 'path'   => $langPath,
-    //             ]);
-    //             continue;
-    //         }
-
-    //         $outputName = "overlay_{$locale}_" . time() . "_" . uniqid() . ".mp4";
-
-    //         Log::info('Creating language overlay', [
-    //             'locale' => $locale,
-    //             'base'   => $basePath,
-    //             'lang'   => $langPath,
-    //         ]);
-
-    //         $media = FFMpeg::open([
-    //             "public/{$basePath}",
-    //             "public/{$langPath}",
-    //         ]);
-
-    //         $filters = "[0:v][1:v]overlay=0:0:shortest=1,format=yuva420p[v]";
-
-    //         $media->filters()->custom(
-    //             '[0:v][1:v]overlay=0:0:shortest=1,format=yuva420p',
-    //             ['0:v', '1:v'],
-    //             'v'
-    //         );
-
-    //         $output = FFMpegMedia::make(
-    //             'public',
-    //             "videos/mp4/{$outputName}"
-    //         );
-
-    //         $media->export()
-    //             ->addFormatOutputMapping(
-    //                 $this->hevcAlphaFormat(),
-    //                 $output,
-    //                 ['[v]']
-    //             )
-    //             ->save();
-
-    //         Log::info('Overlay created', [
-    //             'locale' => $locale,
-    //             'file'   => "videos/mp4/{$outputName}",
-    //         ]);
-    //     }
-
-    //     return response()->json([
-    //         'success' => true,
-    //         'message' => 'MP4 uploaded and language overlays generated'
-    //     ]);
-    // }
-
-    // private function hevcAlphaFormat()
-    // {
-    //     $format = new X264(); // container helper ONLY
-    //     $format->setKiloBitrate(0);
-
-    //     $format->setAdditionalParameters([
-    //         '-c:v',
-    //         'libx265',
-    //         '-tag:v',
-    //         'hvc1',
-    //         '-pix_fmt',
-    //         'yuva420p',
-    //         '-crf',
-    //         '28',
-    //         '-preset',
-    //         'medium',
-    //         '-an',
-    //     ]);
-
-    //     return $format;
-    // }
 }
