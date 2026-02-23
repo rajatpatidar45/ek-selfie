@@ -467,85 +467,83 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, onCap
 		// Set class based on orientation
 		const pageClass = isLandscapeOrientation ? 'live-view-page h-100vh selfie-page' : 'live-view-page video-page-height';
 		return (
-			<section className={`proximus-photo-section webcam-recorder ${pageClass}`}>
-					{error && (
-						<div style={{ color: "crimson", marginBottom: 10, maxWidth: 600 }}>
-							{error}
+			<>
+				{error && (
+					<div style={{ color: "crimson", marginBottom: 10, maxWidth: 600 }}>
+						{error}
+					</div>
+				)}
+				<div className={`photo-video-section mx-auto ${selectedHandType}`}>
+					<div
+						className={`ph-vd-div position-relative ${
+							!isLandscapeOrientation ? 'portrait-video' : 'selfie-webcam'
+						}`}
+						style={
+							!isLandscapeOrientation || orientation.includes('portrait')
+								? { height: frameHeight }
+								: { width: frameWidth, height: frameHeight, top: layerStyle.top }
+							}
+					>
+						{/* Recording icon */}
+						{recording && !showRotatePrompt &&  <RecordIcon />  }
+
+						{/* Webcam preview */}
+						{React.cloneElement(webcam as React.ReactElement, { ref: webcamRef })}
+
+						{/* Overlay preview */}
+						{!showRotatePrompt && OverlayVideo}
+
+						<canvas ref={canvasRef} style={{ display: "none" }} />
+						
+						{previewUrl &&
+							<>
+								<div className="captured-img-wrapper">
+									<video src={previewUrl} muted autoPlay loop className="captured-img" playsInline>
+									Your browser does not support the video tag.
+									</video>
+								</div>
+							</>
+						}
+					</div>
+					{isLandscapeOrientation && (
+						<div className="bottom-actions">
+							{/* Countdown overlay */}
+							{recording && countdown !== null && countdown >= 0 && (
+								<div className="video-countdown">
+									{countdown}
+								</div>
+							)}
+							{(previewUrl || uploadResponse) && (
+								onCapturePictureActions && onCapturePictureActions({
+									capturedUrl: uploadResponse ? uploadResponse?.content_url : previewUrl,
+									sendImage: previewBlob,
+									contentType: 'video',
+									handleRefresh: handleRetry
+								})
+							)}
 						</div>
 					)}
-						<>
-							<div className={`photo-video-section mx-auto ${selectedHandType}`}>
-								<div
-									className={`ph-vd-div position-relative ${
-										!isLandscapeOrientation ? 'portrait-video webcam' : 'selfie-webcam'
-									}`}
-									style={
-										!isLandscapeOrientation || orientation.includes('portrait')
-											? { height: frameHeight }
-											: { width: frameWidth, height: frameHeight, top: layerStyle.top }
-										}
-								>
-									{/* Recording icon */}
-									{recording && !showRotatePrompt &&  <RecordIcon />  }
-
-									{/* Webcam preview */}
-									{React.cloneElement(webcam as React.ReactElement, { ref: webcamRef })}
-
-									{/* Overlay preview */}
-									{!showRotatePrompt && OverlayVideo}
-
-									<canvas ref={canvasRef} style={{ display: "none" }} />
-									
-									{previewUrl &&
-										<>
-											<div className="captured-img-wrapper">
-												<video src={previewUrl} muted autoPlay loop className="captured-img" playsInline>
-												Your browser does not support the video tag.
-												</video>
-											</div>
-										</>
-									}
-								</div>
-								{isLandscapeOrientation && (
-									<div className="bottom-actions">
-                                        {/* Countdown overlay */}
-                                        {recording && countdown !== null && countdown >= 0 && (
-                                            <div className="video-countdown">
-                                                {countdown}
-                                            </div>
-                                        )}
-										{(previewUrl || uploadResponse) && (
-											onCapturePictureActions && onCapturePictureActions({
-												capturedUrl: uploadResponse ? uploadResponse?.content_url : previewUrl,
-												sendImage: previewBlob,
-												contentType: 'video',
-												handleRefresh: handleRetry
-											})
-										)}
-									</div>
-								)}
+				</div>
+				{!isLandscapeOrientation && (
+					<div className="text-center d-flex justify-content-center align-items-center" style={{ marginTop: 12 }}>
+						{/* Countdown overlay */}
+						{recording && countdown !== null && countdown >= 0 && (
+							<div className="video-countdown">
+								{countdown}
 							</div>
-							{!isLandscapeOrientation && (
-								<div className="text-center d-flex justify-content-center align-items-center" style={{ marginTop: 12 }}>
-									{/* Countdown overlay */}
-									{recording && countdown !== null && countdown >= 0 && (
-										<div className="video-countdown">
-											{countdown}
-										</div>
-									 )} 
-									
-									{(previewUrl || uploadResponse) && (
-									<CapturePictureActions 
-										capturedUrl={uploadResponse?.content_url || previewUrl} 
-										sendImage={previewBlob}
-										handleRefresh={handleRetry} 
-										contentType="video"
-									/>
-									)}
-								</div>
-								)}
-						</>
-			</section>
+							)} 
+						
+						{(previewUrl || uploadResponse) && (
+						<CapturePictureActions 
+							capturedUrl={uploadResponse?.content_url || previewUrl} 
+							sendImage={previewBlob}
+							handleRefresh={handleRetry} 
+							contentType="video"
+						/>
+						)}
+					</div>
+					)}
+			</>
 		);
 }
 export default OverlayReelRecorder;

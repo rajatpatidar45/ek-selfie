@@ -1065,6 +1065,9 @@ body {
     .main-container {
         height: 100dvh !important;
     }
+    .photo-tool-section .w-25{
+        width: 50% !important;
+    }
 }
 @media (max-width: 380px) {
     .flag-footer {

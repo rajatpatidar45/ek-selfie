@@ -865,7 +865,7 @@ const LiveViewVideoPage = () => {
 									}
 								}}
 								modules={[Pagination]}
-								className="photo-video-wrapper w-50"
+								className="photo-video-wrapper w-25"
 							>
 								<SwiperSlide>
 									<div onClick={() => {
