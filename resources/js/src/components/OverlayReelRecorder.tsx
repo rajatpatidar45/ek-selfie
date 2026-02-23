@@ -525,11 +525,14 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, onCap
 					)}
 				</div>
 				{!isLandscapeOrientation && (
-					<div className="text-center d-flex justify-content-center align-items-center" style={{ marginTop: 12 }}>
+					
+					<>
 						{/* Countdown overlay */}
 						{recording && countdown !== null && countdown >= 0 && (
-							<div className="video-countdown">
-								{countdown}
+							<div className="text-center d-flex justify-content-center align-items-center">
+								<div className="video-countdown">
+									{countdown}
+								</div>
 							</div>
 							)} 
 						
@@ -541,7 +544,7 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, onCap
 							contentType="video"
 						/>
 						)}
-					</div>
+					</>
 					)}
 			</>
 		);
