@@ -37,8 +37,8 @@ const Registration = ({
         }
     }
     const isKioskMode = IS_KIOSK_MODE;
-    console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
-    console.log({kiosk_registration_required})
+    // console.log("Is kiosk mode?", isKioskMode); // true for kiosk subdomain
+    // console.log({kiosk_registration_required})
 
     useEffect(() => {
         if(isKioskMode){
