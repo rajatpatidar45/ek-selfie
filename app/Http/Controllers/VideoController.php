@@ -124,9 +124,12 @@ class VideoController extends Controller
         }
         $jobId = null;
         $media = null;
+        $is_webm_ready = false;
+        $is_media_exists = false;
         $joinedName = implode('_', $nameParts);
         $media_id = Media::where('name', $joinedName)->value('id');
         if ($media_id) {
+            $is_media_exists = true;
             $media = Media::find($media_id);
             // let  locale = localStorage.getItem('SelectedMedia') || 'en';
             $image = Media::where('id', $media_id)->value('overlay_image');
@@ -139,7 +142,7 @@ class VideoController extends Controller
             }
             $capture_second = Media::where('id', $media_id)->value('capture_second');
             $webm_media = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNotNull('asset_mp4')->first();
-            // $webm_media_without_mp4 = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNull('asset_mp4')->first();
+            $webm_media_without_mp4 = MediaAsset::where('media_id', $media_id)->whereNotNull('asset_webm')->whereNull('asset_mp4')->first();
             if ($webm_media) {
                 $webm_media_array = $webm_media->toArray();
                 $webm_media_array['overlay_image'] = $image;
@@ -151,14 +154,15 @@ class VideoController extends Controller
                     'video' => $webm_media_array
                 ]);
             }
-            // if ($webm_media_without_mp4) {
-            //     return response()->json([
-            //         'status' => 'processing_running',
-            //         'message' => 'Video processing already in progress',
-            //         'message_2' => 'asset_webm is ready but asset_mp4 is not ready',
-            //         'media_id' => $media_id,
-            //     ]);
-            // }
+            if ($webm_media_without_mp4) {
+                $is_webm_ready = true;
+                // return response()->json([
+                //     'status' => 'processing_running',
+                //     'message' => 'Video processing already in progress',
+                //     'message_2' => 'asset_webm is ready but asset_mp4 is not ready',
+                //     'media_id' => $media_id,
+                // ]);
+            }
             // return response()->json([
             //     'status' => 'processing_running',
             //     'message' => 'Video processing already in progress',
@@ -243,10 +247,12 @@ class VideoController extends Controller
                 ]);
             }
         }
+        $message = $is_webm_ready ? 'Video processing already in progress (WebM ready, MP4 not ready)' : 'Video processing started';
+        $status = $is_media_exists ? 'processing_running' : 'processing_started';
 
         return response()->json([
-            'status' => 'processing_started',
-            'message' => 'Video processing started',
+            'status' => $status,
+            'message' => $message,
             'job_id' => $jobId,
             'media_id' => $media->id,
         ]);
