@@ -1267,7 +1267,13 @@ a:hover {
         width: 35vw !important;
         height: 35vw !important;
     }
+}
 
+@media only screen and (max-width: 380px) {
+.video-page-height .video-countdown-wrapper {
+    top: 1%;
+    position: relative;
+}
 }
 
 @media only screen and (max-width: 328px) {
@@ -2690,8 +2696,8 @@ button.loading .loader {
 }
 /* End loader styles */
 .video-countdown{
-    width: 7vh;
-    height: 7vh;
+    width: 10vh;
+    height: 10vh;
     background-color: var(--color-red);
     color: var(--color-white);
     display: flex;

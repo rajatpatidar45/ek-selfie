@@ -774,6 +774,7 @@ body {
         flex-direction: column;
         color: white;
         height: unset;
+        text-align:center;
     }
     
     .live-view-page .bottom-actions .photo-tool-btn-wrapper{
@@ -1079,6 +1080,12 @@ body {
     }
 }
 
+@media only screen and (width: 740px) {
+.selfie-page .left .video-countdown {
+        left: -25% !important;
+}
+}
+
 @media (min-width: 767px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
     top: -4%;   
@@ -1088,9 +1095,12 @@ body {
     top: 64%;
 }
 .selfie-page .left .video-countdown{
-    left: -20%;
+    left: -22%;
     top: 64%;
 }
+    .selfie-page .sutter-img {
+        width: 13vh;
+    }
 }
 
 @media (min-width: 990px) and (max-width: 1024px) { 
@@ -1104,14 +1114,25 @@ body {
 }
 }
 
-@media (min-width: 1025px) and (max-width: 1366px) { 
+@media (min-width: 1108px) and (max-width: 1188px) { 
+.selfie-page .left .video-countdown{
+    left: -15%!important;
+    top: 61% !important;
+}
+}
+
+@media (min-width: 1025px) and (max-width: 1445px) { 
 .selfie-page .right .video-countdown{
     right: -13%;
     top: 61% !important;
 }
 .selfie-page .left .video-countdown{
-    left: -13.5%;
+    left: -14%;
     top: 61% !important;
+}
+.video-countdown{
+    width: 8vh !important;
+    height: 8vh !important;
 }
 }
 
@@ -1125,7 +1146,7 @@ body {
         top: 70% !important;
 }
 .selfie-page .left .video-countdown{
-        left: -26%;
+        left: -30%;
         top: 70% !important;
 }
 }
