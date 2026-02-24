@@ -122,6 +122,7 @@ const LiveViewVideoPage = () => {
 	const [selectedMediaType, setMediaType] = useState<string>('photo');
 	const swiperRef = React.useRef(null);
 	const appSettings = useAppSettings().appSettings;
+	const [updateClass, setUpdateClass] = useState(false);
 	
 		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -747,11 +748,12 @@ const LiveViewVideoPage = () => {
 		}
 		if (mode === "reel") {
 			handleCaptureReel();
+			setUpdateClass(true);
 		}
 	}
 
 	return (
-		<section className="proximus-photo-section live-view-page webcam-recorder d-block video-page-height">
+		<section className={`proximus-photo-section live-view-page webcam-recorder video-page-height ${updateClass ? 'click-btn-update-class' : ''}`}>
 			<LogoHeader showBackIcon />
 			{ standard_background === 'false' ? (
 				<>

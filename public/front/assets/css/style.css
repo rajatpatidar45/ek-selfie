@@ -478,7 +478,7 @@ a:hover {
 
     /* Photo Tools */
     .photo-tool-section {
-        height: 90px;
+        height: 95px;
         padding: 0 40px;
         text-align: center;
         display: flex;
@@ -1445,7 +1445,6 @@ a:hover {
         justify-content: center !important;
         display: flex !important;
 }
-
 }
 
 /* ================================
@@ -2515,8 +2514,8 @@ a:hover {
         left: 15px;
         z-index: 3;
     }
-}
-
+ 
+    }
     /* Small-Mobile Landscape */
    @media (min-width: 500px) and (max-width: 999px) {
      
@@ -2535,6 +2534,31 @@ a:hover {
     }
 }
 
+@media (min-width: 766px) and (max-width: 790px) {
+    
+   .video-countdown-wrapper{
+        top:3%!important;
+      }
+}
+
+
+@media (min-width: 791px) and (max-width: 819px) {
+
+      .click-btn-update-class{
+        gap:0%;
+      }
+}
+
+@media (min-width: 820px) and (max-width: 1000px) {
+
+      .click-btn-update-class{
+        gap:5%;
+    }
+     .video-countdown-wrapper{
+        top:9%!important;
+    }
+}
+
     /* Tablet Landscape */
    @media (min-width: 1000px) and (max-width: 1024px) 
     and (orientation: landscape) {
@@ -2542,6 +2566,9 @@ a:hover {
         .landscape-page .photo-video-section {
         width: 75%;
         height: 510px;
+    }
+      .video-countdown-wrapper{
+        top: 5%;
     }
 }
    
@@ -2664,9 +2691,6 @@ button.loading .loader {
     font-family: var(--primary-bold);
 }
 
-.video-countdown-wrapper{
-
-}
 
 .swiper-wrapper{
   color: var(--color-white) !important;
@@ -2678,4 +2702,18 @@ button.loading .loader {
 .selfie-page-section .sutter-div{
     display: flex;
     justify-content: center;
+}
+
+.video-countdown-wrapper{
+    top:5%;
+    position:relative;
+}
+
+.click-btn-update-class{
+    display: flex;
+    justify-content: start;
+    /* gap: 5%; */
+}
+.swiper-wrapper{
+    gap: 4px!important;
 }

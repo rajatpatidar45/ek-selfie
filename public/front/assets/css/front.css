@@ -900,7 +900,7 @@ body {
     height: 25px;
 }
 .right .record-icon{
-    right: 10px !important;
+    /* right: 10px !important; */
 }
 
 .btn.main-btn.upload-btn.primary-btn {
