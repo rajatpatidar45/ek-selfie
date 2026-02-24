@@ -2696,8 +2696,8 @@ button.loading .loader {
 }
 /* End loader styles */
 .video-countdown{
-    width: 10vh;
-    height: 10vh;
+    /* width: 10vh;
+    height: 10vh; */
     background-color: var(--color-red);
     color: var(--color-white);
     display: flex;
@@ -2710,6 +2710,15 @@ button.loading .loader {
     font-family: var(--primary-bold);
 }
 
+.selfie-page .video-countdown{
+    width: 10vh;
+    height: 10vh;
+}
+
+.video-page-height .video-countdown{
+    width: 7vh;
+    height: 7vh;
+}
 
 .swiper-wrapper{
   color: var(--color-white) !important;

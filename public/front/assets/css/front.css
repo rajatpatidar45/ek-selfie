@@ -1091,7 +1091,7 @@ body {
     top: -4%;   
 }
 .selfie-page .right .video-countdown{
-    right: -20%;
+    right: -21%;
     top: 64%;
 }
 .selfie-page .left .video-countdown{
@@ -1119,6 +1119,10 @@ body {
     left: -15%!important;
     top: 61% !important;
 }
+.selfie-page .right .video-countdown{
+    right: -15%!important;
+    top: 61% !important;
+}
 }
 
 @media (min-width: 1025px) and (max-width: 1445px) { 
@@ -1126,6 +1130,11 @@ body {
     right: -13%;
     top: 61% !important;
 }
+.selfie-page .right .video-countdown{
+    right: -13%;
+    top: 61% !important;
+}
+
 .selfie-page .left .video-countdown{
     left: -14%;
     top: 61% !important;
@@ -1142,7 +1151,7 @@ body {
     top: -3%;
 }
 .selfie-page .right .video-countdown{
-        right: -26%;
+        right: -28%;
         top: 70% !important;
 }
 .selfie-page .left .video-countdown{
