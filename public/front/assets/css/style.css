@@ -1253,7 +1253,7 @@ a:hover {
    ================================ */
 @media only screen and (max-width: 580px) {
     .players-section {
-        padding: 3px 1.5vw !important;
+        padding: 3px 6.5vw !important;
     }
     .players-section .image-loader {
         width: 38vw !important;
@@ -1590,6 +1590,10 @@ a:hover {
 
     .question {
         font-size: 38px;
+    }
+
+    .bg-para {
+        font-size: 25px;
     }
 
     .content {
@@ -2514,7 +2518,6 @@ a:hover {
         left: 15px;
         z-index: 3;
     }
- 
     }
     /* Small-Mobile Landscape */
    @media (min-width: 500px) and (max-width: 999px) {
@@ -2717,3 +2720,20 @@ button.loading .loader {
 .swiper-wrapper{
     gap: 4px!important;
 }
+   
+    .bg-para {
+        padding: 12px 20px;
+        font-family: var(--primary-light);
+    }
+    .bg-para-2{
+        padding: 12px 20px;
+        color: var(--color-primary);
+    }
+    .player-btn-2 {
+        padding-bottom: 25px;
+    }
+    body:has(.selected) .bg-pb-170 {
+        padding-bottom: 140px !important;
+        min-height: unset !important;
+    }
+

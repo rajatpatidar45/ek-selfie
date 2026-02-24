@@ -577,7 +577,7 @@ const BackgroundPage = ({
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">{appSettings?.no_background_name ?? 'Current Background'}</p> {/* show name too */}
+                                            <p className="player-head light">{appSettings?.no_background_name ?? 'Current Background'}</p> {/* show name too */}
                                         </div>
                                     </div>
                                 )}
@@ -598,7 +598,7 @@ const BackgroundPage = ({
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">{appSettings?.generate_background_name ?? 'Generate Background'}</p>
+                                            <p className="player-head light">{appSettings?.generate_background_name ?? 'Generate Background'}</p>
                                         </div>
                                     </div>
                                 )}
@@ -646,11 +646,13 @@ const BackgroundPage = ({
                         <BackArrow onClick={() => navigate(PageRoutes.Artists)} />
                     </div>
                     <div className="container">
-                        <div className="question-section">
+                        <div className="question-section artist-screen-ques">
                             {/* <h3 className="question">{t('choose_bg.select_a_background')}</h3> */}
-                            <h3 className="question">{t('choose_bg.i_want_to_be')}</h3>
+                            {/* <h3 className="question background-question">{t('choose_bg.i_want_to_be')}</h3> */}
+                            <h3 className="question background-question">Waar wil jij je foto nemen?</h3>
+                                <p className='bg-para'>Kies je setting en maak jouw unieke selfie.</p>
                         </div>
-                        <div className="players-section-wrapper">
+                        <div className="players-section-wrapper bg-pb-170" style={{ maxHeight: maxListheight }}  >
                             <div className="players-section">
                                 {appSettings?.is_no_background === '1' && (
                                     <div className={`text-center players-div ${isStandardBackgroundSelected ? 'selected' : ''}`}>
@@ -669,7 +671,7 @@ const BackgroundPage = ({
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">{appSettings?.no_background_name ?? 'Current Background'}</p> {/* show name too */}
+                                            <p className="player-head light">{appSettings?.no_background_name ?? 'Current Background'}</p> {/* show name too */}
                                         </div>
                                     </div>
                                 )}
@@ -690,7 +692,7 @@ const BackgroundPage = ({
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">{appSettings?.generate_background_name ?? 'Generate Background'}</p>
+                                            <p className="player-head light">{appSettings?.generate_background_name ?? 'Generate Background'}</p>
                                         </div>
                                     </div>
                                 )}
@@ -747,7 +749,7 @@ const BackgroundPage = ({
                                         />
                                         <CheckPlayer />
                                         <div className="head-div text-center">
-                                            <p className="player-head">{bg.name}</p>
+                                            <p className="player-head light">{bg.name}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -756,11 +758,11 @@ const BackgroundPage = ({
                     </div>
                     <div className="fixed-bottom-container">
                         {((backgroundImage?.id ?? 0) > 0 || isStandardBackgroundSelected || isGenerateBackgroundSelected || isShootReelSelected) &&
-                            <div className="player-btn text-center">
+                            <div className="player-btn player-btn-2 text-center">
+                              <p className='bg-para bg-para-2'>Laat de speler bij jouw verschijnen zonder setting</p>
                                 <button type="button" onClick={handleConfirmSelection} className="main-btn" disabled={isSubmitting}>
                                     {/* {!selectedMedia ? t('choose_artist.confirm') : t('choose_artist.take_photo')} */}
                                     {t('choose_artist.confirm')}
-
                                 </button>
                             </div>
                         }
