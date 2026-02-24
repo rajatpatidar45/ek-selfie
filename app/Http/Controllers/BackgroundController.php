@@ -34,9 +34,17 @@ class BackgroundController extends Controller
         $request->validate(
             [
                 'status' => 'required|in:0,1',
-                'name' => 'required|string|max:255|unique:backgrounds,name',
+                'name' => [
+                    'required',
+                    'string',
+                    'max:255',
+                    Rule::unique('backgrounds', 'name')->where(function ($query) use ($request) {
+                        return $query->where('camera_type', $request->camera_type);
+                    }),
+                ],
                 'background_image' => 'required|image|max:20480|dimensions:min_width=100,min_height=100,max_width=10000,max_height=10000',
                 'camera_type' => 'required|in:portrait,selfie',
+                'message' => 'nullable|string',
             ],
             [
                 'background_image.dimensions' => 'The background image must be between 100x100 and 10000x10000 pixels.',
@@ -77,6 +85,7 @@ class BackgroundController extends Controller
             $data = [
                 'is_active' => $request->status,
                 'name' => $request->name,
+                'message' => $request->message,
                 'background_image_url' => $background_image_url,
                 'camera_type' => $request->camera_type,
                 'background_image_public_id' => $background_image_public_id,
@@ -105,17 +114,26 @@ class BackgroundController extends Controller
     {
         $request->validate(
             [
-                'editName' => ['required', 'string', Rule::unique('backgrounds', 'name')->ignore($request->editId),],
-                'editCameraType' => 'required|string',
+                'editName' => [
+                    'required',
+                    'string',
+                    Rule::unique('backgrounds', 'name')
+                        ->where(function ($query) use ($request) {
+                            return $query->where('camera_type', $request->editCameraType);
+                        })
+                        ->ignore($request->editId),
+                ],
+                'editCameraType' => 'required|in:portrait,selfie',
                 'editId' => 'required|integer',
                 'editLogo' => 'nullable|image',
                 'editStatus' => 'required|in:0,1',
+                'editMessage' => 'nullable|string',
             ],
             [
                 'editName.required' => 'The name field is required',
                 'editName.string' => 'The name field must be a string',
                 'editCameraType.required' => 'The camera type field is required',
-                'editCameraType.string' => 'The camera type must be a string',
+                'editCameraType.in' => 'The camera type must be portrait or selfie',
             ]
         );
 
@@ -138,6 +156,7 @@ class BackgroundController extends Controller
                 'id' => $request->editId,
                 'is_active' => $request->editStatus,
                 'name' => $request->editName,
+                'message' => $request->editMessage,
                 'camera_type' => $request->editCameraType,
                 'background_image_url' => $response['secure_url'] ?? $background->background_image_url,
                 'background_image_public_id' => $response['public_id'] ?? $background->background_image_public_id,

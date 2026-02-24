@@ -39,6 +39,12 @@
                                 </select>
                                 <span class="error"></span>
                             </div>
+                            <div class="form-group col-12 mt-2">
+                                <label for="editMessage">Display Message</label>
+                                <textarea class="form-control" id="editMessage" name="editMessage" rows="1"
+                                    placeholder="Enter message (optional)"></textarea>
+                                <span class="error"></span>
+                            </div>
                             <div
                                 class="form-check form-switch form-group d-flex justify-content-center col-12 align-items-center">
                                 <input class="form-check-input template-status" role="switch" type="checkbox"

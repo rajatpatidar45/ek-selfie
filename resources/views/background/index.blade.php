@@ -169,6 +169,7 @@
                         if (response.status == 'true') {
                             $('#editId').val(response.data.id);
                             $('#editName').val(response.data.name);
+                            $('#editMessage').val(response.data.message ?? '');
                             $('#editStatus').prop('checked', response.data.is_active == 1);
                             $('#imagePreview2').attr('src', response.data.background_image_url);
                             $('select[name="editCameraType"]').val(response.data.camera_type);
