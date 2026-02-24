@@ -660,18 +660,6 @@ const LiveViewLandscape = () => {
 					</div>
 				)
 			)}
-			<HighQualityCamera
-				ref={hqCameraRef}
-				onPhotoCaptured={(blob) => {
-					if (blob) {
-						const reader = new FileReader();
-						reader.onloadend = () => {
-							setRawImage(reader.result as string);
-						};
-						reader.readAsDataURL(blob);
-					}
-				}}
-			/>
         </>
 	)
 
@@ -790,45 +778,36 @@ const LiveViewLandscape = () => {
 						</div>
 					</div>}
 
-					{orientation.includes('landscape') && 
-						<div className={`photo-video-section mx-auto ${selectedHandType}`}>
-							{mode === "image" && (
-								<>
-									<div className="back-arrow-wrapper">
-										<BackArrowLight onClick={() => navigate(-1)} />
-									</div>
-									<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-									{isVideoPlaying && gifImageData && !rawImage && <img 
+						{orientation.includes('landscape') && 
+							<div className={`photo-video-section mx-auto ${selectedHandType}`}>
+								<div className="back-arrow-wrapper">
+									<BackArrowLight onClick={() => navigate(-1)} />
+								</div>
+								<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
+									{mode === "image" && isVideoPlaying && gifImageData && !rawImage && <img 
 										key={`${gifKey}-${gifImageData}`}
 										src={`${gifImageData}?v=${gifKey}-${Date.now()}`}  
 										className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}
 										style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
 										alt='gif_image'
 									/>}
-										{RenderWebcam}
-										{component}
-									</div>
-								</>
-							)}
-							{mode === "reel" && (
-								<>
-									<div className="back-arrow-wrapper">
-										<BackArrowLight onClick={() => navigate(-1)} />
-									</div>
-									<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
+									{RenderWebcam}
+									{mode === "image" && component}
+									{mode === "reel" && (
 										<OverlayReelRecorder
 											webcam={RenderWebcam}
+											externalWebcamRef={webcamRef}
+											embedded={true}
 											onCapture={startRecording}
 											setOnCapture={setStartRecording}
 											setShowSliderButton={setShowSliderButton}
 											setUserInteracted={setUserInteracted}
 											onCapturePictureActions={(data) => setVideoActions(data)}
 										/>
-									</div>
-								</>
-							)}
-							<div className="bottom-actions" style={{width: 220}}>
-								<LogoHeader />
+									)}
+								</div>
+								<div className="bottom-actions" style={{width: 220}}>
+									<LogoHeader />
 								{mode === "reel" && videoActions && userInteracted && (
 									<CapturePictureActions 
 										sendImage={videoActions.sendImage}
@@ -861,30 +840,38 @@ const LiveViewLandscape = () => {
 											spaceBetween={2}
 											centeredSlides={true}
 											pagination={{ clickable: true }}
-											ref={swiperRef}
-											// modules={[Pagination]}
+										ref={swiperRef}
+										// modules={[Pagination]}
 											className="photo-video-wrapper"
 											onActiveIndexChange={(res) => {
-												if(res.activeIndex === 0){
-													setMode('image');
-													setMediaType('photo');
-												}else{
-													setMode('reel');
-													setMediaType('video');
+												if (res.activeIndex === 0) {
+													if (mode !== 'image') {
+														setMode('image');
+													}
+													if (selectedMediaType !== 'photo') {
+														setMediaType('photo');
+													}
+												} else {
+													if (mode !== 'reel') {
+														setMode('reel');
+													}
+													if (selectedMediaType !== 'video') {
+														setMediaType('video');
+													}
 												}
 											}}
 											style={{marginTop: 10, marginBottom: 10}}
 										>
 											<SwiperSlide>
-												<div onClick={() => {setMode('image');
-												setMediaType('photo');
-												swiperRef?.current?.swiper?.slideTo(0)}} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div>
+												<div onClick={() => {
+													swiperRef?.current?.swiper?.slideTo(0)
+												}} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo</div>
 											</SwiperSlide>
 											{appSettings?.is_video_reel === '1' && (
 												<SwiperSlide>
-													<div onClick={() => {setMode('reel');
-													setMediaType('video');
-													swiperRef?.current?.swiper?.slideTo(1)}} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div>
+													<div onClick={() => {
+														swiperRef?.current?.swiper?.slideTo(1)
+													}} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div>
 												</SwiperSlide>
 											)}
 										</Swiper>
@@ -893,18 +880,30 @@ const LiveViewLandscape = () => {
 							</div>
 						</div>
 					}
-					{userInteracted && 
-						<CapturePictureActions 
-							sendImage={sendImage as any} 
-							imageName={imageName} 
-							capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} 
+						{mode === "image" && userInteracted && 
+							<CapturePictureActions 
+								sendImage={sendImage as any} 
+								imageName={imageName} 
+								capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} 
 							handleRefresh={handleRefresh} 
 						/>
 					}
 				</>
-			)}
-		</section>
-	)
-}
+				)}
+			<HighQualityCamera
+				ref={hqCameraRef}
+				onPhotoCaptured={(blob) => {
+					if (blob) {
+						const reader = new FileReader();
+						reader.onloadend = () => {
+							setRawImage(reader.result as string);
+						};
+						reader.readAsDataURL(blob);
+					}
+				}}
+			/>
+			</section>
+		)
+	}
 
 export default withArtists(LiveViewLandscape)
