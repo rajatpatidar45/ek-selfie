@@ -487,7 +487,7 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 								</video>
 							</div>
 						)}
-						<p>selfie</p>
+						{/* <p>selfie</p> */}
 						{recording && countdown !== null && countdown >= 0 && (
 							<div className="video-countdown">
 								{countdown}
