@@ -707,7 +707,7 @@ const WebcamWithOverlayRecorder = () => {
 							</div>
 							</div>
 							{!isLandscapeOrientation && (
-								<div className="text-center d-flex justify-content-center align-items-center" style={{ marginTop: 12 }}>
+								<div className="text-center d-flex justify-content-center align-items-center pt-4" style={{ marginTop: 12 }}>
 									{!recording && !showRotatePrompt && !previewUrl && !previewBlob && (
 									<button 
 										className="btn" 

@@ -427,6 +427,9 @@ a:hover {
         font-size: 25px;
         font-family: var(--primary-extrabold);
     }
+    .artist-screen-ques .question{
+        padding: 10px 64px;
+    }
 
     .player-btn .main-btn {
         font-size: 20px;
@@ -1585,7 +1588,7 @@ a:hover {
 
     .players-section {
         gap: 50px;
-        padding: 0px 40px;
+        padding: 0px 14.5vw;
     }
 
     .question {
@@ -2598,6 +2601,13 @@ a:hover {
         font-size: 22px !important;
         padding: 10px 25px !important;
     }
+    .photo-tool-btn-wrapper .main-btn {
+        width: 260px !important;
+        font-size: 22px !important;
+        min-width: unset !important;
+        padding: 10px 40px !important;
+        border-radius: 2px 2px 18px 2px !important;
+    }
 }
 @media (min-width: 600px) and (max-width: 980px) {
   .portrait-video,
@@ -2715,7 +2725,7 @@ button.loading .loader {
 .click-btn-update-class{
     display: flex;
     justify-content: start;
-    /* gap: 5%; */
+    gap: 2%;
 }
 .swiper-wrapper{
     gap: 4px!important;
