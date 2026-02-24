@@ -1411,8 +1411,8 @@ a:hover {
     .input-content {
         font-size: 14px;
     }
-}
 
+}
 /* ================================
    TABLET LANDSCAPE (min-width: 768px, max-width: 1024px, landscape)
    ================================ */
@@ -1441,6 +1441,11 @@ a:hover {
         font-size: 20px;
         min-width: 200px;
     }
+    .webcam-recorder .photo-video-section {
+        justify-content: center !important;
+        display: flex !important;
+}
+
 }
 
 /* ================================
@@ -2590,6 +2595,8 @@ a:hover {
    }
   .webcam-recorder .photo-video-section {
     height: 745px !important; 
+    justify-content: center;
+    display: flex;
  } 
 }
 
@@ -2655,6 +2662,10 @@ button.loading .loader {
     font-weight: bold;
     font-size: 18px;
     font-family: var(--primary-bold);
+}
+
+.video-countdown-wrapper{
+
 }
 
 .swiper-wrapper{

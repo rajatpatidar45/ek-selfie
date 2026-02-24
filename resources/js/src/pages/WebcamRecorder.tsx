@@ -637,6 +637,7 @@ const WebcamWithOverlayRecorder = () => {
 						</div>
 					)}
 						<>
+						<div className="d-flex justify-content-center align-items-center">
 							<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 								{isLandscapeOrientation && (
 									<div className="back-arrow-wrapper">
@@ -704,6 +705,7 @@ const WebcamWithOverlayRecorder = () => {
 									</div>
 								)}
 							</div>
+							</div>
 							{!isLandscapeOrientation && (
 								<div className="text-center d-flex justify-content-center align-items-center" style={{ marginTop: 12 }}>
 									{!recording && !showRotatePrompt && !previewUrl && !previewBlob && (
@@ -735,7 +737,7 @@ const WebcamWithOverlayRecorder = () => {
 									)}
 								</div>
 								)}
-						</>
+						</div>
 			</section>
 		);
 }

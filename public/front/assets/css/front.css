@@ -893,6 +893,7 @@ body {
     position: absolute;
     z-index: 9;
     left: 0;
+    top: 0;
 }
 .record-icon img{
     width: 25px;

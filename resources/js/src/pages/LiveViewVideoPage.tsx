@@ -751,7 +751,7 @@ const LiveViewVideoPage = () => {
 	}
 
 	return (
-		<section className="proximus-photo-section live-view-page video-page-height">
+		<section className="proximus-photo-section live-view-page webcam-recorder d-block video-page-height">
 			<LogoHeader showBackIcon />
 			{ standard_background === 'false' ? (
 				<>
@@ -773,7 +773,6 @@ const LiveViewVideoPage = () => {
 							<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 						</div>
 					</div>
-
 					<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 				</>
 				):(
