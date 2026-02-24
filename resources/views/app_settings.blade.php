@@ -254,11 +254,34 @@
                     </div>
                     <div class="row">
                         <div class="col-12">
+                            @php
+                                $bgLanguages = [
+                                    'en' => 'English',
+                                    'fr' => 'Français',
+                                    'nl' => 'Nederlands',
+                                    'de' => 'German',
+                                ];
+                            @endphp
                             <div class="card card-secondary">
                                 <div class="card-body">
+                                    <ul class="nav nav-pills selfie-tabs gap-2 mb-3" id="bg-lang-tabs" role="tablist">
+                                        @foreach ($bgLanguages as $langKey => $langLabel)
+                                            <li class="nav-item" role="presentation">
+                                                <button
+                                                    class="nav-link bg-lang-btn {{ $langKey === 'en' ? 'active' : '' }}"
+                                                    id="bg-lang-tab-{{ $langKey }}"
+                                                    data-bg-lang="{{ $langKey }}"
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected="{{ $langKey === 'en' ? 'true' : 'false' }}">
+                                                    {{ $langLabel }}
+                                                </button>
+                                            </li>
+                                        @endforeach
+                                    </ul>
                                     <div class="row form-group mb-0">
-                                        <div class="col-lg-3 col-md-3 col-3">
-                                            <div class="border rounded p-3">
+                                        <div class="col-lg-4 col-md-4 col-12">
+                                            <div class="border rounded p-3 h-100">
                                                 <span class="d-flex mb-2">
                                                     <p class="mb-1"><b>No background</b></p>
                                                     <div class="form-check form-switch p-0 m-0 ml-2">
@@ -268,18 +291,32 @@
                                                 </span>
                                                 <div class="text-center no-background-div">
                                                     <x-select-image-component name="no_background_image" url="{{ $settings['no_background_image'] ?? ''}}">
-                                                        No background image
+                                                        {{-- No background image --}}
                                                     </x-select-image-component>
                                                 </div>
-                                                <div class="mt-3 text-center">
-                                                    <label for="no_background_name" class="form-label small text-muted mb-1 d-block">Name</label>
-                                                    <input type="text" name="settings[no_background_name]" id="no_background_name" class="form-control form-control-sm w-75 mx-auto"
-                                                        value="{{ $settings['no_background_name'] ?? '' }}" placeholder="Enter name">
-                                                </div>
+                                                @foreach ($bgLanguages as $langKey => $langLabel)
+                                                    @php
+                                                        $langShort = strtoupper($langKey);
+                                                        $nameKey = $langKey === 'en' ? 'no_background_name' : $langKey . '_no_background_name';
+                                                        $messageKey = $langKey === 'en' ? 'no_background_message' : $langKey . '_no_background_message';
+                                                    @endphp
+                                                    <div class="bg-lang-fields {{ $langKey === 'en' ? '' : 'd-none' }}" data-bg-lang="{{ $langKey }}">
+                                                        <div class="mt-3 text-center d-flex">
+                                                            <label for="{{ $nameKey }}" class="form-label small text-muted mb-1 d-block">Name ({{ $langShort }})</label>
+                                                            <input type="text" name="settings[{{ $nameKey }}]" id="{{ $nameKey }}" class="form-control form-control-sm w-75 mx-auto"
+                                                                value="{{ $settings[$nameKey] ?? '' }}" placeholder="Enter name">
+                                                        </div>
+                                                        <div class="mt-3 text-center d-flex">
+                                                            <label for="{{ $messageKey }}" class="form-label small text-muted mb-1 d-block">Message ({{ $langShort }})</label>
+                                                            <input type="text" name="settings[{{ $messageKey }}]" id="{{ $messageKey }}" class="form-control form-control-sm w-75 mx-auto"
+                                                                value="{{ $settings[$messageKey] ?? '' }}" placeholder="Enter message">
+                                                        </div>
+                                                    </div>
+                                                @endforeach
                                             </div>
                                         </div>
-                                        <div class="col-lg-3 col-md-3 col-3">
-                                            <div class="border rounded p-3">
+                                        <div class="col-lg-4 col-md-4 col-12">
+                                            <div class="border rounded p-3 h-100">
                                                 <span class="d-flex mb-2">
                                                     <p class="mb-1"><b>Generate background</b></p>
                                                     <div class="form-check form-switch p-0 m-0 ml-2">
@@ -289,18 +326,32 @@
                                                 </span>
                                                 <div class="text-center no-background-div">
                                                     <x-select-image-component name="generate_background_image" url="{{ $settings['generate_background_image'] ?? ''}}">
-                                                        Generate background image
+                                                        {{-- Generate background image --}}
                                                     </x-select-image-component>
                                                 </div>
-                                                <div class="mt-3 text-center">
-                                                    <label for="generate_background_name" class="form-label small text-muted mb-1 d-block">Name</label>
-                                                    <input type="text" name="settings[generate_background_name]" id="generate_background_name" class="form-control form-control-sm w-75 mx-auto"
-                                                        value="{{ $settings['generate_background_name'] ?? '' }}" placeholder="Enter name">
-                                                </div>
+                                                @foreach ($bgLanguages as $langKey => $langLabel)
+                                                    @php
+                                                        $langShort = strtoupper($langKey);
+                                                        $nameKey = $langKey === 'en' ? 'generate_background_name' : $langKey . '_generate_background_name';
+                                                        $messageKey = $langKey === 'en' ? 'generate_background_message' : $langKey . '_generate_background_message';
+                                                    @endphp
+                                                    <div class="bg-lang-fields {{ $langKey === 'en' ? '' : 'd-none' }}" data-bg-lang="{{ $langKey }}">
+                                                        <div class="mt-3 text-center d-flex">
+                                                            <label for="{{ $nameKey }}" class="form-label small text-muted mb-1 d-block">Name ({{ $langShort }})</label>
+                                                            <input type="text" name="settings[{{ $nameKey }}]" id="{{ $nameKey }}" class="form-control form-control-sm w-75 mx-auto"
+                                                                value="{{ $settings[$nameKey] ?? '' }}" placeholder="Enter name">
+                                                        </div>
+                                                        <div class="mt-3 text-center d-flex">
+                                                            <label for="{{ $messageKey }}" class="form-label small text-muted mb-1 d-block">Message ({{ $langShort }})</label>
+                                                            <input type="text" name="settings[{{ $messageKey }}]" id="{{ $messageKey }}" class="form-control form-control-sm w-75 mx-auto"
+                                                                value="{{ $settings[$messageKey] ?? '' }}" placeholder="Enter message">
+                                                        </div>
+                                                    </div>
+                                                @endforeach
                                             </div>
                                         </div>
-                                        <div class="col-lg-3 col-md-3 col-3 ">
-                                            <div class="border rounded p-3">
+                                        <div class="col-lg-4 col-md-4 col-12">
+                                            <div class="border rounded p-3 h-100">
                                                 <span class="d-flex mb-2">
                                                     <p class="mb-1"><b>Video Reel</b></p>
                                                     <div class="form-check form-switch p-0 m-0 ml-2">
@@ -309,15 +360,29 @@
                                                     </div>
                                                 </span>
                                                 <div class="text-center no-background-div">
-                                                <x-select-image-component name="video_reel_image" url="{{ $settings['video_reel_image'] ?? ''}}">
-                                                    Video reel image
+                                                    <x-select-image-component name="video_reel_image" url="{{ $settings['video_reel_image'] ?? ''}}">
+                                                        {{-- Video reel image --}}
                                                     </x-select-image-component>
                                                 </div>
-                                                <div class="mt-3 text-center">
-                                                    <label for="video_reel_name" class="form-label small text-muted mb-1 d-block">Name</label>
-                                                    <input type="text" name="settings[video_reel_name]" id="video_reel_name" class="form-control form-control-sm w-75 mx-auto"
-                                                        value="{{ $settings['video_reel_name'] ?? '' }}" placeholder="Enter name">
-                                                </div>
+                                                @foreach ($bgLanguages as $langKey => $langLabel)
+                                                    @php
+                                                        $langShort = strtoupper($langKey);
+                                                        $nameKey = $langKey === 'en' ? 'video_reel_name' : $langKey . '_video_reel_name';
+                                                        $messageKey = $langKey === 'en' ? 'video_reel_message' : $langKey . '_video_reel_message';
+                                                    @endphp
+                                                    <div class="bg-lang-fields {{ $langKey === 'en' ? '' : 'd-none' }}" data-bg-lang="{{ $langKey }}">
+                                                        <div class="mt-3 text-center d-flex">
+                                                            <label for="{{ $nameKey }}" class="form-label small text-muted mb-1 d-block">Name ({{ $langShort }})</label>
+                                                            <input type="text" name="settings[{{ $nameKey }}]" id="{{ $nameKey }}" class="form-control form-control-sm w-75 mx-auto"
+                                                                value="{{ $settings[$nameKey] ?? '' }}" placeholder="Enter name">
+                                                        </div>
+                                                        <div class="mt-3 text-center d-flex">
+                                                            <label for="{{ $messageKey }}" class="form-label small text-muted mb-1 d-block">Message ({{ $langShort }})</label>
+                                                            <input type="text" name="settings[{{ $messageKey }}]" id="{{ $messageKey }}" class="form-control form-control-sm w-75 mx-auto"
+                                                                value="{{ $settings[$messageKey] ?? '' }}" placeholder="Enter message">
+                                                        </div>
+                                                    </div>
+                                                @endforeach
                                             </div>
                                         </div>
                                     </div>
@@ -756,6 +821,16 @@
 
                 $(this).parent().remove();
                 updateGradientPreview();
+            });
+
+            $('body').on('click', '.bg-lang-btn', function() {
+                var selectedLang = $(this).data('bg-lang');
+
+                $('.bg-lang-btn').removeClass('active').attr('aria-selected', 'false');
+                $(this).addClass('active').attr('aria-selected', 'true');
+
+                $('.bg-lang-fields').addClass('d-none');
+                $('.bg-lang-fields[data-bg-lang="' + selectedLang + '"]').removeClass('d-none');
             });
 
             $('form[action="{{ route('app_settings.update') }}"]').on('submit', function() {
