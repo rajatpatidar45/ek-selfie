@@ -301,12 +301,12 @@
                                                         $messageKey = $langKey === 'en' ? 'no_background_message' : $langKey . '_no_background_message';
                                                     @endphp
                                                     <div class="bg-lang-fields {{ $langKey === 'en' ? '' : 'd-none' }}" data-bg-lang="{{ $langKey }}">
-                                                        <div class="mt-3 text-center d-flex">
+                                                        <div class="mt-3 text-center d-flex align-items-center gap-3">
                                                             <label for="{{ $nameKey }}" class="form-label small text-muted mb-1 d-block">Name ({{ $langShort }})</label>
                                                             <input type="text" name="settings[{{ $nameKey }}]" id="{{ $nameKey }}" class="form-control form-control-sm w-75 mx-auto"
                                                                 value="{{ $settings[$nameKey] ?? '' }}" placeholder="Enter name">
                                                         </div>
-                                                        <div class="mt-3 text-center d-flex">
+                                                        <div class="mt-3 text-center d-flex align-items-center">
                                                             <label for="{{ $messageKey }}" class="form-label small text-muted mb-1 d-block">Message ({{ $langShort }})</label>
                                                             <input type="text" name="settings[{{ $messageKey }}]" id="{{ $messageKey }}" class="form-control form-control-sm w-75 mx-auto"
                                                                 value="{{ $settings[$messageKey] ?? '' }}" placeholder="Enter message">
@@ -336,12 +336,12 @@
                                                         $messageKey = $langKey === 'en' ? 'generate_background_message' : $langKey . '_generate_background_message';
                                                     @endphp
                                                     <div class="bg-lang-fields {{ $langKey === 'en' ? '' : 'd-none' }}" data-bg-lang="{{ $langKey }}">
-                                                        <div class="mt-3 text-center d-flex">
+                                                        <div class="mt-3 text-center d-flex align-items-center gap-3">
                                                             <label for="{{ $nameKey }}" class="form-label small text-muted mb-1 d-block">Name ({{ $langShort }})</label>
                                                             <input type="text" name="settings[{{ $nameKey }}]" id="{{ $nameKey }}" class="form-control form-control-sm w-75 mx-auto"
                                                                 value="{{ $settings[$nameKey] ?? '' }}" placeholder="Enter name">
                                                         </div>
-                                                        <div class="mt-3 text-center d-flex">
+                                                        <div class="mt-3 text-center d-flex align-items-center">
                                                             <label for="{{ $messageKey }}" class="form-label small text-muted mb-1 d-block">Message ({{ $langShort }})</label>
                                                             <input type="text" name="settings[{{ $messageKey }}]" id="{{ $messageKey }}" class="form-control form-control-sm w-75 mx-auto"
                                                                 value="{{ $settings[$messageKey] ?? '' }}" placeholder="Enter message">
@@ -371,12 +371,12 @@
                                                         $messageKey = $langKey === 'en' ? 'video_reel_message' : $langKey . '_video_reel_message';
                                                     @endphp
                                                     <div class="bg-lang-fields {{ $langKey === 'en' ? '' : 'd-none' }}" data-bg-lang="{{ $langKey }}">
-                                                        <div class="mt-3 text-center d-flex">
+                                                        <div class="mt-3 text-center d-flex align-items-center gap-3">
                                                             <label for="{{ $nameKey }}" class="form-label small text-muted mb-1 d-block">Name ({{ $langShort }})</label>
                                                             <input type="text" name="settings[{{ $nameKey }}]" id="{{ $nameKey }}" class="form-control form-control-sm w-75 mx-auto"
                                                                 value="{{ $settings[$nameKey] ?? '' }}" placeholder="Enter name">
                                                         </div>
-                                                        <div class="mt-3 text-center d-flex">
+                                                        <div class="mt-3 text-center d-flex align-items-center">
                                                             <label for="{{ $messageKey }}" class="form-label small text-muted mb-1 d-block">Message ({{ $langShort }})</label>
                                                             <input type="text" name="settings[{{ $messageKey }}]" id="{{ $messageKey }}" class="form-control form-control-sm w-75 mx-auto"
                                                                 value="{{ $settings[$messageKey] ?? '' }}" placeholder="Enter message">

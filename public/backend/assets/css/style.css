@@ -681,7 +681,7 @@ i.fa.fa-close {
     border: none;
 }
 .no-background-div .select-image-wrapper .edit-thumbnail-wrapper{
-    bottom: 16px !important;
+    bottom: -16px !important;
 }
 .create-image-input .select-image-wrapper .edit-thumbnail-wrapper{
     position: relative;
@@ -795,7 +795,7 @@ i.fa.fa-close {
             box-shadow: 0 4px 10px rgb(64 193 225 / 26%);
         }
         .nav-pills .nav-link:not(.active):hover {
-            color: unset !important;
+            color: var(--secondary-color) !important;
         }
 
         .video-message-group .input-group-text {
