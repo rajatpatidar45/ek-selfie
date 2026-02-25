@@ -61,9 +61,15 @@ button[type="submit"]:not([disabled]) .spinner-border{
     color: var(--dark-color) !important;
 }
 
-.form-control::placeholder {
+input,
+textarea,
+select {
     color: var(--dark-color) !important;
 }
+
+/* .form-control::placeholder {
+    color: var(--dark-color) !important;
+} */
 
 .search_btn {
     background: var(--light-color);

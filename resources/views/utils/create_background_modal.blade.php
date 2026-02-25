@@ -71,7 +71,7 @@
                                     <label for="camera_type">Background type</label>
                                     <select id="camera_type" class="form-select @error('camera_type') is-invalid @enderror"
                                         name="camera_type" required>
-                                        <option value="" disabled>Select background type</option>
+                                        <option value="" disabled selected>Select background type</option>
                                         <option value="portrait">Portrait</option>
                                         <option value="selfie">Selfie</option>
                                     </select>
