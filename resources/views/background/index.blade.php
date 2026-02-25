@@ -16,6 +16,7 @@
                         <tr>
                             <th>ID</th>
                             <th>Name</th>
+                            <th>Background Type</th>
                             <th>Background Image</th>
                             <th>Actions</th>
                         </tr>
@@ -25,6 +26,7 @@
                             <tr>
                                 <td>{{ $key + 1 }}</td>
                                 <td>{{ $background->name }}</td>
+                                <td>{{ $background->camera_type }}</td>
                                 <td>
                                     <a data-fancybox='gallery' href="{{ $background->background_image_url }}">
                                         <img width='50' src="{{ $background->background_image_url }}"
@@ -74,6 +76,35 @@
 @push('page_scripts')
     <script>
         $(document).ready(function() {
+            $(document).on('click', '.create-bg-lang-btn', function() {
+                const selectedLang = $(this).data('bg-lang');
+                $('#createBackgroundModal .create-bg-lang-btn').removeClass('active').attr('aria-selected',
+                    'false');
+                $(this).addClass('active').attr('aria-selected', 'true');
+                $('#createBackgroundModal .create-bg-lang-fields').addClass('d-none');
+                $('#createBackgroundModal .create-bg-lang-fields[data-bg-lang="' + selectedLang + '"]')
+                    .removeClass('d-none');
+            });
+
+            $(document).on('click', '.edit-bg-lang-btn', function() {
+                const selectedLang = $(this).data('bg-lang');
+                $('#editBackgroundModal .edit-bg-lang-btn').removeClass('active').attr('aria-selected',
+                    'false');
+                $(this).addClass('active').attr('aria-selected', 'true');
+                $('#editBackgroundModal .edit-bg-lang-fields').addClass('d-none');
+                $('#editBackgroundModal .edit-bg-lang-fields[data-bg-lang="' + selectedLang + '"]')
+                    .removeClass('d-none');
+            });
+
+            $('#createBackgroundModal').on('shown.bs.modal', function() {
+                $('#createBackgroundModal .create-bg-lang-btn').removeClass('active').attr('aria-selected',
+                    'false');
+                $('#createBackgroundModal .create-bg-lang-btn[data-bg-lang="en"]').addClass('active').attr(
+                    'aria-selected', 'true');
+                $('#createBackgroundModal .create-bg-lang-fields').addClass('d-none');
+                $('#createBackgroundModal .create-bg-lang-fields[data-bg-lang="en"]').removeClass('d-none');
+            });
+
             //create background
             $(document).on('click', '.createBackgroundBtn', function(event) {
                 console.log('clicked createBackgroundBtn');
@@ -170,9 +201,22 @@
                             $('#editId').val(response.data.id);
                             $('#editName').val(response.data.name);
                             $('#editMessage').val(response.data.message ?? '');
+                            $('#editFrName').val(response.data.fr_name ?? '');
+                            $('#editNlName').val(response.data.nl_name ?? '');
+                            $('#editDeName').val(response.data.de_name ?? '');
+                            $('#editFrMessage').val(response.data.fr_message ?? '');
+                            $('#editNlMessage').val(response.data.nl_message ?? '');
+                            $('#editDeMessage').val(response.data.de_message ?? '');
                             $('#editStatus').prop('checked', response.data.is_active == 1);
                             $('#imagePreview2').attr('src', response.data.background_image_url);
                             $('select[name="editCameraType"]').val(response.data.camera_type);
+                            $('#editBackgroundModal .edit-bg-lang-btn').removeClass('active').attr(
+                                'aria-selected', 'false');
+                            $('#editBackgroundModal .edit-bg-lang-btn[data-bg-lang="en"]').addClass(
+                                'active').attr('aria-selected', 'true');
+                            $('#editBackgroundModal .edit-bg-lang-fields').addClass('d-none');
+                            $('#editBackgroundModal .edit-bg-lang-fields[data-bg-lang="en"]')
+                                .removeClass('d-none');
                             $('#editBackgroundModal').modal('show');
                         } else {
                             console.log('Error:', response.message);
