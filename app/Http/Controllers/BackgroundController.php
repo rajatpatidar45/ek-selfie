@@ -45,6 +45,33 @@ class BackgroundController extends Controller
                 'background_image' => 'required|image|max:20480|dimensions:min_width=100,min_height=100,max_width=10000,max_height=10000',
                 'camera_type' => 'required|in:portrait,selfie',
                 'message' => 'nullable|string',
+                'fr_name' => [
+                    'nullable',
+                    'string',
+                    'max:255',
+                    Rule::unique('backgrounds', 'fr_name')->where(function ($query) use ($request) {
+                        return $query->where('camera_type', $request->camera_type);
+                    }),
+                ],
+                'nl_name' => [
+                    'nullable',
+                    'string',
+                    'max:255',
+                    Rule::unique('backgrounds', 'nl_name')->where(function ($query) use ($request) {
+                        return $query->where('camera_type', $request->camera_type);
+                    }),
+                ],
+                'de_name' => [
+                    'nullable',
+                    'string',
+                    'max:255',
+                    Rule::unique('backgrounds', 'de_name')->where(function ($query) use ($request) {
+                        return $query->where('camera_type', $request->camera_type);
+                    }),
+                ],
+                'fr_message' => 'nullable|string',
+                'nl_message' => 'nullable|string',
+                'de_message' => 'nullable|string',
             ],
             [
                 'background_image.dimensions' => 'The background image must be between 100x100 and 10000x10000 pixels.',
@@ -86,6 +113,12 @@ class BackgroundController extends Controller
                 'is_active' => $request->status,
                 'name' => $request->name,
                 'message' => $request->message,
+                'fr_name' => $request->fr_name,
+                'nl_name' => $request->nl_name,
+                'de_name' => $request->de_name,
+                'fr_message' => $request->fr_message,
+                'nl_message' => $request->nl_message,
+                'de_message' => $request->de_message,
                 'background_image_url' => $background_image_url,
                 'camera_type' => $request->camera_type,
                 'background_image_public_id' => $background_image_public_id,
@@ -128,6 +161,39 @@ class BackgroundController extends Controller
                 'editLogo' => 'nullable|image',
                 'editStatus' => 'required|in:0,1',
                 'editMessage' => 'nullable|string',
+                'editFrName' => [
+                    'nullable',
+                    'string',
+                    'max:255',
+                    Rule::unique('backgrounds', 'fr_name')
+                        ->where(function ($query) use ($request) {
+                            return $query->where('camera_type', $request->editCameraType);
+                        })
+                        ->ignore($request->editId),
+                ],
+                'editNlName' => [
+                    'nullable',
+                    'string',
+                    'max:255',
+                    Rule::unique('backgrounds', 'nl_name')
+                        ->where(function ($query) use ($request) {
+                            return $query->where('camera_type', $request->editCameraType);
+                        })
+                        ->ignore($request->editId),
+                ],
+                'editDeName' => [
+                    'nullable',
+                    'string',
+                    'max:255',
+                    Rule::unique('backgrounds', 'de_name')
+                        ->where(function ($query) use ($request) {
+                            return $query->where('camera_type', $request->editCameraType);
+                        })
+                        ->ignore($request->editId),
+                ],
+                'editFrMessage' => 'nullable|string',
+                'editNlMessage' => 'nullable|string',
+                'editDeMessage' => 'nullable|string',
             ],
             [
                 'editName.required' => 'The name field is required',
@@ -157,6 +223,12 @@ class BackgroundController extends Controller
                 'is_active' => $request->editStatus,
                 'name' => $request->editName,
                 'message' => $request->editMessage,
+                'fr_name' => $request->editFrName,
+                'nl_name' => $request->editNlName,
+                'de_name' => $request->editDeName,
+                'fr_message' => $request->editFrMessage,
+                'nl_message' => $request->editNlMessage,
+                'de_message' => $request->editDeMessage,
                 'camera_type' => $request->editCameraType,
                 'background_image_url' => $response['secure_url'] ?? $background->background_image_url,
                 'background_image_public_id' => $response['public_id'] ?? $background->background_image_public_id,
