@@ -753,7 +753,7 @@ const LiveViewVideoPage = () => {
 	}
 
 	return (
-		<section className={`proximus-photo-section live-view-page webcam-recorder video-page-height ${updateClass ? 'click-btn-update-class' : ''}`}>
+		<section className={`proximus-photo-section live-view-page webcam-recorder video-page-height ${!showSliderButton ? 'click-btn-update-class' : ''}`}>
 			<LogoHeader showBackIcon />
 			{ standard_background === 'false' ? (
 				<>
