@@ -48,7 +48,8 @@
   "choose_bg": {
     "loading" : "Loading backgrounds...",
     "select_a_background": "Select a background",
-    "i_want_to_be": "I want to be in ....",
+    "i_want_to_be": "Where do you want to take your photo?",
+    "subtitle": "Choose your setting and create your unique selfie.",
     "scan_qr": "Scan the QR code to download and share your photo",
     "prompt_heading": "Enter your prompt here",
     "prompt_warning": "Please avoid using commas, slashes, or special characters. Keep your prompt simple and natural.",

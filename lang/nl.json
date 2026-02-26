@@ -47,7 +47,8 @@
   "choose_bg": {
     "loading" : "Achtergronden laden...",
     "select_a_background": "Selecteer een achtergrond",
-    "i_want_to_be": "Ik wil in .... zijn",
+    "i_want_to_be": "Waar wil je je foto nemen?",
+    "subtitle": "Kies je setting en creëer je unieke selfie.",
     "scan_qr": "Scan de QR-code om uw foto te downloaden en te delen",
     "prompt_heading": "Voer hier je prompt in",
     "prompt_warning": "Vermijd het gebruik van komma's, schuine strepen of speciale tekens. Houd je prompt eenvoudig en natuurlijk.",

@@ -542,8 +542,8 @@ const BackgroundPage = ({
                 </div>
                 <div className="container">
                     <div className="question-section artist-screen-ques">
-                        <h3 className="question background-question">Waar wil jij je foto nemen?</h3>
-                            <p className='bg-para'>Kies je setting en maak jouw unieke selfie.</p>
+                        <h3 className="question background-question">{t('choose_bg.i_want_to_be')}</h3>
+                            <p className='bg-para'>{t('choose_bg.subtitle')}</p>
                     </div>
                     <div className="players-section-wrapper bg-pb-170" style={{ maxHeight: maxListheight }}  >
                         <div className="players-section">
