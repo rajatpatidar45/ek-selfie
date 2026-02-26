@@ -124,6 +124,7 @@ const LiveViewLandscape = () => {
 	const [selectedMediaType, setMediaType] = useState<string>('photo');
 	const swiperRef = React.useRef(null);
 	const appSettings = useAppSettings().appSettings;
+	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
 
 	useEffect(() => {
 		const payload = {
@@ -610,23 +611,23 @@ const LiveViewLandscape = () => {
 			<img src={selectedMedia?.overlay_image ? selectedMedia?.overlay_image : "/front/assets/img/landscape_static.png?v=1"} ref={staticRef} style={{zIndex: -1, position: 'absolute', top: 0, left: 0, height: frameHeight, width: frameWidth}}/>
 			{/* <video poster={'/front/assets/img/loader-5.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay={capturedUrl?.length > 0  ? false : true} muted */}
 			<video
-				poster={standard_background === 'true'? '' :'/front/assets/img/loader-5.gif'}
+				poster={isStandardBackgroundVideoReel ? '' :'/front/assets/img/loader-5.gif'}
 				width={frameWidth}
 				height={frameHeight}
 				playsInline
-				autoPlay={standard_background === 'true' ? false : true}
+				autoPlay={isStandardBackgroundVideoReel ? false : true}
 				muted
 				style={{ position: 'absolute', zIndex: 1, left: 0 }}
 				ref={selectedRef}
 				onTimeUpdate={(res) => {
-					if ( standard_background === 'true' && !hasStarted) return;
+					if ( isStandardBackgroundVideoReel && !hasStarted) return;
 					const currentTime = res.target.currentTime;
 					if (!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)) {
 						capture();
 					}
 				}}
 				onPlay={() => {
-					if (standard_background === 'true') return;
+					if (isStandardBackgroundVideoReel) return;
 					setIsVideoPlaying(true);
 					setIsImageProcessed(true);
 					setGifKey((prev) => prev + 1);
@@ -741,7 +742,7 @@ const LiveViewLandscape = () => {
 	return (
 		<section className="proximus-photo-section live-view-page h-100vh selfie-page">
 			<LogoHeader showBackIcon />
-			{ standard_background === 'false' ? (
+			{ !isStandardBackgroundVideoReel ? (
 			<>
 				{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
 					<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>

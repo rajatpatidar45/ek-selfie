@@ -123,6 +123,7 @@ const LiveViewVideoPage = () => {
 	const swiperRef = React.useRef(null);
 	const appSettings = useAppSettings().appSettings;
 	const [updateClass, setUpdateClass] = useState(false);
+	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
 	
 		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -608,11 +609,18 @@ const LiveViewVideoPage = () => {
 	const MainViewPortrait = (
 		<>
 			<img className='image' src={selectedMedia?.overlay_image ? selectedMedia?.overlay_image : "/front/assets/img/portrait_static.png?v=1"} ref={staticRef} style={{zIndex: -1, position: 'absolute', top: 0, left: 0, height: frameHeight, width: frameWidth}}/>
-			<video className='video' poster={standard_background === 'true'? '' : '/front/assets/img/loader-5.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay={standard_background === 'true'? false : true} muted
+				<video 
+				className='video' 
+				poster={isStandardBackgroundVideoReel ? '' : '/front/assets/img/loader-5.gif'} 
+				width={frameWidth} 
+				height={frameHeight} 
+				playsInline 
+				autoPlay={isStandardBackgroundVideoReel ? false : true} 
+				muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
 				onTimeUpdate={(res) => {
-					if ( standard_background === 'true' && !hasStarted) return;
+					if ( isStandardBackgroundVideoReel && !hasStarted) return;
 					const currentTime = res.target.currentTime;
 					if(!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
 						capture();
@@ -623,7 +631,7 @@ const LiveViewVideoPage = () => {
 					setIsVideoPlaying(false);
   				}}
 				onPlay={() => {
-					if (standard_background === 'true') return;
+					if (isStandardBackgroundVideoReel) return;
 					setIsVideoPlaying(true);
 					setIsImageProcessed(true);
 					setGifKey(prev => prev + 1);
@@ -755,7 +763,7 @@ const LiveViewVideoPage = () => {
 	return (
 		<section className={`proximus-photo-section live-view-page webcam-recorder video-page-height ${!showSliderButton ? 'click-btn-update-class' : ''}`}>
 			<LogoHeader showBackIcon />
-			{ standard_background === 'false' ? (
+			{ !isStandardBackgroundVideoReel ? (
 				<>
 					<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 						<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
