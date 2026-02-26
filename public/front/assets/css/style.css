@@ -2716,6 +2716,11 @@ a:hover {
         left: 21% !important;
         top: 65% !important;
     }
+    .artist-screen .aibg.selected .check-player {
+        bottom: 0% !important;
+        left: 21% !important;
+        top: 58% !important;
+    }
 
 }
 
