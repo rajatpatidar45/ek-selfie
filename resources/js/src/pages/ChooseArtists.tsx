@@ -34,8 +34,8 @@ const Page = ({
 	const [canBeSelect, setCanBeSelect] = useState<number[]>([])
 	const [selectedPlayersInfo, setSelectedPlayersInfo] = useState<{id: number, name: string}[]>([])
 
-	const [medias, setMedias] = useState<Media[]>([])
-	const [selectedMedia, setSelectedMedia] = useState<Media | null>()
+	// const [medias, setMedias] = useState<Media[]>([])
+	// const [selectedMedia, setSelectedMedia] = useState<Media | null>()
 
 	const [maxListheight, setMaxListHeight] = useState('0px')
 
@@ -79,28 +79,28 @@ const Page = ({
 		setLoading(artistState?.loading ?? false)
 	}, [artistState])
 
-	useEffect(() => {
-		setLoadingMedia(true)
-		const query = 'camera_type='+selectedCameraType + '&locale='+i18n.language;
-		MediaApi.getMedias(query).then((m) => {
-			const resMedias: Array<Media> = m.data ?? [];
-			//console.log("resMedias", resMedias);
-			const availablemediaItemsAfterFilter = resMedias.filter((c) => {
-				if(selectedCameraType === CameraTypes.SELFIE){
-					return selectedCameraType === c.camera_type && selectedHandType === c.hand_type;
-				}
+	// useEffect(() => {
+	// 	setLoadingMedia(true)
+	// 	const query = 'camera_type='+selectedCameraType + '&locale='+i18n.language;
+	// 	MediaApi.getMedias(query).then((m) => {
+	// 		const resMedias: Array<Media> = m.data ?? [];
+	// 		//console.log("resMedias", resMedias);
+	// 		const availablemediaItemsAfterFilter = resMedias.filter((c) => {
+	// 			if(selectedCameraType === CameraTypes.SELFIE){
+	// 				return selectedCameraType === c.camera_type && selectedHandType === c.hand_type;
+	// 			}
 
-				return selectedCameraType === c.camera_type;
-			})
+	// 			return selectedCameraType === c.camera_type;
+	// 		})
 
-			//console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
-			setMedias(resMedias ?? [])
-			setLoadingMedia(false)
-		}).catch((err)=>{
-			console.log(err)
-			setLoadingMedia(false)
-		})
-	}, [])
+	// 		//console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
+	// 		setMedias(resMedias ?? [])
+	// 		setLoadingMedia(false)
+	// 	}).catch((err)=>{
+	// 		console.log(err)
+	// 		setLoadingMedia(false)
+	// 	})
+	// }, [])
 
 	useEffect(() => {
 		const allArtists = artistState?.artists ?? [];
@@ -183,31 +183,31 @@ const Page = ({
 
 	const Loading = <Loader text={t('choose_artist.loading')} />
 
-	useEffect(() => {
+	// useEffect(() => {
 
-		/** Getting ids of selected artists */
-		const seletedArtistsIds = selectedArtists.map(sa => sa.id);
+	// 	/** Getting ids of selected artists */
+	// 	const seletedArtistsIds = selectedArtists.map(sa => sa.id);
 
-		/** Filtering all those medias where all seletedArtistsIds are available. */
-		const availablemediaItemsAfterFilter  = medias.filter((c) => {
-			if(selectedCameraType === CameraTypes.SELFIE){
-				return selectedCameraType === c.camera_type && selectedHandType === c.hand_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
-			}
+	// 	/** Filtering all those medias where all seletedArtistsIds are available. */
+	// 	const availablemediaItemsAfterFilter  = medias.filter((c) => {
+	// 		if(selectedCameraType === CameraTypes.SELFIE){
+	// 			return selectedCameraType === c.camera_type && selectedHandType === c.hand_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
+	// 		}
 
-			return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
-		});
+	// 		return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
+	// 	});
 
-		/** Finding first media where criteria met. */
-		const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {
-			return av.players_ids?.sort().join(',') === seletedArtistsIds?.sort()?.join(',');
-		});
+	// 	/** Finding first media where criteria met. */
+	// 	const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {
+	// 		return av.players_ids?.sort().join(',') === seletedArtistsIds?.sort()?.join(',');
+	// 	});
 
-		if(findFirstMediaOfSelectedPlayers){
-			setSelectedMedia(findFirstMediaOfSelectedPlayers);
-		}else{
-			setSelectedMedia(null);
-		}
-	}, [selectedArtists])
+	// 	if(findFirstMediaOfSelectedPlayers){
+	// 		setSelectedMedia(findFirstMediaOfSelectedPlayers);
+	// 	}else{
+	// 		setSelectedMedia(null);
+	// 	}
+	// }, [selectedArtists])
 
 	// const handleChooseArtist = (artist: Artist) => {
 	// 	let tmpSelectedArtists = [...selectedArtists];
@@ -304,18 +304,18 @@ const Page = ({
 		});
 	}, [selectedArtists]);
 
-	const handleTakePhoto2 = () => {
-		selectedArtists.forEach(player => {
-			TagManager.dataLayer({
-			dataLayer: {
-				event: 'player_selected',
-				player_name: player.name,
-			},
-			});
-		});
-		localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
-		navigate(PageRoutes.Background);
-	}
+	// const handleTakePhoto2 = () => {
+	// 	selectedArtists.forEach(player => {
+	// 		TagManager.dataLayer({
+	// 		dataLayer: {
+	// 			event: 'player_selected',
+	// 			player_name: player.name,
+	// 		},
+	// 		});
+	// 	});
+	// 	// localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
+	// 	navigate(PageRoutes.Background);
+	// }
 
 	const updateSelectedPlayersInfo = () => {
 		const playersInfo: {id: number, name: string}[] = [];
