@@ -399,8 +399,6 @@ a:hover {
         width: 34px;
         height: 34px;
         position: absolute;
-        bottom: 13%;
-        left: 17%;
         display: none;
     }
 
@@ -725,7 +723,7 @@ a:hover {
 
     /* Artist Screen Specific */
     .artist-screen .players-div.selected .check-player {
-        bottom: 20% !important;
+        bottom: -5% !important;
         left: 21% !important;
     }
 
@@ -2477,11 +2475,15 @@ a:hover {
         margin: auto;
     }
 
-@media only screen and (max-width: 400px) {
+@media only screen and (max-width: 480px) {
     .portrait-page .ph-vd-div {
         /* width: 80%; */
         text-align: center;
         margin: auto;
+    }
+      .artist-screen .players-div.selected .check-player {
+        bottom: -5% !important;
+        left: 21% !important;
     }
 }
 
@@ -2526,6 +2528,10 @@ a:hover {
         top:0;
         left: 15px;
         z-index: 3;
+    }
+    .artist-screen .players-div.selected .check-player {
+        bottom: -2% !important;
+        left: 17% !important;
     }
     }
     /* Small-Mobile Landscape */
