@@ -399,6 +399,8 @@ a:hover {
         width: 34px;
         height: 34px;
         position: absolute;
+        bottom: 13%;
+        left: 17%;
         display: none;
     }
 
@@ -722,6 +724,11 @@ a:hover {
     }
 
     /* Artist Screen Specific */
+    .artist-screen .players-div.selected .check-player {
+        bottom: 20% !important;
+        left: 21% !important;
+    }
+
     .thankyou-page .main-btn{
         display: flex !important;
         gap: 15px !important;
@@ -1569,7 +1576,7 @@ a:hover {
         height: 150px;
     }
    .video-page-height .photo-tool-section {
-        height: 122px !important;
+        height: 150px !important;
         margin: 0px 0px 0px 0px;
     }
       
@@ -1577,7 +1584,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   { 
-    height: 965px !important;
+    height: 1000px !important;
   }
 
     .logo {
@@ -1613,7 +1620,7 @@ a:hover {
 
     .players-section {
         gap: 50px;
-        padding: 0px 6.5vw;
+        padding: 0px 14.5vw;
     }
 
     .question {
@@ -2495,7 +2502,7 @@ a:hover {
         margin: auto;
     }
 
-@media only screen and (max-width: 480px) {
+@media only screen and (max-width: 400px) {
     .portrait-page .ph-vd-div {
         /* width: 80%; */
         text-align: center;
@@ -2546,10 +2553,6 @@ a:hover {
         left: 15px;
         z-index: 3;
     }
-    .artist-screen .players-div.selected .check-player {
-        bottom: 13% !important;
-        left: 34% !important;
-    }
     }
     /* Small-Mobile Landscape */
    @media (min-width: 500px) and (max-width: 999px) {
@@ -2559,15 +2562,7 @@ a:hover {
         height: 75%;
         margin: auto 0;
     }
-
 }
-@media (min-width: 580px) and (max-width: 991px) {
-    .artist-screen .players-div.selected .check-player {
-        bottom: 14% !important;
-        left: 27% !important;
-    }
-}
-
     /* Mobile Landscape */
    @media (min-width: 670px) and (max-width: 999px) {
      
@@ -2644,7 +2639,7 @@ a:hover {
     margin-bottom: 10px !important;
   }
     .webcam-recorder .captured-img-wrapper .captured-img {
-    max-width: 484px !important;
+    max-width: 502px !important;
     }
 
   .upload-category .category-img {
@@ -2703,21 +2698,6 @@ a:hover {
     width: 675px !important;
   }
 }
-@media (max-width: 580px) {
-    .artist-screen .players-div.selected .check-player {
-        bottom: 13% !important;
-        left: 21% !important;
-    }
-
-}
-@media (max-width: 438px) {
-    .artist-screen .players-div.selected .check-player {
-        bottom: 23% !important;
-        left: 21% !important;
-    }
-
-}
-
 
 .webcam-recorder .live-view-page{
     justify-content: unset !important; 
@@ -2803,8 +2783,8 @@ button.loading .loader {
 
 .click-btn-update-class{
     display: flex;
-    justify-content: start;
-    gap: 2%;
+    justify-content: space-evenly;
+    /* gap: 2%; */
 }
 .swiper-wrapper{
     gap: 4px!important;
@@ -2827,3 +2807,12 @@ button.loading .loader {
         min-height: unset !important;
     }
 
+.click-btn-update-class .video-countdown-container{
+   text-align: center;
+  /* display: flex; */
+  justify-content: center;
+  align-items: center;
+  /* margin-top: 3rem; */
+  /* padding-top:5%; */
+  margin:auto;
+}

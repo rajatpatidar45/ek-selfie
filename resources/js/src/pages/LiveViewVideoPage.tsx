@@ -871,6 +871,7 @@ const LiveViewVideoPage = () => {
 								}
 							</div>
 						</div>
+						<div className=''>
 						{mode === "image" && userInteracted && (
 							<CapturePictureActions 
 								sendImage={sendImage as any} 
@@ -879,11 +880,14 @@ const LiveViewVideoPage = () => {
 								handleRefresh={handleRefresh} 
 							/>
 						)}
+						</div>
+						<div className='d-flex justify-content-center'>
 						{reelCountdown !== null && (
 							<div className="video-countdown">
 								{reelCountdown}
 							</div>
 						)}
+						</div>
 					{showSliderButton && (
 						<div className="photo-tool-section flex-column">
 							<span className="sutter-div">

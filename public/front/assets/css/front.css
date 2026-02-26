@@ -1235,13 +1235,13 @@ right: 8%;
     }
 }
 
-.selfie-page .right .video-countdown{
+/* .selfie-page .right .video-countdown{
     position: absolute;
-}
+} */
 
-.selfie-page .left .video-countdown{
+/* .selfie-page .left .video-countdown{
     position: absolute;
-}
+} */
 
 .selfie-page .left .main-header{
     position: fixed;
