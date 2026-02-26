@@ -202,7 +202,15 @@ class VideoController extends Controller
         // default videos (fallback for UI while job is running)
         sort($onlyNames); // VERY IMPORTANT (order independent)
         $onlyName = implode('_', $onlyNames);
-        $default_media = Media::where('default_name', $onlyName)->first();
+        // $default_media = Media::where('default_name', $onlyName)->first();
+        $defaultMediaQuery = Media::where('default_name', $onlyName)
+            ->where('camera_type', $cameraType);
+
+        if ($cameraType === 'selfie' && $handType) {
+            $defaultMediaQuery->where('hand_type', $handType);
+        }
+
+        $default_media = $defaultMediaQuery->first();
         if ($default_media) {
             $default_overlay = $default_media->overlay_image;
             if (empty($default_overlay)) {
