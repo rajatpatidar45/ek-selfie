@@ -428,7 +428,7 @@ a:hover {
         font-family: var(--primary-extrabold);
     }
     .artist-screen-ques .question{
-        padding: 10px 64px;
+        padding: 10px 40px;
     }
 
     .player-btn .main-btn {
@@ -2749,6 +2749,7 @@ button.loading .loader {
     .bg-para {
         padding: 12px 20px;
         font-family: var(--primary-light);
+        font-size: 18px;
     }
     .bg-para-2{
         padding: 12px 20px;
