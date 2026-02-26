@@ -467,36 +467,38 @@ const Page = ({
 									onClick={() => handleChooseArtist(a)}
 								>
 									<div className="select">
-										
-										<LazyLoadImage 
-											src={imgSrc}
-											// placeholderSrc={'/images/user_placeholder.png'}
-											className="player-img selected"
-											effect="blur"
-											afterLoad={() => setImageLoaded(prev => ({ ...prev, [artistId]: true }))}
-											onError={(e) => {
-												const target = e.currentTarget as HTMLImageElement;
-												if (target.src !== fallbackSrc) {
-													target.src = fallbackSrc;
-												}
-												setImageLoaded(prev => ({ ...prev, [artistId]: true }));
-											}}
-										/>
+										<p className='position-relative player-img' >
 
-										{/* <img
-											src={selectedArtists.includes(a) ? a.background_thumbnail : a.thumbnail}
-											onError={(e) => {
-												e.target.src = '/images/user_placeholder.png'
-											}}
-											alt=""
-											className="player-img selected"
-										/> */}
-										{!imageLoaded[artistId] && (
-											<div className="image-loader-wrapper">
-												<ImageLoader />
-											</div>
-										)}
-										<CheckPlayer /> 
+											<LazyLoadImage 
+												src={imgSrc}
+												// placeholderSrc={'/images/user_placeholder.png'}
+												className="player-img selected"
+												effect="blur"
+												afterLoad={() => setImageLoaded(prev => ({ ...prev, [artistId]: true }))}
+												onError={(e) => {
+													const target = e.currentTarget as HTMLImageElement;
+													if (target.src !== fallbackSrc) {
+														target.src = fallbackSrc;
+													}
+													setImageLoaded(prev => ({ ...prev, [artistId]: true }));
+												}}
+											/>
+
+											{/* <img
+												src={selectedArtists.includes(a) ? a.background_thumbnail : a.thumbnail}
+												onError={(e) => {
+													e.target.src = '/images/user_placeholder.png'
+												}}
+												alt=""
+												className="player-img selected"
+											/> */}
+											{!imageLoaded[artistId] && (
+												<div className="image-loader-wrapper">
+													<ImageLoader />
+												</div>
+											)}
+											<CheckPlayer /> 
+										</p>
 
 									</div>
 									{/* <CheckPlayer /> */}
