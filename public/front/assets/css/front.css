@@ -645,7 +645,7 @@ body {
     margin: 0 auto !important;
     position: relative !important;
     aspect-ratio: 6 / 4 !important;
-    height: 75%;
+    height: 75.5%;
     width: 75%;
 }
 .selfie-page .selfie-webcam .captured-img-wrapper .captured-img{
@@ -775,6 +775,7 @@ body {
         color: white;
         height: unset;
         text-align:center;
+        /* padding-top: 20px; */
     }
     
     .live-view-page .bottom-actions .photo-tool-btn-wrapper{
@@ -1083,38 +1084,90 @@ body {
     width: 100%;
     }
 }
+.selfie-page .right .main-header {
+position: fixed;
+top: 11%;
+right: 8%;
+}
 
 @media only screen and (width: 740px) {
+.selfie-page .right .main-header {
+    position: fixed;
+    top: 11%;
+    right: 4%;
+}
+    .selfie-page .right .video-countdown {
+        right: -25%;
+        top: 50% !important;
+    }
+}
+
+@media only screen and (width: 747px) {
 .selfie-page .left .video-countdown {
         left: -25% !important;
 }
+.selfie-page .left .main-header{
+    position: fixed;
+    top: 22%;
+    left: 7%;
 }
 
-@media (min-width: 767px) and (max-width: 1024px) { 
-.filter-page .captured-img-wrapper .captured-img{
-    top: -4%;   
-}
-.selfie-page .right .video-countdown{
-    right: -21%;
-    top: 64%;
+.selfie-page .right .main-header{
+    position: fixed;
+    top: 22%;
+    left: 7%;
 }
 .selfie-page .left .video-countdown{
     left: -22%;
     top: 64%;
 }
-    .selfie-page .sutter-img {
-        width: 13vh;
+}
+@media (min-width: 767px) and (max-width: 1024px) { 
+.filter-page .captured-img-wrapper .captured-img{
+    top: -4%;   
+}
+
+.selfie-page .right .video-countdown{
+    right: -26%;
+    top: 64%;
+}
+
+.selfie-page .sutter-img {
+    width: 13vh;
+}
+
+}
+
+@media (min-width: 799px) and (max-width: 935px) { 
+
+    .selfie-page .left .video-countdown {
+        left: -22% !important;
+        top: 64%;
     }
+    .selfie-page .right .video-countdown {
+        right: -22% !important;
+        top: 52%;
+    }
+    .selfie-page .right .main-header{
+    position: fixed;
+    top: 11%;
+    right: 7%;
+}
 }
 
 @media (min-width: 990px) and (max-width: 1024px) { 
 .selfie-page .right .video-countdown{
     right: -18%;
-    top: 64% !important;
+    top: 50% !important;
 }
 .selfie-page .left .video-countdown{
-    left: -17%;
+    left: -18%;
     top: 64% !important;
+}
+.selfie-page .right .main-header {
+    position: fixed;
+    top: 22%;
+    right: 3%;
 }
 }
 
@@ -1136,16 +1189,26 @@ body {
 }
 .selfie-page .right .video-countdown{
     right: -13%;
-    top: 61% !important;
+    top: 50% !important;
 }
 
 .selfie-page .left .video-countdown{
-    left: -14%;
-    top: 61% !important;
+    left: -13%;
+    top: 50% !important;
 }
 .video-countdown{
     width: 8vh !important;
     height: 8vh !important;
+}
+
+.selfie-page .left .main-header{
+    position: fixed;
+    top:27%;
+}
+.selfie-page .right .main-header {
+        position: fixed;
+        top: 27%;
+        right: 2%;
 }
 }
 
@@ -1172,7 +1235,7 @@ body {
 
 @media (min-width: 767px) and (max-width: 830px) { 
     .webcam-recorder .captured-img-wrapper .captured-img{
-        max-width: 352px !important;
+        max-width: 375px !important;
     }
 }
 
@@ -1182,4 +1245,11 @@ body {
 
 .selfie-page .left .video-countdown{
     position: absolute;
+}
+
+.selfie-page .left .main-header{
+    position: fixed;
+}
+.selfie-page .right .main-header{
+    position: fixed;
 }
