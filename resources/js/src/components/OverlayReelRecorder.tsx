@@ -141,8 +141,6 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 	const webcamRef = externalWebcamRef ?? internalWebcamRef;
 	const reelHqCameraRef = useRef<any>(null);
 
-		// Countdown state for recording
-		const [countdown, setCountdown] = useState<number | null>(null);
 	const navigate = useNavigate();
 
 	const isKioskMode = IS_KIOSK_MODE;
@@ -296,7 +294,6 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 
 	const startWebRecording = async () => {
 		setError(null);
-		setCountdown(15);
 
 		if (!canWebRecord) {
 			setError("Recording not supported in this browser.");
@@ -392,18 +389,6 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 		setRecording(true);
 		rec.start(1000); // timeslice helps some Safari builds
 		drawLoop();
-
-		// Start countdown timer
-		let current = 15;
-		setCountdown(current);
-		const interval = setInterval(() => {
-			current -= 1;
-			setCountdown(current);
-			if (current <= 0) {
-				clearInterval(interval);
-				setCountdown(null);
-			}
-		}, 1000);
 	};
 
 	const stopWebRecording = () => {
@@ -411,7 +396,6 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 		if (!rec) return;
 
 		setRecording(false);
-		setCountdown(null);
 
 		// iOS: force final chunk
 		try {
@@ -488,11 +472,6 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 							</div>
 						)}
 						{/* <p>selfie</p> */}
-						{recording && countdown !== null && countdown >= 0 && (
-							<div className="video-countdown">
-								{countdown}
-							</div>
-						)}
 						{(previewUrl || uploadResponse) && (
 							onCapturePictureActions && onCapturePictureActions({
 								capturedUrl: uploadResponse ? uploadResponse?.content_url : previewUrl,
@@ -515,14 +494,6 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 								</video>
 							</div>
 						)}
-						{recording && countdown !== null && countdown >= 0 && (
-							<div className="text-center d-flex justify-content-center align-items-center mt-5">
-								<div className="video-countdown">
-									{/* <p>portrait</p> */}
-									{countdown}
-								</div>
-							</div>
-						)} 
 						{(previewUrl || uploadResponse) && (
 							<CapturePictureActions 
 								capturedUrl={uploadResponse?.content_url || previewUrl} 

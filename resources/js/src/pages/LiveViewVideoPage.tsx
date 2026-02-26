@@ -33,6 +33,8 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';
 import 'swiper/css';
 
+const REEL_COUNTDOWN_SECONDS = 15;
+
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
 	const ctx = canvas.getContext('2d')
@@ -118,12 +120,37 @@ const LiveViewVideoPage = () => {
 	const [userInteracted, setUserInteracted] = useState(false);
 	const [showSliderButton, setShowSliderButton] = useState(true);
 	const [startRecording, setStartRecording] = useState(false);
+	const [reelCountdown, setReelCountdown] = useState<number | null>(null);
 	const [mode, setMode] = useState<"image" | "reel" >("image");
 	const [selectedMediaType, setMediaType] = useState<string>('photo');
 	const swiperRef = React.useRef(null);
 	const appSettings = useAppSettings().appSettings;
 	const [updateClass, setUpdateClass] = useState(false);
+	const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
+
+	const clearReelCountdown = useCallback(() => {
+		if (countdownIntervalRef.current) {
+			clearInterval(countdownIntervalRef.current);
+			countdownIntervalRef.current = null;
+		}
+		setReelCountdown(null);
+	}, []);
+
+	const startReelCountdown = useCallback(() => {
+		clearReelCountdown();
+		let current = REEL_COUNTDOWN_SECONDS;
+		setReelCountdown(current);
+
+		countdownIntervalRef.current = setInterval(() => {
+			current -= 1;
+			if (current <= 0) {
+				clearReelCountdown();
+				return;
+			}
+			setReelCountdown(current);
+		}, 1000);
+	}, [clearReelCountdown]);
 	
 		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
 		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
@@ -362,6 +389,18 @@ const LiveViewVideoPage = () => {
 			navigate(PageRoutes.Root)
 		}
 	}, [])
+
+	useEffect(() => {
+		return () => {
+			clearReelCountdown();
+		};
+	}, [clearReelCountdown]);
+
+	useEffect(() => {
+		if (mode !== 'reel') {
+			clearReelCountdown();
+		}
+	}, [mode, clearReelCountdown]);
 
 	useEffect(() => {
 		setCameraPermission(cameraState)
@@ -725,7 +764,8 @@ const LiveViewVideoPage = () => {
 		setGifKey(prev => prev + 1);
 		setUserInteracted(false);
 		setShowSliderButton(true);
-	}, [hqCameraRef])
+		clearReelCountdown();
+	}, [hqCameraRef, clearReelCountdown])
 
 	const handleCapture = () => {
 		if (!selectedRef.current) return;
@@ -747,6 +787,7 @@ const LiveViewVideoPage = () => {
 	const handleCaptureReel = () => {
 		setUserInteracted(true);
 		setShowSliderButton(false);
+		startReelCountdown();
 		setStartRecording(true);
 	}
 
@@ -804,15 +845,17 @@ const LiveViewVideoPage = () => {
 									</>
 								)}
 								{mode === "reel" && (
-									<OverlayReelRecorder
-										webcam={RenderWebcam}
-										externalWebcamRef={webcamRef}
-										embedded={true}
-										onCapture={startRecording}
-										setOnCapture={setStartRecording}
-										setShowSliderButton={setShowSliderButton}
-										setUserInteracted={setUserInteracted}
-									/>
+									<>
+										<OverlayReelRecorder
+											webcam={RenderWebcam}
+											externalWebcamRef={webcamRef}
+											embedded={true}
+											onCapture={startRecording}
+											setOnCapture={setStartRecording}
+											setShowSliderButton={setShowSliderButton}
+											setUserInteracted={setUserInteracted}
+										/>
+									</>
 								)}
 							</div>
 							
@@ -835,6 +878,11 @@ const LiveViewVideoPage = () => {
 								capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} 
 								handleRefresh={handleRefresh} 
 							/>
+						)}
+						{reelCountdown !== null && (
+							<div className="video-countdown">
+								{reelCountdown}
+							</div>
 						)}
 					{showSliderButton && (
 						<div className="photo-tool-section flex-column">
