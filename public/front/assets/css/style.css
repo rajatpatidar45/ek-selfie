@@ -2704,7 +2704,7 @@ a:hover {
     width: 675px !important;
   }
 }
-@media (max-width: 580px) {
+@media (min-width: 439px) and  (max-width: 580px) {
     .artist-screen .players-div.selected .check-player {
         bottom: 13% !important;
         left: 21% !important;
@@ -2713,8 +2713,11 @@ a:hover {
 }
 @media (max-width: 438px) {
     .artist-screen .players-div.selected .check-player {
-        bottom: 23% !important;
+        bottom: 24% !important;
         left: 21% !important;
+    }
+    .artist-screen .aibg .selected .check-player {
+        bottom: 15% !important;
     }
 
 }
