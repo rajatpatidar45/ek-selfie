@@ -578,7 +578,7 @@ const BackgroundPage = ({
                                         </div>
                                     )}
                                     {appSettings?.is_generate_background === '1' && (
-                                        <div className={`text-center players-div ${isGenerateBackgroundSelected ? 'selected' : ''}`} style={{ position: 'relative' }}>
+                                        <div className={`text-center players-div aibg ${isGenerateBackgroundSelected ? 'selected' : ''}`} style={{ position: 'relative' }}>
                                             <LazyLoadImage
                                                 src={appSettings?.generate_background_image || "/images/generate-background.png"}
                                                 alt="generate background"
