@@ -242,7 +242,7 @@ a:hover {
         bottom: 0;
         padding: 10px;
         background-color: #FFFFFF;
-        z-index: 999;
+        z-index: 99;
     }
 
 
@@ -2811,20 +2811,17 @@ button.loading .loader {
     gap: 4px!important;
 }
    
-    .bg-para {
-        padding: 12px 20px;
-        font-family: var(--primary-light);
-        font-size: 18px;
-    }
-    .bg-para-2{
-        padding: 12px 20px;
-        color: var(--color-primary);
-    }
-    .player-btn-2 {
-        padding-bottom: 25px;
-    }
-    body:has(.selected) .bg-pb-170 {
-        padding-bottom: 140px !important;
-        min-height: unset !important;
-    }
+.bg-para {
+    padding: 12px 20px;
+    font-family: var(--primary-light);
+    font-size: 18px;
+}
+.bg-para-2{
+    padding: 12px 20px;
+    color: var(--color-primary);
+}
+body:has(.selected) .bg-pb-170 {
+    padding-bottom: 140px !important;
+    min-height: unset !important;
+}
 
