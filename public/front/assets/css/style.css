@@ -45,7 +45,7 @@ body {
     height: 100dvh;
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
+    overflow: hidden;
     font-family: var(--primary-regular);
 }
 
@@ -399,8 +399,6 @@ a:hover {
         width: 34px;
         height: 34px;
         position: absolute;
-        bottom: 13%;
-        left: 17%;
         display: none;
     }
 
@@ -426,6 +424,9 @@ a:hover {
         color: var(--color-primary);
         font-size: 25px;
         font-family: var(--primary-extrabold);
+    }
+    .artist-screen-ques .question{
+        padding: 10px 40px;
     }
 
     .player-btn .main-btn {
@@ -722,7 +723,7 @@ a:hover {
 
     /* Artist Screen Specific */
     .artist-screen .players-div.selected .check-player {
-        bottom: 20% !important;
+        bottom: -5% !important;
         left: 21% !important;
     }
 
@@ -1253,7 +1254,7 @@ a:hover {
    ================================ */
 @media only screen and (max-width: 580px) {
     .players-section {
-        padding: 3px 1.5vw !important;
+        padding: 3px 6.5vw !important;
     }
     .players-section .image-loader {
         width: 38vw !important;
@@ -1264,7 +1265,13 @@ a:hover {
         width: 35vw !important;
         height: 35vw !important;
     }
+}
 
+@media only screen and (max-width: 390px) {
+.video-page-height .video-countdown-wrapper {
+    top: 1%;
+    position: relative;
+}
 }
 
 @media only screen and (max-width: 328px) {
@@ -1411,8 +1418,8 @@ a:hover {
     .input-content {
         font-size: 14px;
     }
-}
 
+}
 /* ================================
    TABLET LANDSCAPE (min-width: 768px, max-width: 1024px, landscape)
    ================================ */
@@ -1421,6 +1428,16 @@ a:hover {
     .players-section {
         grid-template-columns: repeat(5, 1fr);
     }
+
+    .selfie-page .left .main-header{
+    top:27%;
+}
+
+.selfie-page .left .photo-tool-section{
+    position: fixed;
+    top: 45%;
+    width: 20%;
+}
 
     .player-img {
         width: 15vw;
@@ -1441,6 +1458,10 @@ a:hover {
         font-size: 20px;
         min-width: 200px;
     }
+    .webcam-recorder .photo-video-section {
+        justify-content: center !important;
+        display: flex !important;
+}
 }
 
 /* ================================
@@ -1532,10 +1553,15 @@ a:hover {
     }
 
     .photo-tool-section {
-        height: 110px;
+        height: 150px;
         margin: 0px 0px 0px 0px;
     }
     
+    .video-page-height .photo-tool-section {
+        height: 116px !important;
+        margin: 0px 0px 0px 0px;
+    }
+
     .tshirt {
         width: 13vh;
         height: 15vh;
@@ -1547,6 +1573,17 @@ a:hover {
     .logo-div {
         height: 150px;
     }
+   .video-page-height .photo-tool-section {
+        height: 122px !important;
+        margin: 0px 0px 0px 0px;
+    }
+      
+    .video-page-height .portrait-video,
+  .portrait-video video,
+  .portrait-video .image
+  { 
+    height: 965px !important;
+  }
 
     .logo {
         height: 120px;
@@ -1581,11 +1618,15 @@ a:hover {
 
     .players-section {
         gap: 50px;
-        padding: 0px 40px;
+        padding: 0px 14.5vw;
     }
 
     .question {
         font-size: 38px;
+    }
+
+    .bg-para {
+        font-size: 25px;
     }
 
     .content {
@@ -1608,7 +1649,6 @@ a:hover {
     .logo-div {
         height: 90px;
     }
-
     .logo {
         height: 70px;
     }
@@ -2460,11 +2500,15 @@ a:hover {
         margin: auto;
     }
 
-@media only screen and (max-width: 400px) {
+@media only screen and (max-width: 480px) {
     .portrait-page .ph-vd-div {
         /* width: 80%; */
         text-align: center;
         margin: auto;
+    }
+      .artist-screen .players-div.selected .check-player {
+        bottom: -5% !important;
+        left: 21% !important;
     }
 }
 
@@ -2473,6 +2517,7 @@ a:hover {
     width: 90%;
     text-align: center
     }
+
 }
   
 /* landscape-page */
@@ -2510,8 +2555,11 @@ a:hover {
         left: 15px;
         z-index: 3;
     }
-}
-
+    .artist-screen .players-div.selected .check-player {
+        bottom: -2% !important;
+        left: 17% !important;
+    }
+    }
     /* Small-Mobile Landscape */
    @media (min-width: 500px) and (max-width: 999px) {
      
@@ -2528,6 +2576,41 @@ a:hover {
         width: auto;
         height: 100%;
     }
+    .selfie-page .left .photo-tool-section{
+        position: fixed;
+        top: 60%;
+        width: 20%;
+}
+    .selfie-page .left .video-countdown{
+        left: -37%;
+        top: 64%;
+}
+
+}
+
+@media (min-width: 766px) and (max-width: 790px) {
+    
+   .video-countdown-wrapper{
+        top:3%!important;
+      }
+}
+
+
+@media (min-width: 791px) and (max-width: 819px) {
+
+      .click-btn-update-class{
+        gap:0%;
+      }
+}
+
+@media (min-width: 820px) and (max-width: 1000px) {
+
+      .click-btn-update-class{
+        gap:5%;
+    }
+     .video-countdown-wrapper{
+        top:9%!important;
+    }
 }
 
     /* Tablet Landscape */
@@ -2538,23 +2621,33 @@ a:hover {
         width: 75%;
         height: 510px;
     }
+      .video-countdown-wrapper{
+        top: 5%;
+    }
 }
    
 /* ********************** */
-    
-@media (min-width: 980px) and (max-width: 1024px) {
+@media (min-width: 980px) and (max-width: 1023px) {
+
   .portrait-video,
   .portrait-video video,
   .portrait-video .image
   { 
     height: 1010px !important;
-  }
+  }    
+}
+
+@media (min-width: 980px) and (max-width: 1024px) {
+
   .filter-video-h,
   .filter-video-h video,
   .filter-video-h .image{
-    /* height: 1040px !important; */
     margin-bottom: 10px !important;
   }
+    .webcam-recorder .captured-img-wrapper .captured-img {
+    max-width: 484px !important;
+    }
+
   .upload-category .category-img {
     width: 150px !important;
     height: 150px !important;
@@ -2562,6 +2655,13 @@ a:hover {
     .cate-div .main-btn {
         font-size: 22px !important;
         padding: 10px 25px !important;
+    }
+    .photo-tool-btn-wrapper .main-btn {
+        width: 200px !important;
+        font-size: 22px !important;
+        min-width: unset !important;
+        padding: 8px 40px !important;
+        border-radius: 2px 2px 18px 2px !important;
     }
 }
 @media (min-width: 600px) and (max-width: 980px) {
@@ -2576,9 +2676,10 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    height: 700px !important;
+    height: 680px !important;
     width: 470px !important;
   }
+
   .upload-category .category-img
    {
     width: 150px !important;
@@ -2589,7 +2690,9 @@ a:hover {
     height: 745px !important;
    }
   .webcam-recorder .photo-video-section {
-    height: 700px !important; 
+    height: 680px !important; 
+    justify-content: center;
+    display: flex;
  } 
 }
 
@@ -2643,8 +2746,8 @@ button.loading .loader {
 }
 /* End loader styles */
 .video-countdown{
-    width: 7vh;
-    height: 7vh;
+    /* width: 10vh;
+    height: 10vh; */
     background-color: var(--color-red);
     color: var(--color-white);
     display: flex;
@@ -2656,3 +2759,57 @@ button.loading .loader {
     font-size: 18px;
     font-family: var(--primary-bold);
 }
+
+.selfie-page .video-countdown{
+    width: 10vh;
+    height: 10vh;
+}
+
+.video-page-height .video-countdown{
+    width: 7vh;
+    height: 7vh;
+}
+
+.swiper-wrapper{
+  color: var(--color-white) !important;
+}
+.selfie-page-section .photo-video-wrapper{
+    width: 180px !important;
+    overflow: unset !important;
+}
+.selfie-page-section .sutter-div{
+    display: flex;
+    justify-content: center;
+}
+
+.video-countdown-wrapper{
+    top:5%;
+    position:relative;
+}
+
+.click-btn-update-class{
+    display: flex;
+    justify-content: start;
+    gap: 2%;
+}
+.swiper-wrapper{
+    gap: 4px!important;
+}
+   
+    .bg-para {
+        padding: 12px 20px;
+        font-family: var(--primary-light);
+        font-size: 18px;
+    }
+    .bg-para-2{
+        padding: 12px 20px;
+        color: var(--color-primary);
+    }
+    .player-btn-2 {
+        padding-bottom: 25px;
+    }
+    body:has(.selected) .bg-pb-170 {
+        padding-bottom: 140px !important;
+        min-height: unset !important;
+    }
+

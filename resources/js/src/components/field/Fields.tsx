@@ -21,7 +21,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
   const currentLocale = i18n.language;
 
   const [fieldValues, setFieldValues] = useState<StringKeyValueContainer>({mobile_number_country_code : "+32"});
-  const [errors, setErrors] = useState<StringKeyValueContainer>();
+  const [errors, setErrors] = useState<StringKeyValueContainer>({});
   const [showNewsletterModal, setShowNewletterModal] = useState<boolean>(false);
 
   const [saving, setSaving] = useState<boolean>(false)
@@ -76,12 +76,26 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
         // Limit to 10 characters (dd/mm/yyyy)
         _value = formattedDate
     }
-    if(errors?.[name]){
+    if (name === 'email') {
+      const strictEmailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
       setErrors(prev => {
-        delete prev[name];
-        return {...prev}
-      })
+        const newErrors = { ...prev };
+
+        if (!strictEmailRegex.test(value)) {
+          newErrors[name] = 'Invalid email format';
+        } else {
+          delete newErrors[name];
+        }
+
+        return newErrors;
+      });
     }
+    // if(errors?.[name]){
+    //   setErrors(prev => {
+    //     delete prev[name];
+    //     return {...prev}
+    //   })
+    // }
 
     setFieldValues(prev => {
       return {
@@ -162,21 +176,17 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
     const isValidDate = isValid(dobDate);
     console.log('Is valid date: ' + isValidDate);
   
-    if (isValidDate) {
-      if (dobDate > minAgeDate) {
-        console.log('Age must be 18+ only');
-        // setErrors((prev) => {
-        //   return { ...prev, 'birthdate': 'You must be at least 18 years old.' };
-        // });
+    setErrors(prev => {
+      const newErrors = { ...prev };
+      if (!isValidDate) {
+        newErrors[name] = 'Invalid date, please check format.';
+      } else if (dobDate > minAgeDate) {
+        newErrors[name] = 'You must be at least 18 years old.';
       } else {
-        console.log('You can capture images');
+        delete newErrors[name]; 
       }
-    } else {
-      console.log('Invalid date, please check format.');
-      setErrors((prev) => {
-        return { ...prev, 'birthdate': 'Invalid date, please check format.' };
-      });
-    }
+      return newErrors;
+    });
   };
 
   const renderFields = fields.map((field: Field) => {
@@ -293,7 +303,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
   return (
     <div className="fields-wrapper">
       {fields.length > 0 &&
-        <form onSubmit={handleSubmit} id="registration_form" autoComplete="off">
+        <form onSubmit={handleSubmit} id="registration_form" autoComplete="off" >
           <div className="row">
           {renderFields}
 

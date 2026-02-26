@@ -39,8 +39,8 @@ const BackgroundPage = ({
     const [selectedArtists, setSelectedArtists] = useState<Artist[]>([])
     const [canBeSelect, setCanBeSelect] = useState<number[]>([])
 
-    const [medias, setMedias] = useState<Media[]>([])
-    const [selectedMedia, setSelectedMedia] = useState<Media | null>()
+    // const [medias, setMedias] = useState<Media[]>([])
+    // const [selectedMedia, setSelectedMedia] = useState<Media | null>()
 
     const [maxListheight, setMaxListHeight] = useState('0px')
 
@@ -74,6 +74,8 @@ const BackgroundPage = ({
     const [backgroundImage, setBackgroundImage] = useState<Filter>()
     const [locationName, setLocationName] = useState<string>('');
     const player_count = localStorage.getItem('selected_player_count');
+    const locale = localStorage.getItem(Locals.SELECTED_LOCALE) || 'en';
+    const [showBackgroundQuotes, setShowBackgroundQuotes] = useState('');
 
     useEffect(() => {
         setProcessing(
@@ -100,32 +102,28 @@ const BackgroundPage = ({
         };
     }, [setProcessing, setModalOpen]);
             
-    useEffect(() => {
-        setLoadingMedia(true)
-        const query = 'camera_type=' + selectedCameraType + '&locale=' + i18n.language;
-        MediaApi.getMedias(query).then((m) => {
-            const resMedias: Array<Media> = m.data ?? [];
-            //console.log("resMedias", resMedias);
-            const availablemediaItemsAfterFilter = resMedias.filter((c) => {
-                if (selectedCameraType === CameraTypes.SELFIE) {
-                    return selectedCameraType === c.camera_type && selectedHandType === c.hand_type;
-                }
+    // useEffect(() => {
+    //     setLoadingMedia(true)
+    //     const query = 'camera_type=' + selectedCameraType + '&locale=' + i18n.language;
+    //     MediaApi.getMedias(query).then((m) => {
+    //         const resMedias: Array<Media> = m.data ?? [];
+    //         const availablemediaItemsAfterFilter = resMedias.filter((c) => {
+    //             if (selectedCameraType === CameraTypes.SELFIE) {
+    //                 return selectedCameraType === c.camera_type && selectedHandType === c.hand_type;
+    //             }
 
-                return selectedCameraType === c.camera_type;
-            })
+    //             return selectedCameraType === c.camera_type;
+    //         })
+    //         const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
+    //         setCanBeSelect(canBeSelectIds ?? []);
 
-            //console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
-            const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);
-            //console.log("canBeSelectIds", canBeSelectIds);
-            setCanBeSelect(canBeSelectIds ?? []);
-
-            setMedias(resMedias ?? [])
-            setLoadingMedia(false)
-        }).catch((err) => {
-            console.log(err)
-            setLoadingMedia(false)
-        })
-    }, [])
+    //         setMedias(resMedias ?? [])
+    //         setLoadingMedia(false)
+    //     }).catch((err) => {
+    //         console.log(err)
+    //         setLoadingMedia(false)
+    //     })
+    // }, [])
      useEffect(() => {
         const fetchAppSettings = async () => {
             try {
@@ -142,17 +140,12 @@ const BackgroundPage = ({
         const currentLocale = localStorage.getItem(Locals.SELECTED_LOCALE) || 'en';
         let backgroundImageName = '';
         if (locationName === 'standard_background') {
-            // console.log('we are inside else standard_background')
             backgroundImageName = 'Current Location';
         } else if (locationName === 'ai_background') {
-            // console.log('we are inside else ai_background')
             backgroundImageName = 'AI Generated';
         } else if (locationName === 'video_reel') {
-            // console.log('we are inside else video_reel')
             backgroundImageName = 'Video Reel';
         } else {
-            // console.log('we are inside else')
-            // console.log('locationName', locationName)
             backgroundImageName = locationName
         } 
         let baseMessages = [];
@@ -182,21 +175,16 @@ const BackgroundPage = ({
             ]; // Default to English (en)
         }
         baseMessages = baseMessages.filter(msg => msg && msg.trim() !== '');
-        // console.log('Base messages for locale', currentLocale, ':', baseMessages);
         
         return baseMessages.map((msg, index) => {   // Handle distribution of player names across messages
             let processedMessage = msg;
-            // console.log(`Processing message ${index}:`, msg);
             processedMessage = processedMessage.replace('{location}', backgroundImageName);  // Replace {location} with background image name
-            // console.log('After location replacement:', processedMessage);
             
             if (selectedPlayerNames.length === 0) {
-                // console.log('No player names found, returning message as-is');
                 return processedMessage;
             }
             if (selectedPlayerNames.length === 1) { // Single player - replace {Player} with the name
                 const finalMessage = processedMessage.replace(/{player}/gi, selectedPlayerNames[0]);
-                // console.log('Final message (single player):', finalMessage);
                 return finalMessage;
             }
             let currentPlayers;
@@ -205,7 +193,6 @@ const BackgroundPage = ({
                     currentPlayers = [selectedPlayerNames[index]];
                 } else {
                     const finalMessage = processedMessage.replace(/{player}/gi, selectedPlayerNames[0]); // Message 3 - return original message without {Player} replacement
-                    // console.log('Final message (2 players, message 3):', finalMessage);
                     return finalMessage;
                 }
             } else if (selectedPlayerNames.length === 3) {
@@ -222,7 +209,6 @@ const BackgroundPage = ({
                 if (index === 0) {  // 1 player: Only first message shows the player
                     currentPlayers = [selectedPlayerNames[0]];
                 } else {
-                    // console.log('Skipping player replacement for message', index);
                     return processedMessage;
                 }
             } else {
@@ -235,7 +221,6 @@ const BackgroundPage = ({
                 }
             }
             if (currentPlayers.length === 0) {
-                // console.log('No current players found');
                 return processedMessage;
             }
             let playerNamesStr;
@@ -249,7 +234,6 @@ const BackgroundPage = ({
                 playerNamesStr = `${allButLast}, and ${last}`;
             }
             const finalMessage = processedMessage.replace(/{player}/gi, playerNamesStr);
-            // console.log('Final message (multiple players):', finalMessage);
             return finalMessage;
         });
     }, [modelmessage, selectedPlayerNames, locationName]);
@@ -274,7 +258,6 @@ const BackgroundPage = ({
     }, [messageIndex, modelmessage, selectedPlayerNames, messages]);
     const extractPlayerNamesFromPayload = () => {
         const payload = getPayload();
-        // console.log('Payload from localStorage:', payload);
         if (!payload) return;
         const playerIds: number[] = [];
         for (let i = 1; i <= 4; i++) {
@@ -283,14 +266,11 @@ const BackgroundPage = ({
                 playerIds.push(playerId);
             }
         }
-        // console.log('Extracted player IDs:', playerIds);
         if (artistState?.artists && artistState.artists.length > 0) {
-            // console.log('Available artists:', artistState.artists);
             const names = playerIds.map(id => {
                 const artist = artistState.artists?.find(a => a.id === id);
                 return artist ? artist.name || '' : '';
             }).filter(name => name !== '');
-            // console.log('Extracted player names:', names);
             setSelectedPlayerNames(names);
         }
     };
@@ -300,27 +280,27 @@ const BackgroundPage = ({
 
     const Loading = <Loader text={t('choose_artist.loading')} />
 
-    useEffect(() => {
-        const seletedArtistsIds = selectedArtists.map(sa => sa.id); /** Getting ids of selected artists */
-        const availablemediaItemsAfterFilter = medias.filter((c) => { /** Filtering all those medias where all seletedArtistsIds are available. */
-            if (selectedCameraType === CameraTypes.SELFIE) {
-                return selectedCameraType === c.camera_type && selectedHandType === c.hand_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
-            }
+    // useEffect(() => {
+    //     const seletedArtistsIds = selectedArtists.map(sa => sa.id); /** Getting ids of selected artists */
+    //     const availablemediaItemsAfterFilter = medias.filter((c) => { /** Filtering all those medias where all seletedArtistsIds are available. */
+    //         if (selectedCameraType === CameraTypes.SELFIE) {
+    //             return selectedCameraType === c.camera_type && selectedHandType === c.hand_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
+    //         }
 
-            return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
-        });
-        const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);  /** Storing in the state all players ids which is making combinations to selectedArtists */
-        setCanBeSelect(canBeSelectIds ?? []);
-        const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {  /** Finding first media where criteria met. */
-            return av.players_ids?.sort().join(',') === seletedArtistsIds?.sort()?.join(',');
-        });
+    //         return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
+    //     });
+    //     const canBeSelectIds = availablemediaItemsAfterFilter.map(ac => ac.players_ids).flat(1);  /** Storing in the state all players ids which is making combinations to selectedArtists */
+    //     setCanBeSelect(canBeSelectIds ?? []);
+    //     const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {  /** Finding first media where criteria met. */
+    //         return av.players_ids?.sort().join(',') === seletedArtistsIds?.sort()?.join(',');
+    //     });
 
-        if (findFirstMediaOfSelectedPlayers) {
-            setSelectedMedia(findFirstMediaOfSelectedPlayers);
-        } else {
-            setSelectedMedia(null);
-        }
-    }, [selectedArtists])
+    //     if (findFirstMediaOfSelectedPlayers) {
+    //         setSelectedMedia(findFirstMediaOfSelectedPlayers);
+    //     } else {
+    //         setSelectedMedia(null);
+    //     }
+    // }, [selectedArtists])
 
     const handleTakePhoto = () => {
         localStorage.setItem('ai_background', 'false');
@@ -334,10 +314,8 @@ const BackgroundPage = ({
                 },
             });
         });
-        // console.log('inside hadleTakePhoto');
         if (backgroundImage) {
             localStorage.setItem('backgroundImage', JSON.stringify(backgroundImage));
-            // LocalStorage.setBackgroundImage(backgroundImage);
         }
         if (selectedCameraType === CameraTypes.SELFIE) {
             navigate(PageRoutes.SelfieCamera);
@@ -528,9 +506,7 @@ const BackgroundPage = ({
 
     useEffect(() => {
         setLoading(true)
-        // const selectedMediaConbination = localStorage.getItem('SelectedMedia');
         const camera_type = localStorage.getItem("CameraType") || "";
-        // const mediaId = selectedMediaConbination ? JSON.parse(selectedMediaConbination).id : 0;
         BackgroundApi.getBackgrounds(camera_type)
             .then((res) => {
                 setBackgrounds(res.data.data);
@@ -547,228 +523,156 @@ const BackgroundPage = ({
     if (isLoading) {
         return <Loader text={'Loading Locations'} />;
     }
+
+    let noBgName = appSettings?.no_background_name ?? 'No Background';
+    if (locale === 'fr') noBgName = appSettings?.fr_no_background_name ?? noBgName;
+    else if (locale === 'nl') noBgName = appSettings?.nl_no_background_name ?? noBgName;
+    else if (locale === 'de') noBgName = appSettings?.de_no_background_name ?? noBgName;
+
+    let generateBgName = appSettings?.generate_background_name ?? 'Generate Background';
+    if (locale === 'fr') generateBgName = appSettings?.fr_generate_background_name ?? generateBgName;
+    else if (locale === 'nl') generateBgName = appSettings?.nl_generate_background_name ?? generateBgName;
+    else if (locale === 'de') generateBgName = appSettings?.de_generate_background_name ?? generateBgName;
+
     return (
         <div>
-            {backgrounds.length === 0 ? (
-                <>
-                    {appSettings?.is_no_background === '1' || appSettings?.is_generate_background === '1' ? (
-                        <div className="container background-page">
-                            <div className="arrow">
-                                <BackArrow onClick={() => navigate(PageRoutes.Artists)} />
-                            </div>
-                            <div className="question-section">
-                                <h3 className="question">{t('choose_bg.select_a_background')}</h3>
-                            </div>
-                            <div className="players-section">
-                                {appSettings?.is_no_background === '1' && (
-                                    <div className={`text-center players-div ${isStandardBackgroundSelected ? 'selected' : ''}`}>
-                                        <LazyLoadImage
-                                            src={appSettings?.no_background_image || "/images/no-background.png"}
-                                            alt="standard background"
-                                            className="player-img"
-                                            effect="blur"
-                                            onClick={() => {
-                                                setBackgroundImage(null);
-                                                setIsGenerateBackgroundSelected(false);
-                                                setIsShootReelSelected(false);
-                                                setIsStandardBackgroundSelected((prev) => !prev);
-                                                handleStoreBackgroundName('standard_background')
-                                            }}
-                                        />
-                                        <CheckPlayer />
-                                        <div className="head-div text-center">
-                                            <p className="player-head">{appSettings?.no_background_name ?? 'Current Background'}</p> {/* show name too */}
+            <section className="proximus-form-section artist-screen">
+                <div className="arrow">
+                    <BackArrow onClick={() => navigate(PageRoutes.Artists)} />
+                </div>
+                <div className="container">
+                    <div className="question-section artist-screen-ques">
+                        <h3 className="question background-question">{t('choose_bg.i_want_to_be')}</h3>
+                            <p className='bg-para'>{t('choose_bg.subtitle')}</p>
+                    </div>
+                    <div className="players-section-wrapper bg-pb-170" style={{ maxHeight: maxListheight }}  >
+                        <div className="players-section">
+                            {backgrounds.length === 0 && appSettings?.is_no_background === '0' && appSettings?.is_generate_background === '0' ? (
+                                <div className="text-center">data is not available</div>
+                            ) : (
+                                <>
+                                    {appSettings?.is_no_background === '1' && (
+                                        <div className={`text-center players-div ${isStandardBackgroundSelected ? 'selected' : ''}`}>
+                                            <p className='position-relative player-img'> 
+                                                <LazyLoadImage
+                                                    src={appSettings?.no_background_image || "/images/no-background.png"}
+                                                    alt="no background"
+                                                    className="player-img"
+                                                    effect="blur"
+                                                    onClick={() => {
+                                                        setBackgroundImage(null);
+                                                        setIsGenerateBackgroundSelected(false);
+                                                        setIsShootReelSelected(false);
+                                                        setIsStandardBackgroundSelected((prev) => !prev);
+                                                        handleStoreBackgroundName('standard_background')
+                                                        let bgQuotes = appSettings?.no_background_message ;
+                                                        if (locale === 'fr' ) setShowBackgroundQuotes(appSettings?.fr_no_background_message);
+                                                        else if (locale === 'nl') setShowBackgroundQuotes(appSettings?.nl_no_background_message);
+                                                        else if (locale === 'de') setShowBackgroundQuotes(appSettings?.de_no_background_message);
+                                                        else setShowBackgroundQuotes(bgQuotes);
+                                                    }}
+                                                />
+                                                <CheckPlayer />
+                                            </p>
+                                            <div className="head-div text-center">
+                                                <p className="player-head light">{noBgName}</p>
+                                            </div>
                                         </div>
-                                    </div>
-                                )}
-                                {appSettings?.is_generate_background === '1' && (
-                                    <div className={`text-center players-div ${isGenerateBackgroundSelected ? 'selected' : ''}`}>
-                                        <LazyLoadImage
-                                            src={appSettings?.generate_background_image || "/images/generate-background.png"}
-                                            alt="generate background"
-                                            className="player-img"
-                                            effect="blur"
-                                            onClick={() => {
-                                                setBackgroundImage(null);
-                                                setIsStandardBackgroundSelected(false);
-                                                setIsShootReelSelected(false);
-                                                setIsGenerateBackgroundSelected((prev) => !prev);
-                                                handleStoreBackgroundName('ai_background')
-                                            }}
-                                        />
-                                        <CheckPlayer />
-                                        <div className="head-div text-center">
-                                            <p className="player-head">{appSettings?.generate_background_name ?? 'Generate Background'}</p>
+                                    )}
+                                    {appSettings?.is_generate_background === '1' && (
+                                        <div className={`text-center players-div ${isGenerateBackgroundSelected ? 'selected' : ''}`}>
+                                            <p className='position-relative player-img'>
+                                                <LazyLoadImage
+                                                    src={appSettings?.generate_background_image || "/images/generate-background.png"}
+                                                    alt="generate background"
+                                                    className="player-img"
+                                                    effect="blur"
+                                                    onClick={() => {
+                                                        setBackgroundImage(null);
+                                                        setIsStandardBackgroundSelected(false);
+                                                        setIsShootReelSelected(false);
+                                                        setIsGenerateBackgroundSelected((prev) => !prev);
+                                                        handleStoreBackgroundName('ai_background')
+                                                        let bgQuotes = appSettings?.generate_background_message ;
+                                                        if (locale === 'fr' ) setShowBackgroundQuotes(appSettings?.fr_generate_background_message);
+                                                        else if (locale === 'nl') setShowBackgroundQuotes(appSettings?.nl_generate_background_message);
+                                                        else if (locale === 'de') setShowBackgroundQuotes(appSettings?.de_generate_background_message);
+                                                        else setShowBackgroundQuotes(bgQuotes);
+                                                    }}
+                                                />
+                                                <CheckPlayer />
+                                            </p>
+                                            <div className="head-div text-center">
+                                                <p className="player-head light">{generateBgName}</p>
+                                            </div>
                                         </div>
-                                    </div>
-                                )}
-                                {appSettings?.is_video_reel === '1' && (
-                                    <div className={`text-center players-div ${isShootReelSelected ? 'selected' : ''}`}>
-                                        <LazyLoadImage
-                                            src={appSettings?.video_reel_image || "/images/take-video.png"}
-                                            alt="shoot reel"
-                                            className="player-img"
-                                            effect="blur"
-                                            onClick={() => {
-                                                setBackgroundImage(null);
-                                                setIsGenerateBackgroundSelected(false);
-                                                setIsStandardBackgroundSelected(false);
-                                                setIsShootReelSelected((prev) => !prev);
-                                                handleStoreBackgroundName('video_reel')
-                                            }}
-                                        />
-                                        <CheckPlayer />
-                                        <div className="head-div text-center">
-                                            <p className="player-head">{appSettings?.video_reel_name ?? 'Shoot Reel'}</p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                            {((backgroundImage?.id ?? 0) > 0 || isStandardBackgroundSelected || isGenerateBackgroundSelected) && (
-                                <div className="fixed-bottom-container">
-                                    <div className="player-btn text-center">
-                                        <button type="button" onClick={handleConfirmSelection} className="main-btn" disabled={isSubmitting}>
-                                            {t('choose_artist.confirm')}
-                                        </button>
-                                    </div>
-                                </div>
+                                    )}
+                                    {backgrounds.map((bg) => {
+                                        let bgName = bg.name 
+                                        if (locale === 'fr' ) bgName = bg.fr_name ?? bgName; 
+                                        else if (locale === 'nl') bgName = bg.nl_name ?? bgName; 
+                                        else if (locale === 'de') bgName = bg.de_name ?? bgName; 
+                                        return (
+                                            <div
+                                                className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`}
+                                                key={bg.id}
+                                                style={{ position: 'relative' }}
+                                            >   
+                                            <p className='position-relative player-img' >
+                                                {!imageLoaded[bg.id] && (
+                                                    <div className="image-loader-wrapper">
+                                                        <ImageLoader />
+                                                    </div>
+                                                )}
+
+                                                <LazyLoadImage
+                                                    src={bg.background_image_url}
+                                                    alt={bgName}
+                                                    className="player-img"
+                                                    effect="blur"
+                                                    afterLoad={() => setImageLoaded(prev => ({ ...prev, [bg.id]: true }))}
+                                                    onClick={() => {
+                                                        if (backgroundImage?.id === bg.id) {
+                                                            setBackgroundImage(null);
+                                                        } else {
+                                                            setBackgroundImage(bg);
+                                                        }
+                                                        setIsStandardBackgroundSelected(false);
+                                                        setIsGenerateBackgroundSelected(false);
+                                                        setIsShootReelSelected(false);
+                                                        handleStoreBackgroundName(bg.name)
+                                                        let bgQuotes = bg?.message ;
+                                                        if (locale === 'fr' ) setShowBackgroundQuotes(bg?.fr_message);
+                                                        else if (locale === 'nl') setShowBackgroundQuotes(bg?.nl_message);
+                                                        else if (locale === 'de') setShowBackgroundQuotes(bg?.de_message);
+                                                        else setShowBackgroundQuotes(bgQuotes);
+                                                    }}
+                                                />
+                                                <CheckPlayer />
+
+                                            </p>
+                                                <div className="head-div text-center">
+                                                    <p className="player-head light">{bgName}</p>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </>
                             )}
                         </div>
-                    ) : (
-                        <div className="text-center">data is not available</div>
-                    )}
-                </>
-            ) : (
-                <section
-                    className="proximus-form-section artist-screen"
-                >
-                    <div className="arrow">
-                        <BackArrow onClick={() => navigate(PageRoutes.Artists)} />
                     </div>
-                    <div className="container">
-                        <div className="question-section">
-                            {/* <h3 className="question">{t('choose_bg.select_a_background')}</h3> */}
-                            <h3 className="question">{t('choose_bg.i_want_to_be')}</h3>
+                </div>
+                <div className="fixed-bottom-container">
+                    {((backgroundImage?.id ?? 0) > 0 || isStandardBackgroundSelected || isGenerateBackgroundSelected || isShootReelSelected) &&
+                        <div className="player-btn player-btn-2 text-center">
+                            <p className='bg-para bg-para-2'>{showBackgroundQuotes}</p>
+                            <button type="button" onClick={handleConfirmSelection} className="main-btn" disabled={isSubmitting}>
+                                {t('choose_artist.confirm')}
+                            </button>
                         </div>
-                        <div className="players-section-wrapper">
-                            <div className="players-section">
-                                {appSettings?.is_no_background === '1' && (
-                                    <div className={`text-center players-div ${isStandardBackgroundSelected ? 'selected' : ''}`}>
-                                        <LazyLoadImage
-                                            src={appSettings?.no_background_image || "/images/no-background.png"}
-                                            alt="no background"
-                                            className="player-img"
-                                            effect="blur"
-                                            onClick={() => {
-                                                setBackgroundImage(null);
-                                                setIsGenerateBackgroundSelected(false);
-                                                setIsShootReelSelected(false);
-                                                setIsStandardBackgroundSelected((prev) => !prev);
-                                                handleStoreBackgroundName('standard_background')
-                                            }}
-                                        />
-                                        <CheckPlayer />
-                                        <div className="head-div text-center">
-                                            <p className="player-head">{appSettings?.no_background_name ?? 'Current Background'}</p> {/* show name too */}
-                                        </div>
-                                    </div>
-                                )}
-                                {appSettings?.is_generate_background === '1' && (
-                                    <div className={`text-center players-div ${isGenerateBackgroundSelected ? 'selected' : ''}`}>
-                                        <LazyLoadImage
-                                            src={appSettings?.generate_background_image || "/images/generate-background.png"}
-                                            alt="generate background"
-                                            className="player-img"
-                                            effect="blur"
-                                            onClick={() => {
-                                                setBackgroundImage(null);
-                                                setIsStandardBackgroundSelected(false);
-                                                setIsShootReelSelected(false);
-                                                setIsGenerateBackgroundSelected((prev) => !prev);
-                                                handleStoreBackgroundName('ai_background')
-                                            }}
-                                        />
-                                        <CheckPlayer />
-                                        <div className="head-div text-center">
-                                            <p className="player-head">{appSettings?.generate_background_name ?? 'Generate Background'}</p>
-                                        </div>
-                                    </div>
-                                )}
-                                {appSettings?.is_video_reel === '1' && (
-                                    <div className={`text-center players-div ${isShootReelSelected ? 'selected' : ''}`}>
-                                        <LazyLoadImage
-                                            src={appSettings?.video_reel_image || "/images/take-video.png"}
-                                            alt="shoot reel"
-                                            className="player-img"
-                                            effect="blur"
-                                            onClick={() => {
-                                                setBackgroundImage(null);
-                                                setIsGenerateBackgroundSelected(false);
-                                                setIsStandardBackgroundSelected(false);
-                                                setIsShootReelSelected((prev) => !prev);
-                                                handleStoreBackgroundName('video_reel')
-                                            }}
-                                        />
-                                        <CheckPlayer />
-                                        <div className="head-div text-center">
-                                            <p className="player-head">{appSettings?.video_reel_name ?? 'Shoot Reel'}</p>
-                                        </div>
-                                    </div>
-                                )}
-                                {backgrounds.map((bg) => (
-                                    <div
-                                        className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`}
-                                        key={bg.id}
-                                        style={{ position: 'relative' }}
-                                    >
-                                        {!imageLoaded[bg.id] && (
-                                            <div className="image-loader-wrapper">
-                                                <ImageLoader />
-                                            </div>
-                                        )}
-
-                                        <LazyLoadImage
-                                            src={bg.background_image_url}
-                                            alt={bg.name}
-                                            className="player-img"
-                                            effect="blur"
-                                            afterLoad={() => setImageLoaded(prev => ({ ...prev, [bg.id]: true }))}
-                                            onClick={() => {
-                                                if (backgroundImage?.id === bg.id) {
-                                                    setBackgroundImage(null);
-                                                } else {
-                                                    setBackgroundImage(bg);
-                                                }
-                                                setIsStandardBackgroundSelected(false);
-                                                setIsGenerateBackgroundSelected(false);
-                                                setIsShootReelSelected(false);
-                                                handleStoreBackgroundName(bg.name)
-                                            }}
-                                        />
-                                        <CheckPlayer />
-                                        <div className="head-div text-center">
-                                            <p className="player-head">{bg.name}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                    <div className="fixed-bottom-container">
-                        {((backgroundImage?.id ?? 0) > 0 || isStandardBackgroundSelected || isGenerateBackgroundSelected || isShootReelSelected) &&
-                            <div className="player-btn text-center">
-                                <button type="button" onClick={handleConfirmSelection} className="main-btn" disabled={isSubmitting}>
-                                    {/* {!selectedMedia ? t('choose_artist.confirm') : t('choose_artist.take_photo')} */}
-                                    {t('choose_artist.confirm')}
-
-                                </button>
-                            </div>
-                        }
-                    </div>
-
-
-                </section>
-            )}
+                    }
+                </div>
+            </section>
             {showPrompt && (
                 <div className="prompt-overlay">
                     <div className="prompt-modal">

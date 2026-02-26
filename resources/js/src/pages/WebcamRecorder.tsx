@@ -636,7 +636,8 @@ const WebcamWithOverlayRecorder = () => {
 							{error}
 						</div>
 					)}
-						<>
+					<>
+						<div className="d-flex justify-content-center align-items-center">
 							<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 								{isLandscapeOrientation && (
 									<div className="back-arrow-wrapper">
@@ -704,38 +705,39 @@ const WebcamWithOverlayRecorder = () => {
 									</div>
 								)}
 							</div>
-							{!isLandscapeOrientation && (
-								<div className="text-center d-flex justify-content-center align-items-center" style={{ marginTop: 12 }}>
-									{!recording && !showRotatePrompt && !previewUrl && !previewBlob && (
-									<button 
-										className="btn" 
-										onClick={() => { overlayRef.current?.play(); startWebRecording() }} 
-									>
-										<img
-										className="sutter-img"
-										src="/front/assets/img/shutter-button.svg"
-										alt=""
-										/>
-									</button>
-									)}
-									{/* Countdown overlay */}
-									{recording && countdown !== null && countdown >= 0 && (
-										<div className="video-countdown">
-											{countdown}
-										</div>
-									 )} 
-									
-									{(previewUrl || uploadResponse) && (
-									<CapturePictureActions 
-										capturedUrl={uploadResponse?.content_url || previewUrl} 
-										sendImage={previewBlob}
-										handleRefresh={handleRetry} 
-										contentType="video"
-									/>
-									)}
+						</div>
+						{!isLandscapeOrientation && (
+						<div className="text-center d-flex justify-content-center align-items-center " style={{ marginTop: 12 }}>
+							{!recording && !showRotatePrompt && !previewUrl && !previewBlob && (
+							<button 
+								className="btn" 
+								onClick={() => { overlayRef.current?.play(); startWebRecording() }} 
+							>
+								<img
+								className="sutter-img"
+								src="/front/assets/img/shutter-button.svg"
+								alt=""
+								/>
+							</button>
+							)}
+							{/* Countdown overlay */}
+							{recording && countdown !== null && countdown >= 0 && (
+								<div className="video-countdown">
+									{countdown}
 								</div>
-								)}
-						</>
+								)} 
+							
+							{(previewUrl || uploadResponse) && (
+							<CapturePictureActions 
+								capturedUrl={uploadResponse?.content_url || previewUrl} 
+								sendImage={previewBlob}
+								handleRefresh={handleRetry} 
+								contentType="video"
+							/>
+							)}
+						</div>
+						)}
+					</>
 			</section>
 		);
 }
