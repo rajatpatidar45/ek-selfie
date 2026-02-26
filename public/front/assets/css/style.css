@@ -2709,15 +2709,11 @@ a:hover {
         bottom: 13% !important;
         left: 21% !important;
     }
-
 }
 @media (max-width: 438px) {
     .artist-screen .players-div.selected .check-player {
-        bottom: 24% !important;
+        bottom: 23% !important;
         left: 21% !important;
-    }
-    .artist-screen .aibg .selected .check-player {
-        bottom: 15% !important;
     }
 
 }

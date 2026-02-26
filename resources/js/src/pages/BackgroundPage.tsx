@@ -552,7 +552,7 @@ const BackgroundPage = ({
                             ) : (
                                 <>
                                     {appSettings?.is_no_background === '1' && (
-                                        <div className={`text-center players-div aibg ${isStandardBackgroundSelected ? 'selected' : ''}`}>
+                                        <div className={`text-center players-div aibg ${isStandardBackgroundSelected ? 'selected' : ''}`} style={{ position: 'relative' }}>
                                             <LazyLoadImage
                                                 src={appSettings?.no_background_image || "/images/no-background.png"}
                                                 alt="no background"
@@ -578,7 +578,7 @@ const BackgroundPage = ({
                                         </div>
                                     )}
                                     {appSettings?.is_generate_background === '1' && (
-                                        <div className={`text-center players-div aibg ${isGenerateBackgroundSelected ? 'selected' : ''}`}>
+                                        <div className={`text-center players-div ${isGenerateBackgroundSelected ? 'selected' : ''}`} style={{ position: 'relative' }}>
                                             <LazyLoadImage
                                                 src={appSettings?.generate_background_image || "/images/generate-background.png"}
                                                 alt="generate background"
