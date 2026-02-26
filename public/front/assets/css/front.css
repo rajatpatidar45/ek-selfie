@@ -1035,10 +1035,6 @@ body {
     .logo-container img {
         height: 90px;
     }
-    .artist-screen .players-div.selected .check-player {
-        bottom: 2% !important;
-        left: 21% !important;
-    }
 }
 
 @media (max-width: 480px) {

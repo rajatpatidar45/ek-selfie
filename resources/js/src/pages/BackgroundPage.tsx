@@ -553,27 +553,25 @@ const BackgroundPage = ({
                                 <>
                                     {appSettings?.is_no_background === '1' && (
                                         <div className={`text-center players-div ${isStandardBackgroundSelected ? 'selected' : ''}`}>
-                                            <p className='position-relative player-img'> 
-                                                <LazyLoadImage
-                                                    src={appSettings?.no_background_image || "/images/no-background.png"}
-                                                    alt="no background"
-                                                    className="player-img"
-                                                    effect="blur"
-                                                    onClick={() => {
-                                                        setBackgroundImage(null);
-                                                        setIsGenerateBackgroundSelected(false);
-                                                        setIsShootReelSelected(false);
-                                                        setIsStandardBackgroundSelected((prev) => !prev);
-                                                        handleStoreBackgroundName('standard_background')
-                                                        let bgQuotes = appSettings?.no_background_message ;
-                                                        if (locale === 'fr' ) setShowBackgroundQuotes(appSettings?.fr_no_background_message);
-                                                        else if (locale === 'nl') setShowBackgroundQuotes(appSettings?.nl_no_background_message);
-                                                        else if (locale === 'de') setShowBackgroundQuotes(appSettings?.de_no_background_message);
-                                                        else setShowBackgroundQuotes(bgQuotes);
-                                                    }}
-                                                />
-                                                <CheckPlayer />
-                                            </p>
+                                            <LazyLoadImage
+                                                src={appSettings?.no_background_image || "/images/no-background.png"}
+                                                alt="no background"
+                                                className="player-img"
+                                                effect="blur"
+                                                onClick={() => {
+                                                    setBackgroundImage(null);
+                                                    setIsGenerateBackgroundSelected(false);
+                                                    setIsShootReelSelected(false);
+                                                    setIsStandardBackgroundSelected((prev) => !prev);
+                                                    handleStoreBackgroundName('standard_background')
+                                                    let bgQuotes = appSettings?.no_background_message ;
+                                                    if (locale === 'fr' ) setShowBackgroundQuotes(appSettings?.fr_no_background_message);
+                                                    else if (locale === 'nl') setShowBackgroundQuotes(appSettings?.nl_no_background_message);
+                                                    else if (locale === 'de') setShowBackgroundQuotes(appSettings?.de_no_background_message);
+                                                    else setShowBackgroundQuotes(bgQuotes);
+                                                }}
+                                            />
+                                            <CheckPlayer />
                                             <div className="head-div text-center">
                                                 <p className="player-head light">{noBgName}</p>
                                             </div>
@@ -581,27 +579,25 @@ const BackgroundPage = ({
                                     )}
                                     {appSettings?.is_generate_background === '1' && (
                                         <div className={`text-center players-div ${isGenerateBackgroundSelected ? 'selected' : ''}`}>
-                                            <p className='position-relative player-img'>
-                                                <LazyLoadImage
-                                                    src={appSettings?.generate_background_image || "/images/generate-background.png"}
-                                                    alt="generate background"
-                                                    className="player-img"
-                                                    effect="blur"
-                                                    onClick={() => {
-                                                        setBackgroundImage(null);
-                                                        setIsStandardBackgroundSelected(false);
-                                                        setIsShootReelSelected(false);
-                                                        setIsGenerateBackgroundSelected((prev) => !prev);
-                                                        handleStoreBackgroundName('ai_background')
-                                                        let bgQuotes = appSettings?.generate_background_message ;
-                                                        if (locale === 'fr' ) setShowBackgroundQuotes(appSettings?.fr_generate_background_message);
-                                                        else if (locale === 'nl') setShowBackgroundQuotes(appSettings?.nl_generate_background_message);
-                                                        else if (locale === 'de') setShowBackgroundQuotes(appSettings?.de_generate_background_message);
-                                                        else setShowBackgroundQuotes(bgQuotes);
-                                                    }}
-                                                />
-                                                <CheckPlayer />
-                                            </p>
+                                            <LazyLoadImage
+                                                src={appSettings?.generate_background_image || "/images/generate-background.png"}
+                                                alt="generate background"
+                                                className="player-img"
+                                                effect="blur"
+                                                onClick={() => {
+                                                    setBackgroundImage(null);
+                                                    setIsStandardBackgroundSelected(false);
+                                                    setIsShootReelSelected(false);
+                                                    setIsGenerateBackgroundSelected((prev) => !prev);
+                                                    handleStoreBackgroundName('ai_background')
+                                                    let bgQuotes = appSettings?.generate_background_message ;
+                                                    if (locale === 'fr' ) setShowBackgroundQuotes(appSettings?.fr_generate_background_message);
+                                                    else if (locale === 'nl') setShowBackgroundQuotes(appSettings?.nl_generate_background_message);
+                                                    else if (locale === 'de') setShowBackgroundQuotes(appSettings?.de_generate_background_message);
+                                                    else setShowBackgroundQuotes(bgQuotes);
+                                                }}
+                                            />
+                                            <CheckPlayer />
                                             <div className="head-div text-center">
                                                 <p className="player-head light">{generateBgName}</p>
                                             </div>
@@ -618,7 +614,6 @@ const BackgroundPage = ({
                                                 key={bg.id}
                                                 style={{ position: 'relative' }}
                                             >   
-                                            <p className='position-relative player-img' >
                                                 {!imageLoaded[bg.id] && (
                                                     <div className="image-loader-wrapper">
                                                         <ImageLoader />
@@ -649,8 +644,6 @@ const BackgroundPage = ({
                                                     }}
                                                 />
                                                 <CheckPlayer />
-
-                                            </p>
                                                 <div className="head-div text-center">
                                                     <p className="player-head light">{bgName}</p>
                                                 </div>

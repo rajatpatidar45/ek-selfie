@@ -722,11 +722,6 @@ a:hover {
     }
 
     /* Artist Screen Specific */
-    .artist-screen .players-div.selected .check-player {
-        bottom: -5% !important;
-        left: 21% !important;
-    }
-
     .thankyou-page .main-btn{
         display: flex !important;
         gap: 15px !important;
@@ -1618,7 +1613,7 @@ a:hover {
 
     .players-section {
         gap: 50px;
-        padding: 0px 14.5vw;
+        padding: 0px 6.5vw;
     }
 
     .question {
@@ -2506,10 +2501,6 @@ a:hover {
         text-align: center;
         margin: auto;
     }
-      .artist-screen .players-div.selected .check-player {
-        bottom: -5% !important;
-        left: 21% !important;
-    }
 }
 
 @media only screen and (max-width: 1024px){
@@ -2556,8 +2547,8 @@ a:hover {
         z-index: 3;
     }
     .artist-screen .players-div.selected .check-player {
-        bottom: -2% !important;
-        left: 17% !important;
+        bottom: 13% !important;
+        left: 34% !important;
     }
     }
     /* Small-Mobile Landscape */
@@ -2568,7 +2559,15 @@ a:hover {
         height: 75%;
         margin: auto 0;
     }
+
 }
+@media (min-width: 580px) and (max-width: 991px) {
+    .artist-screen .players-div.selected .check-player {
+        bottom: 14% !important;
+        left: 27% !important;
+    }
+}
+
     /* Mobile Landscape */
    @media (min-width: 670px) and (max-width: 999px) {
      
@@ -2704,6 +2703,21 @@ a:hover {
     width: 675px !important;
   }
 }
+@media (max-width: 580px) {
+    .artist-screen .players-div.selected .check-player {
+        bottom: 13% !important;
+        left: 21% !important;
+    }
+
+}
+@media (max-width: 438px) {
+    .artist-screen .players-div.selected .check-player {
+        bottom: 23% !important;
+        left: 21% !important;
+    }
+
+}
+
 
 .webcam-recorder .live-view-page{
     justify-content: unset !important; 

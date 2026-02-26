@@ -467,8 +467,6 @@ const Page = ({
 									onClick={() => handleChooseArtist(a)}
 								>
 									<div className="select">
-										<p className='position-relative player-img' >
-
 											<LazyLoadImage 
 												src={imgSrc}
 												// placeholderSrc={'/images/user_placeholder.png'}
@@ -498,8 +496,6 @@ const Page = ({
 												</div>
 											)}
 											<CheckPlayer /> 
-										</p>
-
 									</div>
 									{/* <CheckPlayer /> */}
 									<div className="head-div">
