@@ -1078,11 +1078,12 @@ body {
     .photo-tool-section .w-25{
         width: 50% !important;
     }
-    .portrait-video{
+    .click-btn-update-class .portrait-video{
         height: 630px !important
     }
-    .captured-img-wrapper {
-        height: 82% !important;
+    .click-btn-update-class .captured-img-wrapper video{
+        height: 60% !important;
+        top: -7% !important;    
     }
 }
 @media (max-width: 380px) {
