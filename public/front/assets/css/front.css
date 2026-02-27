@@ -645,12 +645,13 @@ body {
     margin: 0 auto !important;
     position: relative !important;
     aspect-ratio: 6 / 4 !important;
-    height: 75.5%;
+    /* height: 75.5%; */
+    height: 75%;
     width: 75%;
 }
-.selfie-page .selfie-webcam .captured-img-wrapper .captured-img{
+/* .selfie-page .selfie-webcam .captured-img-wrapper .captured-img{
     height: auto !important;
-}
+} */
 .portrait-video .captured-img-wrapper .captured-img{
     transform: rotate(352deg) !important;
     max-width: 520px !important;
@@ -661,9 +662,9 @@ body {
     border: 2px solid white !important;
     animation: zoom-in-zoom-out 0.5s ease-in-out !important;
 }
-.webcam-recorder .captured-img-wrapper .captured-img{
+/* .webcam-recorder .captured-img-wrapper .captured-img{
     max-width: 507px !important;
-}
+} */
 
 .filter-page .captured-img-wrapper .captured-img {
     transform: rotate(352deg);
@@ -774,7 +775,7 @@ body {
         flex-direction: column;
         color: white;
         height: unset;
-        text-align:center;
+        /* text-align:center; */
         /* padding-top: 20px; */
     }
     
@@ -894,18 +895,21 @@ body {
     padding-left: 10px;
     position: absolute;
     z-index: 9;
-    left: 0;
-    top: 0;
+    /* left: 0;
+    top: 0; */
 }
 .record-icon img{
     width: 25px;
     height: 25px;
 }
- .selfie-page .right .record-icon{
+ /* .selfie-page .right .record-icon{
     right: 2% !important;
     top: 0%;
     left: auto;
-}
+} */
+ .right .record-icon{
+    right: 10px !important;
+ }
 
 .btn.main-btn.upload-btn.primary-btn {
     border-radius: 2px 2px 18px 2px;
@@ -1064,7 +1068,7 @@ body {
     .flag-footer{
     margin-right: 0px;
     }
-    .selfie-page .sutter-img {
+    /* .selfie-page .sutter-img {
         width: 15vh;
     }
     .main-container {
@@ -1072,7 +1076,7 @@ body {
     }
     .photo-tool-section .w-25{
         width: 50% !important;
-    }
+    } */
 }
 @media (max-width: 380px) {
     .flag-footer {
@@ -1080,13 +1084,13 @@ body {
     width: 100%;
     }
 }
-.selfie-page .right .main-header {
+/* .selfie-page .right .main-header {
 position: fixed;
 top: 11%;
 right: 8%;
-}
+} */
 
-@media only screen and (width: 740px) {
+/* @media only screen and (width: 740px) {
 .selfie-page .right .main-header {
     position: fixed;
     top: 11%;
@@ -1096,9 +1100,9 @@ right: 8%;
         right: -25%;
         top: 50% !important;
     }
-}
+} */
 
-@media only screen and (width: 747px) {
+/* @media only screen and (width: 747px) {
 .selfie-page .left .video-countdown {
         left: -25% !important;
 }
@@ -1117,23 +1121,23 @@ right: 8%;
     left: -22%;
     top: 64%;
 }
-}
+} */
 @media (min-width: 767px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
     top: -4%;   
 }
 
-.selfie-page .right .video-countdown{
+/* .selfie-page .right .video-countdown{
     right: -26%;
     top: 64%;
 }
 
 .selfie-page .sutter-img {
     width: 13vh;
-}
+} */
 
 }
-
+/* 
 @media (min-width: 799px) and (max-width: 935px) { 
 
     .selfie-page .left .video-countdown {
@@ -1149,9 +1153,9 @@ right: 8%;
     top: 11%;
     right: 7%;
 }
-}
+} */
 
-@media (min-width: 990px) and (max-width: 1024px) { 
+/* @media (min-width: 990px) and (max-width: 1024px) { 
 .selfie-page .right .video-countdown{
     right: -18%;
     top: 50% !important;
@@ -1165,8 +1169,8 @@ right: 8%;
     top: 22%;
     right: 3%;
 }
-}
-
+} */
+/* 
 @media (min-width: 1108px) and (max-width: 1188px) { 
 .selfie-page .left .video-countdown{
     left: -15%!important;
@@ -1176,8 +1180,8 @@ right: 8%;
     right: -15%!important;
     top: 61% !important;
 }
-}
-
+} */
+/* 
 @media (min-width: 1025px) and (max-width: 1445px) { 
 .selfie-page .right .video-countdown{
     right: -13%;
@@ -1206,14 +1210,14 @@ right: 8%;
         top: 27%;
         right: 2%;
 }
-}
+} */
 
 
 @media (min-width: 600px) and (max-width: 780px) { 
 .portrait-video .captured-img-wrapper .captured-img{
     top: -3%;
 }
-.selfie-page .right .video-countdown{
+/* .selfie-page .right .video-countdown{
         right: -28%;
         top: 70% !important;
 }
@@ -1225,7 +1229,7 @@ right: 8%;
 .selfie-page .left .main-header {
     position: fixed;
     top: 20%;
-}
+} */
     
 }
 
@@ -1235,11 +1239,11 @@ right: 8%;
 }
 }
 
-@media (min-width: 767px) and (max-width: 830px) { 
+/* @media (min-width: 767px) and (max-width: 830px) { 
     .webcam-recorder .captured-img-wrapper .captured-img{
         max-width: 344px !important;
     }
-}
+} */
 
 /* .selfie-page .right .video-countdown{
     position: absolute;
@@ -1249,9 +1253,9 @@ right: 8%;
     position: absolute;
 } */
 
-.selfie-page .left .main-header{
+/* .selfie-page .left .main-header{
     position: fixed;
 }
 .selfie-page .right .main-header{
     position: fixed;
-}
+} */

@@ -596,7 +596,7 @@ a:hover {
 
     .sutter-img {
         width: 7vh;
-        margin-bottom: 10px;
+        /* margin-bottom: 10px; */
     }
     .selfie-page .sutter-img {
         width: 10vh;
@@ -1269,12 +1269,12 @@ a:hover {
     }
 }
 
-@media only screen and (max-width: 390px) {
+/* @media only screen and (max-width: 390px) {
 .video-page-height .video-countdown-wrapper {
     top: 1%;
     position: relative;
 }
-}
+} */
 
 @media only screen and (max-width: 328px) {
     .players-section .image-loader {
@@ -2032,12 +2032,12 @@ max-width: 452px !important;
     }
 
 
-        @media (max-width: 380px) {
+        /* @media (max-width: 380px) {
 
 .selfie-page .left .main-header {
 top: 14%;
 }
-        }
+        } */
 
     @media (min-width: 1025px) {
     .proximus-form-section {
@@ -2596,22 +2596,22 @@ top: 14%;
         top: 60%;
         width: 20%;
 } */
-    .selfie-page .left .video-countdown{
+    /* .selfie-page .left .video-countdown{
         left: -37%;
         top: 64%;
-}
+} */
 
 }
 
-@media (min-width: 766px) and (max-width: 790px) {
+/* @media (min-width: 766px) and (max-width: 790px) {
     
    .video-countdown-wrapper{
         top:3%!important;
       }
-}
+} */
 
 
-@media (min-width: 791px) and (max-width: 819px) {
+/* @media (min-width: 791px) and (max-width: 819px) {
 
       .click-btn-update-class{
         gap:0%;
@@ -2626,7 +2626,7 @@ top: 14%;
      .video-countdown-wrapper{
         top:9%!important;
     }
-}
+} */
 
     /* Tablet Landscape */
    @media (min-width: 1000px) and (max-width: 1024px) 
@@ -2636,9 +2636,9 @@ top: 14%;
         width: 75%;
         height: 510px;
     }
-      .video-countdown-wrapper{
+      /* .video-countdown-wrapper{
         top: 5%;
-    }
+    } */
 }
    
 /* ********************** */
@@ -2671,13 +2671,13 @@ top: 14%;
         font-size: 22px !important;
         padding: 10px 25px !important;
     }
-    .photo-tool-btn-wrapper .main-btn {
+    /* .photo-tool-btn-wrapper .main-btn {
         width: 200px !important;
         font-size: 22px !important;
         min-width: unset !important;
         padding: 8px 40px !important;
         border-radius: 2px 2px 18px 2px !important;
-    }
+    } */
 }
 @media (min-width: 600px) and (max-width: 980px) {
   .portrait-video,
@@ -2775,7 +2775,7 @@ button.loading .loader {
     font-family: var(--primary-bold);
 }
 
-.selfie-page .video-countdown{
+/* .selfie-page .video-countdown{
     width: 10vh;
     height: 10vh;
 }
@@ -2783,7 +2783,7 @@ button.loading .loader {
 .video-page-height .video-countdown{
     width: 7vh;
     height: 7vh;
-}
+} */
 
 .swiper-wrapper{
   color: var(--color-white) !important;
@@ -2797,10 +2797,10 @@ button.loading .loader {
     justify-content: center;
 }
 
-.video-countdown-wrapper{
+/* .video-countdown-wrapper{
     top:5%;
     position:relative;
-}
+} */
 
 .click-btn-update-class{
     display: flex;
