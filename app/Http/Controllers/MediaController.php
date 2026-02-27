@@ -17,6 +17,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
+use Yajra\DataTables\Facades\DataTables;
 
 class MediaController extends Controller
 {
@@ -34,13 +36,67 @@ class MediaController extends Controller
      */
     public function indexAction(Request $request)
     {
-        $query = Media::query();
+        // $query = Media::query();
 
-        if(!empty($request->search)){
-            $query->where('name', 'like', '%'.$request->search.'%');
+        // if(!empty($request->search)){
+        //     $query->where('name', 'like', '%'.$request->search.'%');
+        // }
+        // $response['medias'] = $query->orderBy('created_at', 'Desc')->get();
+        if ($request->ajax()) {
+            $query = Media::query()->with('players');
+            $medias = $query->orderBy('created_at', 'Desc');
+
+            return DataTables::eloquent($medias)
+                ->addIndexColumn()
+                ->addColumn('players', function (Media $media) {
+                    return $media->players->pluck('name')->implode(', ');
+                })
+                ->editColumn('name', function (Media $media) {
+                    $displayName = Str::of($media->name)
+                        ->replace('_', ' ')
+                        ->squish()
+                        ->title();
+
+                    $shortName = collect(preg_split('/_\\d+_?/', $media->name))
+                        ->filter()
+                        ->map(function ($segment) {
+                            return Str::of($segment)->explode('_')->first();
+                        })
+                        ->filter()
+                        ->map(function ($name) {
+                            return Str::of($name)->title();
+                        })
+                        ->implode('-');
+
+                    return '<span class="media-name" title="'.$displayName.'">'.$shortName.'</span>';
+                })
+                ->addColumn('camera_type_display', function (Media $media) {
+                    if ($media->camera_type === 'selfie') {
+                        return $media->camera_type.': '.$media->hand_type;
+                    }
+
+                    return $media->camera_type;
+                })
+                ->addColumn('active', function (Media $media) {
+                    if ($media->is_active) {
+                        return '<span class="badge badge-success">Yes</span>';
+                    }
+
+                    return '<span class="badge badge-danger">No</span>';
+                })
+                ->addColumn('action', function (Media $media) {
+                    $editUrl = route('media.edit', ['media' => $media->id]);
+                    $deleteUrl = route('media.delete', ['media' => $media->id]);
+
+                    return '<a href="'.$editUrl.'" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="Edit"><i class="fa fa-eye"></i></a>
+                        <button class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Delete" onclick="ConfirmForDelete(\''.$deleteUrl.'\')">
+                            <i class="fa fa-trash"></i>
+                        </button>';
+                })
+                ->rawColumns(['name', 'active', 'action'])
+                ->make(true);
         }
-        $response['medias'] = $query->orderBy('created_at', 'Desc')->get();
-        return view('media.index', $response);
+        return view('media.index');
     }
 
     public function createAction(){
