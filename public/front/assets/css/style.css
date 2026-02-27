@@ -1590,7 +1590,7 @@ a:hover {
 
   } */
    .webcam-recorder .captured-img-wrapper .captured-img {
-        max-width: 452px !important;
+        max-width: 376px !important;
     }
 
     .logo {
@@ -2684,7 +2684,7 @@ top: 14%;
   .portrait-video video,
   .portrait-video .image
   {
-    height: 750px !important;
+    height: 700px !important;
     width: 470px !important;
   }
   .webcam,
