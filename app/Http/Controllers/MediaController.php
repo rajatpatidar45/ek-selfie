@@ -44,10 +44,45 @@ class MediaController extends Controller
         // $response['medias'] = $query->orderBy('created_at', 'Desc')->get();
         if ($request->ajax()) {
             $query = Media::query()->with('players');
-            $medias = $query->orderBy('created_at', 'Desc');
+            $medias = $query;
 
             return DataTables::eloquent($medias)
                 ->addIndexColumn()
+                ->filterColumn('name', function ($query, $keyword) {
+                    $rawKeyword = Str::of($keyword)->trim()->lower()->value();
+
+                    // Displayed media names are alphabetic segments joined by hyphens.
+                    // Treat digits/underscores as invalid search input for this column.
+                    if (preg_match('/[0-9_]/', $rawKeyword)) {
+                        $query->whereRaw('1 = 0');
+                        return;
+                    }
+
+                    $normalized = Str::of($keyword)
+                        ->lower()
+                        ->replaceMatches('/[^a-z]+/', ' ')
+                        ->squish()
+                        ->value();
+
+                    if ($normalized === '') {
+                        return;
+                    }
+
+                    $tokens = array_filter(explode(' ', $normalized));
+
+                    $query->where(function ($nameQuery) use ($tokens) {
+                        foreach ($tokens as $token) {
+                            $escapedToken = preg_quote($token, '/');
+
+                            // Match only player-first-name slots in stored pattern:
+                            // start OR after "_<number>_", then "<token>_"
+                            $nameQuery->whereRaw(
+                                'LOWER(name) REGEXP ?',
+                                ['(^|_[0-9]+_)'.$escapedToken.'[a-z]*_']
+                            );
+                        }
+                    });
+                })
                 ->addColumn('players', function (Media $media) {
                     return $media->players->pluck('name')->implode(', ');
                 })
