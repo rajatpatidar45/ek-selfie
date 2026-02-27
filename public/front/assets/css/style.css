@@ -1580,12 +1580,12 @@ a:hover {
         margin: 0px 0px 0px 0px;
     }
       
-    .video-page-height .portrait-video,
+/* .video-page-height .portrait-video,
   .portrait-video video,
   .portrait-video .image
   { 
     height: 900px !important;
-  }
+  } */
   /* .captured-img-wrapper{
 
   } */
@@ -1625,8 +1625,8 @@ a:hover {
     }
 
     .players-section {
-        gap: 50px;
-        padding: 0px 14.5vw;
+        gap: 10px;
+        padding: 0px 0.5vw;
     }
 
     .question {
@@ -2659,9 +2659,9 @@ top: 14%;
   .filter-video-h .image{
     margin-bottom: 10px !important;
   }
-    .webcam-recorder .captured-img-wrapper .captured-img {
+    /* .webcam-recorder .captured-img-wrapper .captured-img {
     max-width: 502px;
-    }
+    } */
 
   .upload-category .category-img {
     width: 150px !important;
@@ -2684,14 +2684,14 @@ top: 14%;
   .portrait-video video,
   .portrait-video .image
   {
-    height: 685px !important;
+    height: 750px !important;
     width: 470px !important;
   }
   .webcam,
   .portrait-video video,
   .portrait-video .image
   {
-    height: 680px !important;
+    /* height: 680px !important; */
     width: 470px !important;
   }
 
@@ -2704,11 +2704,11 @@ top: 14%;
   .video-page-height .photo-video-section {
     height: 745px !important;
    }
-  .webcam-recorder .photo-video-section {
+  /* .webcam-recorder .photo-video-section {
     height: 770px !important; 
     justify-content: center;
     display: flex;
- } 
+ }  */
 }
 
 @media (min-width: 980px) and (max-width: 1024px) {
@@ -2720,9 +2720,9 @@ top: 14%;
   }
 }
 
-.webcam-recorder .live-view-page{
+/* .webcam-recorder .live-view-page{
     justify-content: unset !important; 
-}
+} */
 
 /* Loader and button styles for passcode form */
 button {
