@@ -43,7 +43,8 @@
     "confirm" : "Confirm",
     "take_photo": "Take photo",
     "not_available" : "No players available",
-    "no_combination": "Selected players combination video is not available."
+    "no_combination": "Selected players combination video is not available.",
+    "choose_bg": "Choose Location"
   },
   "choose_bg": {
     "loading" : "Loading backgrounds...",
@@ -84,7 +85,9 @@
     "submit_button": "Next"
   },
   "camera_type": {
-    "title" : "Choose your camera"
+    "title" : "Choose your camera",
+    "selfie" : "Selfie",
+    "portrait" : "Portrait"
   },
   "hand_type": {
     "title" : "Left or right handed?",
@@ -103,7 +106,8 @@
     "back_button": "Take another one",
     "share":"share",
     "download":"save",
-    "share_it_online": "Share it online"
+    "share_it_online": "Share it online",
+    "retry_button": "Retry"
   },
   "camera": {
     "rotate_title" : "Turn your camera"

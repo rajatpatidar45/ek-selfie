@@ -543,7 +543,7 @@ const Page = ({
 				{(visibleArtists.length > 0) && selectedArtists.length > 0 && (
 					<div className="player-btn text-center">
 						<button type="button" onClick={() => handleChooseLocation()} className="main-btn">
-							{'Choose Location'}
+							{t('choose_artist.choose_bg')}
 						</button>
 					</div>
 				)}
