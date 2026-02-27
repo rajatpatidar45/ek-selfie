@@ -348,7 +348,7 @@ export const ThankYouPage = () => {
                                         marginTop: '10px'
                                     }}
                                 >
-                                    Retry Upload
+                                    {t('thankyou.retry_button')}
                                 </button>
                             </div>
                         ) : (

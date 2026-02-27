@@ -27,7 +27,7 @@
     },
 
     "flames": {
-      "name" : "Red Flames"
+      "name" : "Rode Vlammen"
     }
   },
   "launch": {
@@ -42,7 +42,8 @@
     "confirm" : "Bevestigen",
     "take_photo": "Foto nemen",
     "not_available" : "Geen spelers beschikbaar",
-    "no_combination": "De video met de geselecteerde spelerscombinatie is niet beschikbaar."
+    "no_combination": "De video met de geselecteerde spelerscombinatie is niet beschikbaar.",
+    "choose_bg": "Locatie Kiezen"
   },
   "choose_bg": {
     "loading" : "Achtergronden laden...",
@@ -83,7 +84,9 @@
     "submit_button": "Volgende"
   },
   "camera_type": {
-    "title" : "Kies je camera"
+    "title" : "Kies je camera",
+    "selfie" : "Selfie",
+    "portrait" : "Portret"
   },
   "hand_type": {
     "title" : "Links of rechtshandig?",
@@ -102,7 +105,8 @@
     "back_button": "Nog een foto maken",
     "share":"Deel",
     "download":"Sla op",
-    "share_it_online": "Deel hem online"
+    "share_it_online": "Deel hem online",
+    "retry_button": "Opnieuw proberen"
   },
   "camera": {
     "rotate_title" : "Draai je camera"
