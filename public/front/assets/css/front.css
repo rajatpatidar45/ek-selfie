@@ -1079,7 +1079,7 @@ body {
         width: 50% !important;
     }
     .portrait-video{
-        height: unset !important;
+        height: 630px !important
     }
     .captured-img-wrapper {
         height: 82% !important;

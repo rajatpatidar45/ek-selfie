@@ -2689,7 +2689,7 @@ top: 14%;
   .portrait-video video,
   .portrait-video .image
   {
-    /* height: 680px !important; */
+    height: 680px !important;
     width: 470px !important;
   }
 
