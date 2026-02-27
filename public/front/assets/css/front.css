@@ -895,7 +895,7 @@ body {
     padding-left: 10px;
     position: absolute;
     z-index: 9;
-    /* left: 0; */
+    left: 0;
     top: 0; 
 }
 .record-icon img{
@@ -1077,6 +1077,12 @@ body {
     */
     .photo-tool-section .w-25{
         width: 50% !important;
+    }
+    .portrait-video{
+        height: unset !important;
+    }
+    .captured-img-wrapper {
+        height: 82% !important;
     }
 }
 @media (max-width: 380px) {
