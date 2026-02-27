@@ -150,7 +150,14 @@
                         orderable: false,
                         searchable: false
                     },
+                    {
+                        data: 'id',
+                        name: 'id',
+                        visible: false,
+                        searchable: false
+                    },
                 ],
+                order: [[6, 'desc']],
                 language: {
                     infoEmpty: "No records Found",
                     emptyTable: "No records Found"
