@@ -1590,8 +1590,8 @@ a:hover {
 
   } */
    .webcam-recorder .captured-img-wrapper .captured-img {
-max-width: 452px !important;
-}
+        max-width: 452px !important;
+    }
 
     .logo {
         height: 120px;
@@ -2761,8 +2761,8 @@ button.loading .loader {
 }
 /* End loader styles */
 .video-countdown{
-    /* width: 10vh;
-    height: 10vh; */
+    width: 7vh;
+    height: 7vh;
     background-color: var(--color-red);
     color: var(--color-white);
     display: flex;
