@@ -871,7 +871,7 @@ const LiveViewVideoPage = () => {
 								}
 							</div>
 						</div>
-						<div className=''>
+						<div className='video-countdown-container'>
 						{mode === "image" && userInteracted && (
 							<CapturePictureActions 
 								sendImage={sendImage as any} 

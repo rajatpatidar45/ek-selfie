@@ -1432,14 +1432,14 @@ a:hover {
     }
 
     .selfie-page .left .main-header{
-    top:27%;
+    top:20%;
 }
 
-.selfie-page .left .photo-tool-section{
+/* .selfie-page .left .photo-tool-section{
     position: fixed;
     top: 45%;
     width: 20%;
-}
+} */
 
     .player-img {
         width: 15vw;
@@ -1584,8 +1584,14 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   { 
-    height: 1000px !important;
+    height: 900px !important;
   }
+  /* .captured-img-wrapper{
+
+  } */
+   .webcam-recorder .captured-img-wrapper .captured-img {
+max-width: 452px !important;
+}
 
     .logo {
         height: 120px;
@@ -1939,6 +1945,13 @@ a:hover {
             font-size: 22px;
         }
 
+        .video-page-height .click-btn-update-class {
+            display: flex;
+            justify-content: flex-start;
+        }
+        .video-page-height .photo-tool-section {
+            height: 87px;
+        }
     }
     /* iPad and tablet optimization */
     @media (min-width: 481px) and (max-width: 1024px) {
@@ -2007,7 +2020,6 @@ a:hover {
                 font-size: 22px;
             }
 
-
         }
         .staging-body .staging-container input[type="text"],
         .staging-body .staging-container button[type="submit"] {
@@ -2018,6 +2030,15 @@ a:hover {
             gap: 25px;
             }
     }
+
+
+        @media (max-width: 380px) {
+
+.selfie-page .left .main-header {
+top: 14%;
+}
+        }
+
     @media (min-width: 1025px) {
     .proximus-form-section {
         display: none !important;
@@ -2570,11 +2591,11 @@ a:hover {
         width: auto;
         height: 100%;
     }
-    .selfie-page .left .photo-tool-section{
+    /* .selfie-page .left .photo-tool-section{
         position: fixed;
         top: 60%;
         width: 20%;
-}
+} */
     .selfie-page .left .video-countdown{
         left: -37%;
         top: 64%;
@@ -2639,7 +2660,7 @@ a:hover {
     margin-bottom: 10px !important;
   }
     .webcam-recorder .captured-img-wrapper .captured-img {
-    max-width: 502px !important;
+    max-width: 502px;
     }
 
   .upload-category .category-img {
@@ -2663,7 +2684,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    height: 750px !important;
+    height: 685px !important;
     width: 470px !important;
   }
   .webcam,
@@ -2684,7 +2705,7 @@ a:hover {
     height: 745px !important;
    }
   .webcam-recorder .photo-video-section {
-    height: 680px !important; 
+    height: 770px !important; 
     justify-content: center;
     display: flex;
  } 
@@ -2814,5 +2835,5 @@ button.loading .loader {
   align-items: center;
   /* margin-top: 3rem; */
   /* padding-top:5%; */
-  margin:auto;
+  /* margin:auto; */
 }
