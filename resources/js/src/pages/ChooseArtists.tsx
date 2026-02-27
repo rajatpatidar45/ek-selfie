@@ -250,31 +250,57 @@ const Page = ({
     };
 	
 
+	// const handleChooseArtist = (artist: Artist) => {
+	// 	setSelectedArtists(prev => {
+	// 		// If already selected, remove
+	// 		if (prev.includes(artist)) {
+	// 			return prev.filter(a => a !== artist);
+	// 		}
+	// 		if (selectedCameraType === CameraTypes.SELFIE) {
+	// 			if (prev.length > 0) {
+	// 				return prev;
+	// 			}
+	// 			if (!hasVideoForPosition(artist, 1)) {
+	// 				return prev;
+	// 			}
+	// 			return [artist];
+	// 		}
+	// 		if (prev.length < 4) {
+	// 			const requiredPosition = prev.length + 1;
+	// 			if (!hasVideoForPosition(artist, requiredPosition)) {
+	// 				return prev;
+	// 			}
+	// 			return [...prev, artist];
+	// 		}
+	// 		// Otherwise, do nothing
+	// 		return prev;
+	// 	});
+	// }
 	const handleChooseArtist = (artist: Artist) => {
-		setSelectedArtists(prev => {
-			// If already selected, remove
-			if (prev.includes(artist)) {
-				return prev.filter(a => a !== artist);
+		let tmpSelectedArtists = [...selectedArtists];
+		const foundedIndex = tmpSelectedArtists.findIndex((ar) => ar === artist);
+
+		if (foundedIndex === -1) {
+			if (tmpSelectedArtists.length > 0 && !canBeSelect.includes(artist.id ?? -1)) {
+				return;
 			}
+
 			if (selectedCameraType === CameraTypes.SELFIE) {
-				if (prev.length > 0) {
-					return prev;
+				tmpSelectedArtists = [artist];
+			} else if (selectedCameraType === CameraTypes.PORTRAIT) {
+				if (tmpSelectedArtists.length < 4) {
+					tmpSelectedArtists.push(artist);
 				}
-				if (!hasVideoForPosition(artist, 1)) {
-					return prev;
-				}
-				return [artist];
 			}
-			if (prev.length < 4) {
-				const requiredPosition = prev.length + 1;
-				if (!hasVideoForPosition(artist, requiredPosition)) {
-					return prev;
-				}
-				return [...prev, artist];
+		} else {
+			if (selectedCameraType === CameraTypes.SELFIE) {
+				tmpSelectedArtists = [];
+			} else {
+				tmpSelectedArtists.splice(foundedIndex);
 			}
-			// Otherwise, do nothing
-			return prev;
-		});
+		}
+
+		setSelectedArtists(tmpSelectedArtists);
 	}
 	useEffect(() => {
 		// console.log("Selected Artists:", selectedArtists);
@@ -310,6 +336,9 @@ const Page = ({
 	// 		dataLayer: {
 	// 			event: 'player_selected',
 	// 			player_name: player.name,
+	// 11 sept
+	// 07 Oct
+	// 19 nov
 	// 		},
 	// 		});
 	// 	});
@@ -543,4 +572,8 @@ const Page = ({
 }
 
 export default withArtists(Page)
+
+
+
+
 
