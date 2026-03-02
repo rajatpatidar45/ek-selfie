@@ -27,6 +27,23 @@ const SINGLE_PLAYER_GRAMMAR_REPLACEMENTS: Array<{ pattern: RegExp; replacement: 
     { pattern: /\bHave\b/g, replacement: 'Has' },
     { pattern: /\bdo\b/g, replacement: 'does' },
     { pattern: /\bDo\b/g, replacement: 'Does' },
+    //fr
+    { pattern: /\bsont\b/g, replacement: 'est' },
+    { pattern: /\bSont\b/g, replacement: 'Est' },
+    { pattern: /\bpréparent\b/g, replacement: 'prépare' },
+    { pattern: /\bPréparent\b/g, replacement: 'Prépare' },
+    //nl
+    { pattern: /\bzijn\b/g, replacement: 'is' },
+    { pattern: /\bZijn\b/g, replacement: 'Is' },
+    { pattern: /\bmaken\b/g, replacement: 'maakt' },
+    { pattern: /\bMaken\b/g, replacement: 'Maakt' },
+    //de
+    { pattern: /\bsind\b/g, replacement: 'ist' },
+    { pattern: /\bSind\b/g, replacement: 'Ist' },
+    { pattern: /\bmachen\b/g, replacement: 'macht' },
+    { pattern: /\bMachen\b/g, replacement: 'Macht' },
+    { pattern: /\brichten\b/g, replacement: 'richtet' },
+    { pattern: /\bRichten\b/g, replacement: 'Richtet' },
 ];
 
 const BackgroundPage = ({
