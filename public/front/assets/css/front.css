@@ -662,7 +662,7 @@ body {
     animation: zoom-in-zoom-out 0.5s ease-in-out !important;
 }
 .webcam-recorder .captured-img-wrapper .captured-img{
-    max-width: 507px !important;
+    max-width: 497px !important;
 }
 
 .filter-page .captured-img-wrapper .captured-img {

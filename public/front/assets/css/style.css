@@ -45,7 +45,7 @@ body {
     height: 100dvh;
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
+    overflow: hidden;
     font-family: var(--primary-regular);
 }
 
@@ -160,7 +160,6 @@ a:hover {
         display: flex;
         flex-direction: column;
         justify-content: start;
-        gap: 20px;
     }
 
     /* Typography */
@@ -491,7 +490,7 @@ a:hover {
         z-index: 0;
     }
     .video-page-height .photo-tool-section{
-        z-index: 3 !important;
+        z-index: 4 !important;
     }
 
     .photo-tool-btn-wrapper {
@@ -2588,7 +2587,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   { 
-    height: 1010px !important;
+    height: 990px !important;
   }
   .filter-video-h,
   .filter-video-h video,
@@ -2630,10 +2629,16 @@ a:hover {
     height: 745px !important;
    }
   .webcam-recorder .photo-video-section {
-    height: 700px !important; 
+    height: 685px !important; 
  } 
     .photo-tool-section .swiper-wrapper{
         font-size: 18px;
+    }
+    .photo-tool-section {
+        height: 100px;
+    }
+    .photo-tool-btn-wrapper .main-btn {
+        padding: 5px !important;
     }
 }
 
@@ -2699,6 +2704,7 @@ button.loading .loader {
     font-weight: bold;
     font-size: 18px;
     font-family: var(--primary-bold);
+    margin-top: 10px;
 }
 
 .bg-para {
