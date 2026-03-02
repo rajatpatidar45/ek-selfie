@@ -45,7 +45,7 @@ body {
     height: 100dvh;
     margin: 0;
     padding: 0;
-    overflow: hidden;
+    overflow-y: hidden;
     font-family: var(--primary-regular);
 }
 
@@ -599,9 +599,6 @@ a:hover {
     .sutter-img {
         width: 5vh;
         margin-bottom: 10px;
-    }
-    .selfie-page .sutter-img {
-        width: 70px;
     }
 
     .sutter-content {
@@ -1423,11 +1420,13 @@ a:hover {
     .input-content {
         font-size: 14px;
     }
-    .video-countdown{
-        width: 70px !important;
-        height: 70px !important;
+    .selfie-page .video-countdown{
+        width: 7vh !important;
+        height: 7vh !important;
     }
-    
+    .selfie-page .sutter-img {
+        width: 7vh !important;
+    }
 }
 
 /* ================================

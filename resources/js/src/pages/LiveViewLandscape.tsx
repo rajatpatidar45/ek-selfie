@@ -858,11 +858,11 @@ const LiveViewLandscape = () => {
 								</div>
 								<div className="bottom-actions" style={{width: 220}}>
 									<LogoHeader />
-									{/* {reelCountdown !== null && ( */}
+									{reelCountdown !== null && (
 										<div className="video-countdown">
-											{reelCountdown}15
+											{reelCountdown}
 										</div>
-									{/* )} */}
+									)}
 								{mode === "reel" && videoActions && userInteracted && (
 									<CapturePictureActions 
 										sendImage={videoActions.sendImage}
