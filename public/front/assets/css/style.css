@@ -1396,7 +1396,7 @@ a:hover {
     }
 
     .photo-tool-btn-wrapper .main-btn {
-        width: 90px;
+        width: 90px !important;
         font-size: 11px;
     }
 
@@ -2718,9 +2718,12 @@ button.loading .loader {
 .selfie-page-section .swiper {
  overflow: unset !important;
 }
-  .selfie-page-section .w-25{
-        width: 80% !important;
-    }
-    .selfie-page-section .item-btn{
-        font-size: 15px !important;
-    }
+.selfie-page-section .w-25{
+    width: 80% !important;
+}
+.selfie-page-section .item-btn{
+    font-size: 15px !important;
+}
+.portrait-video video{
+    width: auto !important;
+}
