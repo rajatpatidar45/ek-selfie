@@ -802,7 +802,7 @@ const LiveViewVideoPage = () => {
 	}
 
 	return (
-		<section className={`proximus-photo-section live-view-page webcam-recorder video-page-height ${!showSliderButton ? 'click-btn-update-class' : ''}`}>
+		<section className={`proximus-photo-section live-view-page webcam-recorder video-page-height ${mode === "reel" ? 'video-reel' : ''} ${!showSliderButton ? 'click-btn-update-class' : ''}`}>
 			<LogoHeader showBackIcon />
 			{ !isStandardBackgroundVideoReel ? (
 				<>

@@ -45,7 +45,7 @@ body {
     height: 100dvh;
     margin: 0;
     padding: 0;
-    overflow: hidden;
+    overflow-x: hidden;
     font-family: var(--primary-regular);
 }
 
@@ -430,7 +430,6 @@ a:hover {
     .artist-screen-ques .question{
         padding: 10px 40px;
     }
-
     .player-btn .main-btn {
         font-size: 20px;
         letter-spacing: 1px;
@@ -512,11 +511,11 @@ a:hover {
     }
 
     .photo-tool-btn-wrapper .main-btn {
-        width: 100px;
-        font-size: 12px;
-        min-width: unset;
-        padding: 4px;
-        border-radius: 2px 2px 18px 2px;
+        width: 260px !important;
+        font-size: 22px !important;
+        min-width: unset !important;
+        padding: 10px 10px !important;
+        border-radius: 2px 2px 18px 2px !important;
     }
 
     /* Controls */
@@ -596,7 +595,7 @@ a:hover {
 
     .sutter-img {
         width: 7vh;
-        /* margin-bottom: 10px; */
+        margin-bottom: 10px;
     }
     .selfie-page .sutter-img {
         width: 10vh;
@@ -1267,14 +1266,8 @@ a:hover {
         width: 35vw !important;
         height: 35vw !important;
     }
-}
 
-/* @media only screen and (max-width: 390px) {
-.video-page-height .video-countdown-wrapper {
-    top: 1%;
-    position: relative;
 }
-} */
 
 @media only screen and (max-width: 328px) {
     .players-section .image-loader {
@@ -1420,8 +1413,8 @@ a:hover {
     .input-content {
         font-size: 14px;
     }
-
 }
+
 /* ================================
    TABLET LANDSCAPE (min-width: 768px, max-width: 1024px, landscape)
    ================================ */
@@ -1430,16 +1423,6 @@ a:hover {
     .players-section {
         grid-template-columns: repeat(5, 1fr);
     }
-
-    .selfie-page .left .main-header{
-    top:20%;
-}
-
-/* .selfie-page .left .photo-tool-section{
-    position: fixed;
-    top: 45%;
-    width: 20%;
-} */
 
     .player-img {
         width: 15vw;
@@ -1460,10 +1443,6 @@ a:hover {
         font-size: 20px;
         min-width: 200px;
     }
-    .webcam-recorder .photo-video-section {
-        justify-content: center !important;
-        display: flex !important;
-}
 }
 
 /* ================================
@@ -1559,11 +1538,6 @@ a:hover {
         margin: 0px 0px 0px 0px;
     }
     
-    .video-page-height .photo-tool-section {
-        height: 116px !important;
-        margin: 0px 0px 0px 0px;
-    }
-
     .tshirt {
         width: 13vh;
         height: 15vh;
@@ -1574,21 +1548,6 @@ a:hover {
 @media only screen and (max-width: 1024px) and (min-height: 1024px) and (orientation: portrait) {
     .logo-div {
         height: 150px;
-    }
-   .video-page-height .photo-tool-section {
-        height: 150px !important;
-        margin: 0px 0px 0px 0px;
-    }
-      
-    .video-page-height .portrait-video,
-    .portrait-video video,
-    .portrait-video .image
-    { 
-        height: 900px !important;
-    }
-
-   .webcam-recorder .captured-img-wrapper .captured-img {
-        max-width: 452px !important;
     }
 
     .logo {
@@ -1623,8 +1582,8 @@ a:hover {
     }
 
     .players-section {
-        gap: 10px;
-        padding: 0px 0.5vw;
+        gap: 50px;
+        padding: 0px 40px;
     }
 
     .question {
@@ -1634,7 +1593,6 @@ a:hover {
     .bg-para {
         font-size: 25px;
     }
-
     .content {
         font-size: 28px;
     }
@@ -1655,6 +1613,7 @@ a:hover {
     .logo-div {
         height: 90px;
     }
+
     .logo {
         height: 70px;
     }
@@ -1942,14 +1901,22 @@ a:hover {
         .upload-content {
             font-size: 22px;
         }
+        .photo-tool-section .swiper-wrapper{
+            font-size: 15px;
+        }
+        .photo-tool-btn-wrapper .main-btn {
+            font-size: 12px !important;
+            min-width: unset !important;
+            padding: 5px 10px !important;
+            border-radius: 2px 2px 18px 2px !important;
+        }
+        .photo-tool-btn-wrapper{
+            gap: 20px;
+        }
+        .photo-tool-section .title {
+            font-size: 18px;
+        }
 
-        .video-page-height .click-btn-update-class {
-            display: flex;
-            justify-content: flex-start;
-        }
-        .video-page-height .photo-tool-section {
-            height: 87px;
-        }
     }
     /* iPad and tablet optimization */
     @media (min-width: 481px) and (max-width: 1024px) {
@@ -2018,6 +1985,7 @@ a:hover {
                 font-size: 22px;
             }
 
+
         }
         .staging-body .staging-container input[type="text"],
         .staging-body .staging-container button[type="submit"] {
@@ -2028,15 +1996,6 @@ a:hover {
             gap: 25px;
             }
     }
-
-
-        /* @media (max-width: 380px) {
-
-.selfie-page .left .main-header {
-top: 14%;
-}
-        } */
-
     @media (min-width: 1025px) {
     .proximus-form-section {
         display: none !important;
@@ -2265,6 +2224,9 @@ top: 14%;
       .image-loader .player-img-wrapper {
         border: unset;
       } */
+    .photo-tool-section .w-25{
+        width: 45% !important;
+    }
     }
     @media (max-width: 560px) {
     /* .player-img {
@@ -2286,9 +2248,13 @@ top: 14%;
         width: 90px;
         height: 90px;
       }
-    
-   
+    .photo-tool-section .w-25 {
+        width: 50% !important;
     }
+    .photo-tool-section .swiper-wrapper{
+        font-size: 15px !important;
+    }
+}
 
 /* Image Animations Loader  */
 
@@ -2534,7 +2500,6 @@ top: 14%;
     width: 90%;
     text-align: center
     }
-
 }
   
 /* landscape-page */
@@ -2572,7 +2537,8 @@ top: 14%;
         left: 15px;
         z-index: 3;
     }
-    }
+}
+
     /* Small-Mobile Landscape */
    @media (min-width: 500px) and (max-width: 999px) {
      
@@ -2589,42 +2555,7 @@ top: 14%;
         width: auto;
         height: 100%;
     }
-    /* .selfie-page .left .photo-tool-section{
-        position: fixed;
-        top: 60%;
-        width: 20%;
-} */
-    /* .selfie-page .left .video-countdown{
-        left: -37%;
-        top: 64%;
-} */
-
 }
-
-/* @media (min-width: 766px) and (max-width: 790px) {
-    
-   .video-countdown-wrapper{
-        top:3%!important;
-      }
-} */
-
-
-/* @media (min-width: 791px) and (max-width: 819px) {
-
-      .click-btn-update-class{
-        gap:0%;
-      }
-}
-
-@media (min-width: 820px) and (max-width: 1000px) {
-
-      .click-btn-update-class{
-        gap:5%;
-    }
-     .video-countdown-wrapper{
-        top:9%!important;
-    }
-} */
 
     /* Tablet Landscape */
    @media (min-width: 1000px) and (max-width: 1024px) 
@@ -2634,33 +2565,23 @@ top: 14%;
         width: 75%;
         height: 510px;
     }
-      /* .video-countdown-wrapper{
-        top: 5%;
-    } */
 }
    
 /* ********************** */
-@media (min-width: 980px) and (max-width: 1023px) {
-
+    
+@media (min-width: 980px) and (max-width: 1024px) {
   .portrait-video,
   .portrait-video video,
   .portrait-video .image
   { 
     height: 1010px !important;
-  }    
-}
-
-@media (min-width: 980px) and (max-width: 1024px) {
-
+  }
   .filter-video-h,
   .filter-video-h video,
   .filter-video-h .image{
+    /* height: 1040px !important; */
     margin-bottom: 10px !important;
   }
-    /* .webcam-recorder .captured-img-wrapper .captured-img {
-    max-width: 502px;
-    } */
-
   .upload-category .category-img {
     width: 150px !important;
     height: 150px !important;
@@ -2669,30 +2590,22 @@ top: 14%;
         font-size: 22px !important;
         padding: 10px 25px !important;
     }
-    /* .photo-tool-btn-wrapper .main-btn {
-        width: 200px !important;
-        font-size: 22px !important;
-        min-width: unset !important;
-        padding: 8px 40px !important;
-        border-radius: 2px 2px 18px 2px !important;
-    } */
 }
 @media (min-width: 600px) and (max-width: 980px) {
   .portrait-video,
   .portrait-video video,
   .portrait-video .image
   {
-    height: 700px !important;
+    height: 750px !important;
     width: 470px !important;
   }
   .webcam,
   .portrait-video video,
   .portrait-video .image
   {
-    height: 680px !important;
+    height: 700px !important;
     width: 470px !important;
   }
-
   .upload-category .category-img
    {
     width: 150px !important;
@@ -2702,9 +2615,12 @@ top: 14%;
   .video-page-height .photo-video-section {
     height: 745px !important;
    }
-    .webcam-recorder .photo-video-section {
-        height: 770px !important; 
-    } 
+  .webcam-recorder .photo-video-section {
+    height: 700px !important; 
+ } 
+    .photo-tool-section .swiper-wrapper{
+        font-size: 18px;
+    }
 }
 
 @media (min-width: 980px) and (max-width: 1024px) {
@@ -2716,9 +2632,9 @@ top: 14%;
   }
 }
 
-/* .webcam-recorder .live-view-page{
+.webcam-recorder .live-view-page{
     justify-content: unset !important; 
-} */
+}
 
 /* Loader and button styles for passcode form */
 button {
@@ -2771,65 +2687,30 @@ button.loading .loader {
     font-family: var(--primary-bold);
 }
 
-/* .selfie-page .video-countdown{
-    width: 10vh;
-    height: 10vh;
+.bg-para {
+    padding: 12px 20px;
+    font-family: var( --primary-light);
+    font-size: 18px;
 }
 
-.video-page-height .video-countdown{
-    width: 7vh;
-    height: 7vh;
-} */
-
-.swiper-wrapper{
-  color: var(--color-white) !important;
-}
-.selfie-page-section .photo-video-wrapper{
-    width: 180px !important;
-    overflow: unset !important;
-}
-.selfie-page-section .sutter-div{
-    display: flex;
-    justify-content: center;
+.bg-para-2{
+    padding: 12px 20px;
+    color: var( --color-primary);
 }
 
-/* .video-countdown-wrapper{
-    top:5%;
-    position:relative;
-} */
-
-.click-btn-update-class{
-    display: flex;
-    justify-content: space-evenly;
-    /* gap: 2%; */
+.player-btn-2 {
+    padding-bottom: 25px;
 }
-.swiper-wrapper{
-    gap: 4px!important;
-}
-   
-    .bg-para {
-        padding: 12px 20px;
-        font-family: var(--primary-light);
-        font-size: 18px;
-    }
-    .bg-para-2{
-        padding: 12px 20px;
-        color: var(--color-primary);
-    }
-    .player-btn-2 {
-        padding-bottom: 25px;
-    }
-    body:has(.selected) .bg-pb-170 {
-        padding-bottom: 140px !important;
-        min-height: unset !important;
-    }
 
-.click-btn-update-class .video-countdown-container{
-   text-align: center;
-  /* display: flex; */
-  justify-content: center;
-  align-items: center;
-  /* margin-top: 3rem; */
-  /* padding-top:5%; */
-  /* margin:auto; */
+.body:has(.selected) .bg-pb-170 {
+    padding-bottom: 140px !important;
+    min-height: unset !important;
+}
+
+.photo-tool-section .swiper-wrapper{
+    color: var(--color-white);
+    font-size: 20px;
+}
+.proximus-photo-section .photo-video-wrapper .item-btn.active {
+    color: #c8ab54;
 }
