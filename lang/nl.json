@@ -53,7 +53,8 @@
     "scan_qr": "Scan de QR-code om uw foto te downloaden en te delen",
     "prompt_heading": "Voer hier je prompt in",
     "prompt_warning": "Vermijd het gebruik van komma's, schuine strepen of speciale tekens. Houd je prompt eenvoudig en natuurlijk.",
-    "prompt_placeholder": "Beschrijf je gewenste achtergrond..."
+    "prompt_placeholder": "Beschrijf je gewenste achtergrond...",
+    "and": "en"
   },
   "choose_filter": {
     "title": "Selecteer je filter",

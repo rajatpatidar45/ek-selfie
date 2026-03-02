@@ -54,7 +54,8 @@
     "scan_qr": "Scan the QR code to download and share your photo",
     "prompt_heading": "Enter your prompt here",
     "prompt_warning": "Please avoid using commas, slashes, or special characters. Keep your prompt simple and natural.",
-    "prompt_placeholder": "Describe your desired background..."
+    "prompt_placeholder": "Describe your desired background...",
+    "and": "and"
   },
   "choose_filter": {
     "title": "Select your filter",
