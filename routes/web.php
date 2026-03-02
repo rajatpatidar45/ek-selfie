@@ -31,15 +31,16 @@ use App\Http\Controllers\VideoController;
 
 Auth::routes(['register' => false]);
 
-Route::get('/validate_2fa', [OtpController::class, 'indexAction'])->name('2fa');
-Route::post('/validate_2fa', [OtpController::class, 'verifyAction'])->name('2fa.verify');
-Route::post('/validate_2fa/resend', [OtpController::class, 'resendAction'])->name('2fa.resend');
+// Route::get('/validate_2fa', [OtpController::class, 'indexAction'])->name('2fa');
+// Route::post('/validate_2fa', [OtpController::class, 'verifyAction'])->name('2fa.verify');
+// Route::post('/validate_2fa/resend', [OtpController::class, 'resendAction'])->name('2fa.resend');
 
 Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer']], function() {
-    Route::get('/', function(){
-        return redirect()->route('artists.index');
-    })->name('admin');
-
+    // Route::get('/', function(){
+    //     return redirect()->route('artists.index');
+    // })->name('admin');
+    
+    Route::get('/',[ArtistController::class,'index'])->name('dashboard.index');
     // Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/artists', [ArtistController::class, 'index'])->name('artists.index');
