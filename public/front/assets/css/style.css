@@ -599,7 +599,7 @@ a:hover {
         margin-bottom: 10px;
     }
     .selfie-page .sutter-img {
-        width: 10vh;
+        width: 15vh;
     }
 
     .sutter-content {
@@ -1396,8 +1396,12 @@ a:hover {
     }
 
     .photo-tool-btn-wrapper .main-btn {
-        width: 200px !important;
-        font-size: 11px;
+        width: 150px !important;
+        font-size: 14px !important;
+        padding: 5px 10px !important;
+    }
+    .photo-tool-section .title{
+        font-size: 20px !important;
     }
 
     /* T-shirt */
@@ -1415,8 +1419,8 @@ a:hover {
         font-size: 14px;
     }
     .video-countdown{
-        width: 15vh;
-        height: 15vh;
+        width: 15vh !important;
+        height: 15vh !important;
     }
 }
 
