@@ -1068,10 +1068,9 @@ body {
     }
     }
 @media (max-width: 600px) {
-   .live-view-page {
-      display: block !important;
+   .video-reel:has(.captured-img-wrapper) .live-view-page {
+        display: block;
     }
-  
 }
 @media (min-width: 767px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
