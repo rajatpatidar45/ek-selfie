@@ -638,7 +638,7 @@
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 1</span>
+                                                            <span class="input-group-text">Message 1 (Singular)</span>
                                                             <input class="form-control" type="text" name="settings[video_notification_message_1]" id="message_1" value="{{ $settings['video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
                                                         </div>
                                                     </div>
@@ -646,16 +646,40 @@
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 2</span>
+                                                            <span class="input-group-text">Message 2 (Singular)</span>
                                                             <input class="form-control" type="text" name="settings[video_notification_message_2]" id="message_2" value="{{ $settings['video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 3 (Singular)</span>
+                                                            <input class="form-control" type="text" name="settings[video_notification_message_3]" id="message_3" value="{{ $settings['video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 1 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[video_notification_message_1_plural]" id="message_1_plural" value="{{ $settings['video_notification_message_1_plural'] ?? '' }}" placeholder="Enter message 1 plural" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 2 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[video_notification_message_2_plural]" id="message_2_plural" value="{{ $settings['video_notification_message_2_plural'] ?? '' }}" placeholder="Enter message 2 plural" />
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group mb-0">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 3</span>
-                                                            <input class="form-control" type="text" name="settings[video_notification_message_3]" id="message_3" value="{{ $settings['video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                            <span class="input-group-text">Message 3 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[video_notification_message_3_plural]" id="message_3_plural" value="{{ $settings['video_notification_message_3_plural'] ?? '' }}" placeholder="Enter message 3 plural" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -668,7 +692,7 @@
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 1</span>
+                                                            <span class="input-group-text">Message 1 (Singular)</span>
                                                             <input class="form-control" type="text" name="settings[fr_video_notification_message_1]" id="fr_message_1" value="{{ $settings['fr_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
                                                         </div>
                                                     </div>
@@ -676,16 +700,40 @@
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 2</span>
+                                                            <span class="input-group-text">Message 2 (Singular)</span>
                                                             <input class="form-control" type="text" name="settings[fr_video_notification_message_2]" id="fr_message_2" value="{{ $settings['fr_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 3 (Singular)</span>
+                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_3]" id="fr_message_3" value="{{ $settings['fr_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 1 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_1_plural]" id="fr_message_1_plural" value="{{ $settings['fr_video_notification_message_1_plural'] ?? '' }}" placeholder="Enter message 1 plural" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 2 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_2_plural]" id="fr_message_2_plural" value="{{ $settings['fr_video_notification_message_2_plural'] ?? '' }}" placeholder="Enter message 2 plural" />
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group mb-0">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 3</span>
-                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_3]" id="fr_message_3" value="{{ $settings['fr_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                            <span class="input-group-text">Message 3 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[fr_video_notification_message_3_plural]" id="fr_message_3_plural" value="{{ $settings['fr_video_notification_message_3_plural'] ?? '' }}" placeholder="Enter message 3 plural" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -698,7 +746,7 @@
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 1</span>
+                                                            <span class="input-group-text">Message 1 (Singular)</span>
                                                             <input class="form-control" type="text" name="settings[nl_video_notification_message_1]" id="nl_message_1" value="{{ $settings['nl_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
                                                         </div>
                                                     </div>
@@ -706,16 +754,40 @@
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 2</span>
+                                                            <span class="input-group-text">Message 2 (Singular)</span>
                                                             <input class="form-control" type="text" name="settings[nl_video_notification_message_2]" id="nl_message_2" value="{{ $settings['nl_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 3 (Singular)</span>
+                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_3]" id="nl_message_3" value="{{ $settings['nl_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 1 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_1_plural]" id="nl_message_1_plural" value="{{ $settings['nl_video_notification_message_1_plural'] ?? '' }}" placeholder="Enter message 1 plural" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 2 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_2_plural]" id="nl_message_2_plural" value="{{ $settings['nl_video_notification_message_2_plural'] ?? '' }}" placeholder="Enter message 2 plural" />
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group mb-0">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 3</span>
-                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_3]" id="nl_message_3" value="{{ $settings['nl_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                            <span class="input-group-text">Message 3 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[nl_video_notification_message_3_plural]" id="nl_message_3_plural" value="{{ $settings['nl_video_notification_message_3_plural'] ?? '' }}" placeholder="Enter message 3 plural" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -728,7 +800,7 @@
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 1</span>
+                                                            <span class="input-group-text">Message 1 (Singular)</span>
                                                             <input class="form-control" type="text" name="settings[de_video_notification_message_1]" id="de_message_1" value="{{ $settings['de_video_notification_message_1'] ?? '' }}" placeholder="Enter message 1" />
                                                         </div>
                                                     </div>
@@ -736,16 +808,40 @@
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 2</span>
+                                                            <span class="input-group-text">Message 2 (Singular)</span>
                                                             <input class="form-control" type="text" name="settings[de_video_notification_message_2]" id="de_message_2" value="{{ $settings['de_video_notification_message_2'] ?? '' }}" placeholder="Enter message 2" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 3 (Singular)</span>
+                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_3]" id="de_message_3" value="{{ $settings['de_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 1 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_1_plural]" id="de_message_1_plural" value="{{ $settings['de_video_notification_message_1_plural'] ?? '' }}" placeholder="Enter message 1 plural" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="form-group video-message-group">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">Message 2 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_2_plural]" id="de_message_2_plural" value="{{ $settings['de_video_notification_message_2_plural'] ?? '' }}" placeholder="Enter message 2 plural" />
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="col-12">
                                                     <div class="form-group video-message-group mb-0">
                                                         <div class="input-group">
-                                                            <span class="input-group-text">Message 3</span>
-                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_3]" id="de_message_3" value="{{ $settings['de_video_notification_message_3'] ?? '' }}" placeholder="Enter message 3" />
+                                                            <span class="input-group-text">Message 3 (Plural)</span>
+                                                            <input class="form-control" type="text" name="settings[de_video_notification_message_3_plural]" id="de_message_3_plural" value="{{ $settings['de_video_notification_message_3_plural'] ?? '' }}" placeholder="Enter message 3 plural" />
                                                         </div>
                                                     </div>
                                                 </div>
