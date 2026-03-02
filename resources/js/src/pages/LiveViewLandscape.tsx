@@ -897,7 +897,7 @@ const LiveViewLandscape = () => {
 											pagination={{ clickable: true }}
 										ref={swiperRef}
 										// modules={[Pagination]}
-											className="photo-video-wrapper"
+											className="photo-video-wrapper w-25"
 											onActiveIndexChange={(res) => {
 												if (res.activeIndex === 0) {
 													if (mode !== 'image') {

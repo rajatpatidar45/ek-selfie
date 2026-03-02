@@ -498,6 +498,7 @@ a:hover {
         justify-content: space-evenly;
         align-items: center;
         padding-bottom: 20px;
+        gap: 20px;
     }
 
     .photo-tool-section .title {
@@ -1534,7 +1535,7 @@ a:hover {
     }
 
     .photo-tool-section {
-        height: 150px;
+        height: 110px;
         margin: 0px 0px 0px 0px;
     }
     
@@ -2714,3 +2715,12 @@ button.loading .loader {
 .proximus-photo-section .photo-video-wrapper .item-btn.active {
     color: #c8ab54;
 }
+.selfie-page-section .swiper {
+ overflow: unset !important;
+}
+  .selfie-page-section .w-25{
+        width: 80% !important;
+    }
+    .selfie-page-section .item-btn{
+        font-size: 15px !important;
+    }
