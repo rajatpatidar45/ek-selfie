@@ -45,7 +45,7 @@ body {
     height: 100dvh;
     margin: 0;
     padding: 0;
-    overflow-y: hidden;
+    overflow-x: hidden;
     font-family: var(--primary-regular);
 }
 
@@ -159,7 +159,7 @@ a:hover {
     .live-view-page {
         display: flex;
         flex-direction: column;
-        justify-content: start;
+        justify-content: space-evenly;
         gap: 5px;
     }
 
@@ -241,7 +241,7 @@ a:hover {
         width: 100%;
         position: fixed;
         bottom: 0;
-        padding: 10px;
+        padding: 5px;
         background-color: #FFFFFF;
         z-index: 999;
     }
@@ -724,8 +724,8 @@ a:hover {
 
     /* Artist Screen Specific */
     .artist-screen .players-div.selected .check-player {
-        bottom: 20% !important;
-        left: 21% !important;
+        bottom: 0% !important;
+        left: 15% !important;
     }
 
     .thankyou-page .main-btn{
@@ -1420,13 +1420,7 @@ a:hover {
     .input-content {
         font-size: 14px;
     }
-    .selfie-page .video-countdown{
-        width: 7vh !important;
-        height: 7vh !important;
-    }
-    .selfie-page .sutter-img {
-        width: 7vh !important;
-    }
+   
 }
 
 /* ================================
@@ -2718,10 +2712,6 @@ button.loading .loader {
     color: var( --color-primary);
 }
 
-.player-btn-2 {
-    padding-bottom: 25px;
-}
-
 .body:has(.selected) .bg-pb-170 {
     padding-bottom: 140px !important;
     min-height: unset !important;
@@ -2745,4 +2735,12 @@ button.loading .loader {
 }
 .webcam-recorder .mt-5{
     margin-top: 0px !important;
+}
+
+.selfie-page .video-countdown{
+    width: 7vh !important;
+    height: 7vh !important;
+}
+.selfie-page .sutter-img {
+    width: 7vh !important;
 }
