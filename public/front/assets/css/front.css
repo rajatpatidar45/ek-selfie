@@ -1071,6 +1071,9 @@ body {
    .video-reel:has(.captured-img-wrapper) {
         display: block !important;
     }
+    .photo-tool-btn-wrapper .main-btn {
+        width: 100px !important;
+    }
 }
 @media (min-width: 767px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
