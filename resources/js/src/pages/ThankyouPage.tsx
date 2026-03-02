@@ -16,6 +16,8 @@ import { Spinner } from '../components/common/Spinner';
 import { useCloudinary } from "../context/CloudinaryContext";
 import { QrApi } from '../Apis/PROXClient';
 import { IS_KIOSK_MODE } from '../helpers/constants';
+import { useSocket } from '../context/Socketcontext';
+import { use } from 'i18next';
 
 export const ThankYouPage = () => {
     const navigate = useNavigate();
@@ -42,7 +44,8 @@ export const ThankYouPage = () => {
     const video_reel = localStorage.getItem('video_reel');
     const captureUrl = state?.capturedUrl;
     const KIOSK_IDLE_TIMEOUT = parseInt(appSettings?.splash_thankyou_page_time) * 1000 ; 
-    console.log({appSettings});
+    // console.log({appSettings});
+    const { socket, connected, remainingCapacity, printerStatus } = useSocket(); 
 
     // useEffect(() => {
     //     if (!isKioskMode) return;
@@ -178,9 +181,9 @@ export const ThankYouPage = () => {
                 formdata.append('width', latestUpload?.width || '');
                 formdata.append('resource_type', latestUpload?.resource_type || filetype);
                 // console.log('we are sending formdata to backend(mediaObject)', formdata);
-                for (let [key, value] of formdata.entries()) {
-                    console.log(`${key}:`, value);
-                }
+                // for (let [key, value] of formdata.entries()) {
+                //     console.log(`${key}:`, value);
+                // }
 
                 // Store formdata for retry
                 setRetryFormData(formdata);
@@ -316,6 +319,15 @@ export const ThankYouPage = () => {
             handleClick(state?.imageName || "");
         }
     }, [showQrCode]);
+    useEffect(() => {
+        console.log({ remainingCapacity });
+    });
+
+    const handlePrint = () => {
+        socket.emit("print_image", {
+            imageUrl: mediaObject?.content_url || "",
+        });
+    };
     
     return (
         <section className="proximus-section bg-overlay">
@@ -361,6 +373,13 @@ export const ThankYouPage = () => {
                                         onClick={(e) => e.stopPropagation()}
                                     >
                                         <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
+                                    </div>
+                                )}
+                                {connected && remainingCapacity > 0 && mediaObject?.content_url && printerStatus === 'READY' && (
+                                    <div>
+                                        <button type='button' onClick={handlePrint} className="main-btn secondary-btn">
+                                            Print
+                                        </button>
                                     </div>
                                 )}
                                  {qrLoading && (

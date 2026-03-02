@@ -14,6 +14,7 @@ import { Locals } from '../helpers/Storage'
 import { getAppSettingsAsync } from '../services/appSettingService'
 import { SplashScreen } from '../components/SplashScreen'
 import { useSplashUi } from '../context/SplashUiContext'
+import { useSocket } from '../context/Socketcontext'
 
 export async function isStableIOS(): Promise<boolean> {
 	const ua = navigator.userAgent || "";
@@ -132,6 +133,7 @@ const Layout = ({
 	const isKioskMode = IS_KIOSK_MODE;
 	const { processing, modalOpen } = useSplashUi();
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
+	const { connected, printerStatus, remainingCapacity } = useSocket();
 	useEffect(() => {
 		const checkMobileStability = async () => {
 			try {
@@ -257,6 +259,14 @@ const Layout = ({
 		}
 	}, [location]);
 
+	const NoPrinterComponent = (
+		<div>
+			<div className="text-center" style={{margin: '0', height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+				<h5>Printer is not available...</h5>
+			</div>
+		</div>
+	)
+
 	const NoCameraComponent = (
 		<SplashPage
 			isAnimating={true}
@@ -312,32 +322,42 @@ const Layout = ({
 	return (
 		<> 
 			<SplashScreen reDirectTime={reDirectTime} processing={processing} modalOpen={modalOpen} />
-			<div 
-				id={`landscape-screen`}
-				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
-				style={{
-					display: !showLandscapePrevented ? 'none' : ''
-				}}
-			>
-				<h5>This app works only on mobile and tablet devices</h5>
-				{/* {!showLandscapePrevented && 'landscape notice'} */}
-				<p>Please go back to portrait mode for the best experience.</p>
-			</div>
-
-			{loading ? (
-				NoCameraComponent
-			) : (
-					<Outlet
-						context={{
-							cameraStatus,
-							settingLoading,
-							translationLoading,
-							translations,
-							appSettings,
-							translation,
+			{isKioskMode && !connected ? 
+				NoPrinterComponent
+				:
+				<>
+					{isKioskMode && connected && <div>
+						Status : {printerStatus} |
+						Remaining capacity : {remainingCapacity}
+					</div>}
+						<div 
+						id={`landscape-screen`}
+						className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
+						style={{
+							display: !showLandscapePrevented ? 'none' : ''
 						}}
-					/>
-				)
+					>
+						<h5>This app works only on mobile and tablet devices</h5>
+						{/* {!showLandscapePrevented && 'landscape notice'} */}
+						<p>Please go back to portrait mode for the best experience.</p>
+					</div>
+
+					{loading ? (
+						NoCameraComponent
+					) : (
+							<Outlet
+								context={{
+									cameraStatus,
+									settingLoading,
+									translationLoading,
+									translations,
+									appSettings,
+									translation,
+								}}
+							/>
+						)
+					}
+				</>
 			}
 		</>
 	)
