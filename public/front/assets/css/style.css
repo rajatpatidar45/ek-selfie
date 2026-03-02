@@ -160,6 +160,7 @@ a:hover {
         display: flex;
         flex-direction: column;
         justify-content: start;
+        gap: 5px;
     }
 
     /* Typography */
@@ -491,6 +492,7 @@ a:hover {
     }
     .video-page-height .photo-tool-section{
         z-index: 4 !important;
+        position: relative;
     }
 
     .photo-tool-btn-wrapper {
@@ -595,7 +597,7 @@ a:hover {
     }
 
     .sutter-img {
-        width: 7vh;
+        width: 5vh;
         margin-bottom: 10px;
     }
     .selfie-page .sutter-img {
@@ -1547,8 +1549,7 @@ a:hover {
     }
 
     .photo-tool-section {
-        height: 150px;
-        margin: 10px 0px 0px 0px;
+        height: 120px;
     }
     
     .tshirt {
@@ -2587,7 +2588,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   { 
-    height: 990px !important;
+    height: 1010px !important;
   }
   .filter-video-h,
   .filter-video-h video,
@@ -2605,37 +2606,37 @@ a:hover {
     }
 }
 @media (min-width: 600px) and (max-width: 980px) {
-  .portrait-video,
-  .portrait-video video,
-  .portrait-video .image
-  {
-    height: 750px !important;
-    width: 470px !important;
-  }
-  .webcam,
-  .portrait-video video,
-  .portrait-video .image
-  {
-    height: 700px !important;
-    width: 470px !important;
-  }
-  .upload-category .category-img
-   {
-    width: 150px !important;
-    height: 150px !important;
-  }
+    .portrait-video,
+    .portrait-video video,
+    .portrait-video .image
+    {
+        height: 750px !important;
+        width: 470px !important;
+    }
+    .webcam,
+    .portrait-video video,
+    .portrait-video .image
+    {
+        height: 700px !important;
+        width: 470px !important;
+    }
+    .upload-category .category-img
+    {
+        width: 150px !important;
+        height: 150px !important;
+    }
 
-  .video-page-height .photo-video-section {
-    height: 745px !important;
-   }
-  .webcam-recorder .photo-video-section {
-    height: 685px !important; 
- } 
+    .video-page-height .photo-video-section {
+        height: 745px !important;
+    }
+    .webcam-recorder .photo-video-section {
+        height: 685px !important; 
+    } 
     .photo-tool-section .swiper-wrapper{
         font-size: 18px;
     }
     .photo-tool-section {
-        height: 100px;
+        height: 110px;
     }
     .photo-tool-btn-wrapper .main-btn {
         padding: 5px !important;
@@ -2692,8 +2693,8 @@ button.loading .loader {
 }
 /* End loader styles */
 .video-countdown{
-    width: 7vh;
-    height: 7vh;
+    width: 5vh;
+    height: 5vh;
     background-color: var(--color-red);
     color: var(--color-white);
     display: flex;
@@ -2704,7 +2705,7 @@ button.loading .loader {
     font-weight: bold;
     font-size: 18px;
     font-family: var(--primary-bold);
-    margin-top: 10px;
+    margin-top: 17px;
 }
 
 .bg-para {
@@ -2742,4 +2743,7 @@ button.loading .loader {
 }
 .selfie-page-section .item-btn{
     font-size: 15px !important;
+}
+.webcam-recorder .mt-5{
+    margin-top: 0px !important;
 }
