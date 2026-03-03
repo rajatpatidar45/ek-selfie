@@ -92,5 +92,5 @@ Route::get('app_settings/value', [AppSettingsController::class, "show"]);
 Route::get('app_settings/gif', [AppSettingsController::class, "gif"]);
 Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 'register']);
 Route::get('printer-agents/active', [PrinterAgentDiscoveryController::class, 'active']);
-Route::post('/printer/heartbeat', [PrinterController::class, 'heartbeat']);
-Route::get('/printer/stats', [PrinterController::class, 'stats']);
+Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat']);
+Route::get('printer-agents/stats', [PrinterController::class, 'stats']);

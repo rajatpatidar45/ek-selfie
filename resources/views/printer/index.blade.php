@@ -117,7 +117,7 @@
 
         async function fetchPrinterStats() {
             try {
-                const response = await fetch('/api/printer/stats', {
+                const response = await fetch('/api/printer-agents/stats', {
                     method: 'GET',
                     headers: { 'Accept': 'application/json' }
                 });
