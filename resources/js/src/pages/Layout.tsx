@@ -324,7 +324,7 @@ const Layout = ({
 	}, [location]);
 
 	const NoPrinterComponent = (
-		<div>
+		<div className='print-page'>
 			<div className="text-center" style={{margin: '0', height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
 				<h5>Printer is not available...</h5>
 				<button onClick={() => handleRetrySocketConnection()}>Retry</button>
@@ -391,10 +391,13 @@ const Layout = ({
 				NoPrinterComponent
 			}
 				<>
-					{isKioskMode && connected && <div>
+					{isKioskMode && connected && 
+					<div className=''>
 						Status : {printerStatus} |
-						Remaining capacity : {remainingCapacity} | 
-						<button onClick={() => setOpenPrinterSetting(true)}>Setting</button>
+						Remaining capacity : {remainingCapacity} |
+						<button onClick={() => setOpenPrinterSetting(true)} className='m-2 setting-btn'>
+							<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="20" height="20" x="0" y="0" viewBox="0 0 24 24" xml:space="preserve"><g><path d="m22.683 9.394-1.88-.239a9.45 9.45 0 0 0-.569-1.374l1.161-1.495a1.486 1.486 0 0 0-.122-1.979l-1.575-1.575a1.49 1.49 0 0 0-1.985-.127L16.22 3.766a9.416 9.416 0 0 0-1.375-.569l-.239-1.877A1.498 1.498 0 0 0 13.12 0h-2.24c-.757 0-1.396.567-1.486 1.317l-.239 1.88a9.307 9.307 0 0 0-1.375.569L6.286 2.605a1.488 1.488 0 0 0-1.979.122L2.732 4.301a1.49 1.49 0 0 0-.127 1.986l1.161 1.494a9.34 9.34 0 0 0-.569 1.374l-1.877.239C.567 9.484 0 10.123 0 10.88v2.24c0 .757.567 1.396 1.317 1.486l1.88.239c.155.477.346.937.569 1.374l-1.161 1.495a1.486 1.486 0 0 0 .122 1.979l1.575 1.575a1.492 1.492 0 0 0 1.985.126l1.494-1.161c.437.224.897.415 1.374.569l.239 1.876c.09.755.729 1.322 1.486 1.322h2.24c.757 0 1.396-.567 1.486-1.317l.239-1.88a9.45 9.45 0 0 0 1.374-.569l1.495 1.161c.605.47 1.459.415 1.979-.122l1.575-1.575a1.49 1.49 0 0 0 .127-1.985l-1.161-1.494c.224-.437.415-.897.569-1.374l1.876-.239a1.498 1.498 0 0 0 1.32-1.486v-2.24a1.496 1.496 0 0 0-1.316-1.486zM12 17c-2.757 0-5-2.243-5-5s2.243-5 5-5 5 2.243 5 5-2.243 5-5 5z" fill="#ffffff" opacity="1" data-original="#000000"></path></g></svg>
+						</button>
 					</div>}
 						<div 
 						id={`landscape-screen`}
@@ -426,26 +429,42 @@ const Layout = ({
 				</>
 			{/* // } */}
 			{openPrinterSetting && (
-				<div style={{position: 'fixed', top: '25%', left: '50%', transform: 'translate(-50%, -50%)', backgroundColor: '#fff', padding: '20px', borderRadius: '8px', boxShadow: '0 2px 10px rgba(0,0,0,0.1)'}}>
+				<div className='prompt-overlay'>
+				<div  className='prompt-modal m-0'  style={{position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)'}}>
 					{!isPrinterPasscodeVerified &&(
 						<div>
-							<h5 style={{padding: '5px'}}>Printer Settings</h5>
+							<h5 className='prompt-title'>Printer Settings</h5>
+							<div className='d-block'>
 							<input
 								type="number"
 								value={printerPasscodeInput}
 								onChange={(e) => setPrinterPasscodeInput(e.target.value)}
-								style={{padding: '5px'}}
+								className='prompt-input'
 							/>
-							<button onClick={handlePasscodeSubmit} style={{padding: '5px'}}>Submit</button>
 							{printerPasscodeError && (
-								<p style={{ color: 'red', margin: '6px 0' }}>{printerPasscodeError}</p>
+								<p style={{ color: 'red'}} className='pb-2'>{printerPasscodeError}</p>
 							)}
+							</div>
+							<div className='prompt-btn-wrapper mt-2'>
+							<button onClick={handlePasscodeSubmit} className='main-btn confirm-btn'>Submit</button>
+							
+						</div>
 						</div>
 					)}
 					{isPrinterPasscodeVerified && (
-						<button onClick={handleResetPrinterCount} style={{padding: '5px'}}>Reset printer count</button>
-					)}
-					<button onClick={() => setOpenPrinterSetting(false)} style={{padding: '5px'}}>Close</button>
+                        // <button onClick={handleResetPrinterCount} style={{padding: '5px'}}>Reset printer count</button>
+						<div>
+							<p className='prompt-title p-0'>You are going to reset printer capacity.</p>
+            				<div className='prompt-btn-wrapper mt-2'>
+							<button type="submit" id="submitBtn" className='main-btn confirm-btn' onClick={handleResetPrinterCount}>
+                                <span className="btn-text">Reset Printer Capacity</span>
+                                <span className="loader d-none" ></span>
+                            </button>
+							</div>
+						</div>
+                    )}
+					<button onClick={() => setOpenPrinterSetting(false)} style={{padding: '5px'}} className='close-btn'>✕</button>
+				</div>
 				</div>
 			)}
 		</>

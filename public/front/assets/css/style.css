@@ -2830,3 +2830,10 @@ body:has(.selected) .bg-pb-170 {
     min-height: unset !important;
 }
 
+.setting-btn{
+    width:16%;
+    color: var(--color-white);
+    background-color: var(--color-primary);
+    border-radius: 2px 2px 23px 2px;
+    border: 3px;
+}
