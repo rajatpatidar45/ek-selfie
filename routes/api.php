@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\QrController;
 use App\Http\Controllers\Api\StatController;
 use App\Http\Controllers\Api\PrinterAgentDiscoveryController;
 use App\Http\Controllers\VideoController;
+use App\Http\Controllers\Api\PrinterController;
 
 /*
 |--------------------------------------------------------------------------
@@ -91,3 +92,5 @@ Route::get('app_settings/value', [AppSettingsController::class, "show"]);
 Route::get('app_settings/gif', [AppSettingsController::class, "gif"]);
 Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 'register']);
 Route::get('printer-agents/active', [PrinterAgentDiscoveryController::class, 'active']);
+Route::post('/printer/heartbeat', [PrinterController::class, 'heartbeat']);
+Route::get('/printer/stats', [PrinterController::class, 'stats']);

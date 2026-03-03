@@ -11,6 +11,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\VideosController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\PrinterController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BackgroundController;
@@ -116,6 +117,7 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
         Route::get('/export-stats', [AdminsController::class, 'export'])->name('analytics.export');
     });
     Route::get('/video', [VideoController::class, 'indexAction'])->name('video.index');
+    Route::get('/printer', [PrinterController::class, 'index'])->name('printer.index');
 
     /** Admins */
     Route::post('/admin/store', [App\Http\Controllers\AdminsController::class, 'store'])->name('admin.store');
