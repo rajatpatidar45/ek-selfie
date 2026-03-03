@@ -375,9 +375,13 @@ export const ThankYouPage = () => {
                                         <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
                                     </div>
                                 )}
-                                {connected && remainingCapacity > 0 && mediaObject?.content_url && printerStatus === 'READY' && (
+                                {connected && remainingCapacity > 0 && mediaObject?.content_url && printerStatus.toLowerCase() === 'ready' && (
                                     <div>
-                                        <button type='button' onClick={handlePrint} className="main-btn secondary-btn">
+                                        <button type='button' onClick={handlePrint} className="main-btn"
+                                        style={{
+                                            cursor: 'pointer',
+                                            marginTop: '10px'
+                                        }}>
                                             Print
                                         </button>
                                     </div>
