@@ -25,9 +25,9 @@ class PrinterController extends Controller
 
     public function heartbeat(Request $request)
     {
-        if ($authResponse = $this->authorizePrinterAgent($request)) {
-            return $authResponse;
-        }
+        // if ($authResponse = $this->authorizePrinterAgent($request)) {
+        //     return $authResponse;
+        // }
 
         $validated = $request->validate([
             'printer_name' => 'required|string|max:255',
