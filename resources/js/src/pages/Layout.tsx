@@ -387,9 +387,9 @@ const Layout = ({
 	return (
 		<> 
 			<SplashScreen reDirectTime={reDirectTime} processing={processing} modalOpen={modalOpen} />
-			{isKioskMode && !connected ? 
+			{isKioskMode && connected && printerStatus.toLowerCase() === 'offline' &&
 				NoPrinterComponent
-				:
+			}
 				<>
 					{isKioskMode && connected && <div>
 						Status : {printerStatus} |
@@ -424,7 +424,7 @@ const Layout = ({
 						)
 					}
 				</>
-			}
+			{/* // } */}
 			{openPrinterSetting && (
 				<div style={{position: 'fixed', top: '25%', left: '50%', transform: 'translate(-50%, -50%)', backgroundColor: '#fff', padding: '20px', borderRadius: '8px', boxShadow: '0 2px 10px rgba(0,0,0,0.1)'}}>
 					{!isPrinterPasscodeVerified &&(
