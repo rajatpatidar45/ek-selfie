@@ -12,10 +12,9 @@ import CheckPlayer from '../components/common/CheckPlayer'
 import { Locals } from '../helpers/Storage';
 import { useWindowSize } from '../hooks/useWidnowSize'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
-import { AppSettingApi } from '../Apis/PROXClient'
 import { BackgroundApi } from '../Apis/PROXClient';
 import TagManager from 'react-gtm-module';
-import { getAppSettingsAsync } from '../services/appSettingService'
+import { useAppSelector } from '../redux/store';
 import ImageLoader from '../components/common/ImageLoader'
 import { useSplashUi } from '../context/SplashUiContext'
 import NotificationModel from '../components/NotificationModel'
@@ -65,7 +64,6 @@ const BackgroundPage = ({
     const cameraType = localStorage.getItem(Locals.CAMERA_TYPE);
     const [selectedCameraType] = useState(cameraType ?? 'portrait');
     const [backgrounds, setBackgrounds] = useState<Filter[]>([]);
-    const [appSettings, setAppSettings] = useState<any>({});
     const [error, setError] = useState<string | null>(null);
     const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
     const [showPrompt, setShowPrompt] = useState(false);
@@ -76,7 +74,6 @@ const BackgroundPage = ({
     const [modal, setModal] = useState<{ show: boolean, message: string }>({ show: false, message: '' });
     const [isSubmitting, setSubmitting] = useState(false);
     const [isChecking, setChecking] = useState(false);
-    const [modelmessage, setModelmessage] = useState<any>(null);
     const [currentMessage, setCurrentMessage] = useState<string>('');
     const [messageIndex, setMessageIndex] = useState<number>(0);
     const [isAnimating, setIsAnimating] = useState<boolean>(false);
@@ -88,6 +85,7 @@ const BackgroundPage = ({
     const player_count = localStorage.getItem('selected_player_count');
     const locale = localStorage.getItem(Locals.SELECTED_LOCALE) || 'en';
     const [showBackgroundQuotes, setShowBackgroundQuotes] = useState('');
+    const { appSettings } = useAppSelector((state) => state.appSettingsReducer);
 
     useEffect(() => {
         setProcessing(
@@ -137,19 +135,8 @@ const BackgroundPage = ({
     //     })
     // }, [])
 
-     useEffect(() => {
-        const fetchAppSettings = async () => {
-            try {
-                const message = await getAppSettingsAsync();
-                setModelmessage(message);
-            } catch (error) {
-                console.error('Failed to fetch app settings:', error);
-            }
-        };
-        fetchAppSettings();
-    }, []);
     const messages = React.useMemo(() => {
-        if (!modelmessage) return [];
+        if (!appSettings) return [];
         const currentLocale = localStorage.getItem(Locals.SELECTED_LOCALE) || 'en';
         const backgroundImageName = locationName?.trim() || 'Current Location';
         const localePrefix = currentLocale === 'fr' ? 'fr_' : currentLocale === 'nl' ? 'nl_' : currentLocale === 'de' ? 'de_' : '';
@@ -158,8 +145,8 @@ const BackgroundPage = ({
         const getTemplateForSlot = (slot: number, usePlural: boolean) => {
             const singularKey = `${localePrefix}video_notification_message_${slot}`;
             const pluralKey = `${singularKey}_plural`;
-            const singularTemplate = modelmessage?.[singularKey];
-            const pluralTemplate = modelmessage?.[pluralKey];
+            const singularTemplate = appSettings?.[singularKey];
+            const pluralTemplate = appSettings?.[pluralKey];
             if (usePlural && typeof pluralTemplate === 'string' && pluralTemplate.trim() !== '') {
                 return pluralTemplate;
             }
@@ -228,9 +215,9 @@ const BackgroundPage = ({
                 .replace(/{location}/gi, backgroundImageName)
                 .replace(/{player}/gi, formatPlayers(currentPlayers));
         }).filter((msg) => msg.trim() !== '');
-    }, [modelmessage, selectedPlayerNames, locationName, t]);
+    }, [appSettings, selectedPlayerNames, locationName, t]);
     useEffect(() => {
-        if (!modelmessage) return;
+        if (!appSettings) return;
         if (messages.length === 0) return;
         const interval = setInterval(() => {
             setIsAnimating(true); // Start fade out
@@ -240,14 +227,14 @@ const BackgroundPage = ({
             }, 500); // Half second for fade out
         }, 10000); // 10 seconds
         return () => clearInterval(interval);
-    }, [modelmessage, selectedPlayerNames, messages.length]);
+    }, [appSettings, selectedPlayerNames, messages.length]);
 
     useEffect(() => {
-        if (!modelmessage) return;
+        if (!appSettings) return;
         if (messages.length > 0) {
             setCurrentMessage(messages[messageIndex]);
         }
-    }, [messageIndex, modelmessage, selectedPlayerNames, messages]);
+    }, [messageIndex, appSettings, selectedPlayerNames, messages]);
     const extractPlayerNamesFromPayload = () => {
         const payload = getPayload();
         if (!payload) return;
@@ -485,16 +472,6 @@ const BackgroundPage = ({
             setMaxListHeight((window.innerHeight - HeaderHeight - HeadingHeight - FixedBottomContainer) + 'px');
         }, 1000)
     }, [windowSizes])
-
-    useEffect(() => {
-        AppSettingApi.getSettings()
-            .then((res) => {
-                setAppSettings(res.data);
-            })
-            .catch((err) => {
-                console.error(err);
-            });
-    }, []);
 
     useEffect(() => {
         setLoading(true)
