@@ -43,7 +43,7 @@ class WsSocketClient {
 
   async discover(endpoint = "/api/printer-agents/active"): Promise<void> {
     try {
-      console.log("[socket] Discovering printer agents from:", endpoint);
+      // console.log("[socket] Discovering printer agents from:", endpoint);
       const response = await fetch(endpoint, {
         method: "GET",
         headers: { Accept: "application/json" },
@@ -55,7 +55,7 @@ class WsSocketClient {
       }
 
       const raw = (await response.json()) as ActiveAgentsResponse | ActiveAgentsApiEnvelope;
-      console.log("[socket] Discovery response payload:", raw);
+      // console.log("[socket] Discovery response payload:", raw);
       const payload =
         raw &&
         typeof raw === "object" &&
@@ -87,11 +87,11 @@ class WsSocketClient {
 
       (payload?.agents ?? []).forEach((agent) => {
         const port = typeof agent?.port === "number" ? agent.port : null;
-        console.log({port});
+        // console.log({port});
         const hostIps = Array.isArray(agent?.host_ips) ? agent.host_ips : [];
-        console.log({hostIps});
+        // console.log({hostIps});
         const wsUrls = Array.isArray(agent?.ws_urls) ? agent.ws_urls : [];
-        console.log({wsUrls});
+        // console.log({wsUrls});
 
         hostIps.forEach((ip) => {
           const builtUrl = toWsUrl(ip, port);
@@ -116,7 +116,7 @@ class WsSocketClient {
 
       this.urls = discovered;
       this.currentUrlIndex = 0;
-      console.log("[socket] Discovery URLs:", this.urls);
+      // console.log("[socket] Discovery URLs:", this.urls);
       if (this.urls.length === 0) {
         console.warn("[socket] Active endpoint returned no usable secure agent URLs for this page protocol");
       }
@@ -133,7 +133,7 @@ class WsSocketClient {
       this.dispatch("disconnect");
       return;
     }
-    console.log("Attempting to connect to WebSocket at:", targetUrl); 
+    // console.log("Attempting to connect to WebSocket at:", targetUrl);
     try {
       this.ws = new WebSocket(targetUrl);
     } catch (error) {
@@ -253,6 +253,18 @@ class WsSocketClient {
         JSON.stringify({
           type: "PRINT",
           data: { url: data?.imageUrl ?? data?.url ?? "" },
+        })
+      );
+      return;
+    }
+    if (event === "add_prints" || event === "reset_printer_count") {
+      const rawCount = Number(data?.count);
+      const count = Number.isFinite(rawCount) ? Math.trunc(rawCount) : 0;
+      if (count <= 0) return;
+      this.ws.send(
+        JSON.stringify({
+          type: "ADD_PRINTS",
+          count,
         })
       );
       return;

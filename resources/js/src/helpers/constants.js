@@ -7,4 +7,5 @@ export const VITE_GUESTCAM_EVENT_NAME = import.meta.env.VITE_GUESTCAM_EVENT_NAME
 export const IS_KIOSK_MODE = window.location.hostname.toLowerCase().includes('kiosk');
 export const APP_BASE_URL = import.meta.env.VITE_APP_BASE_URL ?? window.location.origin;
 
-export const ENABLE_FLASH_EFFECT = import.meta.env.VITE_FLASH_EFFECT === 'true' ? true : false;      
+export const ENABLE_FLASH_EFFECT = import.meta.env.VITE_FLASH_EFFECT === 'true' ? true : false;   
+export const PRINTER_PASSCODE = import.meta.env.VITE_PRINTER_SETTING_PASSCODE;   

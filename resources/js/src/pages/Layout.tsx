@@ -9,12 +9,13 @@ import { withCameraPermission } from '../HOC/withCameraPermission'
 import { deviceType } from '../hooks/useDeviceType'
 import { MobileSupportOnly, SplashPage } from './SplashPage'
 import { CameraTypes } from '../models/RootEnum'
-import { IS_KIOSK_MODE } from '../helpers/constants'
+import { IS_KIOSK_MODE, PRINTER_PASSCODE } from '../helpers/constants'
 import { Locals } from '../helpers/Storage'
 import { getAppSettingsAsync } from '../services/appSettingService'
 import { SplashScreen } from '../components/SplashScreen'
 import { useSplashUi } from '../context/SplashUiContext'
 import { useSocket } from '../context/Socketcontext'
+import { use } from 'i18next'
 
 export async function isStableIOS(): Promise<boolean> {
 	const ua = navigator.userAgent || "";
@@ -124,6 +125,10 @@ const Layout = ({
 	const [detectedVersion, setDetectedVersion] = useState<string>('Unknown')
 	const cameraType = localStorage.getItem(Locals.CAMERA_TYPE)
 	const [deviceTypeDetected, setDeviceTypeDetected] = useState<string>('Unknown')
+	const [openPrinterSetting, setOpenPrinterSetting] = useState<boolean>(false)
+	const [printerPasscodeInput, setPrinterPasscodeInput] = useState<string>('')
+	const [isPrinterPasscodeVerified, setIsPrinterPasscodeVerified] = useState<boolean>(false)
+	const [printerPasscodeError, setPrinterPasscodeError] = useState<string>('')
 
 
 	const { isMobile } = deviceType()
@@ -133,7 +138,66 @@ const Layout = ({
 	const isKioskMode = IS_KIOSK_MODE;
 	const { processing, modalOpen } = useSplashUi();
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
-	const { connected, printerStatus, remainingCapacity } = useSocket();
+	const { socket, connected, printerStatus, remainingCapacity } = useSocket();
+
+	useEffect(() => {
+		if (!openPrinterSetting) {
+			setPrinterPasscodeInput('')
+			setIsPrinterPasscodeVerified(false)
+			setPrinterPasscodeError('')
+		}
+	}, [openPrinterSetting])
+
+	const handlePasscodeSubmit = () => {
+		const expectedPasscode = PRINTER_PASSCODE;
+		const enteredPasscode = printerPasscodeInput.trim()
+
+		if (!expectedPasscode) {
+			setIsPrinterPasscodeVerified(false)
+			setPrinterPasscodeError('Passcode is not configured.')
+			return
+		}
+
+		if (enteredPasscode === expectedPasscode) {
+			setIsPrinterPasscodeVerified(true)
+			setPrinterPasscodeError('')
+			return
+		}
+
+		setIsPrinterPasscodeVerified(false)
+		setPrinterPasscodeError('Invalid passcode.')
+	}
+
+	const handleResetPrinterCount = () => {
+		const defaultPrinterCount = 400
+		const diffToReset = defaultPrinterCount - Number(remainingCapacity || 0)
+		if (diffToReset > 0) {
+			socket.emit('reset_printer_count', { count: diffToReset })
+		}
+	}
+
+	const handleRetrySocketConnection = () => {
+		socket.discover().then(() => {
+			socket.connect();
+		}).catch((error) => {
+			console.error('Error during socket rediscovery:', error);
+		});
+	}
+
+	useEffect(() => {
+		let intervalId: number | null = null;
+		if (!connected) {
+			intervalId = window.setInterval(() => {
+				handleRetrySocketConnection();
+			}, 10000);
+		}
+		return () => {
+			if (intervalId !== null) {
+				window.clearInterval(intervalId);
+			}
+		};
+	}, [connected]);
+
 	useEffect(() => {
 		const checkMobileStability = async () => {
 			try {
@@ -263,6 +327,7 @@ const Layout = ({
 		<div>
 			<div className="text-center" style={{margin: '0', height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
 				<h5>Printer is not available...</h5>
+				<button onClick={() => handleRetrySocketConnection()}>Retry</button>
 			</div>
 		</div>
 	)
@@ -328,7 +393,8 @@ const Layout = ({
 				<>
 					{isKioskMode && connected && <div>
 						Status : {printerStatus} |
-						Remaining capacity : {remainingCapacity}
+						Remaining capacity : {remainingCapacity} | 
+						<button onClick={() => setOpenPrinterSetting(true)}>Setting</button>
 					</div>}
 						<div 
 						id={`landscape-screen`}
@@ -359,6 +425,29 @@ const Layout = ({
 					}
 				</>
 			}
+			{openPrinterSetting && (
+				<div style={{position: 'fixed', top: '25%', left: '50%', transform: 'translate(-50%, -50%)', backgroundColor: '#fff', padding: '20px', borderRadius: '8px', boxShadow: '0 2px 10px rgba(0,0,0,0.1)'}}>
+					{!isPrinterPasscodeVerified &&(
+						<div>
+							<h5 style={{padding: '5px'}}>Printer Settings</h5>
+							<input
+								type="number"
+								value={printerPasscodeInput}
+								onChange={(e) => setPrinterPasscodeInput(e.target.value)}
+								style={{padding: '5px'}}
+							/>
+							<button onClick={handlePasscodeSubmit} style={{padding: '5px'}}>Submit</button>
+							{printerPasscodeError && (
+								<p style={{ color: 'red', margin: '6px 0' }}>{printerPasscodeError}</p>
+							)}
+						</div>
+					)}
+					{isPrinterPasscodeVerified && (
+						<button onClick={handleResetPrinterCount} style={{padding: '5px'}}>Reset printer count</button>
+					)}
+					<button onClick={() => setOpenPrinterSetting(false)} style={{padding: '5px'}}>Close</button>
+				</div>
+			)}
 		</>
 	)
 }
