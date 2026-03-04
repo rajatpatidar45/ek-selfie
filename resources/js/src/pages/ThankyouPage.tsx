@@ -39,6 +39,7 @@ export const ThankYouPage = () => {
     const [showButton, setShowButton] = useState(true);
     const [showQrCode, setShowQrCode] = useState(false);
     const [retryFormData, setRetryFormData] = useState<FormData | null>(null);
+    const [isPrintSubmitting, setIsPrintSubmitting] = useState(false);
     const isKioskMode = IS_KIOSK_MODE;
     const standard_background = localStorage.getItem('standard_background');
     const video_reel = localStorage.getItem('video_reel');
@@ -323,7 +324,34 @@ export const ThankYouPage = () => {
         console.log({ remainingCapacity });
     });
 
+    useEffect(() => {
+        const handlePrintResult = (result: any) => {
+            const failed =
+                result?.ok === false ||
+                result?.success === false ||
+                ['FAILED', 'ERROR', 'OUT_OF_PAPER', 'OFFLINE'].includes(String(result?.status || '').toUpperCase());
+
+            if (failed) {
+                setIsPrintSubmitting(false);
+            }
+        };
+
+        const handleSocketError = () => {
+            setIsPrintSubmitting(false);
+        };
+
+        socket.on('print_result', handlePrintResult);
+        socket.on('error', handleSocketError);
+
+        return () => {
+            socket.off('print_result', handlePrintResult);
+            socket.off('error', handleSocketError);
+        };
+    }, [socket]);
+
     const handlePrint = () => {
+        if (isPrintSubmitting) return;
+        setIsPrintSubmitting(true);
         socket.emit("print_image", {
             imageUrl: mediaObject?.content_url || "",
         });
@@ -377,15 +405,19 @@ export const ThankYouPage = () => {
                                 )}
                                 {connected && remainingCapacity > 0 && mediaObject?.content_url && printerStatus.toLowerCase() === 'ready' && (
                                     <div className='d-flex justify-content-center'>
-                                        <button type='button' onClick={handlePrint} className="main-btn"
+                                        <button
+                                        type='button'
+                                        onClick={handlePrint}
+                                        className="main-btn"
+                                        disabled={isPrintSubmitting}
                                         style={{
-                                            cursor: 'pointer',
+                                            cursor: isPrintSubmitting ? 'not-allowed' : 'pointer',
                                             marginTop: '10px'
                                         }}>
-                                            Print
+                                            {isPrintSubmitting ? 'Printing...' : 'Print'}
                                         </button>
                                     </div>
-                                )}
+                                 )}
                                  {qrLoading && (
                                     <div className="text-center pt-3">
                                         <Spinner animating={true} color="#fff" height="30" />
