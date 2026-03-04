@@ -376,7 +376,7 @@ export const ThankYouPage = () => {
                                     </div>
                                 )}
                                 {connected && remainingCapacity > 0 && mediaObject?.content_url && printerStatus.toLowerCase() === 'ready' && (
-                                    <div>
+                                    <div className='d-flex justify-content-center'>
                                         <button type='button' onClick={handlePrint} className="main-btn"
                                         style={{
                                             cursor: 'pointer',

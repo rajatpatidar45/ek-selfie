@@ -182,6 +182,7 @@ const Layout = ({
 	}
 
 	const handleRetrySocketConnection = () => {
+		if (!isKioskMode) return;
 		setLoading(true)
 		socket.discover().then(() => {
 			socket.connect();
@@ -205,7 +206,7 @@ const Layout = ({
 				window.clearInterval(intervalId);
 			}
 		};
-	}, [connected]);
+	}, [connected, isKioskMode]);
 
 	useEffect(() => {
 		const checkMobileStability = async () => {
