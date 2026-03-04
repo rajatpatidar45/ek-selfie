@@ -1113,7 +1113,7 @@ body {
 @media (max-width: 830px) {
     .live-view-page {
         justify-content: start !important;
-        gap: 10px !important;
+        gap: 5px !important;
     }
     .photo-tool-btn-wrapper .main-btn{
         font-size: 18px !important;

@@ -159,7 +159,7 @@ a:hover {
     .live-view-page {
         display: flex;
         flex-direction: column;
-        justify-content: space-evenly;
+        /* justify-content: space-evenly; */
         gap: 5px;
     }
 
@@ -2583,7 +2583,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   { 
-    height: 1010px !important;
+    height: 995px !important;
   }
   .filter-video-h,
   .filter-video-h video,
@@ -2598,6 +2598,10 @@ a:hover {
     .cate-div .main-btn {
         font-size: 22px !important;
         padding: 10px 25px !important;
+    }
+    .sutter-img {
+        width: 80% !important;
+        margin-bottom: 5px !important;
     }
 }
 @media (min-width: 600px) and (max-width: 980px) {
