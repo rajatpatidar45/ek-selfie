@@ -4,10 +4,21 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Printer;
+use App\Models\User;
+use App\Utils\Constants;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class PrinterController extends Controller
 {
+    private const LOW_PAGE_ALERT_RULES = [
+        ['threshold' => 10, 'column' => 'alert_1'],
+        ['threshold' => 5, 'column' => 'alert_2'],
+        ['threshold' => 3, 'column' => 'alert_3'],
+    ];
+
     private function authorizePrinterAgent(Request $request)
     {
         $expectedToken = (string) env('PRINTER_AGENT_TOKEN', '');
@@ -25,9 +36,9 @@ class PrinterController extends Controller
 
     public function heartbeat(Request $request)
     {
-        // if ($authResponse = $this->authorizePrinterAgent($request)) {
-        //     return $authResponse;
-        // }
+        if ($authResponse = $this->authorizePrinterAgent($request)) {
+            return $authResponse;
+        }
 
         $validated = $request->validate([
             'printer_name' => 'required|string|max:255',
@@ -44,6 +55,12 @@ class PrinterController extends Controller
                 'status' => $validated['status'],
             ]
         );
+        $this->logLowPageAlert($printer);
+
+        Log::info('Printer heartbeat processed.', [
+            'printer_name' => $printer->printer_name,
+            'id' => $printer->id,
+        ]);
 
         return response()->json([
             'message' => 'Printer heartbeat recorded.',
@@ -60,5 +77,139 @@ class PrinterController extends Controller
         return response()->json([
             'data' => $printers,
         ]);
+    }
+
+    public function refillReset(Request $request)
+    {
+        $validated = $request->validate([
+            'printer_name' => 'required|string|max:255',
+            'total_pages' => 'nullable|integer',
+            'remaining_pages' => 'nullable|integer',
+        ]);
+
+        $printer = Printer::query()
+            ->where('printer_name', $validated['printer_name'])
+            ->first();
+
+        if (!$printer) {
+            return response()->json([
+                'message' => 'Printer not found.',
+            ], 404);
+        }
+
+        $printer->fill([
+            'alert_3' => null,
+            'alert_2' => null,
+            'alert_1' => null,
+            'total_pages' => $request->input('total_pages') ?? 400,
+            'remaining_pages' => $request->input('remaining_pages') ?? 400,
+        ])->save();
+
+        $this->sendPrinterMail(
+            'Printer refill reset',
+            'email.printer_refill_reset_mail',
+            $printer->printer_name,
+            (int) $printer->remaining_pages,
+            $this->formatRemainingCapacity((int) $printer->remaining_pages, (int) $printer->total_pages)
+        );
+
+        return response()->json([
+            'message' => 'Printer refill reset recorded.',
+            'data' => $printer->fresh(),
+        ]);
+    }
+
+    private function logLowPageAlert(Printer $printer): void
+    {
+        if ((int) $printer->total_pages <= 0) {
+            $this->sendPrinterMail(
+                'Printer heartbeat has invalid total_pages',
+                'email.printer_alert_mail',
+                $printer->printer_name,
+                (int) $printer->remaining_pages,
+                '0%'
+            );
+            return;
+        }
+
+        $remainingPercent = ((int) $printer->remaining_pages / (int) $printer->total_pages) * 100;
+        foreach (self::LOW_PAGE_ALERT_RULES as $rule) {
+            $threshold = $rule['threshold'];
+            $column = $rule['column'];
+
+            if ($remainingPercent <= $threshold && is_null($printer->{$column})) {
+                $printer->fill([$column => now()])->save();
+
+                $this->sendPrinterMail(
+                    'Printer low pages alert',
+                    'email.printer_alert_mail',
+                    $printer->printer_name,
+                    (int) $printer->remaining_pages,
+                    round($remainingPercent, 2) . '%'
+                );
+
+                break;
+            }
+        }
+    }
+
+    private function sendPrinterMail(
+        string $subject,
+        string $view,
+        string $printerName,
+        int $availablePages,
+        string $remainingCapacity
+    ): void
+    {
+        $recipients = $this->resolvePrinterAlertRecipients();
+
+        if (empty($recipients)) {
+            return;
+        }
+
+        try {
+            Mail::send($view, [
+                'printer_name' => $printerName,
+                'available_pages' => $availablePages,
+                'remaining_capacity' => $remainingCapacity,
+            ], function ($message) use ($subject, $recipients) {
+                $message->to($recipients)->subject($subject);
+            });
+        } catch (Throwable $e) {
+            Log::error('Failed to send printer alert mail.', [
+                'subject' => $subject,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    private function resolvePrinterAlertRecipients(): array
+    {
+        $fromEnv = (string) env('PRINTER_ALERT_EMAILS', '');
+        $emails = array_filter(array_map('trim', explode(',', $fromEnv)));
+
+        if (!empty($emails)) {
+            return array_values(array_unique($emails));
+        }
+
+        $adminEmails = User::query()
+            ->where('role', Constants::ROLE_ADMIN)
+            ->whereNotNull('email')
+            ->pluck('email')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        return $adminEmails;
+    }
+
+    private function formatRemainingCapacity(int $remainingPages, int $totalPages): string
+    {
+        if ($totalPages <= 0) {
+            return '0%';
+        }
+
+        return round(($remainingPages / $totalPages) * 100, 2) . '%';
     }
 }
