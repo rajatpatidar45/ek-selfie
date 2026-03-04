@@ -13,24 +13,32 @@ use Throwable;
 
 class PrinterController extends Controller
 {
-    /**
-     * Column names are generic (3/2/1), while threshold rules stay in code.
-     */
     private const LOW_PAGE_ALERT_RULES = [
         ['threshold' => 10, 'column' => 'alert_1'],
         ['threshold' => 5, 'column' => 'alert_2'],
         ['threshold' => 3, 'column' => 'alert_3'],
     ];
 
+    private function authorizePrinterAgent(Request $request)
+    {
+        $expectedToken = (string) env('PRINTER_AGENT_TOKEN', '');
+        if ($expectedToken === '') {
+            return null;
+        }
+
+        $providedToken = (string) $request->header('X-Printer-Agent-Token', '');
+        if (!hash_equals($expectedToken, $providedToken)) {
+            return response()->json(['message' => 'Unauthorized agent'], 401);
+        }
+
+        return null;
+    }
+
     public function heartbeat(Request $request)
     {
-        Log::info('Printer heartbeat request received.', [
-            'path' => $request->path(),
-            'printer_name' => $request->input('printer_name'),
-            'total_pages' => $request->input('total_pages'),
-            'remaining_pages' => $request->input('remaining_pages'),
-            'status' => $request->input('status'),
-        ]);
+        if ($authResponse = $this->authorizePrinterAgent($request)) {
+            return $authResponse;
+        }
 
         $validated = $request->validate([
             'printer_name' => 'required|string|max:255',
