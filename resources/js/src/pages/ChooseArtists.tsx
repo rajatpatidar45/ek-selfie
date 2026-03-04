@@ -491,7 +491,7 @@ const Page = ({
 													alt=""
 													className="player-img selected"
 												/> */}
-												{imageLoaded[artistId] && (
+												{!imageLoaded[artistId] && (
 													<div className="image-loader-wrapper">
 														<ImageLoader />
 													</div>
