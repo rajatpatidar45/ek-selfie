@@ -44,7 +44,7 @@ class PrinterController extends Controller
             'printer_name' => 'required|string|max:255',
             'total_pages' => 'required|integer|min:0',
             'remaining_pages' => 'required|integer|min:0|lte:total_pages',
-            'status' => 'required|integer|in:0,1', // Assuming status is either 0 (offline) or 1 (online)
+            'status' => 'required|integer|in:0,1',
         ]);
 
         $printer = Printer::updateOrCreate(
@@ -56,11 +56,6 @@ class PrinterController extends Controller
             ]
         );
         $this->logLowPageAlert($printer);
-
-        Log::info('Printer heartbeat processed.', [
-            'printer_name' => $printer->printer_name,
-            'id' => $printer->id,
-        ]);
 
         return response()->json([
             'message' => 'Printer heartbeat recorded.',
@@ -121,17 +116,6 @@ class PrinterController extends Controller
 
     private function logLowPageAlert(Printer $printer): void
     {
-        if ((int) $printer->total_pages <= 0) {
-            $this->sendPrinterMail(
-                'Printer heartbeat has invalid total_pages',
-                'email.printer_alert_mail',
-                $printer->printer_name,
-                (int) $printer->remaining_pages,
-                '0%'
-            );
-            return;
-        }
-
         $remainingPercent = ((int) $printer->remaining_pages / (int) $printer->total_pages) * 100;
         foreach (self::LOW_PAGE_ALERT_RULES as $rule) {
             $threshold = $rule['threshold'];
@@ -159,8 +143,7 @@ class PrinterController extends Controller
         string $printerName,
         int $availablePages,
         string $remainingCapacity
-    ): void
-    {
+    ): void {
         $recipients = $this->resolvePrinterAlertRecipients();
 
         if (empty($recipients)) {
@@ -191,17 +174,8 @@ class PrinterController extends Controller
         if (!empty($emails)) {
             return array_values(array_unique($emails));
         }
-
-        $adminEmails = User::query()
-            ->where('role', Constants::ROLE_ADMIN)
-            ->whereNotNull('email')
-            ->pluck('email')
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
-
-        return $adminEmails;
+        Log::info('No printer alert recipients configured in environment variable PRINTER_ALERT_EMAILS.');
+        return [];
     }
 
     private function formatRemainingCapacity(int $remainingPages, int $totalPages): string
