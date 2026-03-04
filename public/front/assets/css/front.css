@@ -645,7 +645,7 @@ body {
     margin: 0 auto !important;
     position: relative !important;
     aspect-ratio: 6 / 4 !important;
-    height: 75.5%;
+    height: 75%;
     width: 75%;
 }
 .selfie-page .selfie-webcam .captured-img-wrapper .captured-img{
@@ -662,7 +662,7 @@ body {
     animation: zoom-in-zoom-out 0.5s ease-in-out !important;
 }
 .webcam-recorder .captured-img-wrapper .captured-img{
-    max-width: 507px !important;
+    max-width: 497px !important;
 }
 
 .filter-page .captured-img-wrapper .captured-img {
@@ -689,13 +689,6 @@ body {
 
 .filter-page .photo-video-wrapper .item-btn.active{
     color : #c8ab54;
-}
-.video-page-height .photo-video-wrapper .item-btn.active{
-    color : #c8ab54 !important;
-}
-
-.selfie-page-section .photo-video-wrapper .item-btn.active{
-    color : #c8ab54 !important;
 }
 
 .left-0{
@@ -774,8 +767,7 @@ body {
         flex-direction: column;
         color: white;
         height: unset;
-        text-align:center;
-        /* padding-top: 20px; */
+        text-align: center;
     }
     
     .live-view-page .bottom-actions .photo-tool-btn-wrapper{
@@ -900,11 +892,6 @@ body {
 .record-icon img{
     width: 25px;
     height: 25px;
-}
- .selfie-page .right .record-icon{
-    right: 2% !important;
-    top: 0%;
-    left: auto;
 }
 
 .btn.main-btn.upload-btn.primary-btn {
@@ -1076,176 +1063,59 @@ body {
 }
 @media (max-width: 380px) {
     .flag-footer {
-    height: 293px;
-    width: 100%;
+        height: 293px;
+        width: 100%;
     }
 }
-.selfie-page .right .main-header {
-position: fixed;
-top: 11%;
-right: 8%;
-}
-
-@media only screen and (width: 740px) {
-.selfie-page .right .main-header {
-    position: fixed;
-    top: 11%;
-    right: 4%;
-}
-    .selfie-page .right .video-countdown {
-        right: -25%;
-        top: 50% !important;
+@media (max-width: 600px) {
+   .video-reel:has(.captured-img-wrapper) {
+        display: block !important;
     }
-}
-
-@media only screen and (width: 747px) {
-.selfie-page .left .video-countdown {
-        left: -25% !important;
-}
-.selfie-page .left .main-header{
-    position: fixed;
-    top: 22%;
-    left: 7%;
-}
-
-.selfie-page .right .main-header{
-    position: fixed;
-    top: 22%;
-    left: 7%;
-}
-.selfie-page .left .video-countdown{
-    left: -22%;
-    top: 64%;
-}
+    .photo-tool-btn-wrapper .main-btn {
+        width: 130px !important;
+    }
+     .sutter-img {
+        width: 7vh;
+    }
+    .video-countdown{
+        width: 7vh !important;
+        height: 7vh !important;
+    }
+    .logo-div {
+        height: 88px !important;
+    }
+    .check-player{
+        width: 30px !important;
+        height: 30px !important;
+    }
 }
 @media (min-width: 767px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
-    top: -4%;   
-}
-
-.selfie-page .right .video-countdown{
-    right: -26%;
-    top: 64%;
-}
-
-.selfie-page .sutter-img {
-    width: 13vh;
-}
-
-}
-
-@media (min-width: 799px) and (max-width: 935px) { 
-
-    .selfie-page .left .video-countdown {
-        left: -22% !important;
-        top: 64%;
-    }
-    .selfie-page .right .video-countdown {
-        right: -22% !important;
-        top: 52%;
-    }
-    .selfie-page .right .main-header{
-    position: fixed;
-    top: 11%;
-    right: 7%;
+    top: -4%;
 }
 }
-
-@media (min-width: 990px) and (max-width: 1024px) { 
-.selfie-page .right .video-countdown{
-    right: -18%;
-    top: 50% !important;
-}
-.selfie-page .left .video-countdown{
-    left: -18%;
-    top: 64% !important;
-}
-.selfie-page .right .main-header {
-    position: fixed;
-    top: 22%;
-    right: 3%;
-}
-}
-
-@media (min-width: 1108px) and (max-width: 1188px) { 
-.selfie-page .left .video-countdown{
-    left: -15%!important;
-    top: 61% !important;
-}
-.selfie-page .right .video-countdown{
-    right: -15%!important;
-    top: 61% !important;
-}
-}
-
-@media (min-width: 1025px) and (max-width: 1445px) { 
-.selfie-page .right .video-countdown{
-    right: -13%;
-    top: 61% !important;
-}
-.selfie-page .right .video-countdown{
-    right: -13%;
-    top: 50% !important;
-}
-
-.selfie-page .left .video-countdown{
-    left: -13%;
-    top: 50% !important;
-}
-.video-countdown{
-    width: 8vh !important;
-    height: 8vh !important;
-}
-
-.selfie-page .left .main-header{
-    position: fixed;
-    top:27%;
-}
-.selfie-page .right .main-header {
-        position: fixed;
-        top: 27%;
-        right: 2%;
-}
-}
-
-
 @media (min-width: 600px) and (max-width: 780px) { 
 .portrait-video .captured-img-wrapper .captured-img{
     top: -3%;
 }
-.selfie-page .right .video-countdown{
-        right: -28%;
-        top: 70% !important;
 }
-.selfie-page .left .video-countdown{
-        left: -30%;
-        top: 70% !important;
-}
-}
-
 @media only screen and (max-width:900px) {
 .filter-page .captured-img-wrapper .captured-img {
     width: 50%;
 }
 }
-
 @media (min-width: 767px) and (max-width: 830px) { 
     .webcam-recorder .captured-img-wrapper .captured-img{
-        max-width: 375px !important;
+        max-width: 378px !important;
     }
 }
 
-.selfie-page .right .video-countdown{
-    position: absolute;
-}
-
-.selfie-page .left .video-countdown{
-    position: absolute;
-}
-
-.selfie-page .left .main-header{
-    position: fixed;
-}
-.selfie-page .right .main-header{
-    position: fixed;
+@media (max-width: 830px) {
+    .live-view-page {
+        justify-content: start !important;
+        gap: 5px !important;
+    }
+    .photo-tool-btn-wrapper .main-btn{
+        font-size: 18px !important;
+    }
 }

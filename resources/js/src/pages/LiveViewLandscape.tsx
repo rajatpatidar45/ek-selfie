@@ -31,6 +31,8 @@ import { WaitForImageReady } from '../components/liveviewpage/WaitForImageReady'
 import { useAppSettings } from '../hooks/useAppSettings'
 import OverlayReelRecorder from '../components/OverlayReelRecorder'
 
+const REEL_COUNTDOWN_SECONDS = 15;
+
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
 	const ctx = canvas.getContext('2d')
@@ -119,12 +121,37 @@ const LiveViewLandscape = () => {
 	const [userInteracted, setUserInteracted] = useState(false);
 	const [showSliderButton, setShowSliderButton] = useState(true);
 	const [startRecording, setStartRecording] = useState(false);
+	const [reelCountdown, setReelCountdown] = useState<number | null>(null);
 	const [videoActions, setVideoActions] = useState<any>(null);
 	const [mode, setMode] = useState<"image" | "reel" >("image");
 	const [selectedMediaType, setMediaType] = useState<string>('photo');
 	const swiperRef = React.useRef(null);
+	const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const appSettings = useAppSettings().appSettings;
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
+
+	const clearReelCountdown = useCallback(() => {
+		if (countdownIntervalRef.current) {
+			clearInterval(countdownIntervalRef.current);
+			countdownIntervalRef.current = null;
+		}
+		setReelCountdown(null);
+	}, []);
+
+	const startReelCountdown = useCallback(() => {
+		clearReelCountdown();
+		let current = REEL_COUNTDOWN_SECONDS;
+		setReelCountdown(current);
+
+		countdownIntervalRef.current = setInterval(() => {
+			current -= 1;
+			if (current <= 0) {
+				clearReelCountdown();
+				return;
+			}
+			setReelCountdown(current);
+		}, 1000);
+	}, [clearReelCountdown]);
 
 	useEffect(() => {
 		const payload = {
@@ -335,6 +362,18 @@ const LiveViewLandscape = () => {
 			observer.disconnect();
 		};
 	}, []);
+
+	useEffect(() => {
+		return () => {
+			clearReelCountdown();
+		};
+	}, [clearReelCountdown]);
+
+	useEffect(() => {
+		if (mode !== 'reel') {
+			clearReelCountdown();
+		}
+	}, [mode, clearReelCountdown]);
 
 	useEffect(() => {
 		setTimeout(() => {
@@ -704,7 +743,8 @@ const LiveViewLandscape = () => {
 		setGifKey(prev => prev + 1);
 		setUserInteracted(false);
 		setShowSliderButton(true);
-	}, [hqCameraRef])
+		clearReelCountdown();
+	}, [hqCameraRef, clearReelCountdown])
 
 	const handleCapture = () => {
 		if (!selectedRef.current) return;
@@ -726,6 +766,7 @@ const LiveViewLandscape = () => {
 	const handleCaptureReel = () => {
 		setUserInteracted(true);
 		setShowSliderButton(false);
+		startReelCountdown();
 		setStartRecording(true);
 	}
 
@@ -801,20 +842,27 @@ const LiveViewLandscape = () => {
 									{RenderWebcam}
 									{mode === "image" && component}
 									{mode === "reel" && (
-										<OverlayReelRecorder
-											webcam={RenderWebcam}
-											externalWebcamRef={webcamRef}
-											embedded={true}
-											onCapture={startRecording}
-											setOnCapture={setStartRecording}
-											setShowSliderButton={setShowSliderButton}
-											setUserInteracted={setUserInteracted}
-											onCapturePictureActions={(data) => setVideoActions(data)}
-										/>
+										<>
+											<OverlayReelRecorder
+												webcam={RenderWebcam}
+												externalWebcamRef={webcamRef}
+												embedded={true}
+												onCapture={startRecording}
+												setOnCapture={setStartRecording}
+												setShowSliderButton={setShowSliderButton}
+												setUserInteracted={setUserInteracted}
+												onCapturePictureActions={(data) => setVideoActions(data)}
+											/>
+										</>
 									)}
 								</div>
 								<div className="bottom-actions" style={{width: 220}}>
 									<LogoHeader />
+									{reelCountdown !== null && (
+										<div className="video-countdown">
+											{reelCountdown}
+										</div>
+									)}
 								{mode === "reel" && videoActions && userInteracted && (
 									<CapturePictureActions 
 										sendImage={videoActions.sendImage}
@@ -849,7 +897,7 @@ const LiveViewLandscape = () => {
 											pagination={{ clickable: true }}
 										ref={swiperRef}
 										// modules={[Pagination]}
-											className="photo-video-wrapper"
+											className="photo-video-wrapper w-25"
 											onActiveIndexChange={(res) => {
 												if (res.activeIndex === 0) {
 													if (mode !== 'image') {

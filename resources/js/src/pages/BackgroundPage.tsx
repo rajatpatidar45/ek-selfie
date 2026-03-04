@@ -521,7 +521,9 @@ const BackgroundPage = ({
                             ) : (
                                 <>
                                     {appSettings?.is_no_background === '1' && (
-                                        <div className={`text-center players-div aibg ${isStandardBackgroundSelected ? 'selected' : ''}`} style={{ position: 'relative' }}>
+                                    <>
+                                    <div>
+                                        <div className={`text-center players-div player-img mx-auto ${isStandardBackgroundSelected ? 'selected' : ''}`}>
                                             <LazyLoadImage
                                                 src={appSettings?.no_background_image || "/images/no-background.png"}
                                                 alt="no background"
@@ -541,13 +543,17 @@ const BackgroundPage = ({
                                                 }}
                                             />
                                             <CheckPlayer />
-                                            <div className="head-div text-center">
-                                                <p className="player-head light">{noBgName}</p>
-                                            </div>
                                         </div>
+                                        <div className="head-div text-center">
+                                            <p className="player-head light">{noBgName}</p>
+                                        </div>
+                                    </div>
+                                    </>
                                     )}
                                     {appSettings?.is_generate_background === '1' && (
-                                        <div className={`text-center players-div aibg ${isGenerateBackgroundSelected ? 'selected' : ''}`} style={{ position: 'relative' }}>
+                                    <>
+                                    <div>
+                                        <div className={`text-center players-div player-img mx-auto ${isGenerateBackgroundSelected ? 'selected' : ''}`}>
                                             <LazyLoadImage
                                                 src={appSettings?.generate_background_image || "/images/generate-background.png"}
                                                 alt="generate background"
@@ -567,10 +573,12 @@ const BackgroundPage = ({
                                                 }}
                                             />
                                             <CheckPlayer />
-                                            <div className="head-div text-center">
-                                                <p className="player-head light">{generateBgName}</p>
-                                            </div>
                                         </div>
+                                        <div className="head-div text-center">
+                                            <p className="player-head light">{generateBgName}</p>
+                                        </div>
+                                    </div>
+                                    </>
                                     )}
                                     {backgrounds.map((bg) => {
                                         let bgName = bg.name 
@@ -578,45 +586,49 @@ const BackgroundPage = ({
                                         else if (locale === 'nl') bgName = bg.nl_name ?? bgName; 
                                         else if (locale === 'de') bgName = bg.de_name ?? bgName; 
                                         return (
-                                            <div
-                                                className={`text-center players-div ${backgroundImage?.id === bg.id ? 'selected' : ''}`}
-                                                key={bg.id}
-                                                style={{ position: 'relative' }}
-                                            >   
-                                                {!imageLoaded[bg.id] && (
-                                                    <div className="image-loader-wrapper">
-                                                        <ImageLoader />
-                                                    </div>
-                                                )}
+                                        <>
+                                            <div>
+                                                <div
+                                                    className={`text-center players-div player-img mx-auto ${backgroundImage?.id === bg.id ? 'selected' : ''}`}
+                                                    key={bg.id}
+                                                    style={{ position: 'relative' }}
+                                                >   
+                                                    {!imageLoaded[bg.id] && (
+                                                        <div className="image-loader-wrapper">
+                                                            <ImageLoader />
+                                                        </div>
+                                                    )}
 
-                                                <LazyLoadImage
-                                                    src={bg.background_image_url}
-                                                    alt={bgName}
-                                                    className="player-img"
-                                                    effect="blur"
-                                                    afterLoad={() => setImageLoaded(prev => ({ ...prev, [bg.id]: true }))}
-                                                    onClick={() => {
-                                                        if (backgroundImage?.id === bg.id) {
-                                                            setBackgroundImage(null);
-                                                        } else {
-                                                            setBackgroundImage(bg);
-                                                        }
-                                                        setIsStandardBackgroundSelected(false);
-                                                        setIsGenerateBackgroundSelected(false);
-                                                        setIsShootReelSelected(false);
-                                                        handleStoreBackgroundName(bgName)
-                                                        let bgQuotes = bg?.message ;
-                                                        if (locale === 'fr' ) setShowBackgroundQuotes(bg?.fr_message);
-                                                        else if (locale === 'nl') setShowBackgroundQuotes(bg?.nl_message);
-                                                        else if (locale === 'de') setShowBackgroundQuotes(bg?.de_message);
-                                                        else setShowBackgroundQuotes(bgQuotes);
-                                                    }}
-                                                />
-                                                <CheckPlayer />
+                                                    <LazyLoadImage
+                                                        src={bg.background_image_url}
+                                                        alt={bgName}
+                                                        className="player-img"
+                                                        effect="blur"
+                                                        afterLoad={() => setImageLoaded(prev => ({ ...prev, [bg.id]: true }))}
+                                                        onClick={() => {
+                                                            if (backgroundImage?.id === bg.id) {
+                                                                setBackgroundImage(null);
+                                                            } else {
+                                                                setBackgroundImage(bg);
+                                                            }
+                                                            setIsStandardBackgroundSelected(false);
+                                                            setIsGenerateBackgroundSelected(false);
+                                                            setIsShootReelSelected(false);
+                                                            handleStoreBackgroundName(bg.name)
+                                                            let bgQuotes = bg?.message ;
+                                                            if (locale === 'fr' ) setShowBackgroundQuotes(bg?.fr_message);
+                                                            else if (locale === 'nl') setShowBackgroundQuotes(bg?.nl_message);
+                                                            else if (locale === 'de') setShowBackgroundQuotes(bg?.de_message);
+                                                            else setShowBackgroundQuotes(bgQuotes);
+                                                        }}
+                                                    />
+                                                    <CheckPlayer />
+                                                </div>
                                                 <div className="head-div text-center">
                                                     <p className="player-head light">{bgName}</p>
                                                 </div>
                                             </div>
+                                        </>
                                         );
                                     })}
                                 </>
