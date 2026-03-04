@@ -21,7 +21,7 @@ class PrinterController extends Controller
 
     private function authorizePrinterAgent(Request $request)
     {
-        $expectedToken = (string) env('PRINTER_AGENT_TOKEN', '');
+        $expectedToken = (string) env('PRINTER_AGENT_TOKEN');
         if ($expectedToken === '') {
             return null;
         }
@@ -76,6 +76,10 @@ class PrinterController extends Controller
 
     public function refillReset(Request $request)
     {
+        if ($authResponse = $this->authorizePrinterAgent($request)) {
+            return $authResponse;
+        }
+
         $validated = $request->validate([
             'printer_name' => 'required|string|max:255',
             'total_pages' => 'nullable|integer',
