@@ -243,7 +243,7 @@ a:hover {
         bottom: 0;
         padding: 5px;
         background-color: #FFFFFF;
-        z-index: 999;
+        z-index: 5;
     }
 
 
@@ -368,8 +368,8 @@ a:hover {
 
     .player-img {
         border-radius: 50%;
-        width: 145px;
-        height: 145px;
+        width: 145px !important;
+        height: 145px !important;
         object-fit: cover;
     }
 
@@ -397,8 +397,8 @@ a:hover {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 34px;
-        height: 34px;
+        width: 30px;
+        height: 30px;
         position: absolute;
         bottom: 13%;
         left: 17%;
@@ -597,7 +597,7 @@ a:hover {
     }
 
     .sutter-img {
-        width: 5vh;
+        width: 50%;
         margin-bottom: 10px;
     }
 
@@ -873,7 +873,7 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999999999999999;
+  z-index: 99;
   font-family: var(--primary-font) !important;
   animation: 'fadeIn 0.3s ease-out'
 }
@@ -1263,8 +1263,8 @@ a:hover {
     }
 
     .players-section .player-img {
-        width: 35vw !important;
-        height: 35vw !important;
+        width: 35vw;
+        height: 35vw;
     }
 
 }
@@ -1579,17 +1579,19 @@ a:hover {
 
     .category-img,
     .image-loader {
-        width: 240px;
-        height: 240px;
+        width: 290px;
+        height: 290px;
     }
 
     .player-img {
-        width: 180px;
-        height: 180px;
+        width: 230px;
+        height: 230px;
     }
-
+    .head-div .player-head{
+        font-size: 22px;
+    }
     .players-section {
-        gap: 50px;
+        gap: 20px;
         padding: 0px 40px;
     }
 

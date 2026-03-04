@@ -1084,6 +1084,10 @@ body {
     .logo-div {
         height: 88px !important;
     }
+    .check-player{
+        width: 30px !important;
+        height: 30px !important;
+    }
 }
 @media (min-width: 767px) and (max-width: 1024px) { 
 .filter-page .captured-img-wrapper .captured-img{
