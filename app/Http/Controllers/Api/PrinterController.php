@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Printer;
-use App\Models\User;
-use App\Utils\Constants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -82,8 +80,8 @@ class PrinterController extends Controller
 
         $validated = $request->validate([
             'printer_name' => 'required|string|max:255',
-            'total_pages' => 'nullable|integer',
-            'remaining_pages' => 'nullable|integer',
+            'total_pages' => 'nullable|integer|min:0',
+            'remaining_pages' => 'nullable|integer|min:0|lte:total_pages',
         ]);
 
         $printer = Printer::query()
@@ -120,6 +118,9 @@ class PrinterController extends Controller
 
     private function logLowPageAlert(Printer $printer): void
     {
+        if($printer->remaining_pages <= 0 || $printer->total_pages <= 0) {
+            return;
+        }
         $remainingPercent = ((int) $printer->remaining_pages / (int) $printer->total_pages) * 100;
         foreach (self::LOW_PAGE_ALERT_RULES as $rule) {
             $threshold = $rule['threshold'];
