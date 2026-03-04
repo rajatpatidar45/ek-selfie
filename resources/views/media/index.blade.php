@@ -183,6 +183,10 @@
                         type: "POST",
                         data: {_token},
                         success: function(res){
+                            if (res && res.redirect) {
+                                window.location.href = res.redirect;
+                                return;
+                            }
                             window.location.reload();
                         },
                         error: function(err){

@@ -255,7 +255,7 @@ class MediaController extends Controller
         return redirect()->back()->with('success',"Media updated successfully");
     }
 
-    public function deleteAction(Media $media){
+    public function deleteAction(Request $request, Media $media){
         
         $mediaId = $media->id;
         if (MediaAsset::where('media_id', $mediaId)->exists()) {
@@ -269,8 +269,18 @@ class MediaController extends Controller
         }
         $media->delete();
         Cache::forget(self::CACHE_KEY);
-        Session::flash('success', 'Media updated successfully');
-        return redirect()->back()->with('success',"Media deleted successfully");
+        $successMessage = 'Media deleted successfully';
+        Session::flash('success', $successMessage);
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'redirect' => route('media.index'),
+                'type' => 'success',
+                'message' => $successMessage,
+            ]);
+        }
+
+        return redirect()->route('media.index')->with('success', $successMessage);
     }
 
     public function getApiMedias(Request $request){
