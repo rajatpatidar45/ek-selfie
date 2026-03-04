@@ -66,7 +66,7 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'header-policy' => \App\Http\Middleware\HeaderPolicyMiddleware::class,
-        '2fa' => \App\Http\Middleware\TwoFactorAuthenticationMiddleware::class,
+        // '2fa' => \App\Http\Middleware\TwoFactorAuthenticationMiddleware::class,
         'XssSanitizer' => \App\Http\Middleware\XssSanitization::class,
     ];
 }

@@ -29,13 +29,14 @@ class HeaderPolicyMiddleware
                 
 
         $nonce = base64_encode(random_bytes(16));
+        $connectSrc = "connect-src 'self' blob: https: wss: wss://192.168.29.247:8080 https://192.168.29.247:8080;";
         $csp = "default-src 'self';"
              . "script-src 'self' 'unsafe-eval' 'nonce-{$nonce}';"
              . "style-src 'self' https://*;"
              . "img-src 'self' data: blob: https://*;"
              . "media-src 'self' blob: https://*;"
              . "base-uri 'self';"
-             . "connect-src 'self' blob: https://*;"
+             . $connectSrc
              . "font-src 'self' data: https://*;";
 
  

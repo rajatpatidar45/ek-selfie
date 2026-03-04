@@ -12,7 +12,7 @@
                 </div>
             </div>
             <div class="card-body">
-                <table class="table table-bordered datatable">
+                <table class="table table-bordered media_datatable">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -24,7 +24,8 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody></tbody>
+                    {{-- <tbody>
                         @foreach ($medias as $key => $media)
                             <tr>
                                 @php
@@ -52,11 +53,6 @@
                                         {{ $shortName }}
                                     </span>
                                 </td>
-                                {{-- <td>
-                                    <a data-fancybox='gallery' href="{{ $media->overlay_image }}">
-                                        <img width='50' src="{{ $media->overlay_image }}" onError="this.src='/images/user_placeholder.png'" />
-                                    </a>
-                                </td> --}}
                                 <td>
                                     {{ implode(', ', $playerNames) }}
                                 </td>
@@ -86,7 +82,7 @@
                                 <td colspan="6" class="text-center">Data not found</td>
                             </tr>
                         @endif
-                    </tbody>
+                    </tbody> --}}
                 </table>
             </div>
         </div>
@@ -117,6 +113,58 @@
 @endpush
 
 @push('page_scripts')
+    <script type="text/javascript">
+        $(function() {
+            var table = $('.media_datatable').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: "{{ route('media.index') }}",
+                columns: [{
+                        data: 'DT_RowIndex',
+                        name: 'DT_RowIndex',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'name',
+                        name: 'name'
+                    },
+                    {
+                        data: 'players',
+                        name: 'players',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'camera_type_display',
+                        name: 'camera_type'
+                    },
+                    {
+                        data: 'active',
+                        name: 'is_active',
+                        searchable: false
+                    },
+                    {
+                        data: 'action',
+                        name: 'action',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'id',
+                        name: 'id',
+                        visible: false,
+                        searchable: false
+                    },
+                ],
+                order: [[6, 'desc']],
+                language: {
+                    infoEmpty: "No records Found",
+                    emptyTable: "No records Found"
+                }
+            });
+        });
+    </script>
     <script>
         function ConfirmForDelete(url) {
             Swal.fire({
@@ -144,7 +192,5 @@
                 }
             });
         }
-
-        $('.datatable').DataTable();
     </script>
 @endpush
