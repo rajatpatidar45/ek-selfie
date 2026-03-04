@@ -94,3 +94,9 @@ Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 
 Route::get('printer-agents/active', [PrinterAgentDiscoveryController::class, 'active']);
 Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat']);
 Route::get('printer-agents/stats', [PrinterController::class, 'stats']);
+Route::post('printer-agents/refill-reset', [PrinterController::class, 'refillReset']);
+
+// Backward-compatible aliases.
+Route::post('printer/heartbeat', [PrinterController::class, 'heartbeat']);
+Route::get('printer/stats', [PrinterController::class, 'stats']);
+Route::post('printer/refill-reset', [PrinterController::class, 'refillReset']);
