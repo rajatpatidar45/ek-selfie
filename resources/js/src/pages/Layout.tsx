@@ -9,7 +9,7 @@ import { withCameraPermission } from '../HOC/withCameraPermission'
 import { deviceType } from '../hooks/useDeviceType'
 import { MobileSupportOnly, SplashPage } from './SplashPage'
 import { CameraTypes } from '../models/RootEnum'
-import { IS_KIOSK_MODE, PRINTER_PASSCODE } from '../helpers/constants'
+import { IS_KIOSK_MODE, PRINTER_NOT_AVAILABLE_SCREEN, PRINTER_PASSCODE } from '../helpers/constants'
 import { Locals } from '../helpers/Storage'
 import { getAppSettingsAsync } from '../services/appSettingService'
 import { SplashScreen } from '../components/SplashScreen'
@@ -142,7 +142,7 @@ const Layout = ({
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
 	const { socket, connected, printerStatus, remainingCapacity } = useSocket();
 	const normalizedPrinterStatus = String(printerStatus || '').toUpperCase()
-	const isPrinterUnavailable = isKioskMode && (!connected || normalizedPrinterStatus === '' || normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR')
+	const isPrinterUnavailable = isKioskMode && PRINTER_NOT_AVAILABLE_SCREEN && (!connected || normalizedPrinterStatus === '' || normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR')
 
 	useEffect(() => {
 		if (!openPrinterSetting) {
