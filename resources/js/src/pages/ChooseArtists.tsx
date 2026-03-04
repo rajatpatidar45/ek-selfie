@@ -436,7 +436,7 @@ const Page = ({
 					}
 				</div>
 				<div
-					className={`players-section-wrapper  ${selectedCameraType} ${selectedCameraType === 'portrait' ? 'pb-170' : ''} ${selectedCameraType === 'selfie' ? 'pb-15' : ''}`}
+					className={`players-section-wrapper  ${selectedCameraType} ${selectedCameraType === 'portrait' ? '' : ''} ${selectedCameraType === 'selfie' ? 'pb-15' : ''}`}
 					style={{ maxHeight: maxListheight }}
 					ref={listWrapperRef}
 				>
@@ -491,7 +491,7 @@ const Page = ({
 													alt=""
 													className="player-img selected"
 												/> */}
-												{!imageLoaded[artistId] && (
+												{imageLoaded[artistId] && (
 													<div className="image-loader-wrapper">
 														<ImageLoader />
 													</div>
