@@ -2744,3 +2744,40 @@ button.loading .loader {
 .selfie-page .sutter-img {
     width: 7vh !important;
 }
+
+.print-page {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background-color: #f8f9fa; /* optional light background */
+}
+
+.not-available {
+    text-align: center;
+    width: 100%;
+    max-width: 500px;
+}
+
+.not-available h5 {
+    font-size: 22px;
+    font-weight: 600;
+}
+.prompt-btn-wrapper {
+    margin-top: 20px;
+}
+
+
+@media (min-width: 1024px) {
+    .not-available h5 {
+        font-size: 28px;
+    }
+}
+
+@media (max-width: 576px) {
+    .not-available h5 {
+        font-size: 18px;
+    }
+}

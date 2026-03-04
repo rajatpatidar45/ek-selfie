@@ -340,7 +340,7 @@ const Layout = ({
 					<h5 >Printer is not available...</h5>
 				</div>
 				<div className='prompt-btn-wrapper mt-2'>
-					<button onClick={() => handleRetrySocketConnection()} className='main-btn confirm-btn'> 
+					<button onClick={() => handleRetrySocketConnection()} className='main-btn'> 
 						<span className='me-2'>Retry</span> 
 						{loading ? <Spinner animating={true} color={'white'} /> : ''}
 					</button>
