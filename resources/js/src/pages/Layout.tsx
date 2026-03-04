@@ -178,6 +178,7 @@ const Layout = ({
 		if (diffToReset > 0) {
 			socket.emit('reset_printer_count', { count: diffToReset })
 		}
+		setOpenPrinterSetting(false);
 	}
 
 	const handleRetrySocketConnection = () => {
