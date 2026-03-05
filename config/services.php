@@ -26,6 +26,7 @@ return [
     ],
     'token_issue_api_key' => env('TOKEN_ISSUE_API_KEY'),
     'app_env' => env('APP_ENV'),
+    'is_kiosk_mode_on' => env('IS_KIOSK_MODE_ON'),
 
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
