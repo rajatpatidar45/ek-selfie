@@ -1257,6 +1257,9 @@ a:hover {
         border: 1px solid #80808040;
         border-radius: 0px 0px 23px 0px;
     }
+    .selfie-page .right .record-icon{
+        right: 0px;
+    }
     .printer-status-bar button{
         background-color: unset !important;
     }
@@ -1268,9 +1271,12 @@ a:hover {
     }
     .kiosk-class .prompt-modal .main-btn{
         max-width: unset !important;
-        min-width: 169px;
+        min-width: 170px;
         border: unset !important;
         font-size: 22px;
+    }
+    .kiosk-class .photo-tool-section {
+        margin-bottom: 20px !important;
     }
 }
 
