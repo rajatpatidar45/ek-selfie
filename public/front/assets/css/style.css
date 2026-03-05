@@ -162,7 +162,7 @@ a:hover {
     .live-view-page {
         display: flex;
         flex-direction: column;
-        /* justify-content: space-evenly; */
+        justify-content: space-evenly;
         gap: 5px;
     }
 
@@ -1258,7 +1258,8 @@ a:hover {
         border-radius: 0px 0px 23px 0px;
     }
     .selfie-page .right .record-icon{
-        right: 0px;
+        right: 10px !important;
+        left: unset !important;
     }
     .printer-status-bar button{
         background-color: unset !important;
@@ -2681,10 +2682,16 @@ a:hover {
     width: 675px !important;
   }
 }
-
-.webcam-recorder .live-view-page{
-    justify-content: unset !important; 
+@media (min-width: 831px) and (max-width: 980px) {
+    .webcam-recorder .captured-img-wrapper .captured-img {
+        max-width: 378px !important;
+    }   
 }
+
+
+/* .webcam-recorder .live-view-page{
+    justify-content: unset !important; 
+} */
 
 /* Loader and button styles for passcode form */
 button {
