@@ -1244,6 +1244,34 @@ a:hover {
             -webkit-transform: translate3d(0, 0px, 0);
         }
     }
+    .printer-status-bar{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: absolute;
+        top: 0;
+        background: #ffff;
+        color: #000;
+        z-index: 9;
+        padding: 0px 10px;
+        border: 1px solid #80808040;
+        border-radius: 0px 0px 23px 0px;
+    }
+    .printer-status-bar button{
+        background-color: unset !important;
+    }
+    .kiosk-class section{
+        padding-top: 55px;
+    }
+    .kiosk-class .live-view-page{
+        justify-content: space-evenly !important;
+    }
+    .kiosk-class .prompt-modal .main-btn{
+        max-width: unset !important;
+        min-width: 169px;
+        border: unset !important;
+        font-size: 22px;
+    }
 }
 
 /* ================================
@@ -2756,6 +2784,8 @@ button.loading .loader {
     align-items: center;
     padding: 20px;
     background-color: #f8f9fa; /* optional light background */
+    position: absolute;
+    z-index: 1000;
 }
 
 .not-available {
