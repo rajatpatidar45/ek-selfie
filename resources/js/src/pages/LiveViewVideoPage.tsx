@@ -764,6 +764,7 @@ const LiveViewVideoPage = () => {
 		setGifKey(prev => prev + 1);
 		setUserInteracted(false);
 		setShowSliderButton(true);
+		setMode('image');
 		clearReelCountdown();
 	}, [hqCameraRef, clearReelCountdown])
 

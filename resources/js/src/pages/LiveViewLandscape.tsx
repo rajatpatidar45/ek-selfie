@@ -741,6 +741,7 @@ const LiveViewLandscape = () => {
 		}
 		// setCameraKey(prev => prev + 1);
 		setGifKey(prev => prev + 1);
+		setMode('image');
 		setUserInteracted(false);
 		setShowSliderButton(true);
 		clearReelCountdown();
