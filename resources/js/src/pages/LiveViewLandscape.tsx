@@ -741,7 +741,7 @@ const LiveViewLandscape = () => {
 		}
 		// setCameraKey(prev => prev + 1);
 		setGifKey(prev => prev + 1);
-		setMode('image');
+		videoActions.handleRefresh
 		setUserInteracted(false);
 		setShowSliderButton(true);
 		clearReelCountdown();
@@ -844,16 +844,20 @@ const LiveViewLandscape = () => {
 									{mode === "image" && component}
 									{mode === "reel" && (
 										<>
-											<OverlayReelRecorder
-												webcam={RenderWebcam}
-												externalWebcamRef={webcamRef}
-												embedded={true}
-												onCapture={startRecording}
-												setOnCapture={setStartRecording}
-												setShowSliderButton={setShowSliderButton}
-												setUserInteracted={setUserInteracted}
-												onCapturePictureActions={(data) => setVideoActions(data)}
-											/>
+										<OverlayReelRecorder
+											webcam={RenderWebcam}
+											externalWebcamRef={webcamRef}
+											embedded={true}
+											onCapture={startRecording}
+											setOnCapture={setStartRecording}
+											setShowSliderButton={setShowSliderButton}
+											setUserInteracted={setUserInteracted}
+											onClose={() => {
+												setMode('image');
+												setMediaType('photo');
+											}}
+											onCapturePictureActions={(data) => setVideoActions(data)}
+										/>
 										</>
 									)}
 								</div>

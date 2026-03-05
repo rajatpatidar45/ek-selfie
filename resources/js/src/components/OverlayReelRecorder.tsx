@@ -126,7 +126,7 @@ interface OverlayReelRecorderProps {
 	onCapturePictureActions?: (data: { capturedUrl: string, sendImage: Blob | null, imageName?: string, contentType?: string, handleRefresh?: () => void }) => void;
 }
 
-const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setOnCapture, setShowSliderButton, setUserInteracted, onCapturePictureActions }) => {
+const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setOnCapture, setShowSliderButton, setUserInteracted, onClose, onCapturePictureActions }) => {
 		// Start recording when onCapture becomes true
 		useEffect(() => {
 			if (onCapture) {
@@ -440,6 +440,7 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 		if (setShowSliderButton) setShowSliderButton(true);
 		if (setOnCapture) setOnCapture(false);
 		if (setUserInteracted) setUserInteracted(false);
+		if (onClose) onClose();
 		if (onCapturePictureActions) {
 			onCapturePictureActions({
 				capturedUrl: '',

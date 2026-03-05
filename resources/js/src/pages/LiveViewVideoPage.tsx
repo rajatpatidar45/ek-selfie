@@ -855,6 +855,10 @@ const LiveViewVideoPage = () => {
 											setOnCapture={setStartRecording}
 											setShowSliderButton={setShowSliderButton}
 											setUserInteracted={setUserInteracted}
+											onClose={() => {
+												setMode('image');
+												setMediaType('photo');
+											}}
 										/>
 									</>
 								)}
