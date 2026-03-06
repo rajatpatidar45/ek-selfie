@@ -196,7 +196,7 @@ class VideoController extends Controller
                 $jobId,
                 $media->id,
                 $screenshotSecond
-            );
+            )->onQueue('video-processing');
         }
 
         // default videos (fallback for UI while job is running)
