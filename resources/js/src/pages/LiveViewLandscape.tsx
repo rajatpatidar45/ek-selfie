@@ -735,15 +735,20 @@ const LiveViewLandscape = () => {
 		setHasCaptured(false);
 		setHasStarted(false);
 		setIsVideoPlaying(false);
+		setStartRecording(false);
+		setMode('image');
+		setMediaType('photo');
 		if (selectedRef.current) {
 			selectedRef.current.currentTime = 0;
 			selectedRef.current?.load();
 		}
 		// setCameraKey(prev => prev + 1);
 		setGifKey(prev => prev + 1);
-		videoActions.handleRefresh
+		// videoActions.handleRefresh
+		setVideoActions(null);
 		setUserInteracted(false);
 		setShowSliderButton(true);
+		swiperRef?.current?.swiper?.slideTo?.(0);
 		clearReelCountdown();
 	}, [hqCameraRef, clearReelCountdown])
 
@@ -868,7 +873,7 @@ const LiveViewLandscape = () => {
 											{reelCountdown}
 										</div>
 									)}
-								{mode === "reel" && videoActions && userInteracted && (
+								{mode === "reel" && videoActions && userInteracted && reelCountdown === null && (
 									<CapturePictureActions 
 										sendImage={videoActions.sendImage}
 										imageName={videoActions.imageName}
