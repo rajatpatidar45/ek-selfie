@@ -121,6 +121,26 @@ a:hover {
         right: 10px !important;
         left: unset !important;
     }
+     /* Buttons */
+    .main-btn {
+        font-size: 20px;
+        color: var(--color-white);
+        background-color: var(--color-primary);
+        border-radius: 2px 2px 23px 2px;
+        padding: 6px 15px;
+        text-align: center;
+        font-family: var(--primary-light);
+        border: 1px solid var(--color-primary);
+        min-width: 200px;
+        z-index: 99;
+    }
+
+    .secondary-btn {
+        color: var(--color-black);
+        font-family: var(--primary-regular);
+        background-color: var(--color-white);
+        border-color: var(--color-white);
+    }
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */
@@ -196,26 +216,7 @@ a:hover {
         bottom: 0;
     }
 
-    /* Buttons */
-    .main-btn {
-        font-size: 20px;
-        color: var(--color-white);
-        background-color: var(--color-primary);
-        border-radius: 2px 2px 23px 2px;
-        padding: 6px 15px;
-        text-align: center;
-        font-family: var(--primary-light);
-        border: 1px solid var(--color-primary);
-        min-width: 200px;
-        z-index: 99;
-    }
-
-    .secondary-btn {
-        color: var(--color-black);
-        font-family: var(--primary-regular);
-        background-color: var(--color-white);
-        border-color: var(--color-white);
-    }
+   
 
     .photo-tool-btn-wrapper .upload-btn.secondary-btn {
         color: var(--color-primary);
@@ -2797,6 +2798,7 @@ button.loading .loader {
 .print-page {
     min-height: 100vh;
     width: 100%;
+    font-family: var(--primary-font) !important;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -2841,7 +2843,7 @@ button.loading .loader {
         width: 130px !important;
     }
     .photo-tool-section{
-        height: 85px !important;
+        height: 82px !important;
     }
     .sutter-img{
         width: 60%;
