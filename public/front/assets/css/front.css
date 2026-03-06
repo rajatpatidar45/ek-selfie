@@ -1063,9 +1063,6 @@ body {
     .video-page-height .photo-tool-section {
         margin-bottom: 15px !important;
     }
-    .photo-tool-section {
-        margin-top: unset !important;
-    }
 }
 @media (max-width: 380px) {
     .flag-footer {
@@ -1129,8 +1126,5 @@ body {
     }  
     .photo-tool-btn-wrapper .main-btn{
         font-size: 18px !important;
-    }
-     .photo-tool-section {
-        margin-top: 30px !important;
     }
 }
