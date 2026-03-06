@@ -117,7 +117,10 @@ a:hover {
     .bg-pb-170{
         padding-bottom: 150px !important;
     }
-
+    .selfie-page .right .record-icon{
+        right: 10px !important;
+        left: unset !important;
+    }
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */
@@ -1256,10 +1259,6 @@ a:hover {
         padding: 0px 10px;
         border: 1px solid #80808040;
         border-radius: 0px 0px 23px 0px;
-    }
-    .selfie-page .right .record-icon{
-        right: 10px !important;
-        left: unset !important;
     }
     .printer-status-bar button{
         background-color: unset !important;
