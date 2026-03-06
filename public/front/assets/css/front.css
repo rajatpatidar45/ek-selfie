@@ -1060,6 +1060,9 @@ body {
     .photo-tool-section .w-25{
         width: 50% !important;
     }
+    .video-page-height .photo-tool-section {
+        margin-bottom: 15px !important;
+    }
 }
 @media (max-width: 380px) {
     .flag-footer {
@@ -1082,6 +1085,9 @@ body {
     .video-countdown{
         width: 7vh !important;
         height: 7vh !important;
+    }
+    .logo-div {
+        height: 88px !important;
     }
     .check-player{
         width: 30px !important;
