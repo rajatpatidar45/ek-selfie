@@ -1069,7 +1069,9 @@ body {
 }
 @media (max-width: 600px) {
    .video-reel:has(.captured-img-wrapper) {
-        display: block !important;
+        justify-content: start !important;
+        gap: 10px !important;
+        padding-top: 10px !important;
     }
     .photo-tool-btn-wrapper .main-btn {
         width: 130px !important;
