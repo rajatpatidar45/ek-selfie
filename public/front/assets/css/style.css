@@ -517,8 +517,8 @@ a:hover {
     }
 
     .photo-tool-btn-wrapper .main-btn {
-        width: 260px !important;
-        font-size: 22px !important;
+        width: 150px !important;
+        font-size: 15px !important;
         min-width: unset !important;
         padding: 10px 10px !important;
         border-radius: 2px 2px 18px 2px !important;
@@ -600,7 +600,7 @@ a:hover {
     }
 
     .sutter-img {
-        width: 50%;
+        width: 70%;
         margin-bottom: 10px;
     }
 
@@ -2501,6 +2501,12 @@ a:hover {
         width: 100vw; 
         height: 100vh;
     }
+    .video-reel .photo-tool-section{
+        padding: 0px !important;
+    }
+    .video-reel .photo-tool-section .photo-tool-btn-wrapper{
+        justify-content: space-between !important;
+    }
 
 /* ********************* */
 
@@ -2600,7 +2606,7 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   { 
-    height: 995px !important;
+    height: 925px !important;
   }
   .filter-video-h,
   .filter-video-h video,
@@ -2679,8 +2685,12 @@ a:hover {
   .portrait-video video,
   .portrait-video .image
   {
-    width: 675px !important;
+    width: 615px !important;
   }
+  .photo-tool-btn-wrapper .main-btn {
+        width: 260px !important;
+        font-size: 22px !important;
+    }
 }
 @media (min-width: 831px) and (max-width: 980px) {
     .webcam-recorder .captured-img-wrapper .captured-img {
@@ -2730,8 +2740,8 @@ button.loading .loader {
 }
 /* End loader styles */
 .video-countdown{
-    width: 5vh;
-    height: 5vh;
+    width: 6vh;
+    height: 6vh;
     background-color: var(--color-red);
     color: var(--color-white);
     display: flex;
@@ -2828,6 +2838,12 @@ button.loading .loader {
     }
     .live-view-page {
         justify-content: space-evenly !important;
+    }
+     .video-reel .photo-tool-section{
+        padding: 0 40px !important;
+    }
+    .photo-tool-btn-wrapper .main-btn {
+        width: 130px !important;
     }
 
 }
