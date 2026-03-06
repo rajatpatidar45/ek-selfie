@@ -1111,12 +1111,20 @@ body {
         max-width: 378px !important;
     }
 }
-
+@media (min-width: 589px) and (max-width: 767px) { 
+    .webcam-recorder .captured-img-wrapper .captured-img {
+        max-width: 376px !important;
+    }
+     .photo-tool-section {
+        margin-top: 30px !important;
+    }
+   
+}
 @media (max-width: 830px) {
     .live-view-page {
         justify-content: start !important;
         gap: 5px !important;
-    }
+    }  
     .photo-tool-btn-wrapper .main-btn{
         font-size: 18px !important;
     }
