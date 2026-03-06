@@ -1060,6 +1060,12 @@ body {
     .photo-tool-section .w-25{
         width: 50% !important;
     }
+    .video-page-height .photo-tool-section {
+        margin-bottom: 15px !important;
+    }
+    .photo-tool-section {
+        margin-top: unset !important;
+    }
 }
 @media (max-width: 380px) {
     .flag-footer {
@@ -1114,11 +1120,7 @@ body {
 @media (min-width: 589px) and (max-width: 767px) { 
     .webcam-recorder .captured-img-wrapper .captured-img {
         max-width: 376px !important;
-    }
-     .photo-tool-section {
-        margin-top: 30px !important;
-    }
-   
+    } 
 }
 @media (max-width: 830px) {
     .live-view-page {
@@ -1127,5 +1129,8 @@ body {
     }  
     .photo-tool-btn-wrapper .main-btn{
         font-size: 18px !important;
+    }
+     .photo-tool-section {
+        margin-top: 30px !important;
     }
 }
