@@ -2687,10 +2687,6 @@ a:hover {
   {
     width: 615px !important;
   }
-  .photo-tool-btn-wrapper .main-btn {
-        width: 260px !important;
-        font-size: 22px !important;
-    }
 }
 @media (min-width: 831px) and (max-width: 980px) {
     .webcam-recorder .captured-img-wrapper .captured-img {
@@ -2856,4 +2852,10 @@ button.loading .loader {
   .selfie-page .sutter-img {
       width: 55px !important;
   }
+}
+@media (min-width: 980px) and (max-width: 1024px) and (orientation: portrait){
+    .photo-tool-btn-wrapper .main-btn {
+        width: 260px !important;
+        font-size: 22px !important;
+    }
 }
