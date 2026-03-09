@@ -2843,10 +2843,13 @@ button.loading .loader {
         width: 130px !important;
     }
     .photo-tool-section{
-        height: 82px !important;
+        height: 100px !important;
     }
     .sutter-img{
         width: 60%;
+    }
+    .video-page-height .photo-tool-section{
+        padding-top: 5px;
     }
 
 }

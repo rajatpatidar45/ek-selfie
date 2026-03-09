@@ -107,6 +107,10 @@ body {
     display: grid;
 }
 
+body:has(.live-view-page) {
+    background-color: black;
+}
+
 .grid-template-columns-2 {
     grid-template-columns: repeat(2, 1fr);
     grid-column-gap: 10px;
@@ -1086,12 +1090,12 @@ body {
         width: 7vh !important;
         height: 7vh !important;
     }
-    .logo-div {
-        height: 88px !important;
-    }
     .check-player{
         width: 30px !important;
         height: 30px !important;
+    }
+    .logo-div{
+        height: 110px !important;
     }
 }
 @media (min-width: 767px) and (max-width: 1024px) { 
