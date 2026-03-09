@@ -7,6 +7,7 @@ use App\Models\Printer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 use Throwable;
 
 class PrinterController extends Controller
@@ -192,5 +193,68 @@ class PrinterController extends Controller
         }
 
         return round(($remainingPages / $totalPages) * 100, 2) . '%';
+    }
+
+    public function getDetails(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'printer_name' => 'nullable|string|max:255',
+                'booth_name' => 'nullable|string|max:255',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'message' => 'Validation failed.',
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            $printerQuery = Printer::query()
+                ->orderBy('created_at', 'desc');
+
+            if ($request->filled('printer_name') && $request->filled('booth_name')) {
+                $printerQuery->where('printer_name', $request->input('printer_name'))
+                             ->where('booth_name', $request->input('booth_name'));
+            }
+
+            $printer = $printerQuery->get();
+
+            if ($request->filled('printer_name') && $printer->isEmpty()) {
+                return response()->json([
+                    'message' => 'Printer not found.',
+                ], 404);
+            }
+
+            return response()->json([
+                'message' => 'Printer details retrieved successfully.',
+                'data' => $printer->map(fn (Printer $printerRecord) => $this->transformPrinter($printerRecord))->values(),
+            ]);
+        } catch (Throwable $e) {
+            Log::error('Failed to retrieve printer details.', [
+                'error' => $e->getMessage(),
+            ]);
+            return response()->json([
+                'message' => 'Failed to retrieve printer details.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    private function transformPrinter(Printer $printer): array
+    {
+        return [
+            'id' => $printer->id,
+            'printer_name' => $printer->printer_name,
+            'total_pages' => $printer->total_pages,
+            'remaining_pages' => $printer->remaining_pages,
+            'printer_status' => $printer->status,
+            'print_module_active' => $printer->print_module_active,
+            'automation_enabled' => $printer->automation_enabled,
+            'reset_flag' => $printer->reset_flag,
+            'created_at' => $printer->created_at,
+            'updated_at' => $printer->updated_at,
+            'booth_name' => 'booth_1',
+        ];
     }
 }

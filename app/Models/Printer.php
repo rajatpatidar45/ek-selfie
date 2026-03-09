@@ -14,12 +14,14 @@ class Printer extends Model
         'total_pages',
         'remaining_pages',
         'status',
+        'alert_4',
         'alert_3',
         'alert_2',
         'alert_1',
     ];
 
     protected $casts = [
+        'alert_4' => 'datetime',
         'alert_3' => 'datetime',
         'alert_2' => 'datetime',
         'alert_1' => 'datetime',
