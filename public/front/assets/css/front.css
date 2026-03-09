@@ -1125,7 +1125,7 @@ body:has(.live-view-page) {
 }
 @media (max-width: 830px) {
     .live-view-page {
-        /* justify-content: start !important; */
+        justify-content: start !important;
         gap: 5px !important;
     }  
     .photo-tool-btn-wrapper .main-btn{
