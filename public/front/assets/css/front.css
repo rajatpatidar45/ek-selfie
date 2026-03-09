@@ -899,7 +899,7 @@ body:has(.live-view-page) {
 }
 
 .btn.main-btn.upload-btn.primary-btn {
-    border-radius: 2px 2px 18px 2px;
+    border-radius: 2px 2px 18px 2px !important;
     color: var(--color-white) !important;
     background-color: var(--color-primary) !important;
 }
@@ -909,7 +909,7 @@ body:has(.live-view-page) {
     font-family: var(--primary-regular);
     background-color: var(--color-white);
     border-color: var(--color-primary);
-    border-radius: 2px 2px 2px 2px;
+    border-radius: 2px 2px 2px 2px !important;
 }
 
 .share-icon-div{
@@ -1095,7 +1095,7 @@ body:has(.live-view-page) {
         height: 30px !important;
     }
     .logo-div{
-        height: 110px !important;
+        height: 98px !important;
     }
 }
 @media (min-width: 767px) and (max-width: 1024px) { 
