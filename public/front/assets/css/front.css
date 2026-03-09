@@ -650,7 +650,7 @@ body:has(.live-view-page) {
     position: relative !important;
     aspect-ratio: 6 / 4 !important;
     height: 75%;
-    width: 75%;
+    width: 74.5%;
 }
 .selfie-page .selfie-webcam .captured-img-wrapper .captured-img{
     height: auto !important;
@@ -1125,7 +1125,7 @@ body:has(.live-view-page) {
 }
 @media (max-width: 830px) {
     .live-view-page {
-        justify-content: start !important;
+        /* justify-content: start !important; */
         gap: 5px !important;
     }  
     .photo-tool-btn-wrapper .main-btn{
