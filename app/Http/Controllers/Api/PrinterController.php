@@ -15,6 +15,7 @@ class PrinterController extends Controller
         ['threshold' => 10, 'column' => 'alert_1'],
         ['threshold' => 5, 'column' => 'alert_2'],
         ['threshold' => 3, 'column' => 'alert_3'],
+        ['threshold' => 0, 'column' => 'alert_4'],
     ];
 
     private function authorizePrinterAgent(Request $request)
@@ -118,7 +119,7 @@ class PrinterController extends Controller
 
     private function logLowPageAlert(Printer $printer): void
     {
-        if($printer->remaining_pages <= 0 || $printer->total_pages <= 0) {
+        if ($printer->total_pages <= 0) {
             return;
         }
         $remainingPercent = ((int) $printer->remaining_pages / (int) $printer->total_pages) * 100;
@@ -128,9 +129,10 @@ class PrinterController extends Controller
 
             if ($remainingPercent <= $threshold && is_null($printer->{$column})) {
                 $printer->fill([$column => now()])->save();
+                $subject = ($threshold === 0) ? 'Printer out of pages!' : 'Printer low pages alert';
 
                 $this->sendPrinterMail(
-                    'Printer low pages alert',
+                    $subject,
                     'email.printer_alert_mail',
                     $printer->printer_name,
                     (int) $printer->remaining_pages,
