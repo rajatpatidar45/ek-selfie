@@ -13,6 +13,7 @@
                     <thead>
                         <tr>
                             <th>Printer Name</th>
+                            <th>Booth Name</th>
                             <th>Status</th>
                             <th>Total Pages</th>
                             <th>Remaining Pages</th>
@@ -29,6 +30,7 @@
                             @endphp
                             <tr>
                                 <td>{{ $printer->printer_name }}</td>
+                                <td>{{ $printer->booth_name }}</td>
                                 <td>
                                     <span class="printer-status">
                                         <span class="printer-status-dot {{ $isOnline ? 'online' : 'offline' }}"></span>
@@ -119,6 +121,7 @@
 
                 const rows = printers.map(function(printer) {
                     const printerName = printer && printer.printer_name ? printer.printer_name : '-';
+                    const boothName = printer && printer.booth_name ? printer.booth_name : '-';
                     const isOnline = printer && String(printer.status) === '1';
                     const totalPages = printer && printer.total_pages !== undefined ? printer.total_pages : '-';
                     const remainingPages = printer && printer.remaining_pages !== undefined ? printer
@@ -131,6 +134,7 @@
                     return `
                     <tr>
                         <td>${printerName}</td>
+                        <td>${boothName}</td>
                         <td>
                             <span class="printer-status">
                                 <span class="printer-status-dot ${isOnline ? 'online' : 'offline'}"></span>
