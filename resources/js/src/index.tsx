@@ -17,8 +17,6 @@ import { Locals } from './helpers/Storage';
 import { initAppSettings } from './services/appSettingService';
 import { SplashUiProvider } from './context/SplashUiContext';
 import { SocketProvider } from './context/Socketcontext';
-import { GLITCHTIP_DSN } from './helpers/constants';
-import * as Sentry from "@sentry/react";
 
 (async () => {
   await initAppSettings();
@@ -42,11 +40,6 @@ i18n.init({
 	fallbackLng: 'nl'
 });
 
-Sentry.init({
-  dsn: GLITCHTIP_DSN,
-  environment: "local",
-});
-
 const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
 
 root.render(
@@ -56,9 +49,7 @@ root.render(
 				<CloudinaryProvider>
 					<SplashUiProvider>
 						<SocketProvider>
-							<Sentry.ErrorBoundary fallback={<p>Something went wrong</p>}>
-								<App />
-							</Sentry.ErrorBoundary>
+							<App />
 						</SocketProvider>
 					</SplashUiProvider>
 				</CloudinaryProvider>

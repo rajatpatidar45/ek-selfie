@@ -11,7 +11,6 @@ import { Team } from '../models/Team'
 import { Field } from '../interface/FieldServiceInterface'
 import { Filter } from '../interface/FilterServiceInterface'
 import { BASE_URL } from './ApiConstants'
-import * as Sentry from "@sentry/react";
 import { PrinterDetail } from '../models/PrinterDetail'
 
 // axios.defaults.withCredentials = true;
@@ -24,9 +23,6 @@ function CreateClient(
   const axiosClient = axios.create({ baseURL: baseURL, headers: headers })
   axiosClient.interceptors.response.use(function (response) {
     return response
-  }, function (error) {
-    Sentry.captureException(error);
-    return Promise.reject(error);
   });
   return axiosClient
 }
