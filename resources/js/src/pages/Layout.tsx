@@ -140,6 +140,7 @@ const Layout = ({
 	const [printerDetails, setPrinterDetails] = useState({})
 
 	useEffect(() => {
+		if(!isKioskMode) return;
 		if (!boothName || !printerName) return;
 
 		PrinterSettingApi.getPrinterSettingsValue(boothName, printerName)
@@ -149,7 +150,7 @@ const Layout = ({
 			.catch((err) => {
 			console.error("Failed to load overlay image URL", err);
 			});
-	}, [boothName, printerName]);
+	}, [isKioskMode, boothName, printerName]);
 
 	const isPrinterUnavailable = 
 		isKioskMode && 

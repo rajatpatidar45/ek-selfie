@@ -363,7 +363,7 @@ export const ThankYouPage = () => {
         ) {
             handlePrint();
         }
-    }, [isKioskMode]);
+    }, [isKioskMode, connected, mediaObject, printerStatus, remainingCapacity, printerDetails]);
     
     return (
         <section className="proximus-section bg-overlay">
