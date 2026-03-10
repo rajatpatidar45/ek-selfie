@@ -188,6 +188,7 @@ class PrinterController extends Controller
             'alert_3' => null,
             'alert_2' => null,
             'alert_1' => null,
+            'reset_flag' => false,
             'total_pages' => $request->input('total_pages') ?? 400,
             'remaining_pages' => $request->input('remaining_pages') ?? 400,
         ])->save();
