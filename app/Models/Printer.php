@@ -11,9 +11,13 @@ class Printer extends Model
 
     protected $fillable = [
         'printer_name',
+        'booth_name',
         'total_pages',
         'remaining_pages',
         'status',
+        'print_module_active',
+        'automation_enabled',
+        'reset_flag',
         'alert_4',
         'alert_3',
         'alert_2',
@@ -21,6 +25,9 @@ class Printer extends Model
     ];
 
     protected $casts = [
+        'print_module_active' => 'boolean',
+        'automation_enabled' => 'boolean',
+        'reset_flag' => 'boolean',
         'alert_4' => 'datetime',
         'alert_3' => 'datetime',
         'alert_2' => 'datetime',

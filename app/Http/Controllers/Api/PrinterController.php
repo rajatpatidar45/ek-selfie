@@ -40,38 +40,116 @@ class PrinterController extends Controller
             return $authResponse;
         }
 
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'printer_name' => 'required|string|max:255',
+            'booth_name' => 'required|string|max:255',
             'total_pages' => 'required|integer|min:0',
             'remaining_pages' => 'required|integer|min:0|lte:total_pages',
             'status' => 'required|integer|in:0,1',
         ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Validation failed.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+        try {
+            $validated = $validator->validated();
+            $printer = Printer::updateOrCreate(
+                ['printer_name' => $validated['printer_name'], 'booth_name' => $validated['booth_name']],
+                [
+                    'total_pages' => $validated['total_pages'],
+                    'remaining_pages' => $validated['remaining_pages'],
+                    'status' => $validated['status'],
+                ]
+            );
+            $this->logLowPageAlert($printer);
 
-        $printer = Printer::updateOrCreate(
-            ['printer_name' => $validated['printer_name']],
-            [
-                'total_pages' => $validated['total_pages'],
-                'remaining_pages' => $validated['remaining_pages'],
-                'status' => $validated['status'],
-            ]
-        );
-        $this->logLowPageAlert($printer);
-
-        return response()->json([
-            'message' => 'Printer heartbeat recorded.',
-            'data' => $printer,
-        ]);
+            return response()->json([
+                'message' => 'Printer heartbeat recorded.',
+                'data' => $printer,
+            ]);
+        } catch (Throwable $e) {
+            Log::error('Failed to process printer heartbeat.', [
+                'error' => $e->getMessage(),
+            ]);
+            return response()->json([
+                'message' => 'Failed to process printer heartbeat.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function stats()
     {
-        $printers = Printer::query()
-            ->orderBy('created_at', 'desc')
-            ->get(['id', 'printer_name', 'total_pages', 'remaining_pages', 'status', 'updated_at']);
+        try {
+            $printers = Printer::query()
+                ->orderBy('created_at', 'desc')
+                ->get([
+                    'id',
+                    'printer_name',
+                    'booth_name',
+                    'total_pages',
+                    'remaining_pages',
+                    'status',
+                    'print_module_active',
+                    'automation_enabled',
+                    'reset_flag',
+                    'updated_at',
+                ]);
 
-        return response()->json([
-            'data' => $printers,
+            return response()->json([
+                'data' => $printers,
+            ]);
+        } catch (Throwable $e) {
+            Log::error('Failed to retrieve printer stats.', [
+                'error' => $e->getMessage(),
+            ]);
+            return response()->json([
+                'message' => 'Failed to retrieve printer stats.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function updateToggle(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer|exists:printers,id',
+            'field' => 'required|string|in:print_module_active,automation_enabled,reset_flag',
+            'value' => 'required|boolean',
         ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Validation failed.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+
+        try {
+            $printer = Printer::query()->findOrFail($validated['id']);
+            $field = $validated['field'];
+            $printer->{$field} = (bool) $validated['value'];
+            $printer->save();
+
+            return response()->json([
+                'message' => 'Printer setting updated successfully.',
+                'data' => $this->transformPrinter($printer->fresh()),
+            ]);
+        } catch (Throwable $e) {
+            Log::error('Failed to update printer toggle.', [
+                'error' => $e->getMessage(),
+                'printer_id' => $validated['id'] ?? null,
+            ]);
+
+            return response()->json([
+                'message' => 'Failed to update printer toggle.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function refillReset(Request $request)
@@ -80,14 +158,23 @@ class PrinterController extends Controller
             return $authResponse;
         }
 
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'printer_name' => 'required|string|max:255',
+            'booth_name' => 'required|string|max:255',
             'total_pages' => 'nullable|integer|min:0',
             'remaining_pages' => 'nullable|integer|min:0|lte:total_pages',
         ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Validation failed.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+        $validated = $validator->validated();
 
-        $printer = Printer::query()
-            ->where('printer_name', $validated['printer_name'])
+        try{
+            $printer = Printer::query()
+            ->where('printer_name', $validated['printer_name'])->where('booth_name', $validated['booth_name'])
             ->first();
 
         if (!$printer) {
@@ -97,6 +184,7 @@ class PrinterController extends Controller
         }
 
         $printer->fill([
+            'alert_4' => null,
             'alert_3' => null,
             'alert_2' => null,
             'alert_1' => null,
@@ -116,6 +204,15 @@ class PrinterController extends Controller
             'message' => 'Printer refill reset recorded.',
             'data' => $printer->fresh(),
         ]);
+        } catch (Throwable $e) {
+            Log::error('Failed to process printer refill reset.', [
+                'error' => $e->getMessage(),
+            ]);
+            return response()->json([
+                'message' => 'Failed to process printer refill reset.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 
     private function logLowPageAlert(Printer $printer): void
@@ -215,7 +312,14 @@ class PrinterController extends Controller
 
             if ($request->filled('printer_name') && $request->filled('booth_name')) {
                 $printerQuery->where('printer_name', $request->input('printer_name'))
-                             ->where('booth_name', $request->input('booth_name'));
+                    ->where('booth_name', $request->input('booth_name'));
+                $printer = $printerQuery->first();
+                if (!$printer) {
+                    return response()->json([
+                        'message' => 'Printer not found.',
+                    ], 404);
+                }
+                return $this->transformPrinter($printer);
             }
 
             $printer = $printerQuery->get();
@@ -226,10 +330,7 @@ class PrinterController extends Controller
                 ], 404);
             }
 
-            return response()->json([
-                'message' => 'Printer details retrieved successfully.',
-                'data' => $printer->map(fn (Printer $printerRecord) => $this->transformPrinter($printerRecord))->values(),
-            ]);
+            return $printer->map(fn(Printer $printerRecord) => $this->transformPrinter($printerRecord))->values();
         } catch (Throwable $e) {
             Log::error('Failed to retrieve printer details.', [
                 'error' => $e->getMessage(),
@@ -254,7 +355,7 @@ class PrinterController extends Controller
             'reset_flag' => $printer->reset_flag,
             'created_at' => $printer->created_at,
             'updated_at' => $printer->updated_at,
-            'booth_name' => 'booth_1',
+            'booth_name' => $printer->booth_name,
         ];
     }
 }
