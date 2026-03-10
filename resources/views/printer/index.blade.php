@@ -12,8 +12,8 @@
                 <table class="table table-bordered printer-stats-table">
                     <thead>
                         <tr>
-                            <th>Printer Name</th>
                             <th>Booth Name</th>
+                            <th>Printer Name</th>
                             <th>Printer Status</th>
                             <th>Total Pages</th>
                             <th>Remaining Pages</th>
@@ -27,10 +27,11 @@
                         @forelse (($printers ?? []) as $printer)
                             @php
                                 $isOnline = (string) $printer->status === '1';
+                                $isOutOfPages = (int) $printer->remaining_pages === 0;
                             @endphp
                             <tr>
-                                <td>{{ $printer->printer_name }}</td>
                                 <td>{{ $printer->booth_name }}</td>
+                                <td>{{ $printer->printer_name }}</td>
                                 <td>
                                     <span class="printer-status">
                                         <span class="printer-status-dot {{ $isOnline ? 'online' : 'offline' }}"></span>
@@ -43,7 +44,9 @@
                                     <label class="toggle-wrap">
                                         <input type="checkbox" class="toggle-switch" data-printer-id="{{ $printer->id }}"
                                             data-field="print_module_active"
-                                            {{ $printer->print_module_active ? 'checked' : '' }}>
+                                            data-force-disabled="{{ $isOutOfPages ? '1' : '0' }}"
+                                            {{ $printer->print_module_active ? 'checked' : '' }}
+                                            {{ $isOutOfPages ? 'disabled' : '' }}>
                                         <span class="toggle-slider" aria-hidden="true"></span>
                                         <span
                                             class="toggle-label">{{ $printer->print_module_active ? 'Active' : 'Deactivate' }}</span>
@@ -53,7 +56,9 @@
                                     <label class="toggle-wrap">
                                         <input type="checkbox" class="toggle-switch" data-printer-id="{{ $printer->id }}"
                                             data-field="automation_enabled"
-                                            {{ $printer->automation_enabled ? 'checked' : '' }}>
+                                            data-force-disabled="{{ $isOutOfPages ? '1' : '0' }}"
+                                            {{ $printer->automation_enabled ? 'checked' : '' }}
+                                            {{ $isOutOfPages ? 'disabled' : '' }}>
                                         <span class="toggle-slider" aria-hidden="true"></span>
                                         <span
                                             class="toggle-label">{{ $printer->automation_enabled ? 'Active' : 'Deactivate' }}</span>
@@ -62,7 +67,8 @@
                                 <td>
                                     <label class="toggle-wrap">
                                         <input type="checkbox" class="toggle-switch" data-printer-id="{{ $printer->id }}"
-                                            data-field="reset_flag" {{ $printer->reset_flag ? 'checked' : '' }}>
+                                            data-field="reset_flag" data-force-disabled="0"
+                                            {{ $printer->reset_flag ? 'checked' : '' }}>
                                         <span class="toggle-slider" aria-hidden="true"></span>
                                         <span
                                             class="toggle-label">{{ $printer->reset_flag ? 'Active' : 'Deactivate' }}</span>
@@ -72,7 +78,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-muted">No printer heartbeat received yet.</td>
+                                <td colspan="8" class="text-center text-muted">No printer heartbeat received yet.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -107,14 +113,19 @@
 
             function setAllTogglesDisabled(isDisabled) {
                 tableBody.querySelectorAll('.toggle-switch').forEach(function(toggle) {
-                    toggle.disabled = isDisabled;
+                    if (isDisabled) {
+                        toggle.disabled = true;
+                        return;
+                    }
+
+                    toggle.disabled = toggle.getAttribute('data-force-disabled') === '1';
                 });
             }
 
             function renderRows(printers) {
                 if (!Array.isArray(printers) || printers.length === 0) {
                     tableBody.innerHTML =
-                        '<tr><td colspan="7" class="text-center text-muted">No printer heartbeat received yet.</td></tr>';
+                        '<tr><td colspan="8" class="text-center text-muted">No printer heartbeat received yet.</td></tr>';
                     setStatusMessage('No active printer data found.');
                     return;
                 }
@@ -126,6 +137,7 @@
                     const totalPages = printer && printer.total_pages !== undefined ? printer.total_pages : '-';
                     const remainingPages = printer && printer.remaining_pages !== undefined ? printer
                         .remaining_pages : '-';
+                    const isOutOfPages = Number(remainingPages) === 0;
                     const printerId = printer && printer.id ? printer.id : '';
                     const printFlowActive = !!(printer && printer.print_module_active);
                     const automationEnabled = !!(printer && printer.automation_enabled);
@@ -133,8 +145,8 @@
 
                     return `
                     <tr>
-                        <td>${printerName}</td>
                         <td>${boothName}</td>
+                        <td>${printerName}</td>
                         <td>
                             <span class="printer-status">
                                 <span class="printer-status-dot ${isOnline ? 'online' : 'offline'}"></span>
@@ -145,21 +157,21 @@
                         <td>${remainingPages}</td>
                         <td>
                             <label class="toggle-wrap">
-                                <input type="checkbox" class="toggle-switch" data-printer-id="${printerId}" data-field="print_module_active" ${printFlowActive ? 'checked' : ''}>
+                                <input type="checkbox" class="toggle-switch" data-printer-id="${printerId}" data-field="print_module_active" data-force-disabled="${isOutOfPages ? '1' : '0'}" ${printFlowActive ? 'checked' : ''} ${isOutOfPages ? 'disabled' : ''}>
                                 <span class="toggle-slider" aria-hidden="true"></span>
                                 <span class="toggle-label">${printFlowActive ? 'Active' : 'Deactivate'}</span>
                             </label>
                         </td>
                         <td>
                             <label class="toggle-wrap">
-                                <input type="checkbox" class="toggle-switch" data-printer-id="${printerId}" data-field="automation_enabled" ${automationEnabled ? 'checked' : ''}>
+                                <input type="checkbox" class="toggle-switch" data-printer-id="${printerId}" data-field="automation_enabled" data-force-disabled="${isOutOfPages ? '1' : '0'}" ${automationEnabled ? 'checked' : ''} ${isOutOfPages ? 'disabled' : ''}>
                                 <span class="toggle-slider" aria-hidden="true"></span>
                                 <span class="toggle-label">${automationEnabled ? 'Active' : 'Deactivate'}</span>
                             </label>
                         </td>
                         <td>
                             <label class="toggle-wrap">
-                                <input type="checkbox" class="toggle-switch" data-printer-id="${printerId}" data-field="reset_flag" ${resetRequired ? 'checked' : ''}>
+                                <input type="checkbox" class="toggle-switch" data-printer-id="${printerId}" data-field="reset_flag" data-force-disabled="0" ${resetRequired ? 'checked' : ''}>
                                 <span class="toggle-slider" aria-hidden="true"></span>
                                 <span class="toggle-label">${resetRequired ? 'Active' : 'Deactivate'}</span>
                             </label>

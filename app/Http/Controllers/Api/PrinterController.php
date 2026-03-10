@@ -63,6 +63,7 @@ class PrinterController extends Controller
                     'status' => $validated['status'],
                 ]
             );
+            $this->enforceZeroRemainingPolicies($printer);
             $this->logLowPageAlert($printer);
 
             return response()->json([
@@ -132,8 +133,27 @@ class PrinterController extends Controller
         try {
             $printer = Printer::query()->findOrFail($validated['id']);
             $field = $validated['field'];
+            $requestedValue = (bool) $validated['value'];
+
+            if (
+                (int) $printer->remaining_pages === 0
+                && in_array($field, ['print_module_active', 'automation_enabled'], true)
+                && $requestedValue
+            ) {
+                $printer->fill([
+                    'print_module_active' => false,
+                    'automation_enabled' => false,
+                ])->save();
+
+                return response()->json([
+                    'message' => 'Cannot enable Print Flow or Automation when remaining pages are 0.',
+                    'data' => $this->transformPrinter($printer->fresh()),
+                ], 422);
+            }
+
             $printer->{$field} = (bool) $validated['value'];
             $printer->save();
+            $this->enforceZeroRemainingPolicies($printer);
 
             return response()->json([
                 'message' => 'Printer setting updated successfully.',
@@ -291,6 +311,22 @@ class PrinterController extends Controller
         }
 
         return round(($remainingPages / $totalPages) * 100, 2) . '%';
+    }
+
+    private function enforceZeroRemainingPolicies(Printer $printer): void
+    {
+        if ((int) $printer->remaining_pages !== 0) {
+            return;
+        }
+
+        if (!$printer->print_module_active && !$printer->automation_enabled) {
+            return;
+        }
+
+        $printer->fill([
+            'print_module_active' => false,
+            'automation_enabled' => false,
+        ])->save();
     }
 
     public function getDetails(Request $request)
