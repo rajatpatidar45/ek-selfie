@@ -185,6 +185,9 @@ class PrinterController extends Controller
             'remaining_pages' => 'nullable|integer|min:0|lte:total_pages',
         ]);
         if ($validator->fails()) {
+            Log::warning('Validation failed for printer refill reset request.', [
+                'errors' => $validator->errors(),
+            ]);
             return response()->json([
                 'message' => 'Validation failed.',
                 'errors' => $validator->errors(),
@@ -192,39 +195,43 @@ class PrinterController extends Controller
         }
         $validated = $validator->validated();
 
-        try{
+        try {
             $printer = Printer::query()
-            ->where('printer_name', $validated['printer_name'])->where('booth_name', $validated['booth_name'])
-            ->first();
+                ->where('printer_name', $validated['printer_name'])->where('booth_name', $validated['booth_name'])
+                ->first();
 
-        if (!$printer) {
+            if (!$printer) {
+                Log::warning('Printer not found for refill reset request.', [
+                    'printer_name' => $validated['printer_name'],
+                    'booth_name' => $validated['booth_name'],
+                ]);
+                return response()->json([
+                    'message' => 'Printer not found.',
+                ], 404);
+            }
+
+            $printer->fill([
+                'alert_4' => null,
+                'alert_3' => null,
+                'alert_2' => null,
+                'alert_1' => null,
+                'reset_flag' => false,
+                'total_pages' => $request->input('total_pages') ?? 400,
+                'remaining_pages' => $request->input('remaining_pages') ?? 400,
+            ])->save();
+
+            $this->sendPrinterMail(
+                'Printer refill reset',
+                'email.printer_refill_reset_mail',
+                $printer->printer_name,
+                (int) $printer->remaining_pages,
+                $this->formatRemainingCapacity((int) $printer->remaining_pages, (int) $printer->total_pages)
+            );
+
             return response()->json([
-                'message' => 'Printer not found.',
-            ], 404);
-        }
-
-        $printer->fill([
-            'alert_4' => null,
-            'alert_3' => null,
-            'alert_2' => null,
-            'alert_1' => null,
-            'reset_flag' => false,
-            'total_pages' => $request->input('total_pages') ?? 400,
-            'remaining_pages' => $request->input('remaining_pages') ?? 400,
-        ])->save();
-
-        $this->sendPrinterMail(
-            'Printer refill reset',
-            'email.printer_refill_reset_mail',
-            $printer->printer_name,
-            (int) $printer->remaining_pages,
-            $this->formatRemainingCapacity((int) $printer->remaining_pages, (int) $printer->total_pages)
-        );
-
-        return response()->json([
-            'message' => 'Printer refill reset recorded.',
-            'data' => $printer->fresh(),
-        ]);
+                'message' => 'Printer refill reset recorded.',
+                'data' => $printer->fresh(),
+            ]);
         } catch (Throwable $e) {
             Log::error('Failed to process printer refill reset.', [
                 'error' => $e->getMessage(),
@@ -338,6 +345,9 @@ class PrinterController extends Controller
             ]);
 
             if ($validator->fails()) {
+                Log::warning('Validation failed for printer details request.', [
+                    'errors' => $validator->errors(),
+                ]);
                 return response()->json([
                     'message' => 'Validation failed.',
                     'errors' => $validator->errors(),
