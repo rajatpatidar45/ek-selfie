@@ -6,6 +6,8 @@ type PrinterAgent = {
   port?: number | null;
   ws_urls?: string[];
   host_ips?: string[];
+  booth_name?: string;
+  printer_name?: string;
 };
 
 type ActiveAgentsResponse = {
@@ -19,6 +21,11 @@ type ActiveAgentsApiEnvelope = {
   status_code?: number;
 };
 
+type AgentIdentity = {
+  booth_name?: string;
+  printer_name?: string;
+};
+
 class WsSocketClient {
   private ws: WebSocket | null = null;
   private url: string;
@@ -26,6 +33,7 @@ class WsSocketClient {
   private currentUrlIndex = 0;
   private manualDisconnect = false;
   private listeners = new Map<string, Set<Listener>>();
+  private agentIdentityByUrl = new Map<string, AgentIdentity>();
 
   constructor(url: string) {
     this.url = url;
@@ -69,6 +77,7 @@ class WsSocketClient {
       const isHttpsPage = window.location.protocol === "https:";
       const preferredProtocol = isHttpsPage ? "wss://" : "ws://";
       const discovered: string[] = [];
+      this.agentIdentityByUrl.clear();
 
       const addUrl = (rawUrl?: string) => {
         if (typeof rawUrl !== "string") return;
@@ -89,6 +98,8 @@ class WsSocketClient {
 
       (payload?.agents ?? []).forEach((agent) => {
         const port = typeof agent?.port === "number" ? agent.port : null;
+        const boothName = typeof agent?.booth_name === "string" ? agent.booth_name : "";
+        const printerName = typeof agent?.printer_name === "string" ? agent.printer_name : "";
         // console.log({port});
         const hostIps = Array.isArray(agent?.host_ips) ? agent.host_ips : [];
         // console.log({hostIps});
@@ -97,7 +108,15 @@ class WsSocketClient {
 
         hostIps.forEach((ip) => {
           const builtUrl = toWsUrl(ip, port);
-          if (builtUrl) addUrl(builtUrl);
+          if (builtUrl) {
+            addUrl(builtUrl);
+            if (boothName || printerName) {
+              this.agentIdentityByUrl.set(builtUrl, {
+                booth_name: boothName,
+                printer_name: printerName,
+              });
+            }
+          }
         });
 
         wsUrls
@@ -109,9 +128,25 @@ class WsSocketClient {
               return false;
             }
           })
-          .forEach(addUrl);
+          .forEach((rawUrl) => {
+            addUrl(rawUrl);
+            if (boothName || printerName) {
+              this.agentIdentityByUrl.set(rawUrl, {
+                booth_name: boothName,
+                printer_name: printerName,
+              });
+            }
+          });
 
-        wsUrls.forEach(addUrl);
+        wsUrls.forEach((rawUrl) => {
+          addUrl(rawUrl);
+          if (boothName || printerName) {
+            this.agentIdentityByUrl.set(rawUrl, {
+              booth_name: boothName,
+              printer_name: printerName,
+            });
+          }
+        });
       });
 
       (payload?.ws_urls ?? []).forEach(addUrl);
@@ -154,6 +189,10 @@ class WsSocketClient {
 
     this.ws.onopen = () => {
       this.dispatch("connect");
+      const targetIdentity = this.agentIdentityByUrl.get(targetUrl);
+      if (targetIdentity && (targetIdentity.booth_name || targetIdentity.printer_name)) {
+        this.dispatch("agent_identity", targetIdentity);
+      }
     };
 
     this.ws.onclose = (_e) => {
@@ -192,6 +231,8 @@ class WsSocketClient {
         const type = parsed?.type;
         if (typeof type === "string") {
           if (type === "STATUS") {
+            const identity = this.extractIdentity(payload);
+            if (identity) this.dispatch("agent_identity", identity);
             this.dispatch("printer_state", payload);
             this.dispatch("printer_status", payload);
             return;
@@ -215,6 +256,8 @@ class WsSocketClient {
             "remaining_prints" in parsed ||
             "remaining_capacity" in parsed)
         ) {
+          const identity = this.extractIdentity(parsed);
+          if (identity) this.dispatch("agent_identity", identity);
           this.dispatch("printer_status", parsed);
           this.dispatch("printer_state", parsed);
         }
@@ -280,6 +323,26 @@ class WsSocketClient {
     const handlers = this.listeners.get(event);
     if (!handlers) return;
     handlers.forEach((handler) => handler(payload));
+  }
+
+  private extractIdentity(payload?: any): AgentIdentity | null {
+    if (!payload || typeof payload !== "object") return null;
+
+    const boothName =
+      typeof payload?.booth_name === "string"
+        ? payload.booth_name
+        : typeof payload?.boothName === "string"
+          ? payload.boothName
+          : "";
+    const printerName =
+      typeof payload?.printer_name === "string"
+        ? payload.printer_name
+        : typeof payload?.printerName === "string"
+          ? payload.printerName
+          : "";
+
+    if (!boothName && !printerName) return null;
+    return { booth_name: boothName, printer_name: printerName };
   }
 }
 

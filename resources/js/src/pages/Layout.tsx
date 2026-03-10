@@ -135,39 +135,30 @@ const Layout = ({
 	const isKioskMode = IS_KIOSK_MODE;
 	const { processing, modalOpen } = useSplashUi();
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
-	const { socket, connected, printerStatus, remainingCapacity } = useSocket();
+	const { socket, connected, printerStatus, remainingCapacity, boothName, printerName } = useSocket();
 	const normalizedPrinterStatus = String(printerStatus || '').toUpperCase()
-	const [printerDetails, setPrinterDetails] = useState<any>({})
+	const [printerDetails, setPrinterDetails] = useState({})
 
 	useEffect(() => {
-		const booth_name = 'booth1';
-		const printer_name = "CITIZEN CX-02";
+		if (!boothName || !printerName) return;
 
-		PrinterSettingApi.getPrinterSettingsValue(booth_name, printer_name)
+		PrinterSettingApi.getPrinterSettingsValue(boothName, printerName)
 			.then((res) => {
-				console.log('Printer settings response:', res.data);
-				setPrinterDetails(res.data);
+				setPrinterDetails(res.data.data);
 			})
 			.catch((err) => {
 			console.error("Failed to load overlay image URL", err);
 			});
-	}, []);
+	}, [boothName, printerName]);
 
 	const isPrinterUnavailable = 
 		isKioskMode && 
-		(printerDetails.print_module_active === 1) &&
+		(printerDetails.print_module_active === true) &&
 		(!connected || normalizedPrinterStatus === '' || normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR');
-
-	useEffect(() => {
-		console.log({isKioskMode}) 
-		console.log({printerUnavailable: !connected || normalizedPrinterStatus === '' || normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR'});
-		console.log({isPrinterUnavailable});
-	}, [connected, printerStatus, remainingCapacity])
-
 
 	const handleRetrySocketConnection = () => {
 		if (!isKioskMode) return;
-		if (printerDetails.print_module_active === 1 ){
+		if (printerDetails.print_module_active === true && !connected) {
 			setLoading(true)
 			socket.discover().then(() => {
 				socket.connect();
