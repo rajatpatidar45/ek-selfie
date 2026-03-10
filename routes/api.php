@@ -95,4 +95,5 @@ Route::get('printer-agents/active', [PrinterAgentDiscoveryController::class, 'ac
 Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat']);
 Route::get('printer-agents/stats', [PrinterController::class, 'stats']);
 Route::post('printer-agents/refill-reset', [PrinterController::class, 'refillReset']);
+Route::post('printer-agents/update', [PrinterController::class, 'updateToggle']);
 Route::get('printer-agents/printer-details', [PrinterController::class, 'getDetails']);
