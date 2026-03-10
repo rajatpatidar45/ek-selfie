@@ -43,10 +43,10 @@ const Registration = ({
     useEffect(() => {
         if(isKioskMode){
             if(kiosk_registration_required == '0'){
-                console.log("Kiosk registration not required, redirecting...");
+                // console.log("Kiosk registration not required, redirecting...");
                 handleSubmitForm(true)
             } else {
-                console.log("Kiosk registration required, staying on registration page.");
+                // console.log("Kiosk registration required, staying on registration page.");
                 const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
                 const registration_data_expire_at = localStorage.getItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
                 if (registration_data) {
@@ -59,10 +59,10 @@ const Registration = ({
         }else {
             if (app_registration_required == '0') {
             // if (app_registration_required == '0' || isKioskMode) {
-                console.log("Registration not required, redirecting...");
+                // console.log("Registration not required, redirecting...");
                 handleSubmitForm(true)
             }else{
-                console.log("Registration required, staying on registration page.");
+                // console.log("Registration required, staying on registration page.");
                 const registration_data = localStorage.getItem(Locals.REGISTRATION_DATA);
                 const registration_data_expire_at = localStorage.getItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
                 if (registration_data) {

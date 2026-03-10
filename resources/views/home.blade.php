@@ -152,7 +152,7 @@
         var passcodeForm = $('#passcodeForm');
         if (passcodeForm.length) {
             passcodeForm.on('submit', function() {
-                console.log('Custom submit handler triggered'); // Debug log
+                // console.log('Custom submit handler triggered'); // Debug log
                 // e.preventDefault();
                 var submitBtn = $('#submitBtn');
                 var btnText = submitBtn.find('.btn-text');
@@ -165,7 +165,7 @@
                 // }, 5000);
             });
         } else {
-            console.log('passcodeForm not found'); // Debug log
+            // console.log('passcodeForm not found'); // Debug log
         }
     });
     </script>

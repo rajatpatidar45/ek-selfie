@@ -96,11 +96,11 @@ const LiveViewLandscape = () => {
 	const [overlayImageUrl, setOverlayImageUrl] = useState<string>("");
 	const [mainImageUrl, setMainImageUrl] = useState<string>("");
 	const player_video = JSON.parse(localStorage.getItem('player_video') || '{}');
-	console.log("Video Player Object:", player_video);
+	//console.log("Video Player Object:", player_video);
 	const player_video_object = player_video?.data?.video;
 	const player_webm_video = player_video_object?.asset_webm;
 	const player_mp4_video = player_video_object?.asset_mp4;
-	console.log("Webm Video Player Path:", player_webm_video);
+	//console.log("Webm Video Player Path:", player_webm_video);
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 	const standard_background = localStorage.getItem('standard_background');
@@ -164,7 +164,7 @@ const LiveViewLandscape = () => {
 		GifImageApi.getGifImage(payload)
 			.then((res) => {
 				setGifImageData(res.data.data.value);
-				console.log("GIF Image Data:", res);	
+				//console.log("GIF Image Data:", res);	
 			})
 			.catch((err) => {
 				console.error(err);
@@ -189,35 +189,35 @@ const LiveViewLandscape = () => {
 
 		AppSettingApi.getSettingsValue([key], is_kiosk)
 			.then((res) => {
-				console.log("Overlay Image Data:", res);
+				//console.log("Overlay Image Data:", res);
 			const overlayUrl = res?.data?.data?.values?.[key] ?? "";
 			setOverlayImageUrl(overlayUrl);
-			console.log("Overlay image URL:", overlayUrl);
+			//console.log("Overlay image URL:", overlayUrl);
 			})
 			.catch((err) => {
 			console.error("Failed to load overlay image URL", err);
 			});
 		}, []);
 
-	const logImageState = (
-		label: string,
-		img: HTMLImageElement | null
-	) => {
-			if (!img) {
-				console.warn(label, "Image ref is null");
-				return;
-			}
+	// const logImageState = (
+	// 	label: string,
+	// 	img: HTMLImageElement | null
+	// ) => {
+	// 		if (!img) {
+	// 			console.warn(label, "Image ref is null");
+	// 			return;
+	// 		}
 
-			console.log(label, {
-				src: img.src,
-				complete: img.complete,
-				naturalWidth: img.naturalWidth,
-				naturalHeight: img.naturalHeight,
-				currentSrc: img.currentSrc,
-				readyState: (img as any).readyState, // browser-dependent
-				time: performance.now().toFixed(1)
-			});
-		};
+	// 		console.log(label, {
+	// 			src: img.src,
+	// 			complete: img.complete,
+	// 			naturalWidth: img.naturalWidth,
+	// 			naturalHeight: img.naturalHeight,
+	// 			currentSrc: img.currentSrc,
+	// 			readyState: (img as any).readyState, // browser-dependent
+	// 			time: performance.now().toFixed(1)
+	// 		});
+	// 	};
 
 
 	/****** Orientation change event code start */
@@ -241,7 +241,7 @@ const LiveViewLandscape = () => {
 	};
 
 	useEffect(() => {
-		console.log({orientation})
+		// console.log({orientation})
 	}, [orientation])
 
 	useEffect(() => {
@@ -468,7 +468,7 @@ const LiveViewLandscape = () => {
 					if(!ai_background) {
 						//  Get background public ID from local storage
 						const storedBackground = localStorage.getItem("backgroundImage");
-						if (!storedBackground) return console.log("No background image found");
+						if (!storedBackground) return //console.log("No background image found");
 
 						const backgroundImage = JSON.parse(storedBackground);
 						backgroundPublicId = backgroundImage.background_image_public_id;
@@ -497,7 +497,7 @@ const LiveViewLandscape = () => {
 					} else {
 						finalUrl = mainImageUrl;
 					}
-					console.log("Final image URL:", finalUrl);
+					//console.log("Final image URL:", finalUrl);
 					if (isMounted) {
 						const finalImage = new Image();
 						finalImage.src = finalUrl;
@@ -526,19 +526,19 @@ const LiveViewLandscape = () => {
 								logImageState("after resizeImage", staticRef.current);
 
 								const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
-                                console.log({selectedUrl});
+                                //console.log({selectedUrl});
 
 								let cloudBlobUrl = "";
 								if(!standard_background){
-									console.log("Standard background is false, converting to blob URL");
-									console.log("Final Image Src:", finalImage.src);
+									//console.log("Standard background is false, converting to blob URL");
+									//console.log("Final Image Src:", finalImage.src);
 									cloudBlobUrl = await toBlobUrl(finalImage.src);
-                                    console.log("Cloud Blob URL:", cloudBlobUrl);
+                                    //console.log("Cloud Blob URL:", cloudBlobUrl);
 								} else {
-									console.log("Standard background is true, using final URL directly");
-									console.log("Final URL:", finalUrl);
+									//console.log("Standard background is true, using final URL directly");
+									//console.log("Final URL:", finalUrl);
 									cloudBlobUrl = finalUrl;
-                                    console.log("Cloud Blob URL:", cloudBlobUrl);
+                                    //console.log("Cloud Blob URL:", cloudBlobUrl);
 								}
 
 								// const processedImage = await mergeImages([cloudBlobUrl, selectedUrl])
@@ -567,7 +567,7 @@ const LiveViewLandscape = () => {
 						}catch (err) {
 							setIsUploadFailed(true);
 							console.error("Error during image processing, something went wrong:", err);
-							console.log({ err });
+							console.error({ err });
 							alert("Try again, something went wrong.");
 							 window.location.reload();
 						}
@@ -676,7 +676,7 @@ const LiveViewLandscape = () => {
 					setIsVideoPlaying(false);
   				}}
 				preload="auto" onLoadedData={() => {
-                    console.log('Data is loaded!')
+                    // console.log('Data is loaded!')
                     setVideoLoaded(true)
                 }}			>
 				{isIOS ?

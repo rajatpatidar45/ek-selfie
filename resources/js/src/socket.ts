@@ -1,3 +1,4 @@
+import { IS_KIOSK_MODE } from "./helpers/constants";
 
 type Listener = (data?: any) => void;
 
@@ -42,6 +43,7 @@ class WsSocketClient {
   }
 
   async discover(endpoint = "/api/printer-agents/active"): Promise<void> {
+    if(!IS_KIOSK_MODE) return;
     try {
       // console.log("[socket] Discovering printer agents from:", endpoint);
       const response = await fetch(endpoint, {
@@ -127,6 +129,7 @@ class WsSocketClient {
   }
 
   private connectCurrentUrl() {
+    if(!IS_KIOSK_MODE) return;
     const targetUrl = this.urls[this.currentUrlIndex];
     if (!targetUrl) {
       console.warn("[socket] No discovered WebSocket URL available; skipping connection attempt");

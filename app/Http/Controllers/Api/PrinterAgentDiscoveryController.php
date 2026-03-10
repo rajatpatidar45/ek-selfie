@@ -31,6 +31,8 @@ class PrinterAgentDiscoveryController extends Controller
             'ws_urls.*' => ['string', 'max:255'],
             'host_ips' => ['nullable', 'array'],
             'host_ips.*' => ['string', 'max:100'],
+            'booth_name' => ['required', 'string', 'max:100'],
+            'printer_name' => ['required', 'string', 'max:100'],
         ]);
 
         // Log::info('payload validated successfully', ['payload' => $payload]);
@@ -52,6 +54,8 @@ class PrinterAgentDiscoveryController extends Controller
             'port' => $payload['port'] ?? null,
             'ws_urls' => $safeWsUrls,
             'host_ips' => array_values(array_unique($payload['host_ips'] ?? [])),
+            'booth_name' => $payload['booth_name'],
+            'printer_name' => $payload['printer_name'],
             'last_seen' => $now,
         ];
 

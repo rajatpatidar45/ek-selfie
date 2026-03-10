@@ -130,7 +130,7 @@ export const SplashScreen = ({
     !window.location.pathname.toLowerCase().includes("thankyou");
 
   const handleSplashClick = (e: React.PointerEvent) => {
-    console.log("[SPLASH] CLICK");
+    // console.log("[SPLASH] CLICK");
     e.preventDefault();
     e.stopPropagation();
     // navigate(PageRoutes.Language, { replace: true });

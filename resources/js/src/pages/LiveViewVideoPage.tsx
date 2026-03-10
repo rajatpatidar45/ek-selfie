@@ -169,7 +169,7 @@ const LiveViewVideoPage = () => {
 			GifImageApi.getGifImage(payload)
 				.then((res) => {
 					setGifImageData(res.data.data.value);
-					console.log("GIF Image Data:", res);	
+					//console.log("GIF Image Data:", res);	
 				})
 				.catch((err) => {
 					console.error(err);
@@ -204,25 +204,25 @@ const LiveViewVideoPage = () => {
 			});
 		}, []);
 
-	const logImageState = (
-		label: string,
-		img: HTMLImageElement | null
-	) => {
-			if (!img) {
-				console.warn(label, "Image ref is null");
-				return;
-			}
+	// const logImageState = (
+	// 	label: string,
+	// 	img: HTMLImageElement | null
+	// ) => {
+	// 		if (!img) {
+	// 			console.warn(label, "Image ref is null");
+	// 			return;
+	// 		}
 
-			console.log(label, {
-				src: img.src,
-				complete: img.complete,
-				naturalWidth: img.naturalWidth,
-				naturalHeight: img.naturalHeight,
-				currentSrc: img.currentSrc,
-				readyState: (img as any).readyState, // browser-dependent
-				time: performance.now().toFixed(1)
-			});
-		};
+	// 		console.log(label, {
+	// 			src: img.src,
+	// 			complete: img.complete,
+	// 			naturalWidth: img.naturalWidth,
+	// 			naturalHeight: img.naturalHeight,
+	// 			currentSrc: img.currentSrc,
+	// 			readyState: (img as any).readyState, // browser-dependent
+	// 			time: performance.now().toFixed(1)
+	// 		});
+	// 	};
 
 
 	const updateOrientation = event => {
@@ -441,10 +441,10 @@ const LiveViewVideoPage = () => {
 			const timeString = `${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}_${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}${now.getSeconds().toString().padStart(2,'0')}_${ms}`;
 			setImageName(''); //we are sending null because when setImageName will go null , we will use mediaObject.name which we are getting from client-media upload.
 			if (typeof rawImage === "string") {
-				console.log("rawImage is string");
+				//console.log("rawImage is string");
 				mainImageUrl = rawImage;
 			} else {
-				console.log("rawImage is Blob");
+				//console.log("rawImage is Blob");
 				mainImageUrl = URL.createObjectURL(rawImage);
 			}
 		} else {
@@ -502,7 +502,7 @@ const LiveViewVideoPage = () => {
 			} else{
 				finalUrl = mainImageUrl;
 			}
-			console.log("Final image URL:", finalUrl);
+			//console.log("Final image URL:", finalUrl);
 			if (isMounted) {
 				const finalImage = new Image();
 				finalImage.src = finalUrl;
@@ -515,13 +515,13 @@ const LiveViewVideoPage = () => {
 
 					try{
 						// finalImage.onload = async () => {
-						console.log({finalImage});
-						console.log({finalUrl});
+						//console.log({finalImage});
+						//console.log({finalUrl});
 						await LoadImageWithTimeout(finalImage); //same as finalImage.onload
 					if (isMounted) {
-							logImageState("BEFORE wait", staticRef.current);
+							// logImageState("BEFORE wait", staticRef.current);
 							await WaitForImageReady(staticRef.current!);
-							logImageState("AFTER wait and BEFORE resizeImage", staticRef.current);
+							// logImageState("AFTER wait and BEFORE resizeImage", staticRef.current);
 							const resizedSelectedImage = await resizeImage(staticRef!.current!, {
 							width: originalWidth, //selectedRef!.current!.clientWidth,
 							height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
@@ -530,15 +530,15 @@ const LiveViewVideoPage = () => {
 							frameWidth,
 							frameHeight
 						})
-						logImageState("after resizeImage", staticRef.current);
+						// logImageState("after resizeImage", staticRef.current);
 						const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
 
 						let cloudBlobUrl = "";
 						if(!standard_background){
-							console.log("Not Standard background is trueFinal Image Src:", finalImage.src);
+							//console.log("Not Standard background is trueFinal Image Src:", finalImage.src);
 							cloudBlobUrl = await toBlobUrl(finalImage.src);
 						} else {
-							console.log("Standard background is true finalUrl:", finalUrl);
+							//console.log("Standard background is true finalUrl:", finalUrl);
 							cloudBlobUrl = finalUrl;
 						}
 
@@ -616,7 +616,7 @@ const LiveViewVideoPage = () => {
 					console.error("[onUserMediaError]", err)
 					setError(err)
 				}}
-				onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
+				// onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
 				onLoad={() => {}}
 				screenshotQuality={1}
 				imageSmoothing={true}
@@ -677,7 +677,7 @@ const LiveViewVideoPage = () => {
 				}}
                 preload="auto"
 				onLoadedData={() => {
-                    console.log('Data is loaded!')
+                    //console.log('Data is loaded!')
                     setVideoLoaded(true)
                 }}
 			>
