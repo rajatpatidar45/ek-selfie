@@ -134,13 +134,13 @@ select {
     content: unset !important;
 }
 
-.table thead th:nth-child(1) {
+.table thead th {
     font-weight: 600;
 }
 
-.table thead th:nth-child(2) {
+/* .table thead th:nth-child(2) {
     font-weight: 600;
-}
+} */
 
 /*.table tbody tr td:nth-last-child(1) {*/
 /*    display: flex;*/
