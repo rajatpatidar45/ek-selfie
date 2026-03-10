@@ -223,6 +223,7 @@ class PrinterController extends Controller
             $this->sendPrinterMail(
                 'Printer refill reset',
                 'email.printer_refill_reset_mail',
+                $printer->booth_name,
                 $printer->printer_name,
                 (int) $printer->remaining_pages,
                 $this->formatRemainingCapacity((int) $printer->remaining_pages, (int) $printer->total_pages)
@@ -260,6 +261,7 @@ class PrinterController extends Controller
                 $this->sendPrinterMail(
                     $subject,
                     'email.printer_alert_mail',
+                    $printer->booth_name,
                     $printer->printer_name,
                     (int) $printer->remaining_pages,
                     round($remainingPercent, 2) . '%'
@@ -273,6 +275,7 @@ class PrinterController extends Controller
     private function sendPrinterMail(
         string $subject,
         string $view,
+        string $boothName,
         string $printerName,
         int $availablePages,
         string $remainingCapacity
@@ -285,6 +288,7 @@ class PrinterController extends Controller
 
         try {
             Mail::send($view, [
+                'booth_name' => $boothName,
                 'printer_name' => $printerName,
                 'available_pages' => $availablePages,
                 'remaining_capacity' => $remainingCapacity,

@@ -19,14 +19,14 @@
                     <tr>
                         <td align="center" style="background-color:#000;padding:24px 20px;">
                             <h1 style="margin:0;font-size:26px;line-height:32px;font-weight:700;color:#ffffff;">Proximus
-                                EK-Selfie Alert</h1>
+                                EK-Selfie App</h1>
                         </td>
                     </tr>
                     <!-- Body -->
                     <tr>
                         <td style="padding:32px 36px;">
                             <p style="margin:0 0 18px 0;font-size:20px;line-height:28px;font-weight:600;color:#1f2f44;">
-                                Hello</p>
+                                Hello Team,</p>
                             <p style="margin:0 0 12px 0;font-size:16px;line-height:24px;color:#526579;">
                                 We noticed one of your printers is running low on pages. Please take a moment to check
                                 the details below.
@@ -34,7 +34,14 @@
 
                             <table width="100%" cellpadding="0" cellspacing="0"
                                 style="margin:20px 0;border-collapse:collapse;">
-                                <tr>
+                                 <tr>
+                                    <td
+                                        style="padding:10px 0;font-size:16px;color:#1f2f44;font-weight:600;width:180px;">
+                                        Booth Name:</td>
+                                    <td style="padding:10px 0;font-size:16px;color:#526579;">{{ $booth_name ?? '-' }}
+                                    </td>
+                                </tr>
+                                <tr style="border-top:1px solid #eef2f6;">
                                     <td
                                         style="padding:10px 0;font-size:16px;color:#1f2f44;font-weight:600;width:180px;">
                                         Printer Name:</td>
@@ -61,7 +68,7 @@
 
                             <p style="margin:28px 0 0 0;font-size:15px;line-height:24px;color:#526579;">
                                 Thank you,<br>
-                                <strong>Proximus EK-Selfie System</strong>
+                                <strong>Proximus EK-Selfie App</strong>
                             </p>
                         </td>
                     </tr>
