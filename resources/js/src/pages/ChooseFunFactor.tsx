@@ -49,7 +49,7 @@ const ChooseFunFactor = () => {
     useEffect(() => {
         if(appSettings?.app_team_enabled == "1"){
             dispatch(getTeams()).catch((err) => {
-                console.log(err);
+                console.error(err);
             })
         }
     }, [appSettings?.app_team_enabled])

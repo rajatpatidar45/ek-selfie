@@ -10,5 +10,5 @@ export const IS_KIOSK_MODE = APP_ENVIRONMENT !== 'local' ? window.location.hostn
 export const APP_BASE_URL = import.meta.env.VITE_APP_BASE_URL ?? window.location.origin;
 
 export const ENABLE_FLASH_EFFECT = import.meta.env.VITE_FLASH_EFFECT === 'true' ? true : false;   
-export const PRINTER_PASSCODE = import.meta.env.VITE_PRINTER_SETTING_PASSCODE;   
-export const PRINTER_NOT_AVAILABLE_SCREEN = import.meta.env.VITE_PRINTER_NOT_AVAILABLE_SCREEN === 'true' ? true : false;
+
+export const GLITCHTIP_DSN = import.meta.env.VITE_GLITCHTIP_DSN;

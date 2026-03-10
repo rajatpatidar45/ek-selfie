@@ -1,4 +1,4 @@
-import axios, { type AxiosInstance, type AxiosResponse, type RawAxiosRequestConfig } from 'axios'
+import axios, { Axios, type AxiosInstance, type AxiosResponse, type RawAxiosRequestConfig } from 'axios'
 import { FetchRquest } from '../utils/FetchRequest'
 import * as ApiContants from './ApiConstants'
 import type { AppSettings } from '../models/AppSettings'
@@ -11,6 +11,7 @@ import { Team } from '../models/Team'
 import { Field } from '../interface/FieldServiceInterface'
 import { Filter } from '../interface/FilterServiceInterface'
 import { BASE_URL } from './ApiConstants'
+import { PrinterDetail } from '../models/PrinterDetail'
 
 // axios.defaults.withCredentials = true;
 
@@ -22,7 +23,7 @@ function CreateClient(
   const axiosClient = axios.create({ baseURL: baseURL, headers: headers })
   axiosClient.interceptors.response.use(function (response) {
     return response
-  })
+  });
   return axiosClient
 }
 const API_HEADER = {
@@ -87,6 +88,17 @@ export class AppSettingApi {
         Accept: 'application/json',
       },
     })
+  }
+}
+export class PrinterSettingApi {
+  static getPrinterSettings(): Promise<ResponseWrapper<PrinterDetail>> {
+    return PROXClient.client()
+      .get<ResponseWrapper<PrinterDetail>>('/printer-agents/printer-details')
+      .then((r) => Promise.resolve(r.data))
+  }
+
+  static getPrinterSettingsValue(booth_name: string, printer_name: string): Promise<AxiosResponse<any>> {
+    return PROXClient.client().get('/printer-agents/printer-details', { booth_name, printer_name });
   }
 }
 export class ArtistApi {

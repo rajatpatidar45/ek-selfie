@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FunFactors, PageRoutes } from "../models/RootEnum";
 import { useLocation, useNavigate } from "react-router-dom";
 import { deviceOsType } from '../hooks/useDeviceType';
@@ -14,7 +14,7 @@ import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 import { Spinner } from '../components/common/Spinner';
 import { useCloudinary } from "../context/CloudinaryContext";
-import { QrApi } from '../Apis/PROXClient';
+import { PrinterSettingApi, QrApi } from '../Apis/PROXClient';
 import { IS_KIOSK_MODE } from '../helpers/constants';
 import { useSocket } from '../context/Socketcontext';
 import { use } from 'i18next';
@@ -46,26 +46,21 @@ export const ThankYouPage = () => {
     const captureUrl = state?.capturedUrl;
     const KIOSK_IDLE_TIMEOUT = parseInt(appSettings?.splash_thankyou_page_time) * 1000 ; 
     // console.log({appSettings});
-    const { socket, connected, remainingCapacity, printerStatus } = useSocket(); 
+    const { socket, connected, remainingCapacity, printerStatus, boothName, printerName } = useSocket(); 
+    const [printerDetails, setPrinterDetails] = useState<any>({});
+    const isPrintAutomated = connected && remainingCapacity > 0 && mediaObject?.content_url && printerStatus.toLowerCase() === 'ready' &&  printerDetails.print_module_active === true && printerDetails.automation_enabled === false;
 
-    // useEffect(() => {
-    //     if (!isKioskMode) return;
-    //     let timeoutId: number;
-    //     const resetIdleTimer = () => {
-    //         clearTimeout(timeoutId);
-    //         timeoutId = window.setTimeout(() => {
-    //             navigate(PageRoutes.Language, { replace: true });
-    //             localStorage.removeItem('SelectedLocale');
-    //         }, 20000); 
-    //     };
-    //     const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
-    //     events.forEach(event => window.addEventListener(event, resetIdleTimer));
-    //     resetIdleTimer();
-    //     return () => {
-    //         clearTimeout(timeoutId);
-    //         events.forEach(event => window.removeEventListener(event, resetIdleTimer));
-    //     };
-    // }, [isKioskMode, navigate]);
+    useEffect(() => {
+        if (!boothName || !printerName) return;
+
+        PrinterSettingApi.getPrinterSettingsValue(boothName, printerName)
+            .then((res) => {
+                setPrinterDetails(res.data.data);
+            })
+            .catch((err) => {
+            console.error("Failed to load overlay image URL", err);
+            });
+    }, [boothName, printerName]);
 
 
     useEffect(() => {
@@ -102,31 +97,31 @@ export const ThankYouPage = () => {
             // const blob = state.blob;
             const capturedUrl = captureUrl;
             const sendImage = state.sendImage;
-            console.log('inside thankyou page', capturedUrl);
+            //console.log('inside thankyou page', capturedUrl);
 
             let filter_mode = localStorage.getItem('filter_mode') || '';
             let latestUpload = null;
-            console.log({latestUpload});
+            //console.log({latestUpload});
             if (filter_mode == 'true') {
-                console.log('filter_mode found');
+                //console.log('filter_mode found');
                 latestUpload = null;
                 localStorage.setItem('filter_mode', 'false');
             } 
             else if (standard_background == 'true') {
-                console.log('standard_background is true');
+                //console.log('standard_background is true');
                 latestUpload = null;
             } 
             else if (video_reel == 'true') {
-                console.log('video_reel is true');
+                //console.log('video_reel is true');
                 latestUpload = null;
             } 
             else {
-                console.log('no filter_mode found');
+                //console.log('no filter_mode found');
                 latestUpload = uploadResponses.length > 0
                 ? uploadResponses[uploadResponses.length - 1]
                 : null;
             }
-            console.log('now gettig out from filter_mode');
+            //console.log('now gettig out from filter_mode');
 
             //   const latestUpload = uploadResponses.length > 0
             //     ? uploadResponses[uploadResponses.length - 1]
@@ -138,8 +133,8 @@ export const ThankYouPage = () => {
             //         setLatestUpload(null); // <-- Reset case
             //     }
             // }, [uploadResponses]);
-            console.log('uploadResponses:', uploadResponses);
-            console.log('latestUpload:', latestUpload);
+            //console.log('uploadResponses:', uploadResponses);
+            //console.log('latestUpload:', latestUpload);
 
             try {
                 // Process blob and create new File object
@@ -156,7 +151,7 @@ export const ThankYouPage = () => {
                 formdata.append('mail_recipient_id', mail_recipient_id);
                 formdata.append('event_id', event_id);
                 // formdata.append('final_secure_url', sendImage);
-                console.log('sendImage:', sendImage);
+                //console.log('sendImage:', sendImage);
 
                 let file;
                 let filetype;
@@ -170,9 +165,9 @@ export const ThankYouPage = () => {
                 }
 
                 // const file = new File([sendImage], 'final_image.png', { type: sendImage.type || 'image/png' });
-                console.log('final_secure_url file:', file);
-                console.log('file size:', file.size);
-                console.log('file type:', file.type);
+                //console.log('final_secure_url file:', file);
+                //console.log('file size:', file.size);
+                //console.log('file type:', file.type);
                 formdata.append('final_secure_url', file);
                 formdata.append('secure_url', latestUpload?.secure_url || '');
                 formdata.append('public_id', latestUpload?.public_id || '');
@@ -195,8 +190,8 @@ export const ThankYouPage = () => {
                     .then((_response) => {
                       setUploading(false);
                       const mediaObjectRes = _response?.data;
-                      console.log('Response from getSendImageDataMethod:', _response);
-                      console.log("client media pass");
+                      //console.log('Response from getSendImageDataMethod:', _response);
+                      //console.log("client media pass");
                       setMediaObject(mediaObjectRes);
                       setShowQrCode(true);
                     })
@@ -269,17 +264,17 @@ export const ThankYouPage = () => {
             localStorage.clear();
         } else {
             if (factor === FunFactors.PHOTO && appSettings?.app_team_enabled === "1") {
-                console.log('Navigating to TEAM page');
+                //console.log('Navigating to TEAM page');
                 navigate(PageRoutes.TEAM, { replace: true });
             } else {
-                console.log('Navigating to REGISTRATION page');
+                //console.log('Navigating to REGISTRATION page');
                 navigate(PageRoutes.Registration, { replace: true });
             }
         }
     };
 
     const handleClick = async (idOrName) => {
-        console.log({mediaObject});
+        //console.log({mediaObject});
         setQrLoading(true);
         if (!idOrName){
             console.error("Missing ID for QR generation");
@@ -321,7 +316,7 @@ export const ThankYouPage = () => {
         }
     }, [showQrCode]);
     useEffect(() => {
-        console.log({ remainingCapacity });
+        //console.log({ remainingCapacity });
     });
 
     useEffect(() => {
@@ -356,6 +351,19 @@ export const ThankYouPage = () => {
             imageUrl: mediaObject?.content_url || "",
         });
     };
+
+    useEffect(() => {
+        if (!isKioskMode) return;
+        if (connected && 
+            mediaObject?.content_url && 
+            printerStatus.toLowerCase() === 'ready' && 
+            remainingCapacity > 0 &&  
+            printerDetails.automation_enabled === true && 
+            printerDetails.print_module_active === true
+        ) {
+            handlePrint();
+        }
+    }, [isKioskMode, connected, mediaObject, printerStatus, remainingCapacity, printerDetails]);
     
     return (
         <section className="proximus-section bg-overlay">
@@ -403,7 +411,7 @@ export const ThankYouPage = () => {
                                         <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
                                     </div>
                                 )}
-                                {connected && remainingCapacity > 0 && mediaObject?.content_url && printerStatus.toLowerCase() === 'ready' && (
+                                {isPrintAutomated &&  (
                                     <div className='d-flex justify-content-center'>
                                         <button
                                         type='button'

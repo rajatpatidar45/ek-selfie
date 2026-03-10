@@ -372,7 +372,7 @@ const Page = ({
 		selectedHandType === 'left' ? 6 : selectedHandType === 'right' ? 5 : 1;
 		// Update selected players info first and get the data
 		const playersData = updateSelectedPlayersInfo();
-		console.log('selectedPlayersInfo', playersData);
+		// console.log('selectedPlayersInfo', playersData);
 		selectedArtists.forEach((player, idx) => {
 			if (isSelfie && idx > 0) {
 				return;
@@ -395,11 +395,11 @@ const Page = ({
 		try {
             const result = await fetchPlayerVideo(payload);
             if (result.status === 'error') {
-				console.log(result.data);
+				console.error(result.data);
                 return;
             }
         } catch (error) {
-            console.log(error);
+            console.error(error);
         } finally {
             setSubmitting(false);
         }

@@ -379,7 +379,7 @@ const BackgroundPage = ({
         }
     };
     const handleStoreBackgroundName = (BgName: string) => {
-        console.log(BgName);
+        // console.log(BgName);
         setLocationName(BgName);
     }
 

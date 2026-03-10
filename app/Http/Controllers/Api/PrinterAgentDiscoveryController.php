@@ -7,6 +7,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+use Throwable;
 
 class PrinterAgentDiscoveryController extends Controller
 {
@@ -22,46 +24,69 @@ class PrinterAgentDiscoveryController extends Controller
                 return response()->json(['message' => 'Unauthorized agent'], 401);
             }
         }
-        // Log::info('token validated successfully');
 
-        $payload = $request->validate([
-            'agent_id' => ['required', 'string', 'max:100'],
-            'port' => ['nullable', 'integer', 'min:1', 'max:65535'],
-            'ws_urls' => ['required', 'array', 'min:1'],
-            'ws_urls.*' => ['string', 'max:255'],
-            'host_ips' => ['nullable', 'array'],
-            'host_ips.*' => ['string', 'max:100'],
+        $validator = Validator::make($request->all(), [
+            'agent_id' => 'required|string|max:100',
+            'port' => 'nullable|integer|min:1|max:65535',
+            'ws_urls' => 'required|array|min:1',
+            'ws_urls.*' => 'string|max:255',
+            'host_ips' => 'nullable|array',
+            'host_ips.*' => 'string|max:100',
+            'booth_name' => 'required|string|max:100',
+            'printer_name' => 'required|string|max:100',
         ]);
 
-        // Log::info('payload validated successfully', ['payload' => $payload]);
+        if ($validator->fails()) {
+            Log::warning('Validation failed for printer agent registration request.', [
+                'errors' => $validator->errors(),
+            ]);
+            return response()->json([
+                'message' => 'Validation failed.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
 
-        $registry = $this->pruneStaleAgents($this->readRegistry());
-        $agentId = $payload['agent_id'];
-        $now = now()->timestamp;
+        $payload = $validator->validated();
 
-        $safeWsUrls = collect($payload['ws_urls'])
-            ->filter(fn ($url) => is_string($url) && preg_match('/^wss?:\/\//i', $url))
-            ->map(fn ($url) => trim($url))
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
+        try {
+            $registry = $this->pruneStaleAgents($this->readRegistry());
+            $agentId = $payload['agent_id'];
+            $now = now()->timestamp;
 
-        $registry[$agentId] = [
-            'agent_id' => $agentId,
-            'port' => $payload['port'] ?? null,
-            'ws_urls' => $safeWsUrls,
-            'host_ips' => array_values(array_unique($payload['host_ips'] ?? [])),
-            'last_seen' => $now,
-        ];
+            $safeWsUrls = collect($payload['ws_urls'])
+                ->filter(fn($url) => is_string($url) && preg_match('/^wss?:\/\//i', $url))
+                ->map(fn($url) => trim($url))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
 
-        Cache::put(self::CACHE_KEY, $registry, now()->addDay());
+            $registry[$agentId] = [
+                'agent_id' => $agentId,
+                'port' => $payload['port'] ?? null,
+                'ws_urls' => $safeWsUrls,
+                'host_ips' => array_values(array_unique($payload['host_ips'] ?? [])),
+                'booth_name' => $payload['booth_name'],
+                'printer_name' => $payload['printer_name'],
+                'last_seen' => $now,
+            ];
 
-        return response()->json([
-            'ok' => true,
-            'agent_id' => $agentId,
-            'last_seen' => $now,
-        ]);
+            Cache::put(self::CACHE_KEY, $registry, now()->addDay());
+
+            return response()->json([
+                'ok' => true,
+                'agent_id' => $agentId,
+                'last_seen' => $now,
+            ]);
+        } catch (Throwable $e) {
+            Log::error('Error during printer agent registration.', [
+                'error' => $e->getMessage(),
+            ]);
+            return response()->json([
+                'message' => 'An error occurred during registration.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function active(): JsonResponse
@@ -109,4 +134,3 @@ class PrinterAgentDiscoveryController extends Controller
             ->toArray();
     }
 }
-
