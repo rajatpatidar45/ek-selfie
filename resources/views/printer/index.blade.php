@@ -14,11 +14,11 @@
                         <tr>
                             <th>Printer Name</th>
                             <th>Booth Name</th>
-                            <th>Status</th>
+                            <th>Printer Status</th>
                             <th>Total Pages</th>
                             <th>Remaining Pages</th>
                             <th>Printer Flow</th>
-                            <th>Printer Automation</th>
+                            <th>Print Automation</th>
                             <th>Reset Printer</th>
                             {{-- <th>Last Updated</th> --}}
                         </tr>
