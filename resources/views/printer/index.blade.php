@@ -16,9 +16,9 @@
                             <th>Status</th>
                             <th>Total Pages</th>
                             <th>Remaining Pages</th>
-                            <th>Print Flow Active</th>
-                            <th>Print Automation</th>
-                            <th>Reset Required</th>
+                            <th>Printer Flow</th>
+                            <th>Printer Automation</th>
+                            <th>Reset Printer</th>
                             {{-- <th>Last Updated</th> --}}
                         </tr>
                     </thead>
