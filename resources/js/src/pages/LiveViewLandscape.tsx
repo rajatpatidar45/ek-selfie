@@ -512,9 +512,9 @@ const LiveViewLandscape = () => {
 						// finalImage.onload = async () => {
 						await LoadImageWithTimeout(finalImage); //same as finalImage.onload
 							if (isMounted) {
-									logImageState("BEFORE wait", staticRef.current);
+									// logImageState("BEFORE wait", staticRef.current);
 									await WaitForImageReady(staticRef.current!);
-									logImageState("AFTER wait and BEFORE resizeImage", staticRef.current);
+									// logImageState("AFTER wait and BEFORE resizeImage", staticRef.current);
 									const resizedSelectedImage = await resizeImage(staticRef!.current!, {
 									width: originalWidth, //selectedRef!.current!.clientWidth,
 									height: originalWidth * 2 / 3, //selectedRef!.current!.clientHeight,
@@ -523,7 +523,7 @@ const LiveViewLandscape = () => {
 									frameWidth,
 									frameHeight
 								});
-								logImageState("after resizeImage", staticRef.current);
+								// logImageState("after resizeImage", staticRef.current);
 
 								const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
                                 //console.log({selectedUrl});
