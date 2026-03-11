@@ -129,6 +129,7 @@ const LiveViewLandscape = () => {
 	const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const appSettings = useAppSettings().appSettings;
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
+	const [startCountDown, setStartCountDown] = useState(false);
 
 	const clearReelCountdown = useCallback(() => {
 		if (countdownIntervalRef.current) {
@@ -152,6 +153,17 @@ const LiveViewLandscape = () => {
 			setReelCountdown(current);
 		}, 1000);
 	}, [clearReelCountdown]);
+
+	useEffect(() => {
+		if (mode !== "reel") return;
+
+		if (startCountDown) {
+			startReelCountdown();
+			return;
+		}
+
+		clearReelCountdown();
+	}, [clearReelCountdown, mode, startCountDown, startReelCountdown]);
 
 	useEffect(() => {
 		const payload = {
@@ -772,7 +784,7 @@ const LiveViewLandscape = () => {
 	const handleCaptureReel = () => {
 		setUserInteracted(true);
 		setShowSliderButton(false);
-		startReelCountdown();
+		// startReelCountdown();
 		setStartRecording(true);
 	}
 
@@ -854,6 +866,7 @@ const LiveViewLandscape = () => {
 											externalWebcamRef={webcamRef}
 											embedded={true}
 											onCapture={startRecording}
+											setStartCountDown={setStartCountDown}
 											setOnCapture={setStartRecording}
 											setShowSliderButton={setShowSliderButton}
 											setUserInteracted={setUserInteracted}

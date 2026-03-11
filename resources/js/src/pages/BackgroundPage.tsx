@@ -586,8 +586,7 @@ const BackgroundPage = ({
                                         else if (locale === 'nl') bgName = bg.nl_name ?? bgName; 
                                         else if (locale === 'de') bgName = bg.de_name ?? bgName; 
                                         return (
-                                        <>
-                                            <div>
+                                            <div key={bg.id}>
                                                 <div
                                                     className={`text-center players-div player-img mx-auto ${backgroundImage?.id === bg.id ? 'selected' : ''}`}
                                                     key={bg.id}
@@ -628,7 +627,6 @@ const BackgroundPage = ({
                                                     <p className="player-head light">{bgName}</p>
                                                 </div>
                                             </div>
-                                        </>
                                         );
                                     })}
                                 </>

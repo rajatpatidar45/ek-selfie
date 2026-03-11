@@ -1132,3 +1132,8 @@ body:has(.live-view-page) {
         font-size: 18px !important;
     }
 }
+@media (max-width: 830px) and (min-height: 1000px) {
+    .live-view-page {
+        justify-content: space-evenly !important;
+    }
+}
