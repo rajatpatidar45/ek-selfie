@@ -119,6 +119,7 @@ interface OverlayReelRecorderProps {
 	externalWebcamRef?: React.RefObject<Webcam>;
 	embedded?: boolean;
 	onCapture?: boolean;
+	setStartCountDown?: (val: boolean) => void;
 	setOnCapture?: (val: boolean) => void;
 	setShowSliderButton?: (val: boolean) => void;
 	setUserInteracted?: (val: boolean) => void;
@@ -126,7 +127,7 @@ interface OverlayReelRecorderProps {
 	onCapturePictureActions?: (data: { capturedUrl: string, sendImage: Blob | null, imageName?: string, contentType?: string, handleRefresh?: () => void }) => void;
 }
 
-const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setOnCapture, setShowSliderButton, setUserInteracted, onClose, onCapturePictureActions }) => {
+const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setStartCountDown, setOnCapture, setShowSliderButton, setUserInteracted, onClose, onCapturePictureActions }) => {
 		// Start recording when onCapture becomes true
 		useEffect(() => {
 			if (onCapture) {
@@ -423,16 +424,23 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 				height: "100%",
 				zIndex: 2,
 				pointerEvents: "none",
-				objectFit: "cover", // ✅ key
+				objectFit: "cover", 
 				objectPosition: "center",
 			}}
 				playsInline
 				muted
-				onPlay={() => setIsVideoPlaying(true)}
-				onEnded={() => { setIsVideoPlaying(false); stopWebRecording(); }}
+				onPlaying={() => {
+					setIsVideoPlaying(true);
+					if (setStartCountDown) setStartCountDown(true);
+				}}
+				onEnded={() => {
+					setIsVideoPlaying(false);
+					stopWebRecording();
+					if (setStartCountDown) setStartCountDown(false);
+				}}
 			/>
 		);
-	}, [player_mp4_video, player_webm_video]);
+	}, [player_mp4_video, player_webm_video, setStartCountDown]);
 
 	const handleRetry = () => {
 		if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -514,3 +522,4 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 	);
 }
 export default OverlayReelRecorder;
+

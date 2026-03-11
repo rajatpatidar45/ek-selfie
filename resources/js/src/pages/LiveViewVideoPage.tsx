@@ -128,6 +128,7 @@ const LiveViewVideoPage = () => {
 	const [updateClass, setUpdateClass] = useState(false);
 	const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
+	const [startCountDown, setStartCountDown] = useState(false);
 
 	const clearReelCountdown = useCallback(() => {
 		if (countdownIntervalRef.current) {
@@ -151,30 +152,41 @@ const LiveViewVideoPage = () => {
 			setReelCountdown(current);
 		}, 1000);
 	}, [clearReelCountdown]);
-	
-		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
-		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
-		const locale = localStorage.getItem(Locals.SELECTED_LOCALE);
-		const player_count = localStorage.getItem('selected_player_count');
-		const position = player_count === '1' ? 'right' : 'middle';
-	
-		useEffect(() => {
-			const payload = {
-				camera_type: camera_type, 
-				position: position,
-				hand_type: hand_type, 
-				locale: locale
-			};
-			
-			GifImageApi.getGifImage(payload)
-				.then((res) => {
-					setGifImageData(res.data.data.value);
-					//console.log("GIF Image Data:", res);	
-				})
-				.catch((err) => {
-					console.error(err);
-				});
-		}, [])
+
+	useEffect(() => {
+		if (mode !== "reel") return;
+
+		if (startCountDown) {
+			startReelCountdown();
+			return;
+		}
+
+		clearReelCountdown();
+	}, [clearReelCountdown, mode, startCountDown, startReelCountdown]);
+
+	const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
+	const hand_type = localStorage.getItem(Locals.HAND_TYPE);
+	const locale = localStorage.getItem(Locals.SELECTED_LOCALE);
+	const player_count = localStorage.getItem('selected_player_count');
+	const position = player_count === '1' ? 'right' : 'middle';
+
+	useEffect(() => {
+		const payload = {
+			camera_type: camera_type, 
+			position: position,
+			hand_type: hand_type, 
+			locale: locale
+		};
+		
+		GifImageApi.getGifImage(payload)
+			.then((res) => {
+				setGifImageData(res.data.data.value);
+				//console.log("GIF Image Data:", res);	
+			})
+			.catch((err) => {
+				console.error(err);
+			});
+	}, [])
 
 	useEffect(() => {
         setModalOpen(isImageProcessed);
@@ -202,7 +214,7 @@ const LiveViewVideoPage = () => {
 			.catch((err) => {
 			console.error("Failed to load overlay image URL", err);
 			});
-		}, []);
+	}, []);
 
 	// const logImageState = (
 	// 	label: string,
@@ -788,7 +800,7 @@ const LiveViewVideoPage = () => {
 	const handleCaptureReel = () => {
 		setUserInteracted(true);
 		setShowSliderButton(false);
-		startReelCountdown();
+		// startReelCountdown();
 		setStartRecording(true);
 	}
 
@@ -852,6 +864,7 @@ const LiveViewVideoPage = () => {
 											externalWebcamRef={webcamRef}
 											embedded={true}
 											onCapture={startRecording}
+											setStartCountDown={setStartCountDown}
 											setOnCapture={setStartRecording}
 											setShowSliderButton={setShowSliderButton}
 											setUserInteracted={setUserInteracted}
