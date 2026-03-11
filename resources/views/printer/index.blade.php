@@ -89,7 +89,7 @@
 
 @push('page_scripts')
     <script>
-        (function() {
+        document.addEventListener('DOMContentLoaded', function() {
             const tableBody = document.getElementById('printer-stats-body');
             const statusMessage = document.getElementById('printer-status-message');
             const pageLoaderOverlay = document.getElementById('printer-page-loader-overlay');
@@ -277,6 +277,8 @@
             }
 
             fetchPrinterStats(false);
-            setInterval(fetchPrinterStats, 10000);
-        })();
+            setInterval(function() {
+                fetchPrinterStats(false);
+            }, 10000);
+        });
     </script>
