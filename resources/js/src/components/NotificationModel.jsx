@@ -43,7 +43,8 @@ const NotificationModel = ({ currentMessage, modalMessage, handleOverlayClick, h
                         {t('background_page.model_subheading')}
                     </p>
                 </div>
-                {showCheckAgain && <div className="spinner"></div>}
+                {/* {showCheckAgain && <div className="spinner"></div>} */}
+                <div className="spinner"></div>
                     <div className="side-stars left">
                         {[
                         { x: "-74px", y: "-18px", s: 1, d: "0ms" },
