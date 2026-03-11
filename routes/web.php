@@ -91,14 +91,14 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
     });
 
      /*************** Media2 (Videos) related path ****************/
-    Route::group(['prefix' => 'videos'], function() {
-        Route::get('/', [VideosController::class, 'indexAction'])->name('videos.index');
-        Route::get('/create', [VideosController::class, 'createAction'])->name('videos.create');
-        Route::post('/store', [VideosController::class, 'storeAction'])->middleware('header-policy')->name('videos.store');
-        Route::get('/{video}/edit', [VideosController::class, 'editAction'])->name('videos.edit');
-        Route::post('/{video}/update', [VideosController::class, 'updateAction'])->middleware('header-policy')->name('videos.update');
-        Route::post('/{video}/delete', [VideosController::class, 'deleteAction'])->name('videos.delete');
-    });
+    // Route::group(['prefix' => 'videos'], function() {
+    //     Route::get('/', [VideosController::class, 'indexAction'])->name('videos.index');
+    //     Route::get('/create', [VideosController::class, 'createAction'])->name('videos.create');
+    //     Route::post('/store', [VideosController::class, 'storeAction'])->middleware('header-policy')->name('videos.store');
+    //     Route::get('/{video}/edit', [VideosController::class, 'editAction'])->name('videos.edit');
+    //     Route::post('/{video}/update', [VideosController::class, 'updateAction'])->middleware('header-policy')->name('videos.update');
+    //     Route::post('/{video}/delete', [VideosController::class, 'deleteAction'])->name('videos.delete');
+    // });
 
      /*************** Background related path ****************/
     Route::group(['prefix' => 'background'], function() {
@@ -116,7 +116,7 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
         Route::get('/position-data/{player_id}/{type}', [AdminsController::class, 'positionData'])->name('analytics.position');
         Route::get('/export-stats', [AdminsController::class, 'export'])->name('analytics.export');
     });
-    Route::get('/video', [VideoController::class, 'indexAction'])->name('video.index');
+    // Route::get('/video', [VideoController::class, 'indexAction'])->name('video.index');
     Route::get('/printer', [PrinterController::class, 'index'])->name('printer.index');
 
     /** Admins */
@@ -137,8 +137,8 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
 
  Route::post('/verify-passcode', [AppSettingController::class, 'verifyPasscode'])->name('verifypasscode');
  
- Route::get('/video-page', [VideoController::class, 'index'])->name('video.page');
- Route::post('/get-videos', [VideoController::class, 'getVideos'])->name('get.videos');
+//  Route::get('/video-page', [VideoController::class, 'index'])->name('video.page');
+//  Route::post('/get-videos', [VideoController::class, 'getVideos'])->name('get.videos');
 
 // Route::fallback(function () {
 Route::middleware(['header-policy'])->group(function () {

@@ -51,7 +51,7 @@
 </li>
 
 <!-- <li class="nav-item">
-    <a href="{{ route('videos.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'videos') !== false ? 'active' : '' }}">
+    <a href="" class="nav-link {{ strpos(Route::currentRouteName(), 'videos') !== false ? 'active' : '' }}">
         <i class="nav-icon fas fa-video"></i>
         <p>Videos</p>
     </a>

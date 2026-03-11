@@ -30,70 +30,50 @@ use App\Http\Controllers\Api\PrinterController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-    // Route::options('/client-media', function () {
-    //     $allowedOrigins = [
-    //         'https://dev-selfie-v2.onmymobile.be',
-    //         'https://dev-kiosk-selfie-v2.onmymobile.be',
-    //     ];
-
-    //     $origin = request()->headers->get('Origin');
-
-    //     if (in_array($origin, $allowedOrigins)) {
-    //         return response()->noContent()
-    //             ->header('Access-Control-Allow-Origin', $origin)
-    //             ->header('Access-Control-Allow-Methods', 'POST, GET, OPTIONS')
-    //             ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-    //             ->header('Access-Control-Allow-Credentials', 'true');
-    //     }
-
-    //     return response()->noContent();
-    // });
-
-Route::post('upload', [ImageUploadController::class, "upload"]);
 Route::get('app_settings', [AppSettingsController::class, "index"]);
 Route::get('get-fields', [GuestcamClientController::class, "getFields"]);
 Route::post('client-media', [GuestcamClientController::class, "mediaObjects"]);
 Route::group(['middleware' => 'XssSanitizer'], function() {
     Route::post('user-register', [GuestcamClientController::class, "register"]);
-    Route::post('token', [UserController::class, "token"]);
+    Route::post('token', [UserController::class, "token"]); //for getting auth token
 });
 
 Route::get('artists', [ArtistApiController::class, "index"]);
-
-Route::get('artists/{artist}', [ArtistApiController::class, "show"]);
-
 Route::get('medias', [MediaController::class, "getApiMedias"]);
-
 Route::get('teams', [TeamController::class, "getApiTeams"]);
 Route::get('filters', [FilterController::class, "getApiFilters"]);
-
-Route::middleware('auth:sanctum')->group( function () {
-    Route::get('artists/search', [ArtistApiController::class, "search"]);
-    Route::post('artists', [ArtistApiController::class, "store"]);
-    Route::delete('artists/{artist}', [ArtistApiController::class, "destroy"]);
-    Route::patch('artists/{artist}', [ArtistApiController::class, "update"]);
-});
-
-Route::post('register', [UserController::class, "register"]);
-Route::post('login', [UserController::class, "login"]);
 Route::get('/backgrounds', [BackgroundController::class, "indexAction"]);
 Route::get('/cloudinary/signature', [CloudinarySignatureController::class, "generateSignature"]);
 Route::get('/generate-qr/{id}', [QrController::class, 'generateQr']);
-Route::get('/stats', [StatController::class, 'index']);
 Route::post('/stats/store', [StatController::class, 'store']);
-Route::post('player-media-count/create', [StatController::class, 'storePlayerMediaCount']);
-Route::get('player-media-count/{player_id}/{type}', [StatController::class, 'getPlayerMediaCount']);
 Route::middleware('auth:sanctum')->group( function () {
-    Route::post('/update-mp4', [VideoController::class, 'mp4Callback']);
-    Route::get('/check-webm', [VideoController::class, 'checkWebmSupport']);
+    Route::post('/update-mp4', [VideoController::class, 'mp4Callback']); //for mp4 video
+    Route::get('/check-webm', [VideoController::class, 'checkWebmSupport']); //for mp4 video
 });
 Route::post('/get-videos', [VideoController::class, 'getVideos'])->name('get.videos');
 Route::get('app_settings/value', [AppSettingsController::class, "show"]);
 Route::get('app_settings/gif', [AppSettingsController::class, "gif"]);
-Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 'register']);
-Route::get('printer-agents/active', [PrinterAgentDiscoveryController::class, 'active']);
-Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat']);
-Route::get('printer-agents/stats', [PrinterController::class, 'stats']);
-Route::post('printer-agents/refill-reset', [PrinterController::class, 'refillReset']);
-Route::post('printer-agents/update', [PrinterController::class, 'updateToggle']);
-Route::get('printer-agents/printer-details', [PrinterController::class, 'getDetails']);
+Route::get('printer-agents/stats', [PrinterController::class, 'stats']); //admin-printer
+Route::post('printer-agents/update', [PrinterController::class, 'updateToggle']); //admin-printer
+Route::get('printer-agents/printer-details', [PrinterController::class, 'getDetails']); //node
+Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat']); //node
+Route::post('printer-agents/refill-reset', [PrinterController::class, 'refillReset']); //node
+Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 'register']); //node to server
+Route::get('printer-agents/active', [PrinterAgentDiscoveryController::class, 'active']); //app to server
+
+
+// Route::get('artists/{artist}', [ArtistApiController::class, "show"]); //testing
+// Route::middleware('auth:sanctum')->group( function () {
+//     Route::get('artists/search', [ArtistApiController::class, "search"]); //testing
+//     Route::post('artists', [ArtistApiController::class, "store"]); //testing
+//     Route::delete('artists/{artist}', [ArtistApiController::class, "destroy"]); //testing
+//     Route::patch('artists/{artist}', [ArtistApiController::class, "update"]); //testing
+// });
+
+// Route::post('player-media-count/create', [StatController::class, 'storePlayerMediaCount']); //no method in controller
+// Route::get('player-media-count/{player_id}/{type}', [StatController::class, 'getPlayerMediaCount']); //no method in controller
+// Route::get('/stats', [StatController::class, 'index']); //no method in controller
+// Route::post('login', [UserController::class, "login"]); //no method in controller
+
+// Route::post('upload', [ImageUploadController::class, "upload"]); //never called
+// Route::post('register', [UserController::class, "register"]); //never called
