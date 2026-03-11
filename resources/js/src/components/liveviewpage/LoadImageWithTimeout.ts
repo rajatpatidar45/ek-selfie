@@ -1,4 +1,4 @@
-export const LoadImageWithTimeout = (img: HTMLImageElement, timeout = 20000) => {
+export const LoadImageWithTimeout = (img: HTMLImageElement, timeout = 60000) => {
     return new Promise((resolve, reject) => {
         if (!img) {
             reject(new Error("Image is null"));
