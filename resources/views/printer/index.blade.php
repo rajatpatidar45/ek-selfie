@@ -48,8 +48,6 @@
                                             {{ $printer->print_module_active ? 'checked' : '' }}
                                             {{ $isOutOfPages ? 'disabled' : '' }}>
                                         <span class="toggle-slider" aria-hidden="true"></span>
-                                        <span
-                                            class="toggle-label">{{ $printer->print_module_active ? 'Active' : 'Deactivate' }}</span>
                                     </label>
                                 </td>
                                 <td>
@@ -60,8 +58,6 @@
                                             {{ $printer->automation_enabled ? 'checked' : '' }}
                                             {{ $isOutOfPages ? 'disabled' : '' }}>
                                         <span class="toggle-slider" aria-hidden="true"></span>
-                                        <span
-                                            class="toggle-label">{{ $printer->automation_enabled ? 'Active' : 'Deactivate' }}</span>
                                     </label>
                                 </td>
                                 <td>
@@ -70,8 +66,6 @@
                                             data-field="reset_flag" data-force-disabled="0"
                                             {{ $printer->reset_flag ? 'checked' : '' }}>
                                         <span class="toggle-slider" aria-hidden="true"></span>
-                                        <span
-                                            class="toggle-label">{{ $printer->reset_flag ? 'Active' : 'Deactivate' }}</span>
                                     </label>
                                 </td>
                                 {{-- <td>{{ optional($printer->updated_at)->format('Y-m-d H:i:s') }}</td> --}}
@@ -159,21 +153,18 @@
                             <label class="toggle-wrap">
                                 <input type="checkbox" class="toggle-switch" data-printer-id="${printerId}" data-field="print_module_active" data-force-disabled="${isOutOfPages ? '1' : '0'}" ${printFlowActive ? 'checked' : ''} ${isOutOfPages ? 'disabled' : ''}>
                                 <span class="toggle-slider" aria-hidden="true"></span>
-                                <span class="toggle-label">${printFlowActive ? 'Active' : 'Deactivate'}</span>
                             </label>
                         </td>
                         <td>
                             <label class="toggle-wrap">
                                 <input type="checkbox" class="toggle-switch" data-printer-id="${printerId}" data-field="automation_enabled" data-force-disabled="${isOutOfPages ? '1' : '0'}" ${automationEnabled ? 'checked' : ''} ${isOutOfPages ? 'disabled' : ''}>
                                 <span class="toggle-slider" aria-hidden="true"></span>
-                                <span class="toggle-label">${automationEnabled ? 'Active' : 'Deactivate'}</span>
                             </label>
                         </td>
                         <td>
                             <label class="toggle-wrap">
                                 <input type="checkbox" class="toggle-switch" data-printer-id="${printerId}" data-field="reset_flag" data-force-disabled="0" ${resetRequired ? 'checked' : ''}>
                                 <span class="toggle-slider" aria-hidden="true"></span>
-                                <span class="toggle-label">${resetRequired ? 'Active' : 'Deactivate'}</span>
                             </label>
                         </td>
                         {{-- <td>${formatDate(printer ? printer.updated_at : null)}</td> --}}
@@ -227,7 +218,6 @@
                 const printerId = target.getAttribute('data-printer-id');
                 const field = target.getAttribute('data-field');
                 const nextValue = target.checked;
-                const label = target.closest('.toggle-wrap')?.querySelector('.toggle-label');
 
                 if (!printerId || !field) {
                     target.checked = !nextValue;
@@ -246,9 +236,6 @@
                         printerId + '.');
                 } catch (error) {
                     target.checked = !nextValue;
-                    if (label) {
-                        label.textContent = target.checked ? 'Active' : 'Deactivate';
-                    }
                     setStatusMessage(error.message || 'Failed to update printer setting.');
                 } finally {
                     isToggleUpdating = false;
@@ -293,4 +280,3 @@
             setInterval(fetchPrinterStats, 10000);
         })();
     </script>
-@endpush
