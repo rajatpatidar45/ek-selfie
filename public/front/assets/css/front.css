@@ -666,7 +666,7 @@ body:has(.live-view-page) {
     animation: zoom-in-zoom-out 0.5s ease-in-out !important;
 }
 .webcam-recorder .captured-img-wrapper .captured-img{
-    max-width: 465px !important;
+    max-width: 464px !important;
 }
 
 .filter-page .captured-img-wrapper .captured-img {
