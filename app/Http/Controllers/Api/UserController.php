@@ -1,14 +1,15 @@
 <?php
 
 namespace App\Http\Controllers\Api;
-use Illuminate\Support\Facades\Validator;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Utils\Constants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Str;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -78,51 +79,38 @@ class UserController extends Controller
     
     } 
 
-    public function token(Request $request)
+    public function login(Request $request)
     {
-        $apiKey = $request->header('X-API-KEY');
-        $expectedKey = config('services.token_issue_api_key');
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|max:255',
+            'password' => 'required|string',
+        ]);
 
-        if (!$expectedKey) {
+        if ($validator->fails()) {
             return response()->json([
-                'message' => 'API key not configured',
-            ], 500);
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
         }
 
-        if (!$apiKey) {
+        $validated = $validator->validated();
+        $user = User::where('email', $validated['email'])->first();
+
+        if (!$user || !Hash::check($validated['password'], $user->password)) {
             return response()->json([
-                'message' => 'API key required',
+                'message' => 'Invalid credentials',
             ], 401);
         }
 
-        if (!is_string($apiKey) || !hash_equals($expectedKey, $apiKey)) {
-            return response()->json([
-                'message' => 'API key invalid',
-            ], 403);
-        }
+        $user->tokens()->delete();
 
-        $validated = $request->validate([
-            'email' => 'required|email|max:255',
-            'name' => 'nullable|string|max:255|in:token',
-        ]);
-
-        $user = User::where('email', $validated['email'])->first();
-
-        if (!$user) {
-            $user = User::create([
-                'name' => $validated['name'] ?? 'User',
-                'email' => $validated['email'],
-                'password' => Str::random(11),
-            ]);
-        }
-
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $user->createToken('local-system')->plainTextToken;
 
         return response()->json([
             'access_token' => $token,
             'token_type' => 'Bearer',
             'user_id' => $user->id,
-            'message' => 'token issued',
+            'message' => 'Login successful',
         ]);
     }
 }

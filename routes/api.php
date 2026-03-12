@@ -35,7 +35,7 @@ Route::get('get-fields', [GuestcamClientController::class, "getFields"]);
 Route::post('client-media', [GuestcamClientController::class, "mediaObjects"]);
 Route::group(['middleware' => 'XssSanitizer'], function() {
     Route::post('user-register', [GuestcamClientController::class, "register"]);
-    Route::post('token', [UserController::class, "token"]); //for getting auth token
+    Route::post('login', [UserController::class, "login"]); //for local system token login
 });
 
 Route::get('artists', [ArtistApiController::class, "index"]);
