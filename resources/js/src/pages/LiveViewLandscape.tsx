@@ -30,6 +30,7 @@ import { LoadImageWithTimeout } from '../components/liveviewpage/LoadImageWithTi
 import { WaitForImageReady } from '../components/liveviewpage/WaitForImageReady'
 import { useAppSettings } from '../hooks/useAppSettings'
 import OverlayReelRecorder from '../components/OverlayReelRecorder'
+import { use } from 'i18next';
 
 const REEL_COUNTDOWN_SECONDS = 15;
 
@@ -130,6 +131,13 @@ const LiveViewLandscape = () => {
 	const appSettings = useAppSettings().appSettings;
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
 	const [startCountDown, setStartCountDown] = useState(false);
+	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
+
+	useEffect(() => {
+		if(isStandardBackgroundVideoReel){
+			setModeSelectionVisible(true);
+		}
+	}, [])
 
 	const clearReelCountdown = useCallback(() => {
 		if (countdownIntervalRef.current) {
@@ -209,7 +217,7 @@ const LiveViewLandscape = () => {
 			.catch((err) => {
 			console.error("Failed to load overlay image URL", err);
 			});
-		}, []);
+	}, []);
 
 	// const logImageState = (
 	// 	label: string,
@@ -913,7 +921,7 @@ const LiveViewLandscape = () => {
 												/>
 											</button>
 										</span>
-										<Swiper
+										{/* <Swiper
 											slidesPerView={3}
 											spaceBetween={2}
 											centeredSlides={true}
@@ -952,7 +960,7 @@ const LiveViewLandscape = () => {
 													}} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video</div>
 												</SwiperSlide>
 											)}
-										</Swiper>
+										</Swiper> */}
 									</div>
 								)}
 							</div>
@@ -980,6 +988,29 @@ const LiveViewLandscape = () => {
 					}
 				}}
 			/>
+			{modeSelectionVisible && (
+				<div className="prompt-overlay">
+					<div className="prompt-modal">
+						<button
+							className="close-btn"
+							onClick={() => {setModeSelectionVisible(false); setMode('image') }}
+						>
+							✕
+						</button>
+						<h4 className="prompt-title">Ready to capture something with the player?</h4>
+						<button 
+							onClick={() => {setModeSelectionVisible(false); setMode('image') }}
+						>
+							Snap a Photo
+						</button>
+						<button 
+							onClick={() => {setModeSelectionVisible(false); setMode('reel') }}
+						>
+							Snap a Reel
+						</button>
+					</div>
+				</div>		
+			)}
 			</section>
 		)
 	}
