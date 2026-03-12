@@ -17,10 +17,12 @@ class PrinterAgentDiscoveryController extends Controller
     public function register(Request $request): JsonResponse
     {
         // Log::info('inside controller');
-        Log::info('Received printer agent registration request.', [
+        Log::info('Printer agent registration request', [
             'ip' => $request->ip(),
-            'headers' => $request->headers->all(),
-            'payload' => $request->all(),
+            'ips' => $request->ips(),
+            'x_forwarded_for' => $request->header('X-Forwarded-For'),
+            'x_real_ip' => $request->header('X-Real-IP'),
+            'cf_ip' => $request->header('CF-Connecting-IP'),
         ]);
         $expectedToken = (string) env('PRINTER_AGENT_TOKEN', '');
         if ($expectedToken !== '') {
