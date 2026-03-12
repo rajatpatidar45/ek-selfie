@@ -118,6 +118,8 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
     });
     // Route::get('/video', [VideoController::class, 'indexAction'])->name('video.index');
     Route::get('/printer', [PrinterController::class, 'index'])->name('printer.index');
+    Route::get('/printer/stats', [PrinterController::class, 'stats'])->name('printer.stats');
+    Route::post('/printer/update', [PrinterController::class, 'updateToggle'])->name('printer.update');
 
     /** Admins */
     Route::post('/admin/store', [App\Http\Controllers\AdminsController::class, 'store'])->name('admin.store');
