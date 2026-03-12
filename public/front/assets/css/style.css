@@ -1264,17 +1264,8 @@ a:hover {
     .printer-status-bar button{
         background-color: unset !important;
     }
-    .kiosk-class section{
-        padding-top: 55px;
-    }
     .kiosk-class .live-view-page{
         justify-content: space-evenly !important;
-    }
-    .kiosk-class .prompt-modal .main-btn{
-        max-width: unset !important;
-        min-width: 170px;
-        border: unset !important;
-        font-size: 22px;
     }
     .kiosk-class .photo-tool-section {
         margin-bottom: 20px !important;
