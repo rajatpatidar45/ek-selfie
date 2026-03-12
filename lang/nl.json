@@ -27,7 +27,7 @@
     },
 
     "flames": {
-      "name" : "Red Flames"
+      "name" : "Rode Vlammen"
     }
   },
   "launch": {
@@ -42,16 +42,19 @@
     "confirm" : "Bevestigen",
     "take_photo": "Foto nemen",
     "not_available" : "Geen spelers beschikbaar",
-    "no_combination": "De video met de geselecteerde spelerscombinatie is niet beschikbaar."
+    "no_combination": "De video met de geselecteerde spelerscombinatie is niet beschikbaar.",
+    "choose_bg": "Locatie Kiezen"
   },
   "choose_bg": {
     "loading" : "Achtergronden laden...",
     "select_a_background": "Selecteer een achtergrond",
-    "i_want_to_be": "Ik wil in .... zijn",
+    "i_want_to_be": "Waar wil je je foto nemen?",
+    "subtitle": "Kies je setting en creëer je unieke selfie.",
     "scan_qr": "Scan de QR-code om uw foto te downloaden en te delen",
     "prompt_heading": "Voer hier je prompt in",
     "prompt_warning": "Vermijd het gebruik van komma's, schuine strepen of speciale tekens. Houd je prompt eenvoudig en natuurlijk.",
-    "prompt_placeholder": "Beschrijf je gewenste achtergrond..."
+    "prompt_placeholder": "Beschrijf je gewenste achtergrond...",
+    "and": "en"
   },
   "choose_filter": {
     "title": "Selecteer je filter",
@@ -82,7 +85,9 @@
     "submit_button": "Volgende"
   },
   "camera_type": {
-    "title" : "Kies je camera"
+    "title" : "Kies je camera",
+    "selfie" : "Selfie",
+    "portrait" : "Portret"
   },
   "hand_type": {
     "title" : "Links of rechtshandig?",
@@ -101,7 +106,8 @@
     "back_button": "Nog een foto maken",
     "share":"Deel",
     "download":"Sla op",
-    "share_it_online": "Deel hem online"
+    "share_it_online": "Deel hem online",
+    "retry_button": "Opnieuw proberen"
   },
   "camera": {
     "rotate_title" : "Draai je camera"

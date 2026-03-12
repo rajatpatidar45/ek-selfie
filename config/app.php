@@ -60,6 +60,8 @@ return [
 
     'media_regenerate_on_replace' => (bool) env('MEDIA_REGENERATE_ON_REPLACE', false),
 
+    'admin_sidebar_redirect_url' => env('ADMIN_SIDEBAR_REDIRECT_URL', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
@@ -71,7 +73,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'UTC'),
 
     /*
     |--------------------------------------------------------------------------
@@ -220,3 +222,4 @@ return [
     ])->toArray(),
 
 ];
+

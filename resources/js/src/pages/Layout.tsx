@@ -7,13 +7,17 @@ import { type TranslationState, withAppSettigs } from '../HOC/withAppSettings'
 import { type CameraProps, CameraStatus } from '../hooks/useCamera'
 import { withCameraPermission } from '../HOC/withCameraPermission'
 import { deviceType } from '../hooks/useDeviceType'
-import { MobileSupportOnly, SplashPage } from './SplashPage'
+import { SplashPage } from './SplashPage'
 import { CameraTypes } from '../models/RootEnum'
 import { IS_KIOSK_MODE } from '../helpers/constants'
 import { Locals } from '../helpers/Storage'
 import { getAppSettingsAsync } from '../services/appSettingService'
 import { SplashScreen } from '../components/SplashScreen'
 import { useSplashUi } from '../context/SplashUiContext'
+import { useSocket } from '../context/Socketcontext'
+import { Spinner } from '../components/common/Spinner'
+import { use } from 'i18next'
+import { PrinterSettingApi } from '../Apis/PROXClient'
 
 export async function isStableIOS(): Promise<boolean> {
 	const ua = navigator.userAgent || "";
@@ -43,7 +47,7 @@ export async function isStableIOS(): Promise<boolean> {
 		return version >= settings.ipad_version;
 	}
 	if (isIPad && !match) {
-		console.log('iPadOS detected (via MacIntel with touch) but version unknown - blocking for safety');
+		// console.log('iPadOS detected (via MacIntel with touch) but version unknown - blocking for safety');
 		return false;
 	}
 
@@ -124,7 +128,6 @@ const Layout = ({
 	const cameraType = localStorage.getItem(Locals.CAMERA_TYPE)
 	const [deviceTypeDetected, setDeviceTypeDetected] = useState<string>('Unknown')
 
-
 	const { isMobile } = deviceType()
 	const location = useLocation();
 	const { t } = useTranslation();
@@ -132,6 +135,57 @@ const Layout = ({
 	const isKioskMode = IS_KIOSK_MODE;
 	const { processing, modalOpen } = useSplashUi();
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
+	const { socket, connected, printerStatus, remainingCapacity, boothName, printerName } = useSocket();
+	const normalizedPrinterStatus = String(printerStatus || '').toUpperCase()
+	const [printerDetails, setPrinterDetails] = useState({})
+
+	useEffect(() => {
+		if(!isKioskMode) return;
+		if (!boothName || !printerName) return;
+
+		PrinterSettingApi.getPrinterSettingsValue(boothName, printerName)
+			.then((res) => {
+				setPrinterDetails(res.data.data);
+			})
+			.catch((err) => {
+			console.error("Failed to load overlay image URL", err);
+			});
+	}, [isKioskMode, boothName, printerName]);
+
+	const isPrinterUnavailable = 
+		isKioskMode && 
+		(printerDetails.print_module_active === true) &&
+		(!connected || normalizedPrinterStatus === '' || normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR');
+
+	const handleRetrySocketConnection = () => {
+		if (!isKioskMode) return;
+		if (printerDetails.print_module_active === true && !connected) {
+			setLoading(true)
+			socket.discover().then(() => {
+				socket.connect();
+			}).catch((error) => {
+				setLoading(false)
+				console.error('Error during socket rediscovery:', error);
+			}).finally(() => {
+				setLoading(false);
+			});
+		}
+	}
+
+	useEffect(() => {
+		let intervalId: number | null = null;
+		if (!connected) {
+			intervalId = window.setInterval(() => {
+				handleRetrySocketConnection();
+			}, 10000);
+		}
+		return () => {
+			if (intervalId !== null) {
+				window.clearInterval(intervalId);
+			}
+		};
+	}, [connected, isKioskMode]);
+
 	useEffect(() => {
 		const checkMobileStability = async () => {
 			try {
@@ -142,7 +196,7 @@ const Layout = ({
 				const ua = navigator.userAgent || "";
 				if (isDesktopDevice()) {
 					// console.log('Desktop device detected - skipping mobile OS check');
-					console.log(`Screen: ${window.innerWidth}x${window.innerHeight}, Touch points: ${navigator.maxTouchPoints}`);
+					// console.log(`Screen: ${window.innerWidth}x${window.innerHeight}, Touch points: ${navigator.maxTouchPoints}`);
 					return;
 				}
 				
@@ -153,7 +207,7 @@ const Layout = ({
 				const isAndroid = /Android/.test(ua);
 				const isAndroidTablet = isAndroid && !/Mobile/.test(ua);
 				if (!isIOS && !isAndroid) {
-					console.log('Not a mobile device - skipping OS version check');
+					// console.log('Not a mobile device - skipping OS version check');
 					return;
 				}
 				
@@ -257,6 +311,22 @@ const Layout = ({
 		}
 	}, [location]);
 
+	const NoPrinterComponent = (
+		<div className='print-page'>
+			<div className="text-center not-available">
+				<div className='d-block'>
+					<h5 >Printer is not available...</h5>
+				</div>
+				<div className='prompt-btn-wrapper mt-2'>
+					<button onClick={() => handleRetrySocketConnection()} className='main-btn'> 
+						<span className='me-2'>Retry</span> 
+						{loading ? <Spinner animating={true} color={'white'} /> : ''}
+					</button>
+				</div>
+			</div>
+		</div>
+	)
+
 	const NoCameraComponent = (
 		<SplashPage
 			isAnimating={true}
@@ -312,33 +382,38 @@ const Layout = ({
 	return (
 		<> 
 			<SplashScreen reDirectTime={reDirectTime} processing={processing} modalOpen={modalOpen} />
-			<div 
-				id={`landscape-screen`}
-				className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
-				style={{
-					display: !showLandscapePrevented ? 'none' : ''
-				}}
-			>
-				<h5>This app works only on mobile and tablet devices</h5>
-				{/* {!showLandscapePrevented && 'landscape notice'} */}
-				<p>Please go back to portrait mode for the best experience.</p>
-			</div>
-
-			{loading ? (
-				NoCameraComponent
-			) : (
-					<Outlet
-						context={{
-							cameraStatus,
-							settingLoading,
-							translationLoading,
-							translations,
-							appSettings,
-							translation,
-						}}
-					/>
-				)
+			{isPrinterUnavailable &&
+				NoPrinterComponent
 			}
+			<>
+				<div 
+					id={`landscape-screen`}
+					className={`${showLandscapePrevented ? 'active' : 'inactive'} `} 
+					style={{
+						display: !showLandscapePrevented ? 'none' : ''
+					}}
+				>
+					<h5>This app works only on mobile and tablet devices</h5>
+					{/* {!showLandscapePrevented && 'landscape notice'} */}
+					<p>Please go back to portrait mode for the best experience.</p>
+				</div>
+
+				{loading ? (
+					NoCameraComponent
+				) : (
+						<Outlet
+							context={{
+								cameraStatus,
+								settingLoading,
+								translationLoading,
+								translations,
+								appSettings,
+								translation,
+							}}
+						/>
+					)
+				}
+			</>
 		</>
 	)
 }

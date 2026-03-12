@@ -26,7 +26,7 @@
     },
 
     "flames": {
-      "name" : "Red Flames"
+      "name" : "Flammes Rouges"
     }
   },
   "launch": {
@@ -41,16 +41,19 @@
     "confirm" : "Confirmer",
     "take_photo": "prendre une photo",
     "not_available" : "Aucun joueur disponible",
-    "no_combination": "La vidéo de la combinaison des joueurs sélectionnés n'est pas disponible."
+    "no_combination": "La vidéo de la combinaison des joueurs sélectionnés n'est pas disponible.",
+    "choose_bg": "Choisir Lieu"
   },
   "choose_bg": {
     "loading" : "Chargement des arrière-plans...",
     "select_a_background": "Sélectionnez un arrière-plan",
-    "i_want_to_be": "Je veux être dans ....",
+    "i_want_to_be": "Où voulez-vous prendre votre photo?",
+    "subtitle": "Choisissez votre cadre et créez votre selfie unique.",
     "scan_qr": "Scannez le code QR pour télécharger et partager votre photo",
     "prompt_heading": "Saisissez votre texte ici",
     "prompt_warning": "Veuillez éviter d'utiliser des virgules, des barres obliques ou des caractères spéciaux. Gardez votre texte simple et naturel.",
-    "prompt_placeholder": "Décrivez le fond souhaité..."
+    "prompt_placeholder": "Décrivez le fond souhaité...",
+    "and": "et"
   },
   "choose_filter": {
     "title": "Sélectionnez votre filtre",
@@ -81,7 +84,9 @@
     "submit_button": "Suivant"
   },
   "camera_type": {
-    "title" : "Choisissez votre appareil photo"
+    "title" : "Choisissez votre appareil photo",
+    "selfie" : "Selfie",
+    "portrait" : "Portrait"
   },
   "hand_type": {
     "title" : "Gaucher ou droitier ?",
@@ -100,7 +105,8 @@
     "back_button": "Faire une autre photo",
     "share":"Partager",
     "download":"Sauvegarder",
-    "share_it_online": "Partagez-le en ligne"
+    "share_it_online": "Partagez-le en ligne",
+    "retry_button": "Réessayer"
   },
   "camera": {
     "rotate_title" : "Tournez votre appareil photo"

@@ -11,6 +11,13 @@ class Background extends Model
     
     public $fillable = [
         'name',
+        'message',
+        'fr_name',
+        'nl_name',
+        'de_name',
+        'fr_message',
+        'nl_message',
+        'de_message',
         'file_path',
         'background_image_url',
         'is_active',

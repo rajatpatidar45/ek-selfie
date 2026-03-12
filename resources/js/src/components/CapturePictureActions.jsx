@@ -101,7 +101,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {},  ha
 
     return (
         <div className="photo-tool-section">
-            <h3 className={`title ${!capturedUrl?.length ? 'text-muted' : ''} `}>{t('general.satisfied')}</h3>
+            <h2 className={`title ${!capturedUrl?.length ? 'text-muted' : ''} `}>{t('general.satisfied')}</h2>
 
             <div className="photo-tool-btn-wrapper">
                 <button type="button" disabled={!capturedUrl?.length || isUploading} className="btn main-btn upload-btn secondary-btn" onClick={handleUploadPhoto}>

@@ -21,8 +21,10 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
   const currentLocale = i18n.language;
 
   const [fieldValues, setFieldValues] = useState<StringKeyValueContainer>({mobile_number_country_code : "+32"});
-  const [errors, setErrors] = useState<StringKeyValueContainer>();
+  const [errors, setErrors] = useState<StringKeyValueContainer>({});
   const [showNewsletterModal, setShowNewletterModal] = useState<boolean>(false);
+  const [dobInputType, setDobInputType] = useState<'text' | 'number'>('text');
+  const [isDobFocused, setIsDobFocused] = useState<boolean>(false);
 
   const [saving, setSaving] = useState<boolean>(false)
 
@@ -31,57 +33,37 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
     let _value = value;
       // console.info({name, value, type})
     if (name === 'birthdate'){
-        let input = e.target.value.replace(/\D/g, '');  // Remove non-numeric characters
-        let formattedDate = 'dd/mm/yyyy';  // Placeholder format
-        let cursorPosition = e.target.selectionStart;  // Capture the cursor position
-
-        // Handle backspace when user deletes first component
-        if (input.length === 0) {
-            e.target.value = formattedDate;
-            return;
-        }
-
-        // Replace day (first two digits)
-        if (input.length >= 1) {
-            formattedDate = formattedDate.replace('dd', input.slice(0, 2));
+        const digits = value.replace(/\D/g, '').slice(0, 8);
+        if (dobInputType === 'number') {
+          _value = digits;
         } else {
-            formattedDate = formattedDate.replace('dd', 'dd');  // Reset to 'dd' if cleared
+          let formattedDate = '';
+          if (digits.length > 0) formattedDate += digits.slice(0, 2);
+          if (digits.length > 2) formattedDate += '/' + digits.slice(2, 4);
+          if (digits.length > 4) formattedDate += '/' + digits.slice(4, 8);
+          _value = formattedDate;
         }
-
-        // Replace month (next two digits after day)
-        if (input.length >= 3) {
-            formattedDate = formattedDate.replace('mm', input.slice(2, 4));
-        } else {
-            formattedDate = formattedDate.replace('mm', 'mm');  // Reset to 'mm' if cleared
-        }
-
-        // Replace year (next four digits after month)
-        if (input.length >= 5) {
-            formattedDate = formattedDate.replace('yyyy', input.slice(4, 8));
-        } else {
-            formattedDate = formattedDate.replace('yyyy', 'yyyy');  // Reset to 'yyyy' if cleared
-        }
-
-        // Update the input value to show the formatted date
-        e.target.value = formattedDate;
-
-        // Restore cursor position appropriately, ensuring it skips over '/'
-        let newCursorPos = cursorPosition;
-
-        if (cursorPosition === 3 || cursorPosition === 6) {
-            newCursorPos++;  // Skip over the '/' when typing or deleting
-        }
-
-        e.target.setSelectionRange(newCursorPos, newCursorPos);  // Set cursor
-        // Limit to 10 characters (dd/mm/yyyy)
-        _value = formattedDate
     }
-    if(errors?.[name]){
+    if (name === 'email') {
+      const strictEmailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
       setErrors(prev => {
-        delete prev[name];
-        return {...prev}
-      })
+        const newErrors = { ...prev };
+
+        if (!strictEmailRegex.test(value)) {
+          newErrors[name] = 'Invalid email format';
+        } else {
+          delete newErrors[name];
+        }
+
+        return newErrors;
+      });
     }
+    // if(errors?.[name]){
+    //   setErrors(prev => {
+    //     delete prev[name];
+    //     return {...prev}
+    //   })
+    // }
 
     setFieldValues(prev => {
       return {
@@ -147,36 +129,45 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
 
   const inputRef = useRef(null);
   const changeType = () => {
-    // if (inputRef.current) {
-    //   inputRef.current.type = 'date';
-    // }
+    setIsDobFocused(true);
+    setDobInputType('text');
+    const currentBirthdate = (fieldValues?.birthdate ?? '').toString();
+    const digits = currentBirthdate.replace(/\D/g, '').slice(0, 8);
+    let formattedDate = '';
+    if (digits.length > 0) formattedDate += digits.slice(0, 2);
+    if (digits.length > 2) formattedDate += '/' + digits.slice(2, 4);
+    if (digits.length > 4) formattedDate += '/' + digits.slice(4, 8);
+    setFieldValues(prev => ({ ...prev, birthdate: formattedDate }));
   }
   
   const handledateBlur = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    const rawValue = (e.target.value ?? '').replace(/\D/g, '').slice(0, 8);
+    const formattedValue = rawValue.length === 8
+      ? `${rawValue.slice(0, 2)}/${rawValue.slice(2, 4)}/${rawValue.slice(4, 8)}`
+      : rawValue;
+    setIsDobFocused(false);
+    setDobInputType('text');
+    setFieldValues(prev => ({ ...prev, [name]: formattedValue }));
   
-    const dobDate = parse(value, 'dd/MM/yyyy', new Date());
+    const dobDate = parse(formattedValue, 'dd/MM/yyyy', new Date());
     const currentDate = new Date();
     const minAgeDate = new Date(currentDate.getFullYear() - 18, currentDate.getMonth(), currentDate.getDate());
   
     const isValidDate = isValid(dobDate);
     console.log('Is valid date: ' + isValidDate);
   
-    if (isValidDate) {
-      if (dobDate > minAgeDate) {
-        console.log('Age must be 18+ only');
-        // setErrors((prev) => {
-        //   return { ...prev, 'birthdate': 'You must be at least 18 years old.' };
-        // });
+    setErrors(prev => {
+      const newErrors = { ...prev };
+      if (!isValidDate) {
+        newErrors[name] = 'Invalid date, please check format.';
+      } else if (dobDate > minAgeDate) {
+        newErrors[name] = 'You must be at least 18 years old.';
       } else {
-        console.log('You can capture images');
+        delete newErrors[name]; 
       }
-    } else {
-      console.log('Invalid date, please check format.');
-      setErrors((prev) => {
-        return { ...prev, 'birthdate': 'Invalid date, please check format.' };
-      });
-    }
+      return newErrors;
+    });
   };
 
   const renderFields = fields.map((field: Field) => {
@@ -202,16 +193,17 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
           <div className="form-group">
             <input
               ref={inputRef}
-              type="text"
+              type={dobInputType}
               onFocus={changeType}
               onBlur={handledateBlur}
               className={`form-control input-box ${errors?.[field.slug] ? 'is-invalid' : ''} `}
-              placeholder={Utils.getFieldName(field?.name ?? '', currentLocale) + (field.required ? '*' : '')}
+              placeholder={isDobFocused ? 'dd/mm/yyyy' : `${Utils.getFieldName(field?.name ?? '', currentLocale) + (field.required ? '*' : '')}`}
               name={field?.slug?.toString()}
               required={field.required ?? false}
               onChange={handleChange}
+              inputMode='numeric'
               value={fieldValues?.[field?.slug?.toString()] ?? ""}
-            />
+	            />
             { (errors?.[field.slug] && fieldValues?.[field?.slug?.toString()]?.length > 0) ? <p className="text-danger pt-0">{errors?.[field.slug]}</p> : ''}
           </div>
         }
@@ -293,7 +285,7 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
   return (
     <div className="fields-wrapper">
       {fields.length > 0 &&
-        <form onSubmit={handleSubmit} id="registration_form" autoComplete="off">
+        <form onSubmit={handleSubmit} id="registration_form" autoComplete="off" >
           <div className="row">
           {renderFields}
 

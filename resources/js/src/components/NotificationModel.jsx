@@ -1,7 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-const NotificationModel = ({ currentMessage, handleOverlayClick, handleCheckAgain, isAnimating, isChecking }) => {
+const NotificationModel = ({ currentMessage, modalMessage, handleOverlayClick, handleCheckAgain, isAnimating, isChecking, showCheckAgain }) => {
     const { t } = useTranslation();
+    const displayedMessage = modalMessage || currentMessage;
     return (
         <div className='modal-overlay-artist-page' id='modal-overlay-artist-page' onClick={handleOverlayClick}>
             <div
@@ -42,6 +43,7 @@ const NotificationModel = ({ currentMessage, handleOverlayClick, handleCheckAgai
                         {t('background_page.model_subheading')}
                     </p>
                 </div>
+                {/* {showCheckAgain && <div className="spinner"></div>} */}
                 <div className="spinner"></div>
                     <div className="side-stars left">
                         {[
@@ -71,17 +73,21 @@ const NotificationModel = ({ currentMessage, handleOverlayClick, handleCheckAgai
                         />
                         ))}
                     </div>
-                <p className="expected">
-                    {t('background_page.model_expected_time_label')} <strong>{t('background_page.model_expected_time_value')}</strong>
-                </p>
-                    <p className="fun" >
+                {showCheckAgain && (
+                    <p className="expected">
+                        {t('background_page.model_expected_time_label')} <strong>{t('background_page.model_expected_time_value')}</strong>
+                    </p>
+                )}
+                <p className="fun" >
                     <span className={isAnimating ? 'fade-out' : 'swap'}>
-                        {currentMessage}
+                        {displayedMessage}
                     </span>
                 </p>
-                <button className="primary" onClick={handleCheckAgain} disabled={isChecking} aria-busy={isChecking}>
-                    <span className="btnlabel">{isChecking ? t('background_page.model_checking') : t('background_page.model_check_again')}</span>
-                </button>
+                {showCheckAgain && (
+                    <button className="primary" onClick={handleCheckAgain} disabled={isChecking} aria-busy={isChecking}>
+                        <span className="btnlabel">{isChecking ? t('background_page.model_checking') : t('background_page.model_check_again')}</span>
+                    </button>
+                )}
             </div>
         </div>
     )

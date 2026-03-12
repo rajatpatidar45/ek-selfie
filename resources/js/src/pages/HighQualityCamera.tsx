@@ -35,8 +35,8 @@ async function getBestStream({ facingMode }) {
   const caps = track.getCapabilities?.() || {};
   const initialSettings = track.getSettings?.() || {};
 
-  console.log("[Camera Capabilities]", caps);
-  console.log("[Camera Initial Settings]", initialSettings);
+//   console.log("[Camera Capabilities]", caps);
+//   console.log("[Camera Initial Settings]", initialSettings);
 
   // 2) Compute "nice" target values from caps (cap to something stable)
   const targetWidth =
@@ -54,7 +54,7 @@ async function getBestStream({ facingMode }) {
       ? Math.min(caps.frameRate.max ?? 30, 30)
       : 30;
 
-  console.log("[Camera Targets]", { targetWidth, targetHeight, targetFps });
+  // console.log("[Camera Targets]", { targetWidth, targetHeight, targetFps });
 
   // 3) Try to upgrade (best-effort)
   // IMPORTANT: applyConstraints may fail on some Androids; keep it guarded.
@@ -73,12 +73,12 @@ async function getBestStream({ facingMode }) {
 
   // 4) Log final negotiated settings (THIS is what determines quality)
   const finalSettings = track.getSettings?.() || {};
-  console.log(
-    "[Camera Final Settings]",
-    `${finalSettings.width}x${finalSettings.height}`,
-    "fps:",
-    finalSettings.frameRate
-  );
+  // console.log(
+  //   "[Camera Final Settings]",
+  //   `${finalSettings.width}x${finalSettings.height}`,
+  //   "fps:",
+  //   finalSettings.frameRate
+  // );
 
   return stream;
 }
@@ -130,24 +130,24 @@ async function getBestStream({ facingMode }) {
                 
                 const track = stream.getVideoTracks()[0];
                 const caps = track.getCapabilities();
-                console.log({caps});
+                // console.log({caps});
                 const settings = track.getSettings();
 
                 const maxWidth =
                     // settings.width;
                     // typeof caps.width === "object" ? caps.width.max : undefined;
                     typeof caps.width === "object" ? Math.min(caps.width.max, 1920) : settings.width;
-                console.log({maxWidth});
+                // console.log({maxWidth});
                 const maxHeight =
                     // settings.height;
                     // typeof caps.height === "object" ? caps.height.max : undefined;
                     typeof caps.height === "object" ? Math.min(caps.height.max, 1080) : settings.height;
-                console.log({maxHeight});
+                // console.log({maxHeight});
                 const maxFrameRate =
                     // settings.frameRate;
                     // typeof caps.frameRate === "object" ? caps.frameRate.max : undefined;
                     typeof caps.frameRate === "object" ? Math.min(caps.frameRate.max, 30) : settings.frameRate;
-                console.log({maxFrameRate});
+                // console.log({maxFrameRate});
 
                 try {
                     await track.applyConstraints({
@@ -159,19 +159,19 @@ async function getBestStream({ facingMode }) {
                     console.warn("Max constraints rejected, falling back:", e);
                 }
                 
-                console.log(
-                "[Camera Settings]",
-                `Resolution: ${settings.width}x${settings.height}`,
-                `FrameRate: ${settings.frameRate}`
-                );
+                // console.log(
+                // "[Camera Settings]",
+                // `Resolution: ${settings.width}x${settings.height}`,
+                // `FrameRate: ${settings.frameRate}`
+                // );
 
                 if ("ImageCapture" in window) {
                     const capture = new ImageCapture(track);
                     setImageCapture(capture);
-                    console.log("ImageCapture initialized");
+                    // console.log("ImageCapture initialized");
                 } else {
                     setImageCapture(null);
-                    console.log("ImageCapture API not supported");
+                    // console.log("ImageCapture API not supported");
                 }
             } catch (err) {
                 console.error(err);
@@ -368,7 +368,7 @@ async function getBestStream({ facingMode }) {
 
     async function takePhoto() {
         // if (!imageCapture) return;
-        console.log("Taking high-quality photo...");
+        // console.log("Taking high-quality photo...");
 
         try {
             if (ENABLE_FLASH_EFFECT === true) {
@@ -384,20 +384,20 @@ async function getBestStream({ facingMode }) {
 
             if (isIOS) {
                 blob = await captureFromVideo();
-                console.log("Photo captured from video element (iOS workaround)");
+                // console.log("Photo captured from video element (iOS workaround)");
             } else if (imageCapture && isIOS) {
                 blob = await imageCapture.takePhoto();
-                console.log("Photo captured using ImageCapture API");
+                //console.log("Photo captured using ImageCapture API");
             } else {
                 blob = await captureFromVideo();
-                console.log("Photo captured from video element");
+                // console.log("Photo captured from video element");
             }
             // Resize blob to desired dimensions using canvas
             let desiredWidth = originalWidth;
             let desiredHeight = selectedCameraType == CameraTypes.SELFIE ? originalWidth * 2 / 3 : originalWidth * 3 / 2;
 
             const bitmap = await createImageBitmap(blob);
-            console.log("Captured:", bitmap.width, bitmap.height, "Resizing to:", desiredWidth, desiredHeight);
+            // console.log("Captured:", bitmap.width, bitmap.height, "Resizing to:", desiredWidth, desiredHeight);
 
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
@@ -481,7 +481,7 @@ async function getBestStream({ facingMode }) {
                         setFinalImage(reader.result);
                     };
                     reader.readAsDataURL(resizedBlob);
-                    console.log("High-quality photo taken and resized.");
+                    // console.log("High-quality photo taken and resized.");
                 }
             }, 'image/jpeg', 1);
         } catch (err) {

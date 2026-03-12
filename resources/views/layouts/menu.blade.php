@@ -51,7 +51,7 @@
 </li>
 
 <!-- <li class="nav-item">
-    <a href="{{ route('videos.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'videos') !== false ? 'active' : '' }}">
+    <a href="" class="nav-link {{ strpos(Route::currentRouteName(), 'videos') !== false ? 'active' : '' }}">
         <i class="nav-icon fas fa-video"></i>
         <p>Videos</p>
     </a>
@@ -65,8 +65,15 @@
 </li>
 
 <li class="nav-item">
+    <a href="{{ route('printer.index') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['printer.index']) ? 'active' : '' }}">
+        <i class="nav-icon fas fa-print"></i>
+        <p>Printer</p>
+    </a>
+</li>
+
+<li class="nav-item">
     <a href="{{ route('analytics.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'analytics') !== false ? 'active' : '' }}">
-        <i class="nav-icon fas fa-images"></i>
+        <i class="nav-icon fas fa-chart-bar"></i>
         <p>Analytics</p>
     </a>
 </li>
@@ -84,3 +91,12 @@
         <p>Images Zip</p>
     </a>
 </li> --}}
+
+@if (config('app.admin_sidebar_redirect_url'))
+<li class="nav-item mt-auto">
+    <a href="{{ config('app.admin_sidebar_redirect_url') }}" target="_blanke" class="nav-link">
+        <i class="nav-icon fas fa-link"></i>
+        <p>Data</p>
+    </a>
+</li>
+@endif

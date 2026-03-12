@@ -20,6 +20,7 @@
         "opcodesio/log-viewer": "^3.21",
         "pbmedia/laravel-ffmpeg": "^8.3",
         "simplesoftwareio/simple-qrcode": "^4.2",
+        "snayvik-tech-labs/two-factor-auth": "*",
         "yajra/laravel-datatables-oracle": "^10.4"
     },
     "require-dev": {
@@ -64,6 +65,12 @@
             "dont-discover": []
         }
     },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/snayvik-tech-labs/two-factor-auth"
+        }
+    ],
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",

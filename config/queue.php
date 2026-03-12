@@ -42,6 +42,13 @@ return [
             'after_commit' => false,
         ],
 
+        'video-processing' => [
+        'driver' => 'database',
+        'table' => 'jobs',
+        'queue' => 'video-processing',
+        'retry_after' => 2100,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => 'localhost',

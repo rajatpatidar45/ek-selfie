@@ -34,8 +34,8 @@ const Page = ({
 	const [canBeSelect, setCanBeSelect] = useState<number[]>([])
 	const [selectedPlayersInfo, setSelectedPlayersInfo] = useState<{id: number, name: string}[]>([])
 
-	const [medias, setMedias] = useState<Media[]>([])
-	const [selectedMedia, setSelectedMedia] = useState<Media | null>()
+	// const [medias, setMedias] = useState<Media[]>([])
+	// const [selectedMedia, setSelectedMedia] = useState<Media | null>()
 
 	const [maxListheight, setMaxListHeight] = useState('0px')
 
@@ -79,28 +79,28 @@ const Page = ({
 		setLoading(artistState?.loading ?? false)
 	}, [artistState])
 
-	useEffect(() => {
-		setLoadingMedia(true)
-		const query = 'camera_type='+selectedCameraType + '&locale='+i18n.language;
-		MediaApi.getMedias(query).then((m) => {
-			const resMedias: Array<Media> = m.data ?? [];
-			//console.log("resMedias", resMedias);
-			const availablemediaItemsAfterFilter = resMedias.filter((c) => {
-				if(selectedCameraType === CameraTypes.SELFIE){
-					return selectedCameraType === c.camera_type && selectedHandType === c.hand_type;
-				}
+	// useEffect(() => {
+	// 	setLoadingMedia(true)
+	// 	const query = 'camera_type='+selectedCameraType + '&locale='+i18n.language;
+	// 	MediaApi.getMedias(query).then((m) => {
+	// 		const resMedias: Array<Media> = m.data ?? [];
+	// 		//console.log("resMedias", resMedias);
+	// 		const availablemediaItemsAfterFilter = resMedias.filter((c) => {
+	// 			if(selectedCameraType === CameraTypes.SELFIE){
+	// 				return selectedCameraType === c.camera_type && selectedHandType === c.hand_type;
+	// 			}
 
-				return selectedCameraType === c.camera_type;
-			})
+	// 			return selectedCameraType === c.camera_type;
+	// 		})
 
-			//console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
-			setMedias(resMedias ?? [])
-			setLoadingMedia(false)
-		}).catch((err)=>{
-			console.log(err)
-			setLoadingMedia(false)
-		})
-	}, [])
+	// 		//console.log("availablemediaItemsAfterFilter", availablemediaItemsAfterFilter);
+	// 		setMedias(resMedias ?? [])
+	// 		setLoadingMedia(false)
+	// 	}).catch((err)=>{
+	// 		console.log(err)
+	// 		setLoadingMedia(false)
+	// 	})
+	// }, [])
 
 	useEffect(() => {
 		const allArtists = artistState?.artists ?? [];
@@ -183,31 +183,31 @@ const Page = ({
 
 	const Loading = <Loader text={t('choose_artist.loading')} />
 
-	useEffect(() => {
+	// useEffect(() => {
 
-		/** Getting ids of selected artists */
-		const seletedArtistsIds = selectedArtists.map(sa => sa.id);
+	// 	/** Getting ids of selected artists */
+	// 	const seletedArtistsIds = selectedArtists.map(sa => sa.id);
 
-		/** Filtering all those medias where all seletedArtistsIds are available. */
-		const availablemediaItemsAfterFilter  = medias.filter((c) => {
-			if(selectedCameraType === CameraTypes.SELFIE){
-				return selectedCameraType === c.camera_type && selectedHandType === c.hand_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
-			}
+	// 	/** Filtering all those medias where all seletedArtistsIds are available. */
+	// 	const availablemediaItemsAfterFilter  = medias.filter((c) => {
+	// 		if(selectedCameraType === CameraTypes.SELFIE){
+	// 			return selectedCameraType === c.camera_type && selectedHandType === c.hand_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
+	// 		}
 
-			return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
-		});
+	// 		return selectedCameraType === c.camera_type && seletedArtistsIds?.every(item => c?.players_ids?.includes(item));
+	// 	});
 
-		/** Finding first media where criteria met. */
-		const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {
-			return av.players_ids?.sort().join(',') === seletedArtistsIds?.sort()?.join(',');
-		});
+	// 	/** Finding first media where criteria met. */
+	// 	const findFirstMediaOfSelectedPlayers = availablemediaItemsAfterFilter.find(av => {
+	// 		return av.players_ids?.sort().join(',') === seletedArtistsIds?.sort()?.join(',');
+	// 	});
 
-		if(findFirstMediaOfSelectedPlayers){
-			setSelectedMedia(findFirstMediaOfSelectedPlayers);
-		}else{
-			setSelectedMedia(null);
-		}
-	}, [selectedArtists])
+	// 	if(findFirstMediaOfSelectedPlayers){
+	// 		setSelectedMedia(findFirstMediaOfSelectedPlayers);
+	// 	}else{
+	// 		setSelectedMedia(null);
+	// 	}
+	// }, [selectedArtists])
 
 	// const handleChooseArtist = (artist: Artist) => {
 	// 	let tmpSelectedArtists = [...selectedArtists];
@@ -250,31 +250,57 @@ const Page = ({
     };
 	
 
+	// const handleChooseArtist = (artist: Artist) => {
+	// 	setSelectedArtists(prev => {
+	// 		// If already selected, remove
+	// 		if (prev.includes(artist)) {
+	// 			return prev.filter(a => a !== artist);
+	// 		}
+	// 		if (selectedCameraType === CameraTypes.SELFIE) {
+	// 			if (prev.length > 0) {
+	// 				return prev;
+	// 			}
+	// 			if (!hasVideoForPosition(artist, 1)) {
+	// 				return prev;
+	// 			}
+	// 			return [artist];
+	// 		}
+	// 		if (prev.length < 4) {
+	// 			const requiredPosition = prev.length + 1;
+	// 			if (!hasVideoForPosition(artist, requiredPosition)) {
+	// 				return prev;
+	// 			}
+	// 			return [...prev, artist];
+	// 		}
+	// 		// Otherwise, do nothing
+	// 		return prev;
+	// 	});
+	// }
 	const handleChooseArtist = (artist: Artist) => {
-		setSelectedArtists(prev => {
-			// If already selected, remove
-			if (prev.includes(artist)) {
-				return prev.filter(a => a !== artist);
+		let tmpSelectedArtists = [...selectedArtists];
+		const foundedIndex = tmpSelectedArtists.findIndex((ar) => ar === artist);
+
+		if (foundedIndex === -1) {
+			if (tmpSelectedArtists.length > 0 && !canBeSelect.includes(artist.id ?? -1)) {
+				return;
 			}
+
 			if (selectedCameraType === CameraTypes.SELFIE) {
-				if (prev.length > 0) {
-					return prev;
+				tmpSelectedArtists = [artist];
+			} else if (selectedCameraType === CameraTypes.PORTRAIT) {
+				if (tmpSelectedArtists.length < 4) {
+					tmpSelectedArtists.push(artist);
 				}
-				if (!hasVideoForPosition(artist, 1)) {
-					return prev;
-				}
-				return [artist];
 			}
-			if (prev.length < 4) {
-				const requiredPosition = prev.length + 1;
-				if (!hasVideoForPosition(artist, requiredPosition)) {
-					return prev;
-				}
-				return [...prev, artist];
+		} else {
+			if (selectedCameraType === CameraTypes.SELFIE) {
+				tmpSelectedArtists = [];
+			} else {
+				tmpSelectedArtists.splice(foundedIndex);
 			}
-			// Otherwise, do nothing
-			return prev;
-		});
+		}
+
+		setSelectedArtists(tmpSelectedArtists);
 	}
 	useEffect(() => {
 		// console.log("Selected Artists:", selectedArtists);
@@ -304,18 +330,21 @@ const Page = ({
 		});
 	}, [selectedArtists]);
 
-	const handleTakePhoto2 = () => {
-		selectedArtists.forEach(player => {
-			TagManager.dataLayer({
-			dataLayer: {
-				event: 'player_selected',
-				player_name: player.name,
-			},
-			});
-		});
-		localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
-		navigate(PageRoutes.Background);
-	}
+	// const handleTakePhoto2 = () => {
+	// 	selectedArtists.forEach(player => {
+	// 		TagManager.dataLayer({
+	// 		dataLayer: {
+	// 			event: 'player_selected',
+	// 			player_name: player.name,
+	// 11 sept
+	// 07 Oct
+	// 19 nov
+	// 		},
+	// 		});
+	// 	});
+	// 	// localStorage.setItem(Locals.SELECTED_MEDIA, JSON.stringify(selectedMedia));
+	// 	navigate(PageRoutes.Background);
+	// }
 
 	const updateSelectedPlayersInfo = () => {
 		const playersInfo: {id: number, name: string}[] = [];
@@ -343,7 +372,7 @@ const Page = ({
 		selectedHandType === 'left' ? 6 : selectedHandType === 'right' ? 5 : 1;
 		// Update selected players info first and get the data
 		const playersData = updateSelectedPlayersInfo();
-		console.log('selectedPlayersInfo', playersData);
+		// console.log('selectedPlayersInfo', playersData);
 		selectedArtists.forEach((player, idx) => {
 			if (isSelfie && idx > 0) {
 				return;
@@ -366,11 +395,11 @@ const Page = ({
 		try {
             const result = await fetchPlayerVideo(payload);
             if (result.status === 'error') {
-				console.log(result.data);
+				console.error(result.data);
                 return;
             }
         } catch (error) {
-            console.log(error);
+            console.error(error);
         } finally {
             setSubmitting(false);
         }
@@ -466,42 +495,42 @@ const Page = ({
 									ref={selectedArtists[0]?.id === a.id ? selectedArtistRef : null}
 									onClick={() => handleChooseArtist(a)}
 								>
-									<div className="select">
-										
-										<LazyLoadImage 
-											src={imgSrc}
-											// placeholderSrc={'/images/user_placeholder.png'}
-											className="player-img selected"
-											effect="blur"
-											afterLoad={() => setImageLoaded(prev => ({ ...prev, [artistId]: true }))}
-											onError={(e) => {
-												const target = e.currentTarget as HTMLImageElement;
-												if (target.src !== fallbackSrc) {
-													target.src = fallbackSrc;
-												}
-												setImageLoaded(prev => ({ ...prev, [artistId]: true }));
-											}}
-										/>
+									<div>
+										<div className="text-center players-div player-img mx-auto">
+												<LazyLoadImage 
+													src={imgSrc}
+													// placeholderSrc={'/images/user_placeholder.png'}
+													className="player-img selected"
+													effect="blur"
+													afterLoad={() => setImageLoaded(prev => ({ ...prev, [artistId]: true }))}
+													onError={(e) => {
+														const target = e.currentTarget as HTMLImageElement;
+														if (target.src !== fallbackSrc) {
+															target.src = fallbackSrc;
+														}
+														setImageLoaded(prev => ({ ...prev, [artistId]: true }));
+													}}
+												/>
 
-										{/* <img
-											src={selectedArtists.includes(a) ? a.background_thumbnail : a.thumbnail}
-											onError={(e) => {
-												e.target.src = '/images/user_placeholder.png'
-											}}
-											alt=""
-											className="player-img selected"
-										/> */}
-										{!imageLoaded[artistId] && (
-											<div className="image-loader-wrapper">
-												<ImageLoader />
-											</div>
-										)}
-										<CheckPlayer /> 
-
-									</div>
-									{/* <CheckPlayer /> */}
-									<div className="head-div">
-										<p className="player-head">{formatArtistName(a.name)}</p>
+												{/* <img
+													src={selectedArtists.includes(a) ? a.background_thumbnail : a.thumbnail}
+													onError={(e) => {
+														e.target.src = '/images/user_placeholder.png'
+													}}
+													alt=""
+													className="player-img selected"
+												/> */}
+												{!imageLoaded[artistId] && (
+													<div className="image-loader-wrapper">
+														<ImageLoader />
+													</div>
+												)}
+												<CheckPlayer /> 
+										</div>
+										{/* <CheckPlayer /> */}
+										<div className="head-div">
+											<p className="player-head">{formatArtistName(a.name)}</p>
+										</div>
 									</div>
 								</div>
 								);
@@ -516,7 +545,7 @@ const Page = ({
 				{(visibleArtists.length > 0) && selectedArtists.length > 0 && (
 					<div className="player-btn text-center">
 						<button type="button" onClick={() => handleChooseLocation()} className="main-btn">
-							{'Choose Location'}
+							{t('choose_artist.choose_bg')}
 						</button>
 					</div>
 				)}
@@ -545,4 +574,8 @@ const Page = ({
 }
 
 export default withArtists(Page)
+
+
+
+
 

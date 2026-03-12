@@ -83,7 +83,7 @@ const ChooseCameraType = () => {
                         <button type="button" className="main-btn"
                             onClick={() => handleCameraType(CameraTypes.SELFIE)}
                         >
-                            Selfie
+                            {t('camera_type.selfie')}
                         </button>
                     </div>
 
@@ -94,7 +94,7 @@ const ChooseCameraType = () => {
                         <button type="button" className="main-btn"
                             onClick={() => handleCameraType(CameraTypes.PORTRAIT)}
                         >
-                            Portrait
+                            {t('camera_type.portrait')}
                         </button>
                     </div>
                 </div>

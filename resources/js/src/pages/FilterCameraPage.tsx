@@ -163,7 +163,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
           timerRef.current = 10
           setRecording(true);
           setRecordTime(10);
-          console.log("recording started...")
+          // console.log("recording started...")
           await window.deepARVar.startVideoRecording();
           startTimer()
       }

@@ -28,6 +28,12 @@ import { set } from 'date-fns'
 import { useSplashUi } from '../context/SplashUiContext'
 import { LoadImageWithTimeout } from '../components/liveviewpage/LoadImageWithTimeout'
 import { WaitForImageReady } from '../components/liveviewpage/WaitForImageReady'
+import OverlayReelRecorder from '../components/OverlayReelRecorder'
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Pagination } from 'swiper/modules';
+import 'swiper/css';
+
+const REEL_COUNTDOWN_SECONDS = 15;
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -92,11 +98,9 @@ const LiveViewVideoPage = () => {
 	const [mainImageUrl, setMainImageUrl] = useState<string>("");
 	const [overlayImageUrl, setOverlayImageUrl] = useState<string>("");
 	const player_video = JSON.parse(localStorage.getItem('player_video') || '{}');
-	console.log("Video Player Object:", player_video);
 	const player_video_object = player_video?.data?.video;
 	const player_webm_video = player_video_object?.asset_webm;
 	const player_mp4_video = player_video_object?.asset_mp4;
-	console.log("Webm Video Player Path:", player_webm_video);
 
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 })
 
@@ -111,30 +115,78 @@ const LiveViewVideoPage = () => {
 	const { setProcessing, setModalOpen } = useSplashUi();
 	const [isImageProcessed, setIsImageProcessed] = useState<boolean>(false);
 	const [isUploadFailed, setIsUploadFailed] = useState(false);
-	
-		const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
-		const hand_type = localStorage.getItem(Locals.HAND_TYPE);
-		const locale = localStorage.getItem(Locals.SELECTED_LOCALE);
-		const player_count = localStorage.getItem('selected_player_count');
-		const position = player_count === '1' ? 'right' : 'middle';
-	
-		useEffect(() => {
-			const payload = {
-				camera_type: camera_type, 
-				position: position,
-				hand_type: hand_type, 
-				locale: locale
-			};
-			
-			GifImageApi.getGifImage(payload)
-				.then((res) => {
-					setGifImageData(res.data.data.value);
-					console.log("GIF Image Data:", res);	
-				})
-				.catch((err) => {
-					console.error(err);
-				});
-		}, [])
+	const [capturingStarted, setCapturingStarted] = useState(false);
+	const [hasStarted, setHasStarted] = useState(false);
+	const [userInteracted, setUserInteracted] = useState(false);
+	const [showSliderButton, setShowSliderButton] = useState(true);
+	const [startRecording, setStartRecording] = useState(false);
+	const [reelCountdown, setReelCountdown] = useState<number | null>(null);
+	const [mode, setMode] = useState<"image" | "reel" >("image");
+	const [selectedMediaType, setMediaType] = useState<string>('photo');
+	const swiperRef = React.useRef(null);
+	const appSettings = useAppSettings().appSettings;
+	const [updateClass, setUpdateClass] = useState(false);
+	const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
+	const [startCountDown, setStartCountDown] = useState(false);
+
+	const clearReelCountdown = useCallback(() => {
+		if (countdownIntervalRef.current) {
+			clearInterval(countdownIntervalRef.current);
+			countdownIntervalRef.current = null;
+		}
+		setReelCountdown(null);
+	}, []);
+
+	const startReelCountdown = useCallback(() => {
+		clearReelCountdown();
+		let current = REEL_COUNTDOWN_SECONDS;
+		setReelCountdown(current);
+
+		countdownIntervalRef.current = setInterval(() => {
+			current -= 1;
+			if (current <= 0) {
+				clearReelCountdown();
+				return;
+			}
+			setReelCountdown(current);
+		}, 1000);
+	}, [clearReelCountdown]);
+
+	useEffect(() => {
+		if (mode !== "reel") return;
+
+		if (startCountDown) {
+			startReelCountdown();
+			return;
+		}
+
+		clearReelCountdown();
+	}, [clearReelCountdown, mode, startCountDown, startReelCountdown]);
+
+	const camera_type = localStorage.getItem(Locals.CAMERA_TYPE);
+	const hand_type = localStorage.getItem(Locals.HAND_TYPE);
+	const locale = localStorage.getItem(Locals.SELECTED_LOCALE);
+	const player_count = localStorage.getItem('selected_player_count');
+	const position = player_count === '1' ? 'right' : 'middle';
+
+	useEffect(() => {
+		const payload = {
+			camera_type: camera_type, 
+			position: position,
+			hand_type: hand_type, 
+			locale: locale
+		};
+		
+		GifImageApi.getGifImage(payload)
+			.then((res) => {
+				setGifImageData(res.data.data.value);
+				//console.log("GIF Image Data:", res);	
+			})
+			.catch((err) => {
+				console.error(err);
+			});
+	}, [])
 
 	useEffect(() => {
         setModalOpen(isImageProcessed);
@@ -154,35 +206,35 @@ const LiveViewVideoPage = () => {
 
 		AppSettingApi.getSettingsValue([key], is_kiosk)
 			.then((res) => {
-				console.log("Overlay Image Data:", res);
+				// console.log("Overlay Image Data:", res);
 			const overlayUrl = res?.data?.data?.values?.[key] ?? "";
 			setOverlayImageUrl(overlayUrl);
-			console.log("Overlay image URL:", overlayUrl);
+			// console.log("Overlay image URL:", overlayUrl);
 			})
 			.catch((err) => {
 			console.error("Failed to load overlay image URL", err);
 			});
-		}, []);
+	}, []);
 
-	const logImageState = (
-		label: string,
-		img: HTMLImageElement | null
-	) => {
-			if (!img) {
-				console.warn(label, "Image ref is null");
-				return;
-			}
+	// const logImageState = (
+	// 	label: string,
+	// 	img: HTMLImageElement | null
+	// ) => {
+	// 		if (!img) {
+	// 			console.warn(label, "Image ref is null");
+	// 			return;
+	// 		}
 
-			console.log(label, {
-				src: img.src,
-				complete: img.complete,
-				naturalWidth: img.naturalWidth,
-				naturalHeight: img.naturalHeight,
-				currentSrc: img.currentSrc,
-				readyState: (img as any).readyState, // browser-dependent
-				time: performance.now().toFixed(1)
-			});
-		};
+	// 		console.log(label, {
+	// 			src: img.src,
+	// 			complete: img.complete,
+	// 			naturalWidth: img.naturalWidth,
+	// 			naturalHeight: img.naturalHeight,
+	// 			currentSrc: img.currentSrc,
+	// 			readyState: (img as any).readyState, // browser-dependent
+	// 			time: performance.now().toFixed(1)
+	// 		});
+	// 	};
 
 
 	const updateOrientation = event => {
@@ -351,6 +403,18 @@ const LiveViewVideoPage = () => {
 	}, [])
 
 	useEffect(() => {
+		return () => {
+			clearReelCountdown();
+		};
+	}, [clearReelCountdown]);
+
+	useEffect(() => {
+		if (mode !== 'reel') {
+			clearReelCountdown();
+		}
+	}, [mode, clearReelCountdown]);
+
+	useEffect(() => {
 		setCameraPermission(cameraState)
 	}, [cameraState])
 
@@ -389,10 +453,10 @@ const LiveViewVideoPage = () => {
 			const timeString = `${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}_${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}${now.getSeconds().toString().padStart(2,'0')}_${ms}`;
 			setImageName(''); //we are sending null because when setImageName will go null , we will use mediaObject.name which we are getting from client-media upload.
 			if (typeof rawImage === "string") {
-				console.log("rawImage is string");
+				//console.log("rawImage is string");
 				mainImageUrl = rawImage;
 			} else {
-				console.log("rawImage is Blob");
+				//console.log("rawImage is Blob");
 				mainImageUrl = URL.createObjectURL(rawImage);
 			}
 		} else {
@@ -450,7 +514,7 @@ const LiveViewVideoPage = () => {
 			} else{
 				finalUrl = mainImageUrl;
 			}
-			console.log("Final image URL:", finalUrl);
+			//console.log("Final image URL:", finalUrl);
 			if (isMounted) {
 				const finalImage = new Image();
 				finalImage.src = finalUrl;
@@ -463,13 +527,13 @@ const LiveViewVideoPage = () => {
 
 					try{
 						// finalImage.onload = async () => {
-						console.log({finalImage});
-						console.log({finalUrl});
+						//console.log({finalImage});
+						//console.log({finalUrl});
 						await LoadImageWithTimeout(finalImage); //same as finalImage.onload
 					if (isMounted) {
-							logImageState("BEFORE wait", staticRef.current);
+							// logImageState("BEFORE wait", staticRef.current);
 							await WaitForImageReady(staticRef.current!);
-							logImageState("AFTER wait and BEFORE resizeImage", staticRef.current);
+							// logImageState("AFTER wait and BEFORE resizeImage", staticRef.current);
 							const resizedSelectedImage = await resizeImage(staticRef!.current!, {
 							width: originalWidth, //selectedRef!.current!.clientWidth,
 							height: originalWidth * 3 / 2, //selectedRef!.current!.clientHeight,
@@ -478,15 +542,15 @@ const LiveViewVideoPage = () => {
 							frameWidth,
 							frameHeight
 						})
-						logImageState("after resizeImage", staticRef.current);
+						// logImageState("after resizeImage", staticRef.current);
 						const selectedUrl = window.URL.createObjectURL(resizedSelectedImage);
 
 						let cloudBlobUrl = "";
 						if(!standard_background){
-							console.log("Not Standard background is trueFinal Image Src:", finalImage.src);
+							//console.log("Not Standard background is trueFinal Image Src:", finalImage.src);
 							cloudBlobUrl = await toBlobUrl(finalImage.src);
 						} else {
-							console.log("Standard background is true finalUrl:", finalUrl);
+							//console.log("Standard background is true finalUrl:", finalUrl);
 							cloudBlobUrl = finalUrl;
 						}
 
@@ -564,12 +628,12 @@ const LiveViewVideoPage = () => {
 					console.error("[onUserMediaError]", err)
 					setError(err)
 				}}
-				onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
+				// onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
 				onLoad={() => {}}
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-	}, [frameWidth, frameHeight, isKioskMode])
+	}, [frameWidth, frameHeight, isKioskMode, selectedCameraType])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
@@ -596,10 +660,18 @@ const LiveViewVideoPage = () => {
 	const MainViewPortrait = (
 		<>
 			<img className='image' src={selectedMedia?.overlay_image ? selectedMedia?.overlay_image : "/front/assets/img/portrait_static.png?v=1"} ref={staticRef} style={{zIndex: -1, position: 'absolute', top: 0, left: 0, height: frameHeight, width: frameWidth}}/>
-			<video className='video' poster='/front/assets/img/loader-5.gif' width={frameWidth} height={frameHeight} playsInline autoPlay muted
+				<video 
+				className='video' 
+				poster={isStandardBackgroundVideoReel ? '' : '/front/assets/img/loader-5.gif'} 
+				width={frameWidth} 
+				height={frameHeight} 
+				playsInline 
+				autoPlay={isStandardBackgroundVideoReel ? false : true} 
+				muted
 				style={{position: 'absolute', zIndex: 1, left: (width - frameWidth)/2, top: 0}}
 				ref={selectedRef}
 				onTimeUpdate={(res) => {
+					if ( isStandardBackgroundVideoReel && !hasStarted) return;
 					const currentTime = res.target.currentTime;
 					if(!hasCaptured && Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
 						capture();
@@ -610,13 +682,14 @@ const LiveViewVideoPage = () => {
 					setIsVideoPlaying(false);
   				}}
 				onPlay={() => {
+					if (isStandardBackgroundVideoReel) return;
 					setIsVideoPlaying(true);
 					setIsImageProcessed(true);
 					setGifKey(prev => prev + 1);
 				}}
                 preload="auto"
 				onLoadedData={() => {
-                    console.log('Data is loaded!')
+                    //console.log('Data is loaded!')
                     setVideoLoaded(true)
                 }}
 			>
@@ -643,42 +716,30 @@ const LiveViewVideoPage = () => {
 					</div>
 				)
 			)}
-			<HighQualityCamera
-				ref={hqCameraRef}
-				onPhotoCaptured={(blob) => {
-					if (blob) {
-						const reader = new FileReader();
-						reader.onloadend = () => {
-							setRawImage(reader.result as string);
-						};
-						reader.readAsDataURL(blob);
-					}
-				}}
-			/>
-
 		</>
 	);
 
-	const MainViewLanscape = (
-		<video className='video-2' poster={'/front/assets/img/loader-5.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay muted
-			style={{position: 'absolute', zIndex: 1}}
-			ref={selectedRef}
-			onTimeUpdate={(res) => {
-				const currentTime = res.target.currentTime;
-				if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
-					capture(() => { }, () => { })
-				}
-			}}
-               preload="auto">
+	// const MainViewLanscape = (
+	// 	<video className='video-2' poster={'/front/assets/img/loader-5.gif'} width={frameWidth} height={frameHeight} playsInline autoPlay muted
+	// 		style={{position: 'absolute', zIndex: 1}}
+	// 		ref={selectedRef}
+	// 		onTimeUpdate={(res) => {
+	// 			if ( standard_background === 'true' && !hasStarted) return;
+	// 			const currentTime = res.target.currentTime;
+	// 			if(Math.floor(currentTime) === Number(selectedMedia?.capture_second)){
+	// 				capture(() => { }, () => { })
+	// 			}
+	// 		}}
+    //            preload="auto">
 
-			{ isIOS === true ? <source src={`${APP_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} /> :
-			<source src={`${APP_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} /> }
+	// 		{ isIOS === true ? <source src={`${APP_BASE_URL}/storage/${player_mp4_video}`} type={`video/mp4;codecs=hvc1`} /> :
+	// 		<source src={`${APP_BASE_URL}/storage/${player_webm_video}`} type={`video/webm`} /> }
 
-			{/* { isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
-			<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} /> } */}
-				Your browser does not support the video tag.
-		</video>
-	)
+	// 		{/* { isIOS === true ? <source src={Utils.getImagePath(selectedMedia?.asset_ios)} type={`video/mp4;codecs=hvc1`} /> :
+	// 		<source src={Utils.getImagePath(selectedMedia?.asset_path.replace("upload", "upload/q_auto:good"))} type={`video/webm`} /> } */}
+	// 			Your browser does not support the video tag.
+	// 	</video>
+	// )
 
 
 	const rotateComponent = <div className="rotate-screen-wrapper">
@@ -705,38 +766,214 @@ const LiveViewVideoPage = () => {
 		setShowLoader(false);
 		setUploadResponse(null);
 		setHasCaptured(false);
+		setHasStarted(false);
+		setIsVideoPlaying(false);
 		if (selectedRef.current) {
 			selectedRef.current.currentTime = 0;
 			selectedRef.current.load();
 		}
 		// setCameraKey(prev => prev + 1);
 		setGifKey(prev => prev + 1);
-	}, [hqCameraRef])
+		setUserInteracted(false);
+		setShowSliderButton(true);
+		setMode('image');
+		clearReelCountdown();
+	}, [hqCameraRef, clearReelCountdown])
 
+	const handleCapture = () => {
+		if (!selectedRef.current) return;
+
+		setUserInteracted(true);
+		setShowSliderButton(false);
+
+		setCapturingStarted(true);
+		setHasStarted(true);
+
+		selectedRef.current.currentTime = 0;
+		selectedRef.current.play();
+
+		setIsVideoPlaying(true);
+		setIsImageProcessed(true);
+		setGifKey(prev => prev + 1);
+	}
+
+	const handleCaptureReel = () => {
+		setUserInteracted(true);
+		setShowSliderButton(false);
+		// startReelCountdown();
+		setStartRecording(true);
+	}
+
+	const handleClickStart = () => {
+		if (mode === "image") {
+			handleCapture();
+		}
+		if (mode === "reel") {
+			handleCaptureReel();
+			setUpdateClass(true);
+		}
+	}
 
 	return (
-		<section className="proximus-photo-section live-view-page video-page-height">
+		<section className={`proximus-photo-section live-view-page webcam-recorder video-page-height ${mode === "reel" ? 'video-reel' : ''} ${!showSliderButton ? 'click-btn-update-class' : ''}`}>
 			<LogoHeader showBackIcon />
-			<div className={`photo-video-section mx-auto ${selectedHandType}`}>
-				<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-				{isVideoPlaying && !!gifImageData && !rawImage && <img 
-					key={`${gifKey}-${gifImageData}`}
-        			src={`${gifImageData}?v=${gifKey}-${Date.now()}`}
-					className={position === 'right' ? 'position-right' : 'position-center'} 
-					style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
-					alt='gif_image'
-				/>}
-					{RenderWebcam}
-					{component}
-					{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
-				</div>
-				<div className="bottom-actions" style={{width: 220}}>
-					<LogoHeader />
+			{ !isStandardBackgroundVideoReel ? (
+				<>
+					<div className={`photo-video-section mx-auto ${selectedHandType}`}>
+						<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+							{isVideoPlaying && !!gifImageData && !rawImage && <img 
+								key={`${gifKey}-${gifImageData}`}
+								src={`${gifImageData}?v=${gifKey}-${Date.now()}`}
+								className={position === 'right' ? 'position-right' : 'position-center'} 
+								style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
+								alt='gif_image'
+							/>}
+							{RenderWebcam}
+							{component}
+							{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
+						</div>
+						<div className="bottom-actions" style={{width: 220}}>
+							<LogoHeader />
+							<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+						</div>
+					</div>
 					<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
-				</div>
-			</div>
-
-			<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+				</>
+				):(
+					<>
+						<div className={`photo-video-section mx-auto ${selectedHandType}`}>
+							<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+								{mode === "image" && isVideoPlaying && !!gifImageData && !rawImage && <img 
+									key={`${gifKey}-${gifImageData}`}
+									src={`${gifImageData}?v=${gifKey}-${Date.now()}`}
+									className={position === 'right' ? 'position-right' : 'position-center'} 
+									style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
+									alt='gif_image'
+								/>}
+								{RenderWebcam}
+								{mode === "image" && (
+									<>
+										{component}
+										{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
+									</>
+								)}
+								{mode === "reel" && (
+									<>
+										<OverlayReelRecorder
+											webcam={RenderWebcam}
+											externalWebcamRef={webcamRef}
+											embedded={true}
+											onCapture={startRecording}
+											setStartCountDown={setStartCountDown}
+											setOnCapture={setStartRecording}
+											setShowSliderButton={setShowSliderButton}
+											setUserInteracted={setUserInteracted}
+											onClose={() => {
+												setMode('image');
+												setMediaType('photo');
+											}}
+										/>
+									</>
+								)}
+							</div>
+							
+							<div className="bottom-actions" style={{width: 220}}>
+								<LogoHeader />
+								{mode === "image" && userInteracted && 
+									<CapturePictureActions 
+										sendImage={sendImage as any} 
+										imageName={imageName} 
+										capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} 
+										handleRefresh={handleRefresh} 
+									/>
+								}
+							</div>
+						</div>
+						<div className='video-countdown-container'>
+						{mode === "image" && userInteracted && (
+							<CapturePictureActions 
+								sendImage={sendImage as any} 
+								imageName={imageName} 
+								capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} 
+								handleRefresh={handleRefresh} 
+							/>
+						)}
+						</div>
+						<div className='d-flex justify-content-center'>
+						{reelCountdown !== null && (
+							<div className="video-countdown">
+								{reelCountdown}
+							</div>
+						)}
+						</div>
+					{showSliderButton && (
+						<div className="photo-tool-section flex-column">
+							<span className="sutter-div">
+								<button className="btn p-0" type='button' id="shutter-btn" onClick={handleClickStart}>
+									<img
+										className="sutter-img"
+										src="/front/assets/img/shutter-button.svg"
+										alt=""
+									/>
+								</button>
+							</span>
+								<Swiper
+									slidesPerView={3}
+									spaceBetween={2}
+									centeredSlides={true}
+									pagination={{ clickable: true }}
+									ref={swiperRef}
+									onActiveIndexChange={(res) => {
+										if (res.activeIndex === 0) {
+											if (mode !== 'image') {
+												setMode('image');
+											}
+											if (selectedMediaType !== 'photo') {
+												setMediaType('photo');
+											}
+										} else {
+											if (mode !== 'reel') {
+												setMode('reel');
+											}
+											if (selectedMediaType !== 'video') {
+												setMediaType('video');
+											}
+										}
+									}}
+									modules={[Pagination]}
+									className="photo-video-wrapper w-25"
+								>
+									<SwiperSlide>
+										<div onClick={() => {
+											swiperRef?.current?.swiper?.slideTo(0)
+										}} className={`item-btn photo-btn ${selectedMediaType === 'photo' ? 'active' : ''}`}>Photo
+										</div>
+									</SwiperSlide>
+									{appSettings?.is_video_reel === '1' && (
+										<SwiperSlide>
+											<div onClick={() => {
+												swiperRef?.current?.swiper?.slideTo(1)
+											}} className={`item-btn video-btn ${selectedMediaType === 'video' ? 'active' : ''}`}>Video
+											</div>
+									</SwiperSlide>
+								)}
+							</Swiper>
+						</div>
+					)}
+				</>
+				)}
+			<HighQualityCamera
+				ref={hqCameraRef}
+				onPhotoCaptured={(blob) => {
+					if (blob) {
+						const reader = new FileReader();
+						reader.onloadend = () => {
+							setRawImage(reader.result as string);
+						};
+						reader.readAsDataURL(blob);
+					}
+				}}
+			/>
 		</section>
 	)
 }

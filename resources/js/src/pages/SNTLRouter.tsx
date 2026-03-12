@@ -47,7 +47,7 @@ export default function SNTLRouter() {
 					<Route path={PageRoutes.ThankYou} element={<ThankYouPage />} />
 					<Route path={PageRoutes.Background} element={<BackgroundPage />} />
 					<Route path={PageRoutes.VideoPage} element={<VideoPage />} />
-					<Route path={PageRoutes.WebcamRecorder} element={<WebcamRecorder />} />
+					{/* <Route path={PageRoutes.WebcamRecorder} element={<WebcamRecorder />} /> */}
 				</Route>
 			</Routes>
 			<ToastContainer />

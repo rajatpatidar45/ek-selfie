@@ -16,6 +16,7 @@ import { store } from './redux/store';
 import { Locals } from './helpers/Storage';
 import { initAppSettings } from './services/appSettingService';
 import { SplashUiProvider } from './context/SplashUiContext';
+import { SocketProvider } from './context/Socketcontext';
 
 (async () => {
   await initAppSettings();
@@ -47,7 +48,9 @@ root.render(
 			<I18nextProvider i18n={i18n}>
 				<CloudinaryProvider>
 					<SplashUiProvider>
-						<App />
+						<SocketProvider>
+							<App />
+						</SocketProvider>
 					</SplashUiProvider>
 				</CloudinaryProvider>
 			</I18nextProvider>

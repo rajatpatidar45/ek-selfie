@@ -43,16 +43,19 @@
     "confirm" : "Confirm",
     "take_photo": "Take photo",
     "not_available" : "No players available",
-    "no_combination": "Selected players combination video is not available."
+    "no_combination": "Selected players combination video is not available.",
+    "choose_bg": "Choose Location"
   },
   "choose_bg": {
     "loading" : "Loading backgrounds...",
     "select_a_background": "Select a background",
-    "i_want_to_be": "I want to be in ....",
+    "i_want_to_be": "Where do you want to take your photo?",
+    "subtitle": "Choose your setting and create your unique selfie.",
     "scan_qr": "Scan the QR code to download and share your photo",
     "prompt_heading": "Enter your prompt here",
     "prompt_warning": "Please avoid using commas, slashes, or special characters. Keep your prompt simple and natural.",
-    "prompt_placeholder": "Describe your desired background..."
+    "prompt_placeholder": "Describe your desired background...",
+    "and": "and"
   },
   "choose_filter": {
     "title": "Select your filter",
@@ -83,7 +86,9 @@
     "submit_button": "Next"
   },
   "camera_type": {
-    "title" : "Choose your camera"
+    "title" : "Choose your camera",
+    "selfie" : "Selfie",
+    "portrait" : "Portrait"
   },
   "hand_type": {
     "title" : "Left or right handed?",
@@ -102,7 +107,8 @@
     "back_button": "Take another one",
     "share":"share",
     "download":"save",
-    "share_it_online": "Share it online"
+    "share_it_online": "Share it online",
+    "retry_button": "Retry"
   },
   "camera": {
     "rotate_title" : "Turn your camera"

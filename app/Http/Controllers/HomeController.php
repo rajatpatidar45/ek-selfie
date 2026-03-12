@@ -40,7 +40,7 @@ class HomeController extends Controller
         $userKey =  Session::getId();
         
         $host = $request->getHost();
-        $is_kiosk_enabled = preg_match('/(^|-)kiosk(-|\.|$)/', $request->getHost()) === 1;
+        $is_kiosk_enabled = config('services.app_env') != 'local' ? preg_match('/(^|-)kiosk(-|\.|$)/', $request->getHost()) === 1 : config('services.is_kiosk_mode_on') ;
         $is_passcode_validated = true;
         $staging_cache_key = "has_passed_test_gate_{$userKey}";
         $kiosk_cache_key = "has_passed_kiosk_test_gate_{$userKey}";

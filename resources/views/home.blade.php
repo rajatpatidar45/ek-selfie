@@ -81,7 +81,7 @@
 
     </head>
 
-    <body class="welcome-screen layout-screen">
+    <body class="welcome-screen layout-screen ">
         <!-- Google Tag Manager (noscript) -->
         <noscript>
             <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MVZCFLB5"
@@ -94,7 +94,7 @@
         @if(($is_staging_enabled &&  !$is_passcode_validated && !$is_kiosk_enabled) || ($is_kiosk_enabled && $is_kiosk_protection_enabled && !$is_passcode_validated) )
             @include('components.passcode_page')
         @else
-            <div id="root"></div>
+           <div id="root" class="{{ $is_kiosk_enabled ? 'kiosk-class' : '' }}"></div>
         @endif
     </body> 
 
@@ -152,7 +152,7 @@
         var passcodeForm = $('#passcodeForm');
         if (passcodeForm.length) {
             passcodeForm.on('submit', function() {
-                console.log('Custom submit handler triggered'); // Debug log
+                // console.log('Custom submit handler triggered'); // Debug log
                 // e.preventDefault();
                 var submitBtn = $('#submitBtn');
                 var btnText = submitBtn.find('.btn-text');
@@ -165,7 +165,7 @@
                 // }, 5000);
             });
         } else {
-            console.log('passcodeForm not found'); // Debug log
+            // console.log('passcodeForm not found'); // Debug log
         }
     });
     </script>

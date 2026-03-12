@@ -104,7 +104,7 @@ export const SplashScreen = ({
         return;
       }
 
-      // navigate(PageRoutes.Language, { replace: true });
+      navigate(PageRoutes.Language, { replace: true });
       localStorage.removeItem(Locals.REGISTRATION_DATA);
       localStorage.removeItem(Locals.REGISTRATION_DATA_EXPIRE_AT);
       localStorage.removeItem(Locals.SELECTED_LOCALE);
@@ -130,10 +130,10 @@ export const SplashScreen = ({
     !window.location.pathname.toLowerCase().includes("thankyou");
 
   const handleSplashClick = (e: React.PointerEvent) => {
-    console.log("[SPLASH] CLICK");
+    // console.log("[SPLASH] CLICK");
     e.preventDefault();
     e.stopPropagation();
-    navigate(PageRoutes.Language, { replace: true });
+    // navigate(PageRoutes.Language, { replace: true });
     setIsIdle(false); // hide splash after click
     setSplashVisible(false);
   };
