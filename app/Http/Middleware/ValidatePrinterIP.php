@@ -4,14 +4,16 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ValidatePrinterIP
 {
    public function handle(Request $request, Closure $next)
     {
-        $allowedIps = ['49.43.3.51','122.179.88.187'];
+        $allowedIps = ['122.179.88.187'];
 
         $ip = $request->ip();
+        Log::info("Incoming request from IP: $ip");
 
         if (in_array($ip, $allowedIps)) {
             return $next($request);
