@@ -49,14 +49,14 @@ Route::post('/stats/store', [StatController::class, 'store']);
 Route::middleware('auth:sanctum')->group( function () {
     Route::post('/update-mp4', [VideoController::class, 'mp4Callback']); //for mp4 video
     Route::get('/check-webm', [VideoController::class, 'checkWebmSupport']); //for mp4 video
+    Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat']); //node
+    Route::post('printer-agents/refill-reset', [PrinterController::class, 'refillReset']); //node
+    Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 'register']); //node to server
 });
 Route::post('/get-videos', [VideoController::class, 'getVideos'])->name('get.videos');
 Route::get('app_settings/value', [AppSettingsController::class, "show"]);
 Route::get('app_settings/gif', [AppSettingsController::class, "gif"]);
 Route::get('printer-agents/printer-details', [PrinterController::class, 'getDetails']); //node
-Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat'])->middleware('authorize'); //node
-Route::post('printer-agents/refill-reset', [PrinterController::class, 'refillReset'])->middleware('authorize'); //node
-Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 'register']); //node to server
 Route::get('printer-agents/active', [PrinterAgentDiscoveryController::class, 'active']); //app to server
 
 

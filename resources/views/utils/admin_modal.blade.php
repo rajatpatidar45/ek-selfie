@@ -3,7 +3,7 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header align-items-center">
-                <h2 class="modal-title" id="createAdminModalLabel">Create admin</h2>
+                <h2 class="modal-title" id="createAdminModalLabel">Create Admin</h2>
                 <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -21,6 +21,14 @@
                         <div class="input-group input-group-lg input_search">
                             <input type="email" class="form-control form-control-lg" placeholder="E-mail"
                                 value="" name="{{ \App\Utils\Constants::USER_EMAIL }}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-group input-group-lg input_search">
+                            <select class="form-select form-select-lg" name="role" style="height: calc(3.5rem + 2px);">
+                                <option value="{{ \App\Utils\Constants::ROLE_USER }}" selected>User</option>
+                                <option value="{{ \App\Utils\Constants::ROLE_ADMIN }}">Admin</option>
+                            </select>
                         </div>
                     </div>
 
