@@ -97,7 +97,7 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
     //     Route::post('/store', [VideosController::class, 'storeAction'])->middleware('header-policy')->name('videos.store');
     //     Route::get('/{video}/edit', [VideosController::class, 'editAction'])->name('videos.edit');
     //     Route::post('/{video}/update', [VideosController::class, 'updateAction'])->middleware('header-policy')->name('videos.update');
-    //     Route::post('/{video}/delete', [VideosController::class, 'deleteAction'])->name('videos.delete');
+        Route::post('/{video}/delete', [VideosController::class, 'deleteAction'])->name('videos.delete');
     // });
 
      /*************** Background related path ****************/
