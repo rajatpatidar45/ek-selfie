@@ -141,9 +141,6 @@ a:hover {
         background-color: var(--color-white);
         border-color: var(--color-white);
     }
-    .overlay-image{
-        height: 95% !important;
-    }
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */
@@ -2856,5 +2853,10 @@ button.loading .loader {
     .photo-tool-btn-wrapper .main-btn {
         width: 260px !important;
         font-size: 22px !important;
+    }
+}
+@media (min-width: 580px) and (max-width: 960px){
+    .webcam-recorder .overlay-image{
+        height: 95% !important;
     }
 }
