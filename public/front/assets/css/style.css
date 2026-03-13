@@ -141,6 +141,9 @@ a:hover {
         background-color: var(--color-white);
         border-color: var(--color-white);
     }
+    .overlay-image{
+        height: 95% !important;
+    }
 /* ================================
    MOBILE & TABLET PORTRAIT (max-width: 1024px)
    ================================ */
