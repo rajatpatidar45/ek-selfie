@@ -1094,7 +1094,7 @@ body:has(.live-view-page) {
         width: 30px !important;
         height: 30px !important;
     }
-    .logo-div{
+    .live-view-page .logo-div{
         height: 98px !important;
     }
 }
