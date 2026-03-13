@@ -2855,8 +2855,3 @@ button.loading .loader {
         font-size: 22px !important;
     }
 }
-@media (min-width: 580px) and (max-width: 960px){
-    .webcam-recorder .overlay-image{
-        height: 95% !important;
-    }
-}
