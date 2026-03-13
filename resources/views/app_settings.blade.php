@@ -609,6 +609,8 @@
                                 <!-- /.card-body -->
                             </div>
                         </div>
+                    </div>
+                    <div class="row">
                         <div class="col-6">
                             <div class="card card-secondary">
                                 <div class="card-body">
@@ -851,9 +853,83 @@
                                     
                                     <p class="note mt-3"><b>Note:</b> If you want to display the selected players name in the message, you need to use the <b>{player}</b> placeholder. Similarly, to show the selected location, you must use the <b>{location}</b> placeholder in the message.</p>
                                 </div>
-                            </div>                                   
+                            </div>
                         </div>
-                         
+                        <div class="col-6">
+                            @php
+                                $printerMiddlewareEnabled = isset($settings['printer_ip_middleware_enabled'])
+                                    ? (string) $settings['printer_ip_middleware_enabled'] === '1'
+                                    : true;
+                            @endphp
+                            <div class="card card-secondary printer-ip-card">
+                                <div class="card-body p-0">
+                                    <div class="printer-ip-card__hero">
+                                        <div>
+                                            <h5 class="mb-2 text-dark">Printer Access Control</h5>
+                                            <p class="text-muted mb-0">Choose which printer device IP addresses are allowed to connect to this system.</p>
+                                        </div>
+                                        <div class="printer-ip-card__status {{ $printerMiddlewareEnabled ? 'is-enabled' : 'is-disabled' }}" id="printer-ip-status-badge">
+                                            {{ $printerMiddlewareEnabled ? 'Enabled' : 'Disabled' }}
+                                        </div>
+                                    </div>
+
+                                    <div class="printer-ip-card__content">
+                                        <div class="printer-ip-toggle-row">
+                                            <div>
+                                                <p class="mb-1 font-weight-bold">Protection status</p>
+                                                <p class="text-muted mb-0" id="printer-ip-status-text">
+                                                    {{ $printerMiddlewareEnabled ? 'Only the IP addresses listed below can connect to the printer service.' : 'All printer service requests are currently allowed, even if the IP address is not listed below.' }}
+                                                </p>
+                                            </div>
+                                            <label class="printer-ip-switch mb-0" for="printer_ip_middleware_enabled">
+                                                <input type="hidden" name="settings[printer_ip_middleware_enabled]" value="0">
+                                                <input
+                                                    name="settings[printer_ip_middleware_enabled]"
+                                                    value="1"
+                                                    type="checkbox"
+                                                    id="printer_ip_middleware_enabled"
+                                                    class="printer-ip-switch__input"
+                                                    {{ $printerMiddlewareEnabled ? 'checked' : '' }}>
+                                                <span class="printer-ip-switch__track">
+                                                    <span class="printer-ip-switch__thumb"></span>
+                                                </span>
+                                            </label>
+                                        </div>
+
+                                        <div class="printer-ip-editor">
+                                            <div class="printer-ip-editor__header">
+                                                <div>
+                                                    <label for="printer_allowed_ips" class="form-label mb-1 font-weight-bold">Approved Printer IP Addresses</label>
+                                                    <p class="text-muted mb-0">Enter the printer device IP addresses you want to allow, separated by commas.</p>
+                                                </div>
+                                                <div class="printer-ip-editor__count">
+                                                    <span class="badge badge-light" id="printer-ip-count-badge">
+                                                        {{ count($printerAllowedIps ?? []) }} configured
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text printer-ip-input-icon">
+                                                        <i class="fas fa-network-wired"></i>
+                                                    </span>
+                                                </div>
+                                                <textarea
+                                                    class="form-control printer-ip-textarea @error('printer_allowed_ips') is-invalid @enderror"
+                                                    name="printer_allowed_ips"
+                                                    id="printer_allowed_ips"
+                                                    rows="5"
+                                                    placeholder="122.179.88.187, 192.168.1.24, 10.0.0.15">{{ old('printer_allowed_ips', implode(', ', $printerAllowedIps ?? [])) }}</textarea>
+                                                @error('printer_allowed_ips')
+                                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="d-flex justify-content-center">
                         <button class="main-btn d-inline-flex align-items-center justify-content-center" type="submit" style="min-width: 140px;">
@@ -867,6 +943,166 @@
     </div>
 @endsection
 @push('page_scripts')
+    <style>
+        .printer-ip-card {
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .printer-ip-card__hero {
+            background: #fff;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .printer-ip-card__eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #6c757d;
+        }
+
+        .printer-ip-card__status {
+            border-radius: 999px;
+            padding: 0.45rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .printer-ip-card__status.is-enabled {
+            background: #d9f8e5;
+            color: #146c43;
+        }
+
+        .printer-ip-card__status.is-disabled {
+            background: #fde2e1;
+            color: #b42318;
+        }
+
+        .printer-ip-card__content {
+            padding: 1.5rem;
+        }
+
+        .printer-ip-toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: #fbfcfe;
+            border: 1px solid #e6ebf1;
+            border-radius: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .printer-ip-switch {
+            cursor: pointer;
+        }
+
+        .printer-ip-switch__input {
+            display: none;
+        }
+
+        .printer-ip-switch__track {
+            width: 64px;
+            height: 34px;
+            border-radius: 999px;
+            background: #c8d1dc;
+            display: inline-flex;
+            align-items: center;
+            padding: 4px;
+            transition: background 0.2s ease;
+        }
+
+        .printer-ip-switch__thumb {
+            width: 26px;
+            height: 26px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(16, 24, 40, 0.18);
+            transition: transform 0.2s ease;
+        }
+
+        .printer-ip-switch__input:checked + .printer-ip-switch__track {
+            background: #198754;
+        }
+
+        .printer-ip-switch__input:checked + .printer-ip-switch__track .printer-ip-switch__thumb {
+            transform: translateX(30px);
+        }
+
+        .printer-ip-editor {
+            border: 1px solid #e6ebf1;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            background: #fff;
+        }
+
+        .printer-ip-editor__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .printer-ip-input-icon {
+            background: #f4f6f9;
+            color: #425466;
+            border-right: 0;
+            align-items: flex-start;
+            padding-top: 0.9rem;
+        }
+
+        .printer-ip-textarea {
+            border-left: 0;
+            min-height: 180px;
+            font-family: Consolas, Monaco, monospace;
+            line-height: 1.6;
+        }
+
+        .printer-ip-helper-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .printer-ip-helper-card {
+            border-radius: 0.85rem;
+            background: #f8fafc;
+            border: 1px solid #e9eef5;
+            padding: 0.85rem 1rem;
+        }
+
+        .printer-ip-helper-card__label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .printer-ip-card__hero,
+            .printer-ip-toggle-row,
+            .printer-ip-editor__header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .printer-ip-helper-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
     <script>
         $('#add-color-input').on('click', function() {
             var $colorInput = $(
@@ -935,6 +1171,35 @@
                 $button.find('.save-text').text('Updating...');
                 $button.find('.save-spinner').show();
             });
+
+            function updatePrinterIpUi() {
+                var isEnabled = $('#printer_ip_middleware_enabled').is(':checked');
+                var rawValue = $('#printer_allowed_ips').val() || '';
+                var count = rawValue
+                    .split(/[\n,]+/)
+                    .map(function(item) {
+                        return item.trim();
+                    })
+                    .filter(function(item) {
+                        return item.length > 0;
+                    }).length;
+
+                $('#printer-ip-status-badge')
+                    .toggleClass('is-enabled', isEnabled)
+                    .toggleClass('is-disabled', !isEnabled)
+                    .text(isEnabled ? 'Enabled' : 'Disabled');
+
+                $('#printer-ip-status-text').text(
+                    isEnabled
+                        ? 'Only the IP addresses listed below can connect to the printer service.'
+                        : 'All printer service requests are currently allowed, even if the IP address is not listed below.'
+                );
+
+                $('#printer-ip-count-badge').text(count + ' saved');
+            }
+
+            $('#printer_ip_middleware_enabled, #printer_allowed_ips').on('change keyup', updatePrinterIpUi);
+            updatePrinterIpUi();
         })
     </script>
 @endpush

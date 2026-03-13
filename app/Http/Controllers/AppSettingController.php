@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AppSettings;
+use App\Models\PrinterAllowedIp;
 
 use Illuminate\Http\Request;
 use App\Utils\Constants;
@@ -24,6 +25,10 @@ class AppSettingController extends Controller
     public function index()
     {
         $settings = AppSettings::pluck('value', 'key')->toArray();
+        $printerAllowedIps = PrinterAllowedIp::query()
+            ->orderBy('ip_address')
+            ->pluck('ip_address')
+            ->toArray();
         $selfieGifKeys = [];
         $portraitGifKeys = [];
         foreach (Constants::SELFIE_GIF_LOCALES as $locale) {
@@ -65,6 +70,7 @@ class AppSettingController extends Controller
         }
 
         $response['settings'] = $settings;
+        $response['printerAllowedIps'] = $printerAllowedIps;
         return view('app_settings',$response);
     }
 
@@ -93,6 +99,15 @@ class AppSettingController extends Controller
             'settings.ios_version' => ['nullable', 'integer'],
             'settings.ipad_version' => ['nullable', 'integer'],
             'settings.android_version' => ['nullable', 'integer'],
+            'printer_allowed_ips' => ['nullable', function ($attribute, $value, $fail) {
+                $ips = preg_split('/[\s,]+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY);
+
+                foreach ($ips as $ip) {
+                    if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+                        $fail("The {$ip} value is not a valid IP address.");
+                    }
+                }
+            }],
         ];
         foreach (Constants::SELFIE_GIF_LOCALES as $locale) {
             $validationRules[Constants::APP_SETTINGS_SELFIE_LEFT_GIF . '_' . $locale] = ['mimes:gif'];
@@ -393,6 +408,21 @@ class AppSettingController extends Controller
                     'key' => $key,
                     'value' => $value ?? ''
                 ]);
+            }
+
+            $allowedIps = collect(preg_split('/[\s,]+/', (string) $request->input('printer_allowed_ips', ''), -1, PREG_SPLIT_NO_EMPTY))
+                ->map(fn ($ip) => trim($ip))
+                ->filter()
+                ->unique()
+                ->values();
+
+            PrinterAllowedIp::query()->whereNotIn('ip_address', $allowedIps->all())->delete();
+
+            foreach ($allowedIps as $ip) {
+                PrinterAllowedIp::updateOrCreate(
+                    ['ip_address' => $ip],
+                    ['ip_address' => $ip]
+                );
             }
 
         }catch(Exception $e){
