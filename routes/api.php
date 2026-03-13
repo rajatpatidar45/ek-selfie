@@ -30,34 +30,33 @@ use App\Http\Controllers\Api\PrinterController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-Route::get('app_settings', [AppSettingsController::class, "index"]);
-Route::get('get-fields', [GuestcamClientController::class, "getFields"]);
-Route::post('client-media', [GuestcamClientController::class, "mediaObjects"]);
-Route::group(['middleware' => 'XssSanitizer'], function() {
+Route::group(['middleware' => 'XssSanitizer'], function () {
+    Route::get('app_settings', [AppSettingsController::class, "index"]);
+    Route::get('get-fields', [GuestcamClientController::class, "getFields"]);
+    Route::post('client-media', [GuestcamClientController::class, "mediaObjects"]);
     Route::post('user-register', [GuestcamClientController::class, "register"]);
     Route::post('login', [UserController::class, "login"]); //for local system token login
+    Route::get('artists', [ArtistApiController::class, "index"]);
+    Route::get('medias', [MediaController::class, "getApiMedias"]);
+    Route::get('teams', [TeamController::class, "getApiTeams"]);
+    Route::get('filters', [FilterController::class, "getApiFilters"]);
+    Route::get('/backgrounds', [BackgroundController::class, "indexAction"]);
+    Route::get('/cloudinary/signature', [CloudinarySignatureController::class, "generateSignature"]);
+    Route::get('/generate-qr/{id}', [QrController::class, 'generateQr']);
+    Route::post('/stats/store', [StatController::class, 'store']);
+    Route::post('/get-videos', [VideoController::class, 'getVideos'])->name('get.videos');
+    Route::get('app_settings/value', [AppSettingsController::class, "show"]);
+    Route::get('app_settings/gif', [AppSettingsController::class, "gif"]);
+    Route::get('printer-agents/printer-details', [PrinterController::class, 'getDetails']); //node
+    Route::get('printer-agents/active', [PrinterAgentDiscoveryController::class, 'active']); //app to server
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/update-mp4', [VideoController::class, 'mp4Callback']); //for mp4 video
+        Route::get('/check-webm', [VideoController::class, 'checkWebmSupport']); //for mp4 video
+        Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat']); //node
+        Route::post('printer-agents/refill-reset', [PrinterController::class, 'refillReset']); //node
+        Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 'register']); //node to server
+    });
 });
-
-Route::get('artists', [ArtistApiController::class, "index"]);
-Route::get('medias', [MediaController::class, "getApiMedias"]);
-Route::get('teams', [TeamController::class, "getApiTeams"]);
-Route::get('filters', [FilterController::class, "getApiFilters"]);
-Route::get('/backgrounds', [BackgroundController::class, "indexAction"]);
-Route::get('/cloudinary/signature', [CloudinarySignatureController::class, "generateSignature"]);
-Route::get('/generate-qr/{id}', [QrController::class, 'generateQr']);
-Route::post('/stats/store', [StatController::class, 'store']);
-Route::middleware('auth:sanctum')->group( function () {
-    Route::post('/update-mp4', [VideoController::class, 'mp4Callback']); //for mp4 video
-    Route::get('/check-webm', [VideoController::class, 'checkWebmSupport']); //for mp4 video
-    Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat']); //node
-    Route::post('printer-agents/refill-reset', [PrinterController::class, 'refillReset']); //node
-    Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 'register']); //node to server
-});
-Route::post('/get-videos', [VideoController::class, 'getVideos'])->name('get.videos');
-Route::get('app_settings/value', [AppSettingsController::class, "show"]);
-Route::get('app_settings/gif', [AppSettingsController::class, "gif"]);
-Route::get('printer-agents/printer-details', [PrinterController::class, 'getDetails']); //node
-Route::get('printer-agents/active', [PrinterAgentDiscoveryController::class, 'active']); //app to server
 
 
 // Route::get('artists/{artist}', [ArtistApiController::class, "show"]); //testing
