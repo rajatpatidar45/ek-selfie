@@ -80,7 +80,7 @@ const ChooseFilter = ({
 					<div className="players-section" style={{maxHeight: maxListheight}}>
 						{ filterState?.filters?.map((a, i) => (
 							<div key={`filter_${a.id}`}
-								className={`players-div text-center ${selectedFilter?.id == a?.id ? 'selected' : ''}`}
+								className={`players-div text-center players-div player-img ${selectedFilter?.id == a?.id ? 'selected' : ''}`}
 								onClick={() => {
 									if(selectedFilter?.id == a?.id){
 										setSelectedFilter(null)
@@ -91,7 +91,7 @@ const ChooseFilter = ({
 							>
 								<LazyLoadImage
 									src={Utils.getImagePath(selectedFilter?.id == a?.id ? (a.background_thumbnail ?? a.thumbnail) : a.thumbnail)}
-									placeholderSrc={'/images/user_placeholder.png'}
+									// placeholderSrc={'/images/user_placeholder.png'}
 									className="player-img"
 									effect="blur"
 									alt=""
