@@ -558,6 +558,7 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 						{recording && !showRotatePrompt && <RecordIcon />}
 						{!showRotatePrompt && overlayImageUrl && (
 							<img
+								className="overlay-image"
 								src={overlayImageUrl}
 								alt="overlay"
 								crossOrigin="anonymous"
