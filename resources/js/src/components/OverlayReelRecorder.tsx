@@ -7,16 +7,15 @@ import { APP_BASE_URL, IS_KIOSK_MODE } from "../helpers/constants";
 import { FrameSize, useWindowSize } from "../hooks/useWidnowSize";
 import { CameraTypes, HandTypes } from "../models/RootEnum";
 import { Locals } from "../helpers/Storage";
-import { t } from "i18next";
 import CapturePictureActions from "../components/CapturePictureActions";
 import RecordIcon from "../components/common/RecordIcon";
 import BackArrowLight from "../components/common/BackArrowLight";
 import { useSplashUi } from "../context/SplashUiContext";
 import { set } from "date-fns";
 import HighQualityCamera from "../pages/HighQualityCamera";
+import { AppSettingApi } from "../Apis/PROXClient";
 
-
-    const { isIOS } = deviceOsType();
+const { isIOS } = deviceOsType();
 
 function pickRecorderMimeType() {
 	if (typeof MediaRecorder === "undefined") return null;
@@ -129,20 +128,19 @@ interface OverlayReelRecorderProps {
 
 const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setStartCountDown, setOnCapture, setShowSliderButton, setUserInteracted, onClose, onCapturePictureActions }) => {
 		// Start recording when onCapture becomes true
-		useEffect(() => {
-			if (onCapture) {
-				overlayRef.current?.play();
-				startWebRecording();
-			}
-		}, [onCapture]);
+	useEffect(() => {
+		if (onCapture) {
+			overlayRef.current?.play();
+			startWebRecording();
+		}
+	}, [onCapture]);
 	// Ref for overlay video
 	const overlayRef = useRef<HTMLVideoElement>(null);
+	const overlayImageRef = useRef<HTMLImageElement | null>(null);
 	// Ref for webcam
 	const internalWebcamRef = useRef<any>(null);
 	const webcamRef = externalWebcamRef ?? internalWebcamRef;
 	const reelHqCameraRef = useRef<any>(null);
-
-	const navigate = useNavigate();
 
 	const isKioskMode = IS_KIOSK_MODE;
 	const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -181,6 +179,7 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 	const [layerStyle, setLayerStyle] = useState({ position: 'absolute', left: (width - frameWidth) / 2, top: 0, zIndex: 1 });
     const { setProcessing, setModalOpen } = useSplashUi();
 	const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
+	const [overlayImageUrl, setOverlayImageUrl] = useState<string>("");
 
 	const player_video = JSON.parse(localStorage.getItem('player_video') || '{}');
 	const player_video_object = player_video?.data?.video;
@@ -211,6 +210,38 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 
 	const ios = useMemo(() => isIOS, []);
 	const mimeType = useMemo(() => pickRecorderMimeType(), []);
+
+	useEffect(() => {
+		const teamId = localStorage.getItem(Locals.TEAM_ID);
+		const key = teamId === '2' ? 'selfie_flames_overlay_image' : 'selfie_devils_overlay_image';
+		const is_kiosk = IS_KIOSK_MODE;
+
+		AppSettingApi.getSettingsValue([key], is_kiosk)
+			.then((res) => {
+			const overlayUrl = res?.data?.data?.values?.[key] ?? "";
+			setOverlayImageUrl(overlayUrl);
+			})
+			.catch((err) => {
+				console.error("Failed to load overlay image URL", err);
+			});
+	}, []);
+
+	useEffect(() => {
+		if (!overlayImageUrl) {
+			overlayImageRef.current = null;
+			return;
+		}
+
+		const image = new Image();
+		image.crossOrigin = "anonymous";
+		image.src = overlayImageUrl;
+		image.onload = () => {
+			overlayImageRef.current = image;
+		};
+		image.onerror = () => {
+			overlayImageRef.current = null;
+		};
+	}, [overlayImageUrl]);
 
 	
 	useEffect(() => {
@@ -284,6 +315,20 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 					}
 				} catch {
 					// ignore overlay draw failures
+				}
+			}
+
+			// IMAGE OVERLAY
+			const overlayImage = overlayImageRef.current;
+			if (overlayImage) {
+				try {
+					if (overlayImage.naturalWidth && overlayImage.naturalHeight) {
+						drawCover(ctx, overlayImage, overlayImage.naturalWidth, overlayImage.naturalHeight, 0, 0, w, h);
+					} else {
+						ctx.drawImage(overlayImage, 0, 0, w, h);
+					}
+				} catch {
+					// ignore image overlay draw failures
 				}
 			}
 
@@ -471,6 +516,23 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 					<>
 					{/* for Selfie mode */}
 						{recording && !showRotatePrompt && <RecordIcon />}
+						{!showRotatePrompt && overlayImageUrl && (
+							<img
+								src={overlayImageUrl}
+								alt="overlay"
+								crossOrigin="anonymous"
+								style={{
+									position: "absolute",
+									inset: 0,
+									width: "100%",
+									height: "100%",
+									zIndex: 3,
+									pointerEvents: "none",
+									objectFit: "cover",
+									objectPosition: "center",
+								}}
+							/>
+						)}
 						{!showRotatePrompt && OverlayVideo}
 						<canvas ref={canvasRef} style={{ display: "none" }} />
 						{previewUrl && (
@@ -494,6 +556,23 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 					<>
 					{/* for Portrait mode */}
 						{recording && !showRotatePrompt && <RecordIcon />}
+						{!showRotatePrompt && overlayImageUrl && (
+							<img
+								src={overlayImageUrl}
+								alt="overlay"
+								crossOrigin="anonymous"
+								style={{
+									position: "absolute",
+									inset: 0,
+									width: "100%",
+									height: "100%",
+									zIndex: 3,
+									pointerEvents: "none",
+									objectFit: "cover",
+									objectPosition: "center",
+								}}
+							/>
+						)}
 						{!showRotatePrompt && OverlayVideo}
 						<canvas ref={canvasRef} style={{ display: "none" }} />
 						{previewUrl && (

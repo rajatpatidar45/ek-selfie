@@ -47,16 +47,18 @@ class AdminsController extends Controller
     
     public function store(Request $request){
        $request->validate([
+            'name' => 'required|string|max:255',
             'email'=>'required|email|unique:users',
-            'password' => 'required|confirmed|min:6'
+            'password' => 'required|confirmed|min:6',
+            'role' => 'required|string|in:' . implode(',', Constants::ROLES),
         ]);
         
         $admin_name = $request->input(Constants::USER_NAME);
         $admin_email = $request->input(Constants::USER_EMAIL);
         $admin_password = $request->input(Constants::USER_PASSWORD); 
-        $admin_role = Constants::ROLE_ADMIN; 
+        $admin_role = $request->input('role'); 
 
-        // Admin store 
+        // Create either an admin or a system/user account from the admin panel.
         try{
             User::create([
                 'name'=>$admin_name,
