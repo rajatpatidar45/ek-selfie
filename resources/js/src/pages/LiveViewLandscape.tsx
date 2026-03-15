@@ -130,6 +130,8 @@ const LiveViewLandscape = () => {
 	const appSettings = useAppSettings().appSettings;
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
 	const [startCountDown, setStartCountDown] = useState(false);
+	const [cameraError, setCameraError] = useState<string | null>(null);
+	const hasCameraError = cameraError !== null;
 
 	const clearReelCountdown = useCallback(() => {
 		if (countdownIntervalRef.current) {
@@ -422,13 +424,14 @@ const LiveViewLandscape = () => {
 	const webcamRef = React.useRef<Webcam>(null)
 
 	const capture = React.useCallback(async () => {
+		if(hasCameraError) return;
 		if (hasCaptured) return;
 		setHasCaptured(true);
 
 		if (hqCameraRef.current) {
 			hqCameraRef.current.takePhoto();
 		}
-	}, [webcamRef, frame, hasCaptured]);
+	}, [webcamRef, frame, hasCaptured, hasCameraError]);
 
 	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
 
@@ -739,6 +742,7 @@ const LiveViewLandscape = () => {
 
 	const handleRefresh = useCallback(() => {
 		localStorage.setItem('filter_mode', 'false');
+		setCameraError(null);
 		setRawImage(null);
 		setShowLoader(false);
 		setCapturedUrl("");
@@ -765,6 +769,7 @@ const LiveViewLandscape = () => {
 	}, [hqCameraRef, clearReelCountdown])
 
 	const handleCapture = () => {
+		if (hasCameraError) return;
 		if (!selectedRef.current) return;
 
 		setUserInteracted(true);
@@ -782,6 +787,7 @@ const LiveViewLandscape = () => {
 	}
 
 	const handleCaptureReel = () => {
+		if (hasCameraError) return;
 		setUserInteracted(true);
 		setShowSliderButton(false);
 		// startReelCountdown();
@@ -789,6 +795,7 @@ const LiveViewLandscape = () => {
 	}
 
 	const handleClickStart = () => {
+		if (hasCameraError) return;
 		if (mode === "image") {
 			handleCapture();
 		}
@@ -805,9 +812,11 @@ const LiveViewLandscape = () => {
 			<>
 				{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
 					<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-						{RenderWebcam}
-						{component}
-						{ rotateComponent }
+						{!hasCameraError && <>
+							{RenderWebcam}
+							{component}
+							{ rotateComponent }
+						</>}
 					</div>
 				</div>}
 
@@ -816,15 +825,17 @@ const LiveViewLandscape = () => {
 						<BackArrowLight onClick={() => navigate(-1)} />
 					</div>
 					<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-					{isVideoPlaying && gifImageData && !rawImage && <img 
-						key={`${gifKey}-${gifImageData}`}
-						src={`${gifImageData}?v=${gifKey}-${Date.now()}`}  
-						className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}
-						style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
-						alt='gif_image'
-					/>}
-						{RenderWebcam}
-						{component}
+						{!hasCameraError && <>
+							{isVideoPlaying && gifImageData && !rawImage && <img 
+								key={`${gifKey}-${gifImageData}`}
+								src={`${gifImageData}?v=${gifKey}-${Date.now()}`}  
+								className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}
+								style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
+								alt='gif_image'
+							/>}
+							{RenderWebcam}
+							{component}
+						</>}
 					</div>
 					<div className="bottom-actions" style={{width: 220}}>
 						<LogoHeader />
@@ -902,7 +913,7 @@ const LiveViewLandscape = () => {
 										handleRefresh={handleRefresh} 
 									/>
 								)}
-								{showSliderButton && (
+								{showSliderButton && !hasCameraError && (
 									<div className="photo-tool-section flex-column selfie-page-section">
 										<span className="sutter-div">
 											<button className="btn p-0" type="button" id="shutter-btn" onClick={handleClickStart}>
@@ -970,6 +981,7 @@ const LiveViewLandscape = () => {
 				)}
 			<HighQualityCamera
 				ref={hqCameraRef}
+				onCameraErrorChange={setCameraError}
 				onPhotoCaptured={(blob) => {
 					if (blob) {
 						const reader = new FileReader();

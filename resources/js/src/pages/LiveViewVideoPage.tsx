@@ -129,6 +129,8 @@ const LiveViewVideoPage = () => {
 	const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
 	const [startCountDown, setStartCountDown] = useState(false);
+	const [cameraError, setCameraError] = useState<string | null>(null);
+	const hasCameraError = cameraError !== null;
 
 	const clearReelCountdown = useCallback(() => {
 		if (countdownIntervalRef.current) {
@@ -425,13 +427,14 @@ const LiveViewVideoPage = () => {
 	const webcamRef = React.useRef<Webcam>(null)
 
 	const capture = React.useCallback(async () => {
+		if(hasCameraError) return;
 		if (hasCaptured) return;
 		setHasCaptured(true);
 
 		if (hqCameraRef.current) {
 			hqCameraRef.current.takePhoto();
 		}
-	}, [webcamRef, frame, hasCaptured])
+	}, [webcamRef, frame, hasCaptured, hasCameraError])
 
 	const { uploadImageToCloudinary, uploading, uploadResponses } = useCloudinary();
 
@@ -760,6 +763,7 @@ const LiveViewVideoPage = () => {
 	}
 
 	const handleRefresh = useCallback(() => {
+		setCameraError(null);
 		setRawImage(null);
 		setCapturedUrl("");
 		setSendImage(null);
@@ -781,6 +785,7 @@ const LiveViewVideoPage = () => {
 	}, [hqCameraRef, clearReelCountdown])
 
 	const handleCapture = () => {
+		if (hasCameraError) return;
 		if (!selectedRef.current) return;
 
 		setUserInteracted(true);
@@ -798,6 +803,7 @@ const LiveViewVideoPage = () => {
 	}
 
 	const handleCaptureReel = () => {
+		if (hasCameraError) return;
 		setUserInteracted(true);
 		setShowSliderButton(false);
 		// startReelCountdown();
@@ -805,6 +811,7 @@ const LiveViewVideoPage = () => {
 	}
 
 	const handleClickStart = () => {
+		if (hasCameraError) return;
 		if (mode === "image") {
 			handleCapture();
 		}
@@ -821,6 +828,7 @@ const LiveViewVideoPage = () => {
 				<>
 					<div className={`photo-video-section mx-auto ${selectedHandType}`}>
 						<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+						{!hasCameraError && <>
 							{isVideoPlaying && !!gifImageData && !rawImage && <img 
 								key={`${gifKey}-${gifImageData}`}
 								src={`${gifImageData}?v=${gifKey}-${Date.now()}`}
@@ -831,6 +839,7 @@ const LiveViewVideoPage = () => {
 							{RenderWebcam}
 							{component}
 							{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
+						</>}
 						</div>
 						<div className="bottom-actions" style={{width: 220}}>
 							<LogoHeader />
@@ -906,7 +915,7 @@ const LiveViewVideoPage = () => {
 							</div>
 						)}
 						</div>
-					{showSliderButton && (
+					{showSliderButton && !hasCameraError && (
 						<div className="photo-tool-section flex-column">
 							<span className="sutter-div">
 								<button className="btn p-0" type='button' id="shutter-btn" onClick={handleClickStart}>
@@ -964,6 +973,7 @@ const LiveViewVideoPage = () => {
 				)}
 			<HighQualityCamera
 				ref={hqCameraRef}
+				onCameraErrorChange={setCameraError}
 				onPhotoCaptured={(blob) => {
 					if (blob) {
 						const reader = new FileReader();
