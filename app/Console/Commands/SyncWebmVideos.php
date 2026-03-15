@@ -62,6 +62,7 @@ class SyncWebmVideos extends Command
         $invalid = 0;
         $moved = 0;
         $targetReplaced = 0;
+        $defaultNameUpdated = 0;
         $missingArtistNames = [];
 
         foreach ($files as $path) {
@@ -154,6 +155,13 @@ class SyncWebmVideos extends Command
                 }
 
                 if ($media) {
+                    if (!$this->option('dry-run') && $media->default_name !== $onlyName) {
+                        $media->update([
+                            'default_name' => $onlyName,
+                        ]);
+                        $defaultNameUpdated++;
+                    }
+
                     $targetPath = "{$targetFolder}/{$filename}";
                     $targetMp4Path = "{$mp4TargetFolder}/{$mp4Filename}";
                     $hasAsset = MediaAsset::where('media_id', $media->id)->exists();
@@ -241,7 +249,7 @@ class SyncWebmVideos extends Command
         }
 
         $summary = "Media created: {$createdMedia}; Assets created: {$createdAssets}; "
-            . "Moved: {$moved}; Target replaced: {$targetReplaced}; Skipped: {$skipped}; "
+            . "Moved: {$moved}; Target replaced: {$targetReplaced}; Default name updated: {$defaultNameUpdated}; Skipped: {$skipped}; "
             . "Missing artist: {$missingArtist}; Missing mp4: {$missingMp4}; Invalid: {$invalid}";
 
         $this->info($summary);
@@ -250,6 +258,7 @@ class SyncWebmVideos extends Command
             'created_assets' => $createdAssets,
             'moved' => $moved,
             'target_replaced' => $targetReplaced,
+            'default_name_updated' => $defaultNameUpdated,
             'skipped' => $skipped,
             'missing_artist' => $missingArtist,
             'missing_artist_names' => array_values(array_unique($missingArtistNames)),
