@@ -880,7 +880,9 @@ const LiveViewVideoPage = () => {
 							<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
 						</div>
 					</div>
+					{!hasCameraError && <>
 					<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
+					</>}
 				</>
 				):(
 					<>

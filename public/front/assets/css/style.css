@@ -2788,14 +2788,68 @@ button.loading .loader {
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 9;
-    max-width: 422px;
     width: 90%;
-    padding: 10px 14px;
-    border-radius: 10px;
-    background: rgba(120, 0, 0, 0.92);
-    color: #fff;
-    font-size: 14px;
-    text-align: center;
+    max-width: 420px;
+    font-family: var(--primary-regular) !important;
+}
+.camera-error-msg .msg-modal{
+    width:100%;
+    background:rgba(40,40,40,0.85);
+    border-radius:20px;
+    text-align:center;
+    padding:20px 25px;
+    color:white;
+    box-shadow:0 20px 40px rgba(0,0,0,0.6);
+}
+.camera-error-msg .camera-icon{
+    font-size:40px;
+    margin-bottom:12px;
+}
+.camera-error-msg .msg-modal h2{
+    font-size:22px;
+    margin-bottom:10px;
+}
+.camera-error-msg .msg-modal p{
+    font-size:15px;
+    color:#d3d3d3;
+    line-height:1.5;
+    margin-bottom:20px;
+}
+.camera-error-msg .divider{
+    height:1px;
+    background:#555;
+    margin-bottom:15px;
+}
+.camera-error-msg .retry-btn{
+    background:none;
+    border:none;
+    color:#4da3ff;
+    font-size:17px;
+    cursor:pointer;
+}
+.camera-error-msg .retry-btn:hover{
+    text-decoration:underline;
+}
+
+@media (max-width:480px){
+    .camera-error-msg{
+        width:80%;
+    }
+    .camera-error-msg .msg-modal{
+        padding: 15px 20px;
+    }
+    .camera-error-msg .camera-icon{
+        font-size:34px;
+    }
+    .camera-error-msg .msg-modal h2{
+        font-size:20px;
+    }
+    .camera-error-msg .msg-modal p{
+        font-size:14px;
+    }
+    .camera-error-msg .retry-btn{
+        font-size:16px;
+    }
 }
 .selfie-page .camera-error-msg{
     left: 65% !important;

@@ -603,11 +603,30 @@ async function getBestStream({ facingMode }) {
         />
         <img src={finalImage} alt="High Quality Camera" style={{ display: "none" }} />
         {cameraError && (
-            // <div style={{ position: "absolute", width: "100%", height: "100vh" ,zIndex: 999999999, display: "flex", alignItems: "center", justifyContent: "center"    }}>
-                <div className="camera-error-msg">
-                    {cameraError}
+            <div className="camera-error-msg">
+                <div className="msg-modal">
+                    <div className="camera-icon">
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="40"
+                            height="40"
+                            viewBox="0 0 24 24"
+                            >
+                            <circle cx="12" cy="13" r="3.5" fill="#ffffff" />
+                            <path
+                                d="M19.807 6H18.58a1.193 1.193 0 0 1-1.133-.816A3.19 3.19 0 0 0 14.42 3H9.581a3.19 3.19 0 0 0-3.03 2.184A1.193 1.193 0 0 1 5.42 6H4.193A3.197 3.197 0 0 0 1 9.193v8.614A3.197 3.197 0 0 0 4.193 21h15.614A3.197 3.197 0 0 0 23 17.807V9.193A3.197 3.197 0 0 0 19.807 6ZM5 11a1 1 0 1 1 1-1 1 1 0 0 1-1 1Zm7 7.5a5.5 5.5 0 1 1 5.5-5.5 5.507 5.507 0 0 1-5.5 5.5Z"
+                                fill="#ffffff"
+                            />
+                        </svg>
+                    </div>
+                    <h2>Camera not available</h2>
+                    <p>
+                      {cameraError}
+                    </p>
+                    <div className="divider"></div>
+                    <button className="retry-btn" onClick={() => window.location.reload()}>Try Again</button>
                 </div>
-            // </div>
+            </div>
         )}
         {showFlash && (
             <div className="flash-overlay" />
