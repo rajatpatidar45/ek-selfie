@@ -31,6 +31,7 @@ import { WaitForImageReady } from '../components/liveviewpage/WaitForImageReady'
 import { useAppSettings } from '../hooks/useAppSettings'
 import OverlayReelRecorder from '../components/OverlayReelRecorder'
 import { use } from 'i18next';
+import ModeSelectionModal from '../components/ModeSelectionModal';
 
 const REEL_COUNTDOWN_SECONDS = 15;
 
@@ -131,8 +132,6 @@ const LiveViewLandscape = () => {
 	const appSettings = useAppSettings().appSettings;
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
 	const [startCountDown, setStartCountDown] = useState(false);
-	const [cameraError, setCameraError] = useState<string | null>(null);
-	const hasCameraError = cameraError !== null;
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
 
 	useEffect(() => {
@@ -990,28 +989,33 @@ const LiveViewLandscape = () => {
 					}
 				}}
 			/>
-			{modeSelectionVisible && (
-				<div className="prompt-overlay">
-					<div className="prompt-modal">
-						<button
-							className="close-btn"
-							onClick={() => {setModeSelectionVisible(false); setMode('image') }}
-						>
-							✕
-						</button>
-						<h4 className="prompt-title">Ready to capture something with the player?</h4>
-						<button 
-							onClick={() => {setModeSelectionVisible(false); setMode('image') }}
-						>
-							Snap a Photo
-						</button>
-						<button 
-							onClick={() => {setModeSelectionVisible(false); setMode('reel') }}
-						>
-							Snap a Reel
-						</button>
-					</div>
-				</div>		
+			{modeSelectionVisible && isStandardBackgroundVideoReel && orientation.includes('landscape') && (
+				// <div className="prompt-overlay">
+				// 	<div className="prompt-modal">
+				// 		<button
+				// 			className="close-btn"
+				// 			onClick={() => {setModeSelectionVisible(false); setMode('image') }}
+				// 		>
+				// 			✕
+				// 		</button>
+				// 		<h4 className="prompt-title">Ready to capture something with the player?</h4>
+				// 		<button 
+				// 			onClick={() => {setModeSelectionVisible(false); setMode('image') }}
+				// 		>
+				// 			Snap a Photo
+				// 		</button>
+				// 		<button 
+				// 			onClick={() => {setModeSelectionVisible(false); setMode('reel') }}
+				// 		>
+				// 			Snap a Reel
+				// 		</button>
+				// 	</div>
+				// </div>	
+				<ModeSelectionModal 
+					// onCrossClick={() => {setModeSelectionVisible(false); setMode('image') }}
+					onImageModeSelect={() => {setModeSelectionVisible(false); setMode('image') }}
+					onReelModeSelect={() => {setModeSelectionVisible(false); setMode('reel') }}
+				/>	
 			)}
 			</section>
 		)

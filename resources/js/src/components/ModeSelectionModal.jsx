@@ -1,8 +1,10 @@
+import { use } from "i18next";
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { PageRoutes } from "../models/RootEnum";
 
-const ModeSelectionModal = () => {
-  const [mode, setMode] = useState("image");
-  const [visible, setVisible] = useState(true);
+const ModeSelectionModal = ({ onImageModeSelect, onReelModeSelect }) => {
+  const navigate = useNavigate();
   const [particles, setParticles] = useState([]);
 
   useEffect(() => {
@@ -33,14 +35,14 @@ const ModeSelectionModal = () => {
         <div className="orb-2" />
         <div className="orb-3" />
 
-        <button className="close-btn" onClick={() => { setVisible(false); setMode('image'); }}>✕</button>
+        <button className="close-btn" onClick={() => navigate(PageRoutes.Background, { replace: true })}>✕</button>
         <h4 className="modal-title">
           Ready to capture <br />
           <span>something with the player?</span>
         </h4>
         <p className="modal-sub">Choose your capture mode with the player</p>
 
-        <button className="capture-btn btn-photo" onClick={() => { setVisible(false); setMode('image'); }}>
+        <button className="capture-btn btn-photo" onClick={onImageModeSelect}>
           <div className="shimmer-layer" />
           <div className="btn-icon-wrap">
             <div className="btn-icon-bg" />
@@ -102,7 +104,7 @@ const ModeSelectionModal = () => {
           <div className="divider-line" />
         </div>
 
-        <button className="capture-btn btn-reel" onClick={() => { setVisible(false); setMode('reel'); }}>
+        <button className="capture-btn btn-reel" onClick={onReelModeSelect}>
           <div className="shimmer-layer" />
           <div className="btn-icon-wrap">
             <div className="btn-icon-bg" />
