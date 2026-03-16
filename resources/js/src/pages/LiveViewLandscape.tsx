@@ -889,7 +889,7 @@ const LiveViewLandscape = () => {
 											setShowSliderButton={setShowSliderButton}
 											setUserInteracted={setUserInteracted}
 											onClose={() => {
-												setMode('image');
+												// setMode('image');
 												setMediaType('photo');
 											}}
 											onCapturePictureActions={(data) => setVideoActions(data)}

@@ -914,7 +914,7 @@ const LiveViewVideoPage = () => {
 											setShowSliderButton={setShowSliderButton}
 											setUserInteracted={setUserInteracted}
 											onClose={() => {
-												setMode('image');
+												// setMode('image');
 												setMediaType('photo');
 											}}
 										/>
