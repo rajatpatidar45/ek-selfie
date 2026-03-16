@@ -2782,6 +2782,41 @@ button.loading .loader {
 .selfie-page .sutter-img {
     width: 80px !important;
 }
+.camera-error-msg{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9;
+    max-width: 422px;
+    width: 90%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(120, 0, 0, 0.92);
+    color: #fff;
+    font-size: 14px;
+    text-align: center;
+}
+.selfie-page .camera-error-msg{
+    left: 65% !important;
+}
+.right .camera-error-msg{
+    left: 37% !important; 
+    max-width: 370px !important;
+}
+
+.flash-overlay{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: white;
+    opacity: 1;
+    z-index: 9999;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
 
 .print-page {
     min-height: 100vh;
