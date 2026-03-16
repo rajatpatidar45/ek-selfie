@@ -1274,8 +1274,8 @@ a:hover {
     .mode-select-model{
     position: fixed;
     inset: 0;
-    background: radial-gradient(ellipse at 40% 40%, rgba(99,102,241,0.18) 0%, rgba(6,6,18,0.97) 65%);
-    backdrop-filter: blur(10px);
+    background: radial-gradient(ellipse at 40% 40%, rgb(19 20 43 / 76%) 0%, rgba(6, 6, 18, 0.97) 65%);
+    backdrop-filter: blur(6px);
     display: flex;
     align-items: center;
     justify-content: center;
