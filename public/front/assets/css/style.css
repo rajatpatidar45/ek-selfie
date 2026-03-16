@@ -2851,14 +2851,6 @@ button.loading .loader {
         font-size:16px;
     }
 }
-.selfie-page .camera-error-msg{
-    left: 65% !important;
-}
-.right .camera-error-msg{
-    left: 37% !important; 
-    max-width: 370px !important;
-}
-
 .flash-overlay{
     position: fixed;
     top: 0;

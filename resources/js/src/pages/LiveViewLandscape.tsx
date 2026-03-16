@@ -821,11 +821,9 @@ const LiveViewLandscape = () => {
 			<>
 				{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
 					<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-						{!hasCameraError && <>
 							{RenderWebcam}
 							{component}
 							{ rotateComponent }
-						</>}
 					</div>
 				</div>}
 
