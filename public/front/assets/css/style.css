@@ -2788,7 +2788,8 @@ button.loading .loader {
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 10000;
-    max-width: 520px;
+    max-width: 422px;
+    width: 90%;
     padding: 10px 14px;
     border-radius: 10px;
     background: rgba(120, 0, 0, 0.92);
@@ -2797,7 +2798,7 @@ button.loading .loader {
     text-align: center;
 }
 .selfie-page .camera-error-msg{
-    left: 62% !important;
+    left: 65% !important;
 }
 .selfie-page .right .camera-error-msg{
     left: 37% !important; 
