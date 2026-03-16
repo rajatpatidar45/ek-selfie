@@ -2782,6 +2782,27 @@ button.loading .loader {
 .selfie-page .sutter-img {
     width: 80px !important;
 }
+.camera-error-msg{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10000;
+    max-width: 520px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(120, 0, 0, 0.92);
+    color: #fff;
+    font-size: 14px;
+    text-align: center;
+}
+.selfie-page .camera-error-msg{
+    left: 62% !important;
+}
+.selfie-page .right .camera-error-msg{
+    left: 37% !important; 
+    max-width: 370px !important;
+}   
 
 .print-page {
     min-height: 100vh;

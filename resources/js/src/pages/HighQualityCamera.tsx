@@ -604,22 +604,7 @@ async function getBestStream({ facingMode }) {
         <img src={finalImage} alt="High Quality Camera" style={{ display: "none" }} />
         {cameraError && (
             // <div style={{ position: "absolute", width: "100%", height: "100vh" ,zIndex: 999999999, display: "flex", alignItems: "center", justifyContent: "center"    }}>
-                <div
-                    style={{
-                        position: "fixed",
-                        top: "50%",
-                        left: "50%",
-                        transform: "translate(-50%, -50%)",
-                        zIndex: 10000,
-                        maxWidth: 480,
-                        padding: "10px 14px",
-                        borderRadius: 10,
-                        background: "rgba(120, 0, 0, 0.92)",
-                        color: "#fff",
-                        fontSize: 14,
-                        textAlign: "center",
-                    }}
-                >
+                <div className="camera-error-msg">
                     {cameraError}
                 </div>
             // </div>
