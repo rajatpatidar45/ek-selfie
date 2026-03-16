@@ -97,7 +97,7 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
     //     Route::post('/store', [VideosController::class, 'storeAction'])->middleware('header-policy')->name('videos.store');
     //     Route::get('/{video}/edit', [VideosController::class, 'editAction'])->name('videos.edit');
     //     Route::post('/{video}/update', [VideosController::class, 'updateAction'])->middleware('header-policy')->name('videos.update');
-    //     Route::post('/{video}/delete', [VideosController::class, 'deleteAction'])->name('videos.delete');
+        Route::post('/{video}/delete', [VideosController::class, 'deleteAction'])->name('videos.delete');
     // });
 
      /*************** Background related path ****************/
@@ -118,6 +118,8 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
     });
     // Route::get('/video', [VideoController::class, 'indexAction'])->name('video.index');
     Route::get('/printer', [PrinterController::class, 'index'])->name('printer.index');
+    Route::get('/printer/stats', [PrinterController::class, 'stats'])->name('printer.stats');
+    Route::post('/printer/update', [PrinterController::class, 'updateToggle'])->name('printer.update');
 
     /** Admins */
     Route::post('/admin/store', [App\Http\Controllers\AdminsController::class, 'store'])->name('admin.store');

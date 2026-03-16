@@ -93,6 +93,7 @@
             const tableBody = document.getElementById('printer-stats-body');
             const statusMessage = document.getElementById('printer-status-message');
             const pageLoaderOverlay = document.getElementById('printer-page-loader-overlay');
+            const csrfToken = '{{ csrf_token() }}';
             let isToggleUpdating = false;
 
             function setStatusMessage(message) {
@@ -177,11 +178,12 @@
             }
 
             async function updateToggle(printerId, field, value) {
-                const response = await fetch('/api/printer-agents/update', {
+                const response = await fetch('{{ route('printer.update') }}', {
                     method: 'POST',
                     headers: {
                         'Accept': 'application/json',
                         'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
                     },
                     body: JSON.stringify({
                         id: Number(printerId),
@@ -250,7 +252,7 @@
                 }
 
                 try {
-                    const response = await fetch('/api/printer-agents/stats', {
+                    const response = await fetch('{{ route('printer.stats') }}', {
                         method: 'GET',
                         headers: {
                             'Accept': 'application/json'

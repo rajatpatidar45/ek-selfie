@@ -19,27 +19,8 @@ class PrinterController extends Controller
         ['threshold' => 0, 'column' => 'alert_4'],
     ];
 
-    private function authorizePrinterAgent(Request $request)
-    {
-        $expectedToken = (string) env('PRINTER_AGENT_TOKEN');
-        if ($expectedToken === '') {
-            return null;
-        }
-
-        $providedToken = (string) $request->header('X-Printer-Agent-Token', '');
-        if (!hash_equals($expectedToken, $providedToken)) {
-            return response()->json(['message' => 'Unauthorized agent'], 401);
-        }
-
-        return null;
-    }
-
     public function heartbeat(Request $request)
     {
-        if ($authResponse = $this->authorizePrinterAgent($request)) {
-            return $authResponse;
-        }
-
         $validator = Validator::make($request->all(), [
             'printer_name' => 'required|string|max:255',
             'booth_name' => 'required|string|max:255',
@@ -81,103 +62,8 @@ class PrinterController extends Controller
         }
     }
 
-    public function stats()
-    {
-        try {
-            $printers = Printer::query()
-                ->orderBy('created_at', 'desc')
-                ->get([
-                    'id',
-                    'printer_name',
-                    'booth_name',
-                    'total_pages',
-                    'remaining_pages',
-                    'status',
-                    'print_module_active',
-                    'automation_enabled',
-                    'reset_flag',
-                    'updated_at',
-                ]);
-
-            return response()->json([
-                'data' => $printers,
-            ]);
-        } catch (Throwable $e) {
-            Log::error('Failed to retrieve printer stats.', [
-                'error' => $e->getMessage(),
-            ]);
-            return response()->json([
-                'message' => 'Failed to retrieve printer stats.',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
-    }
-
-    public function updateToggle(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'id' => 'required|integer|exists:printers,id',
-            'field' => 'required|string|in:print_module_active,automation_enabled,reset_flag',
-            'value' => 'required|boolean',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Validation failed.',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $validated = $validator->validated();
-
-        try {
-            $printer = Printer::query()->findOrFail($validated['id']);
-            $field = $validated['field'];
-            $requestedValue = (bool) $validated['value'];
-
-            if (
-                (int) $printer->remaining_pages === 0
-                && in_array($field, ['print_module_active', 'automation_enabled'], true)
-                && $requestedValue
-            ) {
-                $printer->fill([
-                    'print_module_active' => false,
-                    'automation_enabled' => false,
-                ])->save();
-
-                return response()->json([
-                    'message' => 'Cannot enable Print Flow or Automation when remaining pages are 0.',
-                    'data' => $this->transformPrinter($printer->fresh()),
-                ], 422);
-            }
-
-            $printer->{$field} = (bool) $validated['value'];
-            $printer->save();
-            $this->enforceZeroRemainingPolicies($printer);
-
-            return response()->json([
-                'message' => 'Printer setting updated successfully.',
-                'data' => $this->transformPrinter($printer->fresh()),
-            ]);
-        } catch (Throwable $e) {
-            Log::error('Failed to update printer toggle.', [
-                'error' => $e->getMessage(),
-                'printer_id' => $validated['id'] ?? null,
-            ]);
-
-            return response()->json([
-                'message' => 'Failed to update printer toggle.',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
-    }
-
     public function refillReset(Request $request)
     {
-        if ($authResponse = $this->authorizePrinterAgent($request)) {
-            return $authResponse;
-        }
-
         $validator = Validator::make($request->all(), [
             'printer_name' => 'required|string|max:255',
             'booth_name' => 'required|string|max:255',

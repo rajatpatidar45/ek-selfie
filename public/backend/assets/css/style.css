@@ -215,12 +215,14 @@ select {
 }
 
 .input_search .form-control,
+.input_search .form-select,
 .input_search .input-group-append {
     height: calc(2.4rem + 2px) !important;
     font-size: 16px !important;
 }
 
 .input_search .form-control,
+/* .input_search .form-select, */
 .input_search .btn {
     padding: 0.46875rem 0.75rem !important;
     line-height: 0.5 !important;

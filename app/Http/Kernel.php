@@ -58,6 +58,7 @@ class Kernel extends HttpKernel
         'auth' => \App\Http\Middleware\Authenticate::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,
+        'authorize' => \App\Http\Middleware\AuthorizePrinterAgent::class,
         'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,
         'can' => \Illuminate\Auth\Middleware\Authorize::class,
         'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
@@ -68,5 +69,6 @@ class Kernel extends HttpKernel
         'header-policy' => \App\Http\Middleware\HeaderPolicyMiddleware::class,
         // '2fa' => \App\Http\Middleware\TwoFactorAuthenticationMiddleware::class,
         'XssSanitizer' => \App\Http\Middleware\XssSanitization::class,
+        'validate.printer.IP' => \App\Http\Middleware\ValidatePrinterIP::class,
     ];
 }

@@ -131,19 +131,34 @@
         $(document).ready(function() {
 
             let selected = $('#reportrange').val(); // get value from query string
+            let hasSelectedRange = selected && selected.includes('to');
             let start = moment().startOf('day');
             let end = moment().endOf('day');
+            let allRangeKey = 'All';
+
+            function updateAllState(picker) {
+                picker.container.find('.ranges li').removeClass('active');
+                let allOption = picker.container.find('.ranges li[data-range-key="' + allRangeKey + '"]');
+                if (allOption.length) {
+                    allOption.addClass('active');
+                }
+                picker.container.find('td.active, td.start-date, td.end-date, td.in-range').removeClass('active start-date end-date in-range');
+                picker.container.find('.drp-selected').text('');
+                picker.container.find('.applyBtn').prop('disabled', true);
+            }
 
             // If user selected a previous range, parse it
-            if (selected && selected.includes('to')) {
+            if (hasSelectedRange) {
                 let parts = selected.split('to');
                 start = moment(parts[0]);
                 end = moment(parts[1]);
                 // Show selected text on the button
                 $('#daterange-btn span').html(start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD'));
+            } else {
+                $('#daterange-btn span').html(allRangeKey);
             }
 
-            $('#daterange-btn').daterangepicker({
+                $('#daterange-btn').daterangepicker({
                     startDate: start, // <-- required
                     endDate: end, // <-- required
                     ranges: {
@@ -157,8 +172,17 @@
                     },
                     // startDate: moment().subtract(7, 'days'),
                     // endDate: moment()
-                },
-                function(start, end) {
+                });
+
+            let pickerInstance = $('#daterange-btn').data('daterangepicker');
+            if (pickerInstance && !pickerInstance.container.find('.ranges li[data-range-key="' + allRangeKey + '"]').length) {
+                pickerInstance.container.find('.ranges ul').append('<li data-range-key="' + allRangeKey + '">' + allRangeKey + '</li>');
+            }
+
+            $('#daterange-btn').on('apply.daterangepicker', function(ev, picker) {
+                    let start = picker.startDate;
+                    let end = picker.endDate;
+
                     $('#reportrange').val(
                         start.format('YYYY-MM-DD') + 'to' + end.format('YYYY-MM-DD')
                     );
@@ -169,7 +193,24 @@
 
                     $('#reportrange').trigger('change');
                 }
-            )
+            );
+
+            $(document).on('click.daterangepicker-all', '.daterangepicker .ranges li[data-range-key="' + allRangeKey + '"]', function() {
+                $('#reportrange').val('');
+                $('#daterange-btn span').html(allRangeKey);
+                $('#analytics-loader').show();
+                $('#mainForm').submit();
+            });
+
+            $('#daterange-btn').on('show.daterangepicker', function(ev, picker) {
+                if (!picker.container.find('.ranges li[data-range-key="' + allRangeKey + '"]').length) {
+                    picker.container.find('.ranges ul').append('<li data-range-key="' + allRangeKey + '">' + allRangeKey + '</li>');
+                }
+
+                if (!$('#reportrange').val()) {
+                    updateAllState(picker);
+                }
+            });
         });
     </script>
 
