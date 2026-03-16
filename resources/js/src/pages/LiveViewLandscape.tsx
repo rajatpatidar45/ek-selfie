@@ -732,7 +732,7 @@ const LiveViewLandscape = () => {
 		<img src={'/images/turn.svg'} alt="" />
 	</div>
 
-	let component = NoPermissionView
+	let component = (!hasCameraError) ? NoPermissionView : null;
 	if (cameraPermission === CameraState.ACTIVE){
 		component = <>{(orientation.includes('landscape')) && MainViewLandscape }
 		</>
@@ -806,7 +806,7 @@ const LiveViewLandscape = () => {
 
 
 	return (
-		<section className="proximus-photo-section live-view-page h-100vh selfie-page">
+		<section className={`proximus-photo-section live-view-page h-100vh selfie-page ${selectedHandType}`}>
 			<LogoHeader showBackIcon />
 			{ !isStandardBackgroundVideoReel ? (
 			<>
