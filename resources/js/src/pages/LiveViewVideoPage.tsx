@@ -33,6 +33,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';
 import 'swiper/css';
 import { use } from 'i18next'
+import ModeSelectionModal from '../components/ModeSelectionModal'
 
 const REEL_COUNTDOWN_SECONDS = 15;
 
@@ -131,12 +132,38 @@ const LiveViewVideoPage = () => {
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
 	const [startCountDown, setStartCountDown] = useState(false);
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
+		
+
+	const closeModeSelection = useCallback(() => {
+		setModeSelectionVisible(false);
+		setMode('image');
+	}, []);
+
+	const handleSelectCaptureMode = useCallback((nextMode: "image" | "reel") => {
+		setMode(nextMode);
+		setModeSelectionVisible(false);
+	}, []);
 
 	useEffect(() => {
 		if(isStandardBackgroundVideoReel){
 			setModeSelectionVisible(true);
 		}
 	}, [isStandardBackgroundVideoReel])
+
+	useEffect(() => {
+		if (!modeSelectionVisible) return;
+
+		const onEscPress = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') {
+				closeModeSelection();
+			}
+		};
+
+		document.addEventListener('keydown', onEscPress);
+		return () => {
+			document.removeEventListener('keydown', onEscPress);
+		};
+	}, [closeModeSelection, modeSelectionVisible]);
 
 	const clearReelCountdown = useCallback(() => {
 		if (countdownIntervalRef.current) {
@@ -983,27 +1010,28 @@ const LiveViewVideoPage = () => {
 				}}
 			/>
 			{modeSelectionVisible && (
-				<div className="prompt-overlay">
-					<div className="prompt-modal">
-						<button
-							className="close-btn"
-							onClick={() => {setModeSelectionVisible(false); setMode('image') }}
-						>
-							✕
-						</button>
-						<h4 className="prompt-title">Ready to capture something with the player?</h4>
-						<button 
-							onClick={() => {setModeSelectionVisible(false); setMode('image') }}
-						>
-							Snap a Photo
-						</button>
-						<button 
-							onClick={() => {setModeSelectionVisible(false); setMode('reel') }}
-						>
-							Snap a Reel
-						</button>
-					</div>
-				</div>		
+				// <div className="prompt-overlay">
+				// 	<div className="prompt-modal">
+				// 		<button
+				// 			className="close-btn"
+				// 			onClick={() => {setModeSelectionVisible(false); setMode('image') }}
+				// 		>
+				// 			✕
+				// 		</button>
+				// 		<h4 className="prompt-title">Ready to capture something with the player?</h4>
+				// 		<button 
+				// 			onClick={() => {setModeSelectionVisible(false); setMode('image') }}
+				// 		>
+				// 			Snap a Photo
+				// 		</button>
+				// 		<button 
+				// 			onClick={() => {setModeSelectionVisible(false); setMode('reel') }}
+				// 		>
+				// 			Snap a Reel
+				// 		</button>
+				// 	</div>
+				// </div>	
+				<ModeSelectionModal />
 			)}
 		</section>
 	)
