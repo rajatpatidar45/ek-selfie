@@ -2955,7 +2955,7 @@ button.loading .loader {
           border: 1px solid rgba(139,92,246,0.25);
           border-radius: 32px;
           padding: 48px 38px 40px;
-          width: 380px;
+          width: 400px;
           max-width: 93vw;
           overflow: hidden;
           box-shadow:
@@ -3246,6 +3246,61 @@ button.loading .loader {
         .mode-select-model .footer-note span {
           color: rgba(167,139,250,0.4);
         }
+        /* Landscape Mode Optimization */
+@media (orientation: landscape) and (max-height: 1024px) {
+
+  .mode-select-model {
+    align-items: center;
+    overflow-y: hidden;
+    padding: 20px 0;
+  }
+
+  .mode-select-model .modal-card{
+    width: 400px;
+    max-width: 92vw;
+    padding: 28px 28px 26px;
+  }
+
+  .mode-select-model .modal-title{
+    font-size: 18px;
+  }
+
+  .mode-select-model .modal-sub{
+    font-size: 12px;
+    margin-bottom: 20px;
+  }
+
+  .mode-select-model .capture-btn{
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .mode-select-model .btn-icon-wrap{
+    width: 42px;
+    height: 42px;
+  }
+
+  .mode-select-model .btn-icon{
+    font-size: 24px;
+  }
+
+  .mode-select-model .btn-label{
+    font-size: 14px;
+  }
+
+  .mode-select-model .btn-desc{
+    font-size: 11px;
+  }
+
+  .mode-select-model .footer-note{
+    margin-top: 14px;
+    font-size: 10px;
+  }
+
+  .mode-select-model .badge-row{
+    margin-bottom: 12px;
+  }
+}
 
 
 @media (min-width: 1024px) {
