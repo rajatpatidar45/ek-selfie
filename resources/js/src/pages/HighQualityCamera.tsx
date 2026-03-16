@@ -610,20 +610,7 @@ async function getBestStream({ facingMode }) {
             // </div>
         )}
         {showFlash && (
-            <div
-                style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100vw',
-                    height: '100vh',
-                    background: 'white',
-                    opacity: 1,
-                    zIndex: 9999,
-                    pointerEvents: 'none',
-                    transition: 'opacity 0.3s',
-                }}
-            />
+            <div className="flash-overlay" />
         )}
         </>
     );
