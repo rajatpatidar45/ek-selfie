@@ -131,6 +131,8 @@ const LiveViewLandscape = () => {
 	const appSettings = useAppSettings().appSettings;
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
 	const [startCountDown, setStartCountDown] = useState(false);
+	const [cameraError, setCameraError] = useState<string | null>(null);
+	const hasCameraError = cameraError !== null;
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
 
 	useEffect(() => {

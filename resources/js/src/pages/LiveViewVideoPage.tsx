@@ -131,6 +131,8 @@ const LiveViewVideoPage = () => {
 	const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
 	const [startCountDown, setStartCountDown] = useState(false);
+	const [cameraError, setCameraError] = useState<string | null>(null);
+	const hasCameraError = cameraError !== null;
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
 		
 
@@ -1009,7 +1011,7 @@ const LiveViewVideoPage = () => {
 					}
 				}}
 			/>
-			{modeSelectionVisible && (
+			{modeSelectionVisible && isStandardBackgroundVideoReel && (
 				// <div className="prompt-overlay">
 				// 	<div className="prompt-modal">
 				// 		<button
