@@ -761,7 +761,7 @@ const LiveViewLandscape = () => {
 		setHasStarted(false);
 		setIsVideoPlaying(false);
 		setStartRecording(false);
-		setMode('image');
+		// setMode('image');
 		setMediaType('photo');
 		if (selectedRef.current) {
 			selectedRef.current.currentTime = 0;

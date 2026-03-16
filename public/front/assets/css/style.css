@@ -3249,7 +3249,7 @@ button.loading .loader {
 }
 
         /* Landscape Mode Optimization */
-@media (orientation: landscape) and (max-height: 1024px) {
+@media screen and (orientation: landscape) {
 
   .mode-select-model {
     align-items: center;
