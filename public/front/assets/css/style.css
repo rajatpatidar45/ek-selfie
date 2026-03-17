@@ -188,7 +188,10 @@ a:hover {
         justify-content: space-evenly;
         gap: 5px;
     }
-
+    .click-btn-update-class .v-container{
+        margin-bottom: 100px !important;
+        height: 0px !important;
+    }
     /* Typography */
     .heading {
         font-size: 30px;

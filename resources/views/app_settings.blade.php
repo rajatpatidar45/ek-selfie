@@ -123,24 +123,24 @@
                                             <div class="row gap-3" >
                                                 <div class="col-lg-12 col-md-12">
                                                     <div class="row">
-                                                        <div class="col-3">
+                                                        <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6">
                                                             <x-color-component name="settings[app_primary_color]" value="{{ $settings['app_primary_color'] ?? null }}">
-                                                            <span class="mb-3">Text color</span>
+                                                            <span>Text color</span>
                                                             </x-color-component>
                                                         </div>
-                                                        <div class="col-3">
+                                                        <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6">
                                                             <x-color-component name="settings[app_secondary_color]" value="{{ $settings['app_secondary_color'] ?? null }}">
                                                                 <span>Secondary color</span>
                                                             </x-color-component>
                                                         </div>
-                                                        <div class="col-3">
+                                                        <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6">
                                                             <x-color-component name="settings[button_text_color]" value="{{ $settings['button_text_color'] ?? null }}">
-                                                                Button text color
+                                                                <span>Button text color</span>
                                                             </x-color-component>
                                                         </div>
-                                                        <div class="col-3">
+                                                        <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6">
                                                             <x-color-component name="settings[button_background_color]" value="{{ $settings['button_background_color'] ?? null }}">
-                                                                Button background
+                                                                <span>Button background</span>
                                                             </x-color-component>                                                    
                                                         </div>
                                                     </div>
@@ -865,7 +865,7 @@
                                 <div class="card-body p-0">
                                     <div class="printer-ip-card__hero">
                                         <div>
-                                            <h5 class="mb-2 text-dark">Printer Access Control</h5>
+                                            <p class="mb-2"><b>Printer Access Control </b></p>
                                             <p class="text-muted mb-0">Choose which printer device IP addresses are allowed to connect to this system.</p>
                                         </div>
                                         <div class="printer-ip-card__status {{ $printerMiddlewareEnabled ? 'is-enabled' : 'is-disabled' }}" id="printer-ip-status-badge">
@@ -874,7 +874,7 @@
                                     </div>
 
                                     <div class="printer-ip-card__content">
-                                        <div class="printer-ip-toggle-row">
+                                        <div class="printer-ip-toggle-row form-check form-switch">
                                             <div>
                                                 <p class="mb-1 font-weight-bold">Protection status</p>
                                                 <p class="text-muted mb-0" id="printer-ip-status-text">
@@ -888,11 +888,8 @@
                                                     value="1"
                                                     type="checkbox"
                                                     id="printer_ip_middleware_enabled"
-                                                    class="printer-ip-switch__input"
+                                                    class="form-check-input m-1"
                                                     {{ $printerMiddlewareEnabled ? 'checked' : '' }}>
-                                                <span class="printer-ip-switch__track">
-                                                    <span class="printer-ip-switch__thumb"></span>
-                                                </span>
                                             </label>
                                         </div>
 
@@ -943,166 +940,6 @@
     </div>
 @endsection
 @push('page_scripts')
-    <style>
-        .printer-ip-card {
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            overflow: hidden;
-        }
-
-        .printer-ip-card__hero {
-            background: #fff;
-            padding: 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 1rem;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-        }
-
-        .printer-ip-card__eyebrow {
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: #6c757d;
-        }
-
-        .printer-ip-card__status {
-            border-radius: 999px;
-            padding: 0.45rem 0.9rem;
-            font-size: 0.85rem;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .printer-ip-card__status.is-enabled {
-            background: #d9f8e5;
-            color: #146c43;
-        }
-
-        .printer-ip-card__status.is-disabled {
-            background: #fde2e1;
-            color: #b42318;
-        }
-
-        .printer-ip-card__content {
-            padding: 1.5rem;
-        }
-
-        .printer-ip-toggle-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem 1.25rem;
-            background: #fbfcfe;
-            border: 1px solid #e6ebf1;
-            border-radius: 1rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .printer-ip-switch {
-            cursor: pointer;
-        }
-
-        .printer-ip-switch__input {
-            display: none;
-        }
-
-        .printer-ip-switch__track {
-            width: 64px;
-            height: 34px;
-            border-radius: 999px;
-            background: #c8d1dc;
-            display: inline-flex;
-            align-items: center;
-            padding: 4px;
-            transition: background 0.2s ease;
-        }
-
-        .printer-ip-switch__thumb {
-            width: 26px;
-            height: 26px;
-            background: #fff;
-            border-radius: 50%;
-            box-shadow: 0 2px 6px rgba(16, 24, 40, 0.18);
-            transition: transform 0.2s ease;
-        }
-
-        .printer-ip-switch__input:checked + .printer-ip-switch__track {
-            background: #198754;
-        }
-
-        .printer-ip-switch__input:checked + .printer-ip-switch__track .printer-ip-switch__thumb {
-            transform: translateX(30px);
-        }
-
-        .printer-ip-editor {
-            border: 1px solid #e6ebf1;
-            border-radius: 1rem;
-            padding: 1.25rem;
-            background: #fff;
-        }
-
-        .printer-ip-editor__header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .printer-ip-input-icon {
-            background: #f4f6f9;
-            color: #425466;
-            border-right: 0;
-            align-items: flex-start;
-            padding-top: 0.9rem;
-        }
-
-        .printer-ip-textarea {
-            border-left: 0;
-            min-height: 180px;
-            font-family: Consolas, Monaco, monospace;
-            line-height: 1.6;
-        }
-
-        .printer-ip-helper-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.75rem;
-            margin-top: 1rem;
-        }
-
-        .printer-ip-helper-card {
-            border-radius: 0.85rem;
-            background: #f8fafc;
-            border: 1px solid #e9eef5;
-            padding: 0.85rem 1rem;
-        }
-
-        .printer-ip-helper-card__label {
-            display: block;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #6b7280;
-            margin-bottom: 0.25rem;
-        }
-
-        @media (max-width: 767.98px) {
-            .printer-ip-card__hero,
-            .printer-ip-toggle-row,
-            .printer-ip-editor__header {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .printer-ip-helper-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
     <script>
         $('#add-color-input').on('click', function() {
             var $colorInput = $(

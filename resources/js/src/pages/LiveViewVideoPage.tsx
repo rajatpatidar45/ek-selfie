@@ -944,7 +944,7 @@ const LiveViewVideoPage = () => {
 							/>
 						)}
 						</div>
-						<div className='d-flex justify-content-center'>
+						<div className='d-flex justify-content-center v-container'>
 						{reelCountdown !== null && (
 							<div className="video-countdown">
 								{reelCountdown}
