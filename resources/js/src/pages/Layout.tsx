@@ -385,6 +385,13 @@ const Layout = ({
 
 	return (
 		<> 
+		<div>
+			iskioskmode : {isKioskMode ? 'true' : 'false'};
+			module : {printerDetails?.print_module_active ? 'true' : 'false'};
+			isnotprinting : {!isPrinting ? 'true' : 'false'};
+			connected : {connected ? 'true' : 'false'};
+			printerStatus: {normalizedPrinterStatus};
+		</div>
 			<SplashScreen reDirectTime={reDirectTime} processing={processing} modalOpen={modalOpen} />
 			{isPrinterUnavailable &&
 				NoPrinterComponent
