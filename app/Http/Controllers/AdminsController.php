@@ -76,10 +76,19 @@ class AdminsController extends Controller
 
     public function Analytics(Request $request)
     {
+        // $cameraQuery = DB::table('player_stats')
+        //     ->select('camera_type', 'hand_type', 'player_name', 'player_id', 'media_id')
+        //     ->where('type', 'camera')
+        //     ->whereNotNull('camera_type');
         $cameraQuery = DB::table('player_stats')
             ->select('camera_type', 'hand_type', 'player_name', 'player_id', 'media_id')
             ->where('type', 'camera')
-            ->whereNotNull('camera_type');
+            ->whereNotNull('camera_type')
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('media')
+                    ->whereColumn('media.id', 'player_stats.media_id');
+        });
         if ($request->boolean('is_kiosk_mode')) {
             $cameraQuery->where('is_kiosk_mode', true);
         } else {
@@ -288,10 +297,20 @@ class AdminsController extends Controller
     private function buildAnalyticsData($request)
     {
         Log::info("Full request data: " . json_encode($request->all()));
+        // $cameraQuery = DB::table('player_stats')
+        //     ->select('camera_type', 'hand_type', 'player_name', 'player_id', 'media_id')
+        //     ->where('type', 'camera')
+        //     ->whereNotNull('camera_type');
+
         $cameraQuery = DB::table('player_stats')
             ->select('camera_type', 'hand_type', 'player_name', 'player_id', 'media_id')
             ->where('type', 'camera')
-            ->whereNotNull('camera_type');
+            ->whereNotNull('camera_type')
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('media')
+                    ->whereColumn('media.id', 'player_stats.media_id');
+        });
         if ($request->boolean('is_kiosk_mode')) {
             $cameraQuery->where('is_kiosk_mode', true);
         } else {
