@@ -384,6 +384,13 @@ select {
 hr{
     border-top: 1px solid rgb(0 0 0 / 68%) !important;
 }
+.video-bg-icon{
+    height: 84%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0.3;
+}
 
 .color-paletee {
     position: relative;
@@ -905,7 +912,7 @@ i.fa.fa-close {
 }
 
 .printer-page .toggle-switch:checked + .toggle-slider {
-    background-color: #40c1e1;
+    background-color: var(--secondary-color);
 }
 
 .printer-page .toggle-switch:checked + .toggle-slider::after {
@@ -939,7 +946,7 @@ i.fa.fa-close {
     width: 34px;
     height: 34px;
     border: 3px solid #d1d5db;
-    border-top-color: #40c1e1;
+    border-top-color: var(--secondary-color);
     border-radius: 50%;
     display: inline-block;
     animation: printer-page-spin 0.7s linear infinite;
@@ -976,8 +983,8 @@ i.fa.fa-close {
         }
 
         .printer-ip-card__status.is-enabled {
-            background: #0d6efd2e;
-            color: #0d6efd;
+            background: #40c1e129;
+            color: var(--secondary-color);
         }
 
         .printer-ip-card__status.is-disabled {
@@ -999,6 +1006,17 @@ i.fa.fa-close {
             gap: 1rem;
             margin-bottom: 1.25rem;
             padding-right: 42px;
+        }
+        .printer-ip-toggle-row .form-check-input:checked {
+            background-color: var(--secondary-color) !important;
+            border: unset !important;
+        }
+        .printer-ip-toggle-row .form-check-input{
+            width: 43px !important;
+            height: 21px !important;
+            border: 1px solid var(--secondary-color) !important;
+            box-shadow: none !important;
+            background-color: transparent !important;
         }
 
         .printer-ip-switch {
@@ -1095,3 +1113,64 @@ i.fa.fa-close {
                 grid-template-columns: 1fr;
             }
         }
+
+        .custom-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    position: relative;
+}
+
+/* Hide default checkbox */
+.custom-checkbox input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* Custom box */
+.custom-checkbox .checkmark {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #ccc;
+    border-radius: 2px;
+    display: inline-block;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+/* Checked background */
+.custom-checkbox input:checked ~ .checkmark {
+    background-color: var(--secondary-color); /* change color */
+    border-color: var(--secondary-color);
+}
+
+/* Tick mark */
+.custom-checkbox .checkmark::after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+
+/* Show tick when checked */
+.custom-checkbox input:checked ~ .checkmark::after {
+    display: block;
+}
+
+/* Tick design */
+.custom-checkbox .checkmark::after {
+    left: 5px;
+    top: 1px;
+    width: 5px;
+    height: 10px;
+    border: solid white;   /* ✅ WHITE TICK */
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Text */
+.label-text {
+    color: #333;
+}
