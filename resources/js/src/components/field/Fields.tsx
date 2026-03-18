@@ -81,8 +81,12 @@ const Fields = ({fields, handleSubmitForm} : {fields: Array<Field>, handleSubmit
     // console.info({ payload })
     RegisterApi.register(payload).then((res) => {
       const mail_recipient = res.data;
-      let registration_expire_after = Number(app_settings.appSettings?.registration_expire_after) ?? 48;
-      let expire_at = new Date().getTime()+(registration_expire_after*60*60*1000);
+      // let registration_expire_after = Number(app_settings.appSettings?.registration_expire_after) ?? 48;
+      // let expire_at = new Date().getTime()+(registration_expire_after*60*60*1000);
+
+      const hours = Number(app_settings.appSettings?.registration_expire_after);
+      const registration_expire_after = Number.isFinite(hours) && hours > 0 ? hours : 24;
+      const expire_at = new Date().getTime() + (registration_expire_after * 60 * 60 * 1000);
 
       const stringifyForm = JSON.stringify(mail_recipient?.data);
       localStorage.setItem(Locals.MAIL_RECIPIENT_ID, mail_recipient?.id);
