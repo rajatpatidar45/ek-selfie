@@ -359,9 +359,9 @@
                                                         <input name="settings[is_video_reel]" value="1" type="checkbox" class="form-check-input m-1" {{ isset($settings['is_video_reel']) && $settings['is_video_reel'] == '1' ? 'checked' : '' }}>
                                                     </div>
                                                 </span>
-                                                <div class="text-center no-background-div">
+                                                {{-- <div class="text-center no-background-div">
                                                     <x-select-image-component name="video_reel_image" url="{{ $settings['video_reel_image'] ?? ''}}">
-                                                        {{-- Video reel image --}}
+                                                        
                                                     </x-select-image-component>
                                                 </div>
                                                 @foreach ($bgLanguages as $langKey => $langLabel)
@@ -382,7 +382,7 @@
                                                                 value="{{ $settings[$messageKey] ?? '' }}" placeholder="Enter message">
                                                         </div>
                                                     </div>
-                                                @endforeach
+                                                @endforeach --}}
                                             </div>
                                         </div>
                                     </div>
@@ -413,6 +413,9 @@
                                                 <div class="tab-pane fade show active" id="portrait-right-pane" role="tabpanel" aria-labelledby="portrait-right-tab">
                                                     <div class="row">
                                                         @foreach ($portraitLocales as $locale)
+                                                            @if ($locale == 'de')
+                                                                @continue
+                                                            @endif
                                                             <div class="col-3 text-center">
                                                                 <x-select-image-component name="portrait_right_gif_{{ $locale }}" url="{{ $settings['portrait_right_gif_' . $locale] ?? '/images/placeholder-2-3.svg'}}">
                                                                     Portrait right gif - {{ $locale }}
@@ -424,6 +427,9 @@
                                                 <div class="tab-pane fade" id="portrait-middle-pane" role="tabpanel" aria-labelledby="portrait-middle-tab">
                                                     <div class="row">
                                                         @foreach ($portraitLocales as $locale)
+                                                            @if ($locale == 'de')
+                                                                @continue
+                                                            @endif
                                                             <div class="col-3 text-center">
                                                                 <x-select-image-component name="portrait_middle_gif_{{ $locale }}" url="{{ $settings['portrait_middle_gif_' . $locale] ?? '/images/placeholder-2-3.svg'}}">
                                                                     Portrait middle gif - {{ $locale }}
@@ -463,6 +469,9 @@
                                                 <div class="tab-pane fade show active" id="selfie-right-pane" role="tabpanel" aria-labelledby="selfie-right-tab">
                                                     <div class="row">
                                                         @foreach ($selfieLocales as $locale)
+                                                        @if ($locale == 'de')
+                                                            @continue
+                                                        @endif
                                                             <div class="col-3 text-center">
                                                                 <x-select-image-component name="selfie_right_gif_{{ $locale }}" url="{{ $settings['selfie_right_gif_' . $locale] ?? '/images/placeholder-3-2.svg'}}">
                                                                     Selfie right gif - {{ $locale }}
@@ -474,6 +483,9 @@
                                                 <div class="tab-pane fade" id="selfie-left-pane" role="tabpanel" aria-labelledby="selfie-left-tab">
                                                     <div class="row">
                                                         @foreach ($selfieLocales as $locale)
+                                                            @if ($locale == 'de')
+                                                                @continue
+                                                            @endif
                                                             <div class="col-3 text-center">
                                                                 <x-select-image-component name="selfie_left_gif_{{ $locale }}" url="{{ $settings['selfie_left_gif_' . $locale] ?? '/images/placeholder-3-2.svg'}}">
                                                                     Selfie left gif - {{ $locale }}
