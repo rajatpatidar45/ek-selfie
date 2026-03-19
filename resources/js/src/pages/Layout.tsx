@@ -135,26 +135,30 @@ const Layout = ({
 	const isKioskMode = IS_KIOSK_MODE;
 	const { processing, modalOpen } = useSplashUi();
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
-	const { socket, connected, printerStatus, remainingCapacity, boothName, printerName } = useSocket();
+	const { socket, connected, printerStatus, remainingCapacity, boothName, printerName, isPrinting } = useSocket();
 	const normalizedPrinterStatus = String(printerStatus || '').toUpperCase()
 	const [printerDetails, setPrinterDetails] = useState({})
 
-	useEffect(() => {
-		if(!isKioskMode) return;
+	const loadPrinterSettings = async () => {
+		if (!isKioskMode) return;
 		if (!boothName || !printerName) return;
 
-		PrinterSettingApi.getPrinterSettingsValue(boothName, printerName)
-			.then((res) => {
-				setPrinterDetails(res.data.data);
-			})
-			.catch((err) => {
-			console.error("Failed to load overlay image URL", err);
-			});
+		try {
+			const res = await PrinterSettingApi.getPrinterSettingsValue(boothName, printerName);
+			setPrinterDetails(res.data.data);
+		} catch (err) {
+			console.error("failed to load printer settings", err);
+		}
+	}
+
+	useEffect(() => {
+		loadPrinterSettings();
 	}, [isKioskMode, boothName, printerName]);
 
 	const isPrinterUnavailable = 
 		isKioskMode && 
 		(printerDetails.print_module_active === true) &&
+		!isPrinting &&
 		(!connected || normalizedPrinterStatus === '' || normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR');
 
 	const handleRetrySocketConnection = () => {
@@ -381,6 +385,13 @@ const Layout = ({
 
 	return (
 		<> 
+		{/* <div>
+			iskioskmode : {isKioskMode ? 'true' : 'false'};
+			module : {printerDetails?.print_module_active ? 'true' : 'false'};
+			isnotprinting : {!isPrinting ? 'true' : 'false'};
+			connected : {connected ? 'true' : 'false'};
+			printerStatus: {normalizedPrinterStatus};
+		</div> */}
 			<SplashScreen reDirectTime={reDirectTime} processing={processing} modalOpen={modalOpen} />
 			{isPrinterUnavailable &&
 				NoPrinterComponent

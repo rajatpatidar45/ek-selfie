@@ -321,18 +321,31 @@ export const ThankYouPage = () => {
 
     useEffect(() => {
         const handlePrintResult = (result: any) => {
+            const printCompleted = result?.printingDone === true;
             const failed =
                 result?.ok === false ||
                 result?.success === false ||
                 ['FAILED', 'ERROR', 'OUT_OF_PAPER', 'OFFLINE'].includes(String(result?.status || '').toUpperCase());
 
+            if (printCompleted) {
+                setIsPrintSubmitting(false);
+                setShowButton(false);
+                return;
+            }
+
             if (failed) {
                 setIsPrintSubmitting(false);
+                setShowButton(true);
+                return;
             }
+
+            setIsPrintSubmitting(false);
+            setShowButton(false);
         };
 
         const handleSocketError = () => {
             setIsPrintSubmitting(false);
+            setShowButton(true);
         };
 
         socket.on('print_result', handlePrintResult);
@@ -411,7 +424,7 @@ export const ThankYouPage = () => {
                                         <img src={qrUrl} alt="QR Code" className="mx-auto qr-code p-2 bg-white d-block" />
                                     </div>
                                 )}
-                                {isPrintAutomated &&  (
+                                {isPrintAutomated && showButton && (
                                     <div className='d-flex justify-content-center'>
                                         <button
                                         type='button'
