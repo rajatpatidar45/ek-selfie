@@ -392,21 +392,9 @@ hr{
     opacity: 0.3;
 }
 
-.color-paletee {
-    position: relative;
-    align-items: center;
-    margin-bottom: 0.5rem;
-    text-align: center;
-    width: 7rem;
-}
-.color-paletee span{
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 15px;
+.text-size{
+    font-size: 14px;
     line-height: 18px;
-    color: #fff;
 }
 
 .color-paletee .input-color-wrapper{
