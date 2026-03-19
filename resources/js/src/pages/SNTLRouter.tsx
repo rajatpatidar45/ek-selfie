@@ -33,11 +33,11 @@ export default function SNTLRouter() {
 					<Route index element={<ChooseLanguage />} />
 					<Route path={PageRoutes.Language} element={<ChooseLanguage />} />
 					<Route path={PageRoutes.FunFactor} element={<ChooseFunFactor />} />
-					<Route path={PageRoutes.FILTERS} element={<ChooseFilter />} />
-					<Route path={PageRoutes.FILTERS_CAMERA} element={<FilterCameraPage />} />
 					<Route path={PageRoutes.TEAM} element={<ChooseTeam />} />
 					<Route path={PageRoutes.Registration} element={<Registration artistState={undefined} />} />
-					{/* <Route element={<RegistrationRequiredGuard />}> */}
+					<Route element={<RegistrationRequiredGuard />}>
+						<Route path={PageRoutes.FILTERS} element={<ChooseFilter />} />
+						<Route path={PageRoutes.FILTERS_CAMERA} element={<FilterCameraPage />} />
 						<Route path={PageRoutes.CameraType} element={<ChooseCameraType />} />
 						<Route path={PageRoutes.HandType} element={<ChooseHandType />} />
 						<Route path={PageRoutes.Artists} element={<ChooseArtists />} />
@@ -49,7 +49,7 @@ export default function SNTLRouter() {
 						<Route path={PageRoutes.ThankYou} element={<ThankYouPage />} />
 						<Route path={PageRoutes.Background} element={<BackgroundPage />} />
 						<Route path={PageRoutes.VideoPage} element={<VideoPage />} />
-					{/* </Route> */}
+					</Route>
 					{/* <Route path={PageRoutes.WebcamRecorder} element={<WebcamRecorder />} /> */}
 				</Route>
 			</Routes>
