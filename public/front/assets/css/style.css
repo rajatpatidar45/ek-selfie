@@ -189,8 +189,8 @@ a:hover {
         gap: 5px;
     }
     .click-btn-update-class .v-container{
-        margin-bottom: 100px !important;
-        height: 0px !important;
+        margin-bottom: 0px !important;
+        height: 105px !important;
     }
     /* Typography */
     .heading {
@@ -491,7 +491,7 @@ a:hover {
 
     /* Photo Tools */
     .photo-tool-section {
-        height: 90px;
+        /* height: 90px; */
         padding: 0 40px;
         text-align: center;
         display: flex;
@@ -1554,9 +1554,9 @@ a:hover {
         font-size: 50px;
     }
 
-    .photo-tool-section {
+    /* .photo-tool-section {
         height: 105px;
-    }
+    } */
     
     .tshirt {
         width: 13vh;
@@ -2658,7 +2658,7 @@ a:hover {
         height: 745px !important;
     }
     .webcam-recorder .photo-video-section {
-        height: 685px !important; 
+        height: 690px !important; 
     } 
     .photo-tool-section .swiper-wrapper{
         font-size: 18px;
@@ -2739,7 +2739,7 @@ button.loading .loader {
     font-weight: bold;
     font-size: 18px;
     font-family: var(--primary-bold);
-    margin-top: 17px;
+    margin-top: 30px;
 }
 
 .bg-para {
