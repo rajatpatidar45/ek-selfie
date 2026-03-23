@@ -80,7 +80,7 @@ class GuestcamClientController extends Controller
                 Log::info('No file found in the request for final_secure_url');
             }
 
-            $mediaSecureUrl = $request->secure_url ?? $fullUrl;
+            $mediaSecureUrl = $fullUrl ?? $request->final_secure_url;
             if (is_string($mediaSecureUrl) && preg_match('/\.webm(?=($|[?#]))/i', $mediaSecureUrl)) {
                 $mediaSecureUrl = preg_replace('/\.webm(?=($|[?#]))/i', '.mp4', $mediaSecureUrl);
             }
