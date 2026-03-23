@@ -614,16 +614,21 @@ const LiveViewLandscape = () => {
 		height: frameHeight,
 	}
 
+	const webcamVideoConstraints = React.useMemo(() => ({
+		aspectRatio: 1.5,
+		facingMode: 'user',
+		width: { ideal: 1920, min: 1280 },
+		height: { ideal: 1280, min: 720 },
+		frameRate: { ideal: 30, min: 24 }
+	}), [])
+
 	const RenderWebcam = React.useMemo(() => {
 		return <Webcam
 				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
 				style={{objectFit: 'cover'}}
-				videoConstraints={{
-					aspectRatio:  1.5 ,
-					facingMode : 'user'
-				}}
+				videoConstraints={webcamVideoConstraints}
 				height={frameHeight}
 				width={frameWidth}
 				mirrored={true}
@@ -636,7 +641,7 @@ const LiveViewLandscape = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-	}, [frameWidth, frameHeight])
+	}, [frameWidth, frameHeight, webcamVideoConstraints])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
