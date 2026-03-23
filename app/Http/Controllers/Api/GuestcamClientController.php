@@ -80,9 +80,14 @@ class GuestcamClientController extends Controller
                 Log::info('No file found in the request for final_secure_url');
             }
 
+            $mediaSecureUrl = $request->secure_url ?? $fullUrl;
+            if (is_string($mediaSecureUrl) && preg_match('/\.webm(?=($|[?#]))/i', $mediaSecureUrl)) {
+                $mediaSecureUrl = preg_replace('/\.webm(?=($|[?#]))/i', '.mp4', $mediaSecureUrl);
+            }
+
             Log::info('Cloudinary upload response: ', $response);
             $data = [];
-            $data['final_secure_url'] = $fullUrl ?? $request->final_secure_url;
+            $data['final_secure_url'] = $mediaSecureUrl;
             $data['mail_recipient_id'] = $request->mail_recipient_id;
             $data['event_id'] = $request->event_id;
             $data['secure_url'] = $request->secure_url;
