@@ -4,9 +4,7 @@ import mergeImages from 'merge-images'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Webcam from 'react-webcam'
 import { CameraState, useCamera } from '../hooks/useCamera'
-import { FacingMode } from '../models/FacingMode'
 import { Utils } from '../utils/Utils'
-import type { Asset } from '../models/Artist'
 import { useAppSettings } from '../hooks/useAppSettings'
 import { withArtists } from '../HOC/withArtists'
 import { type FrameSize, useWindowSize } from '../hooks/useWidnowSize'
@@ -18,21 +16,16 @@ import { Media } from '../models/Media'
 import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
 import { deviceOsType } from '../hooks/useDeviceType'
-import { CLOUDINARY_URL, CLOUDINARY_NAME, CLOUDINARY_PRESET, IS_KIOSK_MODE, APP_BASE_URL } from "../helpers/constants";
+import { CLOUDINARY_NAME, IS_KIOSK_MODE, APP_BASE_URL } from "../helpers/constants";
 import { useCloudinary } from '../context/CloudinaryContext';
-import { Spinner } from '../components/common/SelfieSpinner'
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
 import { AppSettingApi, GifImageApi } from '../Apis/PROXClient'
-import { set } from 'date-fns'
 import { useSplashUi } from '../context/SplashUiContext'
 import { LoadImageWithTimeout } from '../components/liveviewpage/LoadImageWithTimeout'
 import { WaitForImageReady } from '../components/liveviewpage/WaitForImageReady'
 import OverlayReelRecorder from '../components/OverlayReelRecorder'
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Pagination } from 'swiper/modules';
 import 'swiper/css';
-import { use } from 'i18next'
 import ModeSelectionModal from '../components/ModeSelectionModal'
 
 const REEL_COUNTDOWN_SECONDS = 15;
@@ -67,8 +60,6 @@ export const resizeImage = async (file: any, frame: FrameSize) => {
 
 const LiveViewVideoPage = () => {
 
-	// handleRoute({ getSelectedArtist })
-
 	const { t } 			= useTranslation();
 	const navigate 			= useNavigate()
 	const { isIOS } 	  	= deviceOsType()
@@ -76,8 +67,6 @@ const LiveViewVideoPage = () => {
 	const staticRef 		= useRef<HTMLImageElement>(null)
 	const { cameraState } 	= useCamera()
 	const hqCameraRef = useRef(null);
-	const [cameraKey, setCameraKey] = useState(0);
-
 
 	const { height, width, originalHeight, originalWidth, frameWidth, frameHeight } = useWindowSize();
 
@@ -117,7 +106,6 @@ const LiveViewVideoPage = () => {
 	const { setProcessing, setModalOpen } = useSplashUi();
 	const [isImageProcessed, setIsImageProcessed] = useState<boolean>(false);
 	const [isUploadFailed, setIsUploadFailed] = useState(false);
-	const [capturingStarted, setCapturingStarted] = useState(false);
 	const [hasStarted, setHasStarted] = useState(false);
 	const [userInteracted, setUserInteracted] = useState(false);
 	const [showSliderButton, setShowSliderButton] = useState(true);
@@ -127,7 +115,6 @@ const LiveViewVideoPage = () => {
 	const [selectedMediaType, setMediaType] = useState<string>('photo');
 	const swiperRef = React.useRef(null);
 	const appSettings = useAppSettings().appSettings;
-	const [updateClass, setUpdateClass] = useState(false);
 	const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
 	const [startCountDown, setStartCountDown] = useState(false);
@@ -783,31 +770,12 @@ const LiveViewVideoPage = () => {
 			selectedRef.current.currentTime = 0;
 			selectedRef.current.load();
 		}
-		// setCameraKey(prev => prev + 1);
 		setGifKey(prev => prev + 1);
 		setUserInteracted(false);
 		setShowSliderButton(true);
-		// setMode('image');
 		clearReelCountdown();
 	}, [hqCameraRef, clearReelCountdown])
 
-	const handleCapture = () => {
-		if (hasCameraError) return;
-		if (!selectedRef.current) return;
-
-		setUserInteracted(true);
-		setShowSliderButton(false);
-
-		setCapturingStarted(true);
-		setHasStarted(true);
-
-		selectedRef.current.currentTime = 0;
-		selectedRef.current.play();
-
-		setIsVideoPlaying(true);
-		setIsImageProcessed(true);
-		setGifKey(prev => prev + 1);
-	}
 
 	const handleCaptureReel = () => {
 		if (hasCameraError) return;
@@ -817,16 +785,6 @@ const LiveViewVideoPage = () => {
 		setStartRecording(true);
 	}
 
-	const handleClickStart = () => {
-		if (hasCameraError) return;
-		if (mode === "image") {
-			handleCapture();
-		}
-		if (mode === "reel") {
-			handleCaptureReel();
-			setUpdateClass(true);
-		}
-	}
 
 	return (
 		<section className={`proximus-photo-section live-view-page webcam-recorder video-page-height ${mode === "reel" ? 'video-reel' : ''} ${!showSliderButton ? 'click-btn-update-class' : ''}`}>
@@ -871,7 +829,7 @@ const LiveViewVideoPage = () => {
 											onCapture={startRecording}
 											setStartCountDown={setStartCountDown}
 											setOnCapture={setStartRecording}
-											setShowSliderButton={setShowSliderButton}
+											// setShowSliderButton={setShowSliderButton}
 											setUserInteracted={setUserInteracted}
 											onClose={() => {
 												// setMode('image');
@@ -889,20 +847,7 @@ const LiveViewVideoPage = () => {
 							</div>
 						)}
 						</div>
-					{showSliderButton && !hasCameraError && (
-						<div className="photo-tool-section flex-column">
-							<span className="sutter-div">
-								<button className="btn p-0" type='button' id="shutter-btn" onClick={handleClickStart}>
-									<img
-										className="sutter-img"
-										src="/front/assets/img/shutter-button.svg"
-										alt=""
-									/>
-								</button>
-							</span>
-						</div>
-					)}
-				</>
+					</>
 				)}
 			<HighQualityCamera
 				ref={hqCameraRef}
@@ -920,7 +865,7 @@ const LiveViewVideoPage = () => {
 			{modeSelectionVisible && isStandardBackgroundVideoReel && (	
 				<ModeSelectionModal 
 					onImageModeSelect={() => {setModeSelectionVisible(false); setMode('image') }}
-					onReelModeSelect={() => {setModeSelectionVisible(false); setMode('reel') }}
+					onReelModeSelect={() => {setModeSelectionVisible(false); setMode('reel'); setTimeout(handleCaptureReel, 1000); }}
 				/>
 			)}
 		</section>

@@ -120,13 +120,13 @@ interface OverlayReelRecorderProps {
 	onCapture?: boolean;
 	setStartCountDown?: (val: boolean) => void;
 	setOnCapture?: (val: boolean) => void;
-	setShowSliderButton?: (val: boolean) => void;
+	// setShowSliderButton?: (val: boolean) => void;
 	setUserInteracted?: (val: boolean) => void;
 	onClose?: () => void;
 	onCapturePictureActions?: (data: { capturedUrl: string, sendImage: Blob | null, imageName?: string, contentType?: string, handleRefresh?: () => void }) => void;
 }
 
-const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setStartCountDown, setOnCapture, setShowSliderButton, setUserInteracted, onClose, onCapturePictureActions }) => {
+const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setStartCountDown, setOnCapture, setUserInteracted, onClose, onCapturePictureActions }) => {
 		// Start recording when onCapture becomes true
 	useEffect(() => {
 		if (onCapture) {
@@ -487,22 +487,36 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 		);
 	}, [player_mp4_video, player_webm_video, setStartCountDown]);
 
-	const handleRetry = () => {
-		if (previewUrl) URL.revokeObjectURL(previewUrl);
-		setPreviewUrl(null);
-		if (setShowSliderButton) setShowSliderButton(true);
-		if (setOnCapture) setOnCapture(false);
-		if (setUserInteracted) setUserInteracted(false);
-		if (onClose) onClose();
-		if (onCapturePictureActions) {
-			onCapturePictureActions({
-				capturedUrl: '',
-				sendImage: null,
+		const handleRetry = () => {
+			if (previewUrl) URL.revokeObjectURL(previewUrl);
+			setPreviewUrl(null);
+			setPreviewBlob(null);
+			setUploadResponse(null);
+			setError(null);
+			setRecording(false);
+			if (setStartCountDown) setStartCountDown(false);
+			// if (setShowSliderButton) setShowSliderButton(true);
+			if (setOnCapture) setOnCapture(false);
+			if (setUserInteracted) setUserInteracted(false);
+			if (overlayRef.current) {
+				overlayRef.current.pause();
+				overlayRef.current.currentTime = 0;
+			}
+			if (onClose) onClose();
+			if (onCapturePictureActions) {
+				onCapturePictureActions({
+					capturedUrl: '',
+					sendImage: null,
 				contentType: 'video',
-				handleRefresh: handleRetry
-			});
-		}
-	};
+					handleRefresh: handleRetry
+				});
+			}
+			setTimeout(() => {
+				// if (setShowSliderButton) setShowSliderButton(false);
+				if (setUserInteracted) setUserInteracted(true);
+				if (setOnCapture) setOnCapture(true);
+			}, 0);
+		};
 
 	return (
 		<>
