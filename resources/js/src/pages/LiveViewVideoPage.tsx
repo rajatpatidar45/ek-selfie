@@ -16,7 +16,7 @@ import { Media } from '../models/Media'
 import { CameraTypes, HandTypes, PageRoutes } from '../models/RootEnum'
 import { useNavigate } from 'react-router-dom'
 import { deviceOsType } from '../hooks/useDeviceType'
-import { CLOUDINARY_NAME, IS_KIOSK_MODE, APP_BASE_URL } from "../helpers/constants";
+import { CLOUDINARY_NAME, IS_KIOSK_MODE, APP_BASE_URL, IS_KIOSK_MODE_ON } from "../helpers/constants";
 import { useCloudinary } from '../context/CloudinaryContext';
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
@@ -116,7 +116,10 @@ const LiveViewVideoPage = () => {
 	const swiperRef = React.useRef(null);
 	const appSettings = useAppSettings().appSettings;
 	const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-	const isStandardBackgroundVideoReel = standard_background === 'true' && appSettings?.is_video_reel === '1';
+	const isStandardBackgroundVideoReel = standard_background === 'true' && ((appSettings?.is_video_reel_app === '1' && !IS_KIOSK_MODE_ON) || (appSettings?.is_video_reel_kiosk === '1' && IS_KIOSK_MODE_ON));
+	const isReelAppModeEnabled = standard_background === 'true' && !IS_KIOSK_MODE_ON && appSettings?.is_video_reel_app === '1';
+	const isReelKioskModeEnabled = standard_background === 'true' && IS_KIOSK_MODE_ON && appSettings?.is_video_reel_kiosk === '1';
+	const shouldShowModeSelection = isReelAppModeEnabled || isReelKioskModeEnabled;
 	const [startCountDown, setStartCountDown] = useState(false);
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
 	const [cameraError, setCameraError] = useState<string | null>(null);
@@ -133,10 +136,8 @@ const LiveViewVideoPage = () => {
 	}, []);
 
 	useEffect(() => {
-		if(isStandardBackgroundVideoReel){
-			setModeSelectionVisible(true);
-		}
-	}, [isStandardBackgroundVideoReel])
+		setModeSelectionVisible(shouldShowModeSelection);
+	}, [shouldShowModeSelection])
 
 	useEffect(() => {
 		if (!modeSelectionVisible) return;
@@ -862,10 +863,10 @@ const LiveViewVideoPage = () => {
 					}
 				}}
 			/>
-			{modeSelectionVisible && isStandardBackgroundVideoReel && (	
-				<ModeSelectionModal 
-					onImageModeSelect={() => {setModeSelectionVisible(false); setMode('image') }}
-					onReelModeSelect={() => {setModeSelectionVisible(false); setMode('reel'); setTimeout(handleCaptureReel, 1000); }}
+				{modeSelectionVisible && shouldShowModeSelection && (	
+					<ModeSelectionModal 
+						onImageModeSelect={() => {setModeSelectionVisible(false); setMode('image') }}
+						onReelModeSelect={() => {setModeSelectionVisible(false); setMode('reel'); setTimeout(handleCaptureReel, 1000); }}
 				/>
 			)}
 		</section>
