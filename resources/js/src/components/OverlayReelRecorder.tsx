@@ -371,7 +371,7 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 		const aspectRatio = isLandscapeReel ? 3 / 2 : 2 / 3;
 		const maxCanvas = ios
 			? { width: 720, height: 1080 }
-			: { width: 1080, height: 1620 };
+			: { width: 720, height: 1080 };
 
 		let targetW = srcW;
 		let targetH = Math.round(targetW / aspectRatio);
