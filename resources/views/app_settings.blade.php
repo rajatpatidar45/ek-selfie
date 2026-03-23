@@ -378,14 +378,39 @@
                                                         <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="20" height="20" x="0" y="0" viewBox="0 0 467.968 467.968" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path d="M264.704 96.512H51.2c-28.16 0-51.2 23.04-51.2 51.2v172.544c0 28.16 23.04 51.2 51.2 51.2h213.504c28.16 0 51.2-23.04 51.2-51.2V147.712c0-28.672-23.04-51.2-51.2-51.2zM430.08 124.672c-3.072.512-6.144 2.048-8.704 3.584l-79.872 46.08V293.12l80.384 46.08c14.848 8.704 33.28 3.584 41.984-11.264 2.56-4.608 4.096-9.728 4.096-15.36V154.368c0-18.944-17.92-34.304-37.888-29.696z" fill="#40c1e1" opacity="1" data-original="#000000" class=""></path></g></svg>
                                                         <b>Video Reel Shot</b>
                                                     </p>
-                                                    <div class="custom-control custom-switch p-0 m-0 ml-2 pr-8">
-                                                        <input type="hidden" name="settings[is_video_reel]" id="is_video_reel_hidden" value="0">
-                                                        <input name="settings[is_video_reel]" value="1" type="checkbox" id="is_video_reel_checkbox" class="custom-control-input m-1" {{ isset($settings['is_video_reel']) && $settings['is_video_reel'] == '1' ? 'checked' : '' }}>
-                                                        <label class="custom-control-label" for="is_video_reel_checkbox"></label>
-                                                    </div>
+                                                    <span class="badge badge-light text-muted px-3 py-2">App + Kiosk</span>
                                                 </span>
-                                                <div class="p-3 video-bg-icon">
-                                                     <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" x="0" y="0" viewBox="0 0 332.804 332.804" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path d="M330.804 171.002c-3.6-6.4-12-8.8-18.8-4.8l-45.6 26.4-11.6 6.8v63.2l10.8 6.4c.4 0 .4.4.8.4l44.8 26c2 1.6 4.8 2.4 7.6 2.4 7.6 0 13.6-6 13.6-13.6v-53.6l.4-52.8c0-2.4-.4-4.8-2-6.8zM64.404 150.602c35.6 0 64.4-28.8 64.4-64.4 0-35.6-28.8-64.4-64.4-64.4s-64.4 28.8-64.4 64.4c-.4 35.6 28.8 64.4 64.4 64.4zm0-90.8c14.8 0 26.4 12 26.4 26.4 0 14.8-12 26.4-26.4 26.4-14.4 0-26.4-12-26.4-26.4-.4-14.8 11.6-26.4 26.4-26.4zM227.604 154.202c-10.4 5.2-22 8.4-34.4 8.4-15.2 0-29.6-4.4-41.6-12.4h-45.6c-12 8-26.4 12.4-41.6 12.4-12.4 0-24-2.8-34.4-8.4-9.2 5.2-15.6 15.6-15.6 26.8v97.6c0 18 14.8 32.4 32.4 32.4h164.4c18 0 32.4-14.8 32.4-32.4v-97.6c-.4-11.2-6.8-21.6-16-26.8zM193.204 150.602c35.6 0 64.4-28.8 64.4-64.4 0-35.6-28.8-64.4-64.4-64.4-35.6 0-64.4 28.8-64.4 64.4 0 35.6 28.8 64.4 64.4 64.4zm0-90.8c14.8 0 26.4 12 26.4 26.4 0 14.8-12 26.4-26.4 26.4-14.4 0-26.4-12-26.4-26.4 0-14.8 11.6-26.4 26.4-26.4z" fill="#40c1e1" opacity="1" data-original="#000000" class=""></path></g></svg>
+                                                <div class="p-3">
+                                                    <div class="d-flex justify-content-center mb-3 video-bg-icon">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" x="0" y="0" viewBox="0 0 332.804 332.804" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path d="M330.804 171.002c-3.6-6.4-12-8.8-18.8-4.8l-45.6 26.4-11.6 6.8v63.2l10.8 6.4c.4 0 .4.4.8.4l44.8 26c2 1.6 4.8 2.4 7.6 2.4 7.6 0 13.6-6 13.6-13.6v-53.6l.4-52.8c0-2.4-.4-4.8-2-6.8zM64.404 150.602c35.6 0 64.4-28.8 64.4-64.4 0-35.6-28.8-64.4-64.4-64.4s-64.4 28.8-64.4 64.4c-.4 35.6 28.8 64.4 64.4 64.4zm0-90.8c14.8 0 26.4 12 26.4 26.4 0 14.8-12 26.4-26.4 26.4-14.4 0-26.4-12-26.4-26.4-.4-14.8 11.6-26.4 26.4-26.4zM227.604 154.202c-10.4 5.2-22 8.4-34.4 8.4-15.2 0-29.6-4.4-41.6-12.4h-45.6c-12 8-26.4 12.4-41.6 12.4-12.4 0-24-2.8-34.4-8.4-9.2 5.2-15.6 15.6-15.6 26.8v97.6c0 18 14.8 32.4 32.4 32.4h164.4c18 0 32.4-14.8 32.4-32.4v-97.6c-.4-11.2-6.8-21.6-16-26.8zM193.204 150.602c35.6 0 64.4-28.8 64.4-64.4 0-35.6-28.8-64.4-64.4-64.4-35.6 0-64.4 28.8-64.4 64.4 0 35.6 28.8 64.4 64.4 64.4zm0-90.8c14.8 0 26.4 12 26.4 26.4 0 14.8-12 26.4-26.4 26.4-14.4 0-26.4-12-26.4-26.4 0-14.8 11.6-26.4 26.4-26.4z" fill="#40c1e1" opacity="1" data-original="#000000" class=""></path></g></svg>
+                                                    </div>
+                                                    <p class="text-muted small text-center mb-3">Control reel mode separately for the main app flow and kiosk flow using the same settings card design.</p>
+                                                    <div class="border rounded px-3 py-2 mb-2">
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <div>
+                                                                <p class="mb-0 font-weight-bold">App Mode</p>
+                                                                <small class="text-muted">Enable reel capture for the regular app experience.</small>
+                                                            </div>
+                                                            <div class="custom-control custom-switch p-0 m-0 ml-2 pr-8">
+                                                                <input type="hidden" name="settings[is_video_reel_app]" value="0">
+                                                                <input name="settings[is_video_reel_app]" value="1" type="checkbox" id="is_video_reel_app_checkbox" class="custom-control-input m-1" {{ isset($settings['is_video_reel_app']) && (string) $settings['is_video_reel_app'] == '1' ? 'checked' : '' }}>
+                                                                <label class="custom-control-label" for="is_video_reel_app_checkbox"></label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="border rounded px-3 py-2">
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <div>
+                                                                <p class="mb-0 font-weight-bold">Kiosk Mode</p>
+                                                                <small class="text-muted">Enable reel capture only when the kiosk domain is active.</small>
+                                                            </div>
+                                                            <div class="custom-control custom-switch p-0 m-0 ml-2 pr-8">
+                                                                <input type="hidden" name="settings[is_video_reel_kiosk]" value="0">
+                                                                <input name="settings[is_video_reel_kiosk]" value="1" type="checkbox" id="is_video_reel_kiosk_checkbox" class="custom-control-input m-1" {{ isset($settings['is_video_reel_kiosk']) && (string) $settings['is_video_reel_kiosk'] == '1' ? 'checked' : '' }}>
+                                                                <label class="custom-control-label" for="is_video_reel_kiosk_checkbox"></label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                     {{-- <div class="text-center no-background-div">
                                                         <x-select-image-component name="video_reel_image" url="{{ $settings['video_reel_image'] ?? ''}}">
                                                             
@@ -901,7 +926,7 @@
                                     ? (string) $settings['printer_ip_middleware_enabled'] === '1'
                                     : true;
                             @endphp
-                            <div class="card card-secondary printer-ip-card">
+                            {{-- <div class="card card-secondary printer-ip-card">
                                 <div class="card-body p-0">
                                     <div class="printer-ip-card__hero">
                                         <div>
@@ -965,7 +990,7 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
                     </div>
                     <div class="d-flex justify-content-center">

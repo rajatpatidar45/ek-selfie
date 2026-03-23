@@ -25,6 +25,8 @@ class AppSettingController extends Controller
     public function index()
     {
         $settings = AppSettings::pluck('value', 'key')->toArray();
+        $settings['is_video_reel_app'] = $settings['is_video_reel_app'] ?? 0;
+        $settings['is_video_reel_kiosk'] = $settings['is_video_reel_kiosk'] ?? 0;
         $printerAllowedIps = PrinterAllowedIp::query()
             ->orderBy('ip_address')
             ->pluck('ip_address')
@@ -403,6 +405,8 @@ class AppSettingController extends Controller
             }
 
             $settings = $request->settings ?? [];
+            $videoReelAppEnabled = (string) ($settings['is_video_reel_app'] ?? '0') === '1';
+            $videoReelKioskEnabled = (string) ($settings['is_video_reel_kiosk'] ?? '0') === '1';
             foreach ($settings as $key => $value) {
                 AppSettings::updateOrCreate(['key' => $key], [
                     'key' => $key,
