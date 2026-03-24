@@ -29,21 +29,30 @@ export function useCamera(): CameraProps {
   const [cameraState, setCameraState] = useState<CameraState>(CameraState.CHECKING)
 
   useEffect(() => {
-    setTimeout(async () => {
-      const devices = _.flatten(await navigator.mediaDevices.enumerateDevices())
-      const hasCam = _.chain(devices)
-        .reduce(
-          (prev: boolean, current: MediaDeviceInfo) => prev || current.kind == 'videoinput',
-          false,
-        )
-        .value()
-      const hasCameraPermission = _.chain(devices)
-        .filter((device) => device.kind == 'videoinput')
-        .reduce((prev: boolean, current: MediaDeviceInfo) => prev || current.label != '', false)
-        .value()
-      setCameraStatus(hasCam ? CameraStatus.HAS_CAMERA : CameraStatus.HAS_NO_CAMERA)
-      setCameraState(hasCameraPermission ? CameraState.ACTIVE : CameraState.INACTIVE)
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const devices = _.flatten(await navigator.mediaDevices.enumerateDevices())
+        const hasCam = _.chain(devices)
+          .reduce(
+            (prev: boolean, current: MediaDeviceInfo) => prev || current.kind == 'videoinput',
+            false,
+          )
+          .value()
+        const hasCameraPermission = _.chain(devices)
+          .filter((device) => device.kind == 'videoinput')
+          .reduce((prev: boolean, current: MediaDeviceInfo) => prev || current.label != '', false)
+          .value()
+        setCameraStatus(hasCam ? CameraStatus.HAS_CAMERA : CameraStatus.HAS_NO_CAMERA)
+        setCameraState(hasCameraPermission ? CameraState.ACTIVE : CameraState.INACTIVE)
+      } catch (error) {
+        setCameraStatus(CameraStatus.EXCEPTION)
+        setCameraState(CameraState.EXCEPTION)
+      }
     }, 1000)
-  })
+
+    return () => {
+      window.clearTimeout(timeoutId)
+    }
+  }, [])
   return { cameraStatus, cameraState }
 }
