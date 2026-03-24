@@ -157,7 +157,7 @@ const Layout = ({
 
 	const isPrinterUnavailable = 
 		isKioskMode && 
-		location.pathname !== '/thank-you' &&
+		location.pathname !== '/thankyou' &&
 		(printerDetails.print_module_active === true) &&
 		!isPrinting &&
 		(!connected || normalizedPrinterStatus === '' || normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR');
