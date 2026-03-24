@@ -76,7 +76,7 @@ body {
 
 #landscape-screen {
     display: none;
-    z-index: 100;
+    z-index: 10000;
     position: fixed;
     align-items: center;
     justify-content: center;
@@ -736,7 +736,7 @@ body:has(.live-view-page) {
         align-items: center;
         flex-direction: column;
         justify-content: center;
-        z-index: 9;
+        z-index: 99999;
     }
 }
 
@@ -1077,8 +1077,8 @@ body:has(.live-view-page) {
 @media (max-width: 600px) {
    .video-reel:has(.captured-img-wrapper) {
         justify-content: start !important;
-        gap: 10px !important;
-        padding-top: 10px !important;
+        /* gap: 10px !important;
+        padding-top: 10px !important; */
     }
     .photo-tool-btn-wrapper .main-btn {
         width: 130px !important;
@@ -1096,6 +1096,9 @@ body:has(.live-view-page) {
     }
     .live-view-page .logo-div{
         height: 98px !important;
+    }
+    .video-countdown{
+        margin-top: 17px !important;
     }
 }
 @media (min-width: 767px) and (max-width: 1024px) { 

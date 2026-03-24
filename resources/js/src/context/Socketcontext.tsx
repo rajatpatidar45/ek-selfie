@@ -8,6 +8,7 @@ type SocketContextType = {
   remainingCapacity: number;
   boothName: string;
   printerName: string;
+  isPrinting: boolean;
 };
 
 const SocketContext = createContext<SocketContextType | null>(null);
@@ -18,6 +19,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [remainingCapacity, setRemainingCapacity] = useState(0);
   const [boothName, setBoothName] = useState("");
   const [printerName, setPrinterName] = useState("");
+  const [isPrinting, setIsPrinting] = useState(false);
 
 
   useEffect(() => {
@@ -29,6 +31,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     socket.on("disconnect", () => {
       console.log("Socket disconnected");
       setConnected(false);
+      setIsPrinting(false);
     });
 
     const updateIdentity = (payload?: any) => {
@@ -61,8 +64,17 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       if (state?.status) {
         setPrinterStatus(state.status);
+        setIsPrinting(String(state.status).toUpperCase() === "PRINTING");
       }
       // console.log("Printer state updated:", state);
+    });
+
+    socket.on("print_result", () => {
+      setIsPrinting(false);
+    });
+
+    socket.on("error", () => {
+      setIsPrinting(false);
     });
     socket
       .discover()
@@ -77,6 +89,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       socket.off("connect");
       socket.off("disconnect");
       socket.off("agent_identity", updateIdentity);
+      socket.off("print_result");
+      socket.off("error");
       socket.off("printer_status");
       socket.off("printer_state");
       socket.disconnect();
@@ -84,7 +98,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   return (
-    <SocketContext.Provider value={{ socket, connected, printerStatus, remainingCapacity, boothName, printerName }}>
+    <SocketContext.Provider value={{ socket, connected, printerStatus, remainingCapacity, boothName, printerName, isPrinting }}>
       {children}
     </SocketContext.Provider>
   );

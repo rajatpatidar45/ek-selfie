@@ -83,7 +83,7 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {},  ha
                         label: 'Image Captured Success Event.',
                     }
                 });
-                console.log(res);
+                // console.log(res);
             })
             .catch((err) => {
                 console.error(err);

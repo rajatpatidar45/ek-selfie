@@ -6,9 +6,15 @@ import { useWindowSize } from "../hooks/useWidnowSize";
 import { read } from "@popperjs/core";
 import { deviceOsType } from "../hooks/useDeviceType";
 
-const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
+type HighQualityCameraProps = {
+    onPhotoCaptured?: (blob: Blob) => void;
+    onCameraErrorChange?: (cameraError: string | null) => void;
+};
+
+const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({ onPhotoCaptured, onCameraErrorChange }, ref) => {
     const videoRef = useRef(null);
     const streamRef = useRef(null); 
+    const trackListenersCleanupRef = useRef<null | (() => void)>(null);
     const [imageCapture, setImageCapture] = useState(null);
     const [error, setError] = useState(null);
     const [finalImage, setFinalImage] = useState(null);
@@ -17,7 +23,82 @@ const HighQualityCamera = forwardRef(({ onPhotoCaptured }, ref) => {
     const [selectedCameraType] = useState(localCameraType);
     const isKioskMode = IS_KIOSK_MODE;
     const { originalHeight, originalWidth } = useWindowSize();
-    const handtype = localStorage.getItem(Locals.HAND_TYPE);  
+	const handtype = localStorage.getItem(Locals.HAND_TYPE);  
+	const [cameraError, setCameraError] = useState<string | null>(null);
+
+    useEffect(() => {
+        onCameraErrorChange?.(cameraError);
+    }, [cameraError, onCameraErrorChange]);
+
+	function getCameraErrorMessage(err?: any) {
+		const errorName = err?.name;
+
+		if (errorName === "NotAllowedError" || errorName === "SecurityError") {
+			return "Camera access was blocked. Please allow camera permission and try again.";
+		}
+
+		if (
+			errorName === "NotReadableError" ||
+			errorName === "TrackStartError" ||
+			errorName === "AbortError"
+		) {
+			return "Camera is busy or became unavailable. Close other apps or tabs using the camera and try again.";
+		}
+
+		if (errorName === "NotFoundError" || errorName === "DevicesNotFoundError") {
+			return "No camera was found on this device.";
+		}
+
+		if (errorName === "OverconstrainedError" || errorName === "ConstraintNotSatisfiedError") {
+			return "This camera does not support the requested capture settings.";
+		}
+
+		return "Unable to access camera";
+	}
+
+	function clearTrackListeners() {
+		trackListenersCleanupRef.current?.();
+		trackListenersCleanupRef.current = null;
+	}
+
+	function attachTrackStateListeners(stream: MediaStream) {
+		clearTrackListeners();
+
+		const track = stream.getVideoTracks()[0];
+		if (!track) return;
+
+		const handleCameraUnavailable = () => {
+			console.warn("Camera track became unavailable", {
+				readyState: track.readyState,
+				muted: track.muted
+			});
+			setCameraError("Camera is busy or became unavailable. Close other apps or tabs using the camera and try again.");
+			setError("Camera is busy or became unavailable. Close other apps or tabs using the camera and try again.");
+		};
+
+		const handleTrackEnded = () => {
+			handleCameraUnavailable();
+		};
+
+		const handleTrackMute = () => {
+			if (track.readyState === "ended" || track.muted) {
+				handleCameraUnavailable();
+			}
+		};
+
+		track.addEventListener("ended", handleTrackEnded);
+		track.addEventListener("mute", handleTrackMute);
+
+		track.onended = handleTrackEnded;
+		track.onmute = handleTrackMute;
+
+		trackListenersCleanupRef.current = () => {
+			track.removeEventListener("ended", handleTrackEnded);
+			track.removeEventListener("mute", handleTrackMute);
+			if (track.onended === handleTrackEnded) track.onended = null;
+			if (track.onmute === handleTrackMute) track.onmute = null;
+		};
+	}
 
 async function getBestStream({ facingMode }) {
   // 1) Safe initial request (avoid IPC by not forcing dimensions up front)
@@ -89,8 +170,11 @@ async function getBestStream({ facingMode }) {
     useEffect(() => {
         async function initCamera() {
             if ( videoRef.current && videoRef.current.srcObject != null) return;
-            console.info(" Initializing high-quality camera...");
+            // console.info(" Initializing high-quality camera...");
             try {
+                clearTrackListeners();
+                setError(null);
+                setCameraError(null);
                 const { isIOS } = deviceOsType();
                 const isSelfie = selectedCameraType == CameraTypes.SELFIE || isKioskMode;
                 const facingMode = isSelfie ? "user" : "environment";
@@ -114,6 +198,7 @@ async function getBestStream({ facingMode }) {
                 // });
 
                 streamRef.current = stream;
+                attachTrackStateListeners(stream);
                 if (videoRef.current) {
                     videoRef.current.srcObject = stream;
                 }
@@ -175,12 +260,15 @@ async function getBestStream({ facingMode }) {
                 }
             } catch (err) {
                 console.error(err);
+                const message = getCameraErrorMessage(err);
+	            setCameraError(message);
                 setError("Unable to access camera");
             }
         }
 
         initCamera();
         return () => {
+            clearTrackListeners();
             let stream = streamRef.current;
             if (!stream && videoRef.current && videoRef.current.srcObject) {
                 stream = videoRef.current.srcObject;
@@ -371,6 +459,10 @@ async function getBestStream({ facingMode }) {
         // console.log("Taking high-quality photo...");
 
         try {
+            if (cameraError) {
+                throw new Error(cameraError);
+            }
+
             if (ENABLE_FLASH_EFFECT === true) {
                 setShowFlash(true);
                 setTimeout(() => setShowFlash(false), 500);
@@ -495,6 +587,7 @@ async function getBestStream({ facingMode }) {
         reset: () => {
             setFinalImage(null);
             setError(null);
+            setCameraError(null);
             setImageCapture(null);
         },
     }));
@@ -509,21 +602,34 @@ async function getBestStream({ facingMode }) {
             style={{ display: "none" }}
         />
         <img src={finalImage} alt="High Quality Camera" style={{ display: "none" }} />
+        {cameraError && (
+            <div className="camera-error-msg">
+                <div className="msg-modal">
+                    <div className="camera-icon">
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="40"
+                            height="40"
+                            viewBox="0 0 24 24"
+                            >
+                            <circle cx="12" cy="13" r="3.5" fill="#ffffff" />
+                            <path
+                                d="M19.807 6H18.58a1.193 1.193 0 0 1-1.133-.816A3.19 3.19 0 0 0 14.42 3H9.581a3.19 3.19 0 0 0-3.03 2.184A1.193 1.193 0 0 1 5.42 6H4.193A3.197 3.197 0 0 0 1 9.193v8.614A3.197 3.197 0 0 0 4.193 21h15.614A3.197 3.197 0 0 0 23 17.807V9.193A3.197 3.197 0 0 0 19.807 6ZM5 11a1 1 0 1 1 1-1 1 1 0 0 1-1 1Zm7 7.5a5.5 5.5 0 1 1 5.5-5.5 5.507 5.507 0 0 1-5.5 5.5Z"
+                                fill="#ffffff"
+                            />
+                        </svg>
+                    </div>
+                    <h2>Camera not available</h2>
+                    <p>
+                      {cameraError}
+                    </p>
+                    <div className="divider"></div>
+                    <button className="retry-btn" onClick={() => window.location.reload()}>Try Again</button>
+                </div>
+            </div>
+        )}
         {showFlash && (
-            <div
-                style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100vw',
-                    height: '100vh',
-                    background: 'white',
-                    opacity: 1,
-                    zIndex: 9999,
-                    pointerEvents: 'none',
-                    transition: 'opacity 0.3s',
-                }}
-            />
+            <div className="flash-overlay" />
         )}
         </>
     );

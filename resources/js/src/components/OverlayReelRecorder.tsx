@@ -71,12 +71,12 @@ function createSilentAudio(): SilentAudio | null {
 	}
 }
 
-function clampCanvasSize(srcW: number, srcH: number, maxH: number) {
-	if (!srcW || !srcH) return { w: 480, h: 720 };
-	const scale = Math.min(1, maxH / srcH);
+function clampCanvasToBox(targetW: number, targetH: number, maxW: number, maxH: number) {
+	if (!targetW || !targetH) return { w: Math.min(maxW, 720), h: Math.min(maxH, 1080) };
+	const scale = Math.min(1, maxW / targetW, maxH / targetH);
 	return {
-		w: Math.max(2, Math.round(srcW * scale)),
-		h: Math.max(2, Math.round(srcH * scale)),
+		w: Math.max(2, Math.round(targetW * scale)),
+		h: Math.max(2, Math.round(targetH * scale)),
 	};
 }
 
@@ -120,13 +120,13 @@ interface OverlayReelRecorderProps {
 	onCapture?: boolean;
 	setStartCountDown?: (val: boolean) => void;
 	setOnCapture?: (val: boolean) => void;
-	setShowSliderButton?: (val: boolean) => void;
+	// setShowSliderButton?: (val: boolean) => void;
 	setUserInteracted?: (val: boolean) => void;
 	onClose?: () => void;
 	onCapturePictureActions?: (data: { capturedUrl: string, sendImage: Blob | null, imageName?: string, contentType?: string, handleRefresh?: () => void }) => void;
 }
 
-const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setStartCountDown, setOnCapture, setShowSliderButton, setUserInteracted, onClose, onCapturePictureActions }) => {
+const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setStartCountDown, setOnCapture, setUserInteracted, onClose, onCapturePictureActions }) => {
 		// Start recording when onCapture becomes true
 	useEffect(() => {
 		if (onCapture) {
@@ -363,23 +363,27 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 		const srcW = camVideo.videoWidth || 720;
 		const srcH = camVideo.videoHeight || 1080;
 
-		// Cap size for iOS stability
-		const { w, h } = clampCanvasSize(srcW, srcH, ios ? 480 : 720);
+		const isLandscapeReel =
+			!isKioskMode &&
+			selectedCameraType === CameraTypes.SELFIE &&
+			orientation.includes("landscape");
 
-		// Set canvas dimensions and aspect ratio for kiosk mode and others
-		if (isKioskMode) {
-			// Always portrait 2:3 in kiosk mode
-			canvas.width = w;
-			canvas.height = Math.round((w * 3) / 2);
-		} else if ((selectedCameraType === CameraTypes.SELFIE && orientation.includes('landscape'))) {
-			// Landscape: width > height (e.g., 3:2)
-			canvas.width = w;
-			canvas.height = Math.round((w * 2) / 3);
-		} else {
-			// Portrait: height > width (e.g., 2:3)
-			canvas.width = w;
-			canvas.height = Math.round((w * 3) / 2);
+		const aspectRatio = isLandscapeReel ? 3 / 2 : 2 / 3;
+		const maxCanvas = ios
+			? { width: 720, height: 1080 }
+			: { width: 720, height: 1080 };
+
+		let targetW = srcW;
+		let targetH = Math.round(targetW / aspectRatio);
+
+		if (targetH > srcH) {
+			targetH = srcH;
+			targetW = Math.round(targetH * aspectRatio);
 		}
+
+		const { w, h } = clampCanvasToBox(targetW, targetH, maxCanvas.width, maxCanvas.height);
+		canvas.width = w;
+		canvas.height = h;
 
 		const stream = canvas.captureStream(30);
 		canvasStreamRef.current = stream;
@@ -487,22 +491,36 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 		);
 	}, [player_mp4_video, player_webm_video, setStartCountDown]);
 
-	const handleRetry = () => {
-		if (previewUrl) URL.revokeObjectURL(previewUrl);
-		setPreviewUrl(null);
-		if (setShowSliderButton) setShowSliderButton(true);
-		if (setOnCapture) setOnCapture(false);
-		if (setUserInteracted) setUserInteracted(false);
-		if (onClose) onClose();
-		if (onCapturePictureActions) {
-			onCapturePictureActions({
-				capturedUrl: '',
-				sendImage: null,
+		const handleRetry = () => {
+			if (previewUrl) URL.revokeObjectURL(previewUrl);
+			setPreviewUrl(null);
+			setPreviewBlob(null);
+			setUploadResponse(null);
+			setError(null);
+			setRecording(false);
+			if (setStartCountDown) setStartCountDown(false);
+			// if (setShowSliderButton) setShowSliderButton(true);
+			if (setOnCapture) setOnCapture(false);
+			if (setUserInteracted) setUserInteracted(false);
+			if (overlayRef.current) {
+				overlayRef.current.pause();
+				overlayRef.current.currentTime = 0;
+			}
+			if (onClose) onClose();
+			if (onCapturePictureActions) {
+				onCapturePictureActions({
+					capturedUrl: '',
+					sendImage: null,
 				contentType: 'video',
-				handleRefresh: handleRetry
-			});
-		}
-	};
+					handleRefresh: handleRetry
+				});
+			}
+			setTimeout(() => {
+				// if (setShowSliderButton) setShowSliderButton(false);
+				if (setUserInteracted) setUserInteracted(true);
+				if (setOnCapture) setOnCapture(true);
+			}, 0);
+		};
 
 	return (
 		<>

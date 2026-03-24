@@ -384,15 +384,17 @@ select {
 hr{
     border-top: 1px solid rgb(0 0 0 / 68%) !important;
 }
-
-.color-paletee {
-    position: relative;
+.video-bg-icon{
+    height: 84%;
+    display: flex;
+    justify-content: center;
     align-items: center;
-    margin-bottom: 0.5rem;
-    text-align: center;
+    opacity: 0.3;
 }
-.color-paletee span{
-    font-weight: bold;
+
+.text-size{
+    font-size: 14px;
+    line-height: 18px;
 }
 
 .color-paletee .input-color-wrapper{
@@ -898,7 +900,7 @@ i.fa.fa-close {
 }
 
 .printer-page .toggle-switch:checked + .toggle-slider {
-    background-color: #40c1e1;
+    background-color: var(--secondary-color);
 }
 
 .printer-page .toggle-switch:checked + .toggle-slider::after {
@@ -932,7 +934,7 @@ i.fa.fa-close {
     width: 34px;
     height: 34px;
     border: 3px solid #d1d5db;
-    border-top-color: #40c1e1;
+    border-top-color: var(--secondary-color);
     border-radius: 50%;
     display: inline-block;
     animation: printer-page-spin 0.7s linear infinite;
@@ -943,4 +945,220 @@ i.fa.fa-close {
         transform: rotate(360deg);
     }
 }
+ .printer-ip-card__hero {
+            background: #fff;
+            padding: 1.25rem 1.25rem 0px 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
 
+        .printer-ip-card__eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #6c757d;
+        }
+
+        .printer-ip-card__status {
+            border-radius: 999px;
+            padding: 0.45rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .printer-ip-card__status.is-enabled {
+            background: #40c1e129;
+            color: var(--secondary-color);
+        }
+
+        .printer-ip-card__status.is-disabled {
+            background: #fde2e1;
+            color: #b42318;
+        }
+
+        .printer-ip-card__content {
+            padding: 1rem 1.25rem 1.25rem 1.25rem;
+        }
+        .printer-ip-card__content .form-check {
+            padding-left: 0rem;
+        }
+
+        .printer-ip-toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            padding-right: 42px;
+        }
+        .printer-ip-toggle-row .form-check-input:checked {
+            background-color: var(--secondary-color) !important;
+            border: unset !important;
+        }
+        .printer-ip-toggle-row .form-check-input{
+            width: 43px !important;
+            height: 21px !important;
+            border: 1px solid var(--secondary-color) !important;
+            box-shadow: none !important;
+            background-color: transparent !important;
+        }
+
+        .printer-ip-switch {
+            cursor: pointer;
+        }
+
+        .printer-ip-switch__input {
+            display: none;
+        }
+
+        .printer-ip-switch__track {
+            width: 64px;
+            height: 34px;
+            border-radius: 999px;
+            background: #c8d1dc;
+            display: inline-flex;
+            align-items: center;
+            padding: 4px;
+            transition: background 0.2s ease;
+        }
+
+        .printer-ip-switch__thumb {
+            width: 26px;
+            height: 26px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(16, 24, 40, 0.18);
+            transition: transform 0.2s ease;
+        }
+
+        .printer-ip-switch__input:checked + .printer-ip-switch__track {
+            background: #198754;
+        }
+
+        .printer-ip-switch__input:checked + .printer-ip-switch__track .printer-ip-switch__thumb {
+            transform: translateX(30px);
+        }
+
+        .printer-ip-editor__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .printer-ip-input-icon {
+            background: #f4f6f9;
+            color: #425466;
+            border-right: 0;
+            align-items: flex-start;
+            padding-top: 0.9rem;
+        }
+
+        .printer-ip-textarea {
+            border-left: 0;
+            min-height: 180px;
+            font-family: Consolas, Monaco, monospace;
+            line-height: 1.6;
+        }
+
+        .printer-ip-helper-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .printer-ip-helper-card {
+            border-radius: 0.85rem;
+            background: #f8fafc;
+            border: 1px solid #e9eef5;
+            padding: 0.85rem 1rem;
+        }
+
+        .printer-ip-helper-card__label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .printer-ip-card__hero,
+            .printer-ip-toggle-row,
+            .printer-ip-editor__header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .printer-ip-helper-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .custom-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    position: relative;
+}
+
+/* Hide default checkbox */
+.custom-checkbox input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* Custom box */
+.custom-checkbox .checkmark {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #ccc;
+    border-radius: 2px;
+    display: inline-block;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+/* Checked background */
+.custom-checkbox input:checked ~ .checkmark {
+    background-color: var(--secondary-color); /* change color */
+    border-color: var(--secondary-color);
+}
+
+/* Tick mark */
+.custom-checkbox .checkmark::after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+
+/* Show tick when checked */
+.custom-checkbox input:checked ~ .checkmark::after {
+    display: block;
+}
+
+/* Tick design */
+.custom-checkbox .checkmark::after {
+    left: 5px;
+    top: 1px;
+    width: 5px;
+    height: 10px;
+    border: solid white;   /* ✅ WHITE TICK */
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Text */
+.label-text {
+    color: #333;
+}
