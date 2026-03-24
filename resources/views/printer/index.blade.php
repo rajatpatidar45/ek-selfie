@@ -22,6 +22,7 @@
                         <tr>
                             <th>Booth Name</th>
                             <th>Printer Name</th>
+                            <th>PC Status</th>
                             <th>Printer Status</th>
                             <th>Total Pages</th>
                             <th>Remaining Pages</th>
@@ -34,36 +35,44 @@
                     <tbody id="printer-stats-body">
                         @forelse (($printers ?? []) as $printer)
                             @php
-                                $isOnline = (string) $printer->status === '1';
-                                $isOutOfPages = (int) $printer->remaining_pages === 0;
+                                $isPcOnline = ($printer['pc_status'] ?? 'Offline') === 'Online';
+                                $isPrinterOnline = ($printer['printer_status'] ?? 'Offline') === 'Online';
+                                $isOutOfPages = (int) ($printer['remaining_pages'] ?? 0) === 0;
                             @endphp
                             <tr>
-                                <td>{{ $printer->booth_name }}</td>
-                                <td>{{ $printer->printer_name }}</td>
+                                <td>{{ $printer['booth_name'] ?? '-' }}</td>
+                                <td>{{ $printer['printer_name'] ?? '-' }}</td>
                                 <td>
                                     <span class="printer-status">
-                                        <span class="printer-status-dot {{ $isOnline ? 'online' : 'offline' }}"></span>
-                                        <span>{{ $isOnline ? 'Online' : 'Offline' }}</span>
+                                        <span class="printer-status-dot {{ $isPcOnline ? 'online' : 'offline' }}"></span>
+                                        <span>{{ $isPcOnline ? 'Online' : 'Offline' }}</span>
                                     </span>
                                 </td>
-                                <td>{{ $printer->total_pages }}</td>
-                                <td>{{ $printer->remaining_pages }}</td>
+                                <td>
+                                    <span class="printer-status">
+                                        <span
+                                            class="printer-status-dot {{ $isPrinterOnline ? 'online' : 'offline' }}"></span>
+                                        <span>{{ $isPrinterOnline ? 'Online' : 'Offline' }}</span>
+                                    </span>
+                                </td>
+                                <td>{{ $printer['total_pages'] ?? '-' }}</td>
+                                <td>{{ $printer['remaining_pages'] ?? '-' }}</td>
                                 <td>
                                     <label class="toggle-wrap">
-                                        <input type="checkbox" class="toggle-switch" data-printer-id="{{ $printer->id }}"
+                                        <input type="checkbox" class="toggle-switch" data-printer-id="{{ $printer['id'] }}"
                                             data-field="print_module_active"
                                             data-force-disabled="{{ $isOutOfPages ? '1' : '0' }}"
-                                            {{ $printer->print_module_active ? 'checked' : '' }}
+                                            {{ !empty($printer['print_module_active']) ? 'checked' : '' }}
                                             {{ $isOutOfPages ? 'disabled' : '' }}>
                                         <span class="toggle-slider" aria-hidden="true"></span>
                                     </label>
                                 </td>
                                 <td>
                                     <label class="toggle-wrap">
-                                        <input type="checkbox" class="toggle-switch" data-printer-id="{{ $printer->id }}"
+                                        <input type="checkbox" class="toggle-switch" data-printer-id="{{ $printer['id'] }}"
                                             data-field="automation_enabled"
                                             data-force-disabled="{{ $isOutOfPages ? '1' : '0' }}"
-                                            {{ $printer->automation_enabled ? 'checked' : '' }}
+                                            {{ !empty($printer['automation_enabled']) ? 'checked' : '' }}
                                             {{ $isOutOfPages ? 'disabled' : '' }}>
                                         <span class="toggle-slider" aria-hidden="true"></span>
                                     </label>
@@ -79,7 +88,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center text-muted">No printer heartbeat received yet.</td>
+                                <td colspan="9" class="text-center text-muted">No printer heartbeat received yet.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -127,7 +136,7 @@
             function renderRows(printers) {
                 if (!Array.isArray(printers) || printers.length === 0) {
                     tableBody.innerHTML =
-                        '<tr><td colspan="8" class="text-center text-muted">No printer heartbeat received yet.</td></tr>';
+                        '<tr><td colspan="9" class="text-center text-muted">No printer heartbeat received yet.</td></tr>';
                     setStatusMessage('No active printer data found.');
                     return;
                 }
@@ -135,9 +144,8 @@
                 const rows = printers.map(function(printer) {
                     const printerName = printer && printer.printer_name ? printer.printer_name : '-';
                     const boothName = printer && printer.booth_name ? printer.booth_name : '-';
-                    const printerStatus = printer && printer.status !== undefined ? printer.status : printer
-                        .printer_status;
-                    const isOnline = String(printerStatus) === '1';
+                    const isPcOnline = printer && printer.pc_status === 'Online';
+                    const isPrinterOnline = printer && printer.printer_status === 'Online';
                     const totalPages = printer && printer.total_pages !== undefined ? printer.total_pages : '-';
                     const remainingPages = printer && printer.remaining_pages !== undefined ? printer
                         .remaining_pages : '-';
@@ -152,8 +160,14 @@
                         <td>${printerName}</td>
                         <td>
                             <span class="printer-status">
-                                <span class="printer-status-dot ${isOnline ? 'online' : 'offline'}"></span>
-                                <span>${isOnline ? 'Online' : 'Offline'}</span>
+                                <span class="printer-status-dot ${isPcOnline ? 'online' : 'offline'}"></span>
+                                <span>${isPcOnline ? 'Online' : 'Offline'}</span>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="printer-status">
+                                <span class="printer-status-dot ${isPrinterOnline ? 'online' : 'offline'}"></span>
+                                <span>${isPrinterOnline ? 'Online' : 'Offline'}</span>
                             </span>
                         </td>
                         <td>${totalPages}</td>

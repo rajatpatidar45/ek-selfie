@@ -42,6 +42,7 @@ class PrinterController extends Controller
                     'total_pages' => $validated['total_pages'],
                     'remaining_pages' => $validated['remaining_pages'],
                     'status' => $validated['status'],
+                    'heartbeat_updated_at' => now(),
                 ]
             );
             $this->enforceZeroRemainingPolicies($printer);
@@ -290,6 +291,7 @@ class PrinterController extends Controller
             'print_module_active' => $printer->print_module_active,
             'automation_enabled' => $printer->automation_enabled,
             'reset_flag' => $printer->reset_flag,
+            'heartbeat_updated_at' => $printer->heartbeat_updated_at,
             'created_at' => $printer->created_at,
             'updated_at' => $printer->updated_at,
             'booth_name' => $printer->booth_name,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Printer;
 use App\Http\Controllers\Controller;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -25,8 +26,10 @@ class PrinterController extends Controller
                 'print_module_active',
                 'automation_enabled',
                 'reset_flag',
+                'heartbeat_updated_at',
                 'updated_at',
-            ]);
+            ])
+            ->map(fn(Printer $printer) => $this->transformPrinter($printer));
 
         return view('printer.index', compact('printers'));
     }
@@ -46,8 +49,11 @@ class PrinterController extends Controller
                     'print_module_active',
                     'automation_enabled',
                     'reset_flag',
+                    'heartbeat_updated_at',
                     'updated_at',
-                ]);
+                ])
+                ->map(fn(Printer $printer) => $this->transformPrinter($printer))
+                ->values();
 
             return response()->json([
                 'data' => $printers,
@@ -140,18 +146,39 @@ class PrinterController extends Controller
 
     private function transformPrinter(Printer $printer): array
     {
+        $pcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at);
+        $printerStatus = $pcStatus === 'Online' && (string) $printer->status === '1'
+            ? 'Online'
+            : 'Offline';
+
         return [
             'id' => $printer->id,
             'printer_name' => $printer->printer_name,
             'total_pages' => $printer->total_pages,
             'remaining_pages' => $printer->remaining_pages,
-            'printer_status' => $printer->status,
+            'status' => $printer->status,
+            'pc_status' => $pcStatus,
+            'printer_status' => $printerStatus,
             'print_module_active' => $printer->print_module_active,
             'automation_enabled' => $printer->automation_enabled,
             'reset_flag' => $printer->reset_flag,
+            'heartbeat_updated_at' => $printer->heartbeat_updated_at,
             'created_at' => $printer->created_at,
             'updated_at' => $printer->updated_at,
             'booth_name' => $printer->booth_name,
         ];
+    }
+
+    private function resolvePcStatus(?CarbonInterface $heartbeatUpdatedAt): string
+    {
+        if (!$heartbeatUpdatedAt) {
+            return 'Offline';
+        }
+
+        $offlineAfterSeconds = max((int) config('printer.heartbeat_offline_after_seconds', 60), 1);
+
+        return $heartbeatUpdatedAt->diffInSeconds(now()) >= $offlineAfterSeconds
+            ? 'Offline'
+            : 'Online';
     }
 }
