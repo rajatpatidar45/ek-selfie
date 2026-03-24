@@ -5,6 +5,14 @@
         <div class="card printer-page">
             <div class="card-header d-flex flex-column">
                 <div class="card-title">Printer Stats</div>
+                <ul class="nav nav-tabs printer-tabs mt-2 mb-2">
+                    <li class="nav-item">
+                        <a href="{{ route('printer.index') }}" class="nav-link active">Printer Stats</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('printer.users.index') }}" class="nav-link">Printer Users</a>
+                    </li>
+                </ul>
                 <p id="printer-status-message" class="text-muted mb-0">Loading printer stats...</p>
             </div>
 
@@ -61,12 +69,11 @@
                                     </label>
                                 </td>
                                 <td>
-                                    <label class="toggle-wrap">
-                                        <input type="checkbox" class="toggle-switch" data-printer-id="{{ $printer->id }}"
-                                            data-field="reset_flag" data-force-disabled="0"
-                                            {{ $printer->reset_flag ? 'checked' : '' }}>
-                                        <span class="toggle-slider" aria-hidden="true"></span>
-                                    </label>
+                                    <button type="button" class="btn btn-sm printer-reset-btn"
+                                        {{ $printer->reset_flag ? 'disabled' : '' }} data-printer-id="{{ $printer->id }}"
+                                        data-field="reset_flag">
+                                        Reset
+                                    </button>
                                 </td>
                                 {{-- <td>{{ optional($printer->updated_at)->format('Y-m-d H:i:s') }}</td> --}}
                             </tr>
@@ -128,7 +135,9 @@
                 const rows = printers.map(function(printer) {
                     const printerName = printer && printer.printer_name ? printer.printer_name : '-';
                     const boothName = printer && printer.booth_name ? printer.booth_name : '-';
-                    const isOnline = printer && String(printer.status) === '1';
+                    const printerStatus = printer && printer.status !== undefined ? printer.status : printer
+                        .printer_status;
+                    const isOnline = String(printerStatus) === '1';
                     const totalPages = printer && printer.total_pages !== undefined ? printer.total_pages : '-';
                     const remainingPages = printer && printer.remaining_pages !== undefined ? printer
                         .remaining_pages : '-';
@@ -136,8 +145,7 @@
                     const printerId = printer && printer.id ? printer.id : '';
                     const printFlowActive = !!(printer && printer.print_module_active);
                     const automationEnabled = !!(printer && printer.automation_enabled);
-                    const resetRequired = !!(printer && printer.reset_flag);
-
+                    const resetFlag = !!(printer && printer.reset_flag);
                     return `
                     <tr>
                         <td>${boothName}</td>
@@ -163,10 +171,9 @@
                             </label>
                         </td>
                         <td>
-                            <label class="toggle-wrap">
-                                <input type="checkbox" class="toggle-switch" data-printer-id="${printerId}" data-field="reset_flag" data-force-disabled="0" ${resetRequired ? 'checked' : ''}>
-                                <span class="toggle-slider" aria-hidden="true"></span>
-                            </label>
+                            <button type="button" class="btn btn-sm printer-reset-btn" data-printer-id="${printerId}" data-field="reset_flag" ${resetFlag ? 'disabled' : ''}>
+                                Reset
+                            </button>
                         </td>
                         {{-- <td>${formatDate(printer ? printer.updated_at : null)}</td> --}}
                     </tr>
@@ -242,6 +249,35 @@
                 } finally {
                     isToggleUpdating = false;
                     setAllTogglesDisabled(false);
+                    setLoading(false);
+                }
+            });
+
+            tableBody.addEventListener('click', async function(event) {
+                const target = event.target.closest('.printer-reset-btn');
+
+                if (!target || isToggleUpdating) {
+                    return;
+                }
+
+                const printerId = target.getAttribute('data-printer-id');
+                const field = target.getAttribute('data-field');
+
+                if (!printerId || !field) {
+                    return;
+                }
+
+                isToggleUpdating = true;
+                setLoading(true);
+
+                try {
+                    await updateToggle(printerId, field, true);
+                    setStatusMessage('Reset request sent for printer #' + printerId + '.');
+                    await fetchPrinterStats(false);
+                } catch (error) {
+                    setStatusMessage(error.message || 'Failed to update printer setting.');
+                } finally {
+                    isToggleUpdating = false;
                     setLoading(false);
                 }
             });
