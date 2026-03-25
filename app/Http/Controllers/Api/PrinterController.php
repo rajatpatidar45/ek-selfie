@@ -36,15 +36,24 @@ class PrinterController extends Controller
         }
         try {
             $validated = $validator->validated();
-            $printer = Printer::updateOrCreate(
-                ['printer_name' => $validated['printer_name'], 'booth_name' => $validated['booth_name']],
-                [
-                    'total_pages' => $validated['total_pages'],
-                    'remaining_pages' => $validated['remaining_pages'],
-                    'status' => $validated['status'],
-                    'heartbeat_updated_at' => now(),
-                ]
-            );
+            $printer = Printer::query()
+                ->where('printer_name', $validated['printer_name'])
+                ->where('booth_name', $validated['booth_name'])
+                ->first();
+
+            if (!$printer) {
+                return response()->json([
+                    'message' => 'Printer not found.',
+                ], 404);
+            }
+
+            $printer->fill([
+                'total_pages' => $validated['total_pages'],
+                'remaining_pages' => $validated['remaining_pages'],
+                'status' => $validated['status'],
+                'heartbeat_updated_at' => now(),
+            ])->save();
+
             $this->enforceZeroRemainingPolicies($printer);
             $this->logLowPageAlert($printer);
 
