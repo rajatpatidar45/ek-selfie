@@ -70,5 +70,6 @@ class Kernel extends HttpKernel
         // '2fa' => \App\Http\Middleware\TwoFactorAuthenticationMiddleware::class,
         'XssSanitizer' => \App\Http\Middleware\XssSanitization::class,
         'validate.printer.IP' => \App\Http\Middleware\ValidatePrinterIP::class,
+        'assigned.printer.user' => \App\Http\Middleware\EnsureAssignedPrinterUser::class,
     ];
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Printer;
 use App\Models\User;
 use App\Utils\Constants;
 use Exception;
@@ -20,9 +21,9 @@ class PrinterUserController extends Controller
             return DataTables::of($printerUsers)
                 ->addIndexColumn()
                 ->addColumn('action', function ($row) {
-                    return '<a href="'.route('printer.users.destroy', ['user' => $row['id']]).'" '
-                        .'onclick="return ConfirmForDeletePrinterUser()" class="btn btn-sm theme-color delete-data">'
-                        .'<i class="fa fa-trash"></i></a>';
+                    return '<button type="button" class="btn btn-danger delete-data btn-sm" '
+                        .'onclick="ConfirmForDeletePrinterUser(\''.route('printer.users.destroy', ['user' => $row['id']]).'\')">'
+                        .'<i class="fa fa-trash"></i></button>';
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -53,11 +54,36 @@ class PrinterUserController extends Controller
         return redirect()->back()->with('success', 'Printer user saved successfully!');
     }
 
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
         abort_unless($user->role === Constants::ROLE_PRINTER, 404);
 
+        $assignedPrinter = Printer::query()
+            ->select('id', 'booth_name', 'printer_name')
+            ->where('user_id', $user->id)
+            ->first();
+
+        if ($assignedPrinter) {
+            $message = 'This printer user is assigned to printer '
+                .$assignedPrinter->booth_name.' - '.$assignedPrinter->printer_name
+                .'. You cannot delete it.';
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $message,
+                ], 422);
+            }
+
+            return redirect()->back()->with('error', $message);
+        }
+
         $user->forceDelete();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Printer user deleted successfully!',
+            ]);
+        }
 
         return redirect()->back()->with('success', 'Printer user deleted successfully!');
     }
