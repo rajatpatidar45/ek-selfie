@@ -39,6 +39,12 @@ button[type="submit"]:not([disabled]) .spinner-border{
 .font-40 {
     font-size: 40px;
 }
+.w-130{
+    width: 130px !important;
+}
+.w-160{
+    width: 160px !important;
+}
 
 .input-padding {
     padding: 2px 8px 0px 8px !important;
@@ -828,10 +834,30 @@ i.fa.fa-close {
         }
 
 /******************** Printer Page *********************/
+.printer-tabs .nav-link,
+.printer-tabs .nav-link:hover,
+.printer-tabs .nav-link:focus {
+    color: #212529;
+}
+
 .printer-page .printer-status {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+}
+
+.printer-page .theme-btn {
+    color: var(--light-color) !important;
+    background-color: var(--secondary-color) !important;
+}
+
+.printer-page .printer-action-btn {
+    min-height: 31px;
+    padding: 0.25rem 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
 }
 
 .printer-page .printer-status-dot {

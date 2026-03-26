@@ -44,6 +44,7 @@ export const ThankYouPage = () => {
     const standard_background = localStorage.getItem('standard_background');
     const video_reel = localStorage.getItem('video_reel');
     const captureUrl = state?.capturedUrl;
+    const stats = state?.payload;
     const KIOSK_IDLE_TIMEOUT = parseInt(appSettings?.splash_thankyou_page_time) * 1000 ; 
     // console.log({appSettings});
     const { socket, connected, remainingCapacity, printerStatus, boothName, printerName } = useSocket(); 
@@ -176,6 +177,18 @@ export const ThankYouPage = () => {
                 formdata.append('bytes', latestUpload?.bytes || '');
                 formdata.append('width', latestUpload?.width || '');
                 formdata.append('resource_type', latestUpload?.resource_type || filetype);
+                formdata.append('filter_mode', stats?.filter_mode || '');
+                formdata.append('camera_type', stats?.camera_type || '');
+                formdata.append('hand_type', stats?.hand_type || '');
+                formdata.append('team_id', stats?.team_id || '');
+                formdata.append('team_name', stats?.team_name || '');
+                formdata.append('background_id', stats?.background_id || '');
+                formdata.append('media_name', stats?.media_name || '');
+                formdata.append('media_id', stats?.media_id || '');
+                formdata.append('filter_name', stats?.filter_name || '');
+                formdata.append('ai_background', stats?.ai_background || '');
+                formdata.append('standard_background', stats?.standard_background || '');
+                formdata.append('is_kiosk_mode', stats?.is_kiosk_mode || '');
                 // console.log('we are sending formdata to backend(mediaObject)', formdata);
                 // for (let [key, value] of formdata.entries()) {
                 //     console.log(`${key}:`, value);

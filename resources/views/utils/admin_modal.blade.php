@@ -23,7 +23,7 @@
                                 value="" name="{{ \App\Utils\Constants::USER_EMAIL }}">
                         </div>
                     </div>
-                    <div class="form-group">
+                    {{-- <div class="form-group">
                         <div class="input-group input-group-lg input_search">
                             <select class="form-select form-select-sm" name="role">
                                 <option value="" disabled selected>Select Role</option>
@@ -31,7 +31,7 @@
                                 <option value="{{ \App\Utils\Constants::ROLE_ADMIN }}">Admin</option>
                             </select>
                         </div>
-                    </div>
+                    </div> --}}
 
                     <div class="form-group">
                         <div class="input-group input-group-lg input_search">

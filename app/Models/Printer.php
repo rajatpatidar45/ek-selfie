@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Printer extends Model
 {
@@ -12,9 +13,11 @@ class Printer extends Model
     protected $fillable = [
         'printer_name',
         'booth_name',
+        'user_id',
         'total_pages',
         'remaining_pages',
         'status',
+        'heartbeat_updated_at',
         'print_module_active',
         'automation_enabled',
         'reset_flag',
@@ -25,6 +28,7 @@ class Printer extends Model
     ];
 
     protected $casts = [
+        'heartbeat_updated_at' => 'datetime',
         'print_module_active' => 'boolean',
         'automation_enabled' => 'boolean',
         'reset_flag' => 'boolean',
@@ -33,4 +37,9 @@ class Printer extends Model
         'alert_2' => 'datetime',
         'alert_1' => 'datetime',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

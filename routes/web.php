@@ -12,6 +12,7 @@ use App\Http\Controllers\VideosController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PrinterController;
+use App\Http\Controllers\PrinterUserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BackgroundController;
@@ -118,8 +119,13 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
     });
     // Route::get('/video', [VideoController::class, 'indexAction'])->name('video.index');
     Route::get('/printer', [PrinterController::class, 'index'])->name('printer.index');
+    Route::post('/printer/store', [PrinterController::class, 'store'])->name('printer.store');
     Route::get('/printer/stats', [PrinterController::class, 'stats'])->name('printer.stats');
     Route::post('/printer/update', [PrinterController::class, 'updateToggle'])->name('printer.update');
+    Route::post('/printer/{printer}/delete', [PrinterController::class, 'destroy'])->name('printer.destroy');
+    Route::get('/printer/users', [PrinterUserController::class, 'index'])->name('printer.users.index');
+    Route::post('/printer/users/store', [PrinterUserController::class, 'store'])->name('printer.users.store');
+    Route::post('/printer/users/{user}/delete', [PrinterUserController::class, 'destroy'])->name('printer.users.destroy');
 
     /** Admins */
     Route::post('/admin/store', [App\Http\Controllers\AdminsController::class, 'store'])->name('admin.store');

@@ -65,7 +65,7 @@
 </li>
 
 <li class="nav-item">
-    <a href="{{ route('printer.index') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['printer.index']) ? 'active' : '' }}">
+    <a href="{{ route('printer.index') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['printer.index', 'printer.users.index']) ? 'active' : '' }}">
         <i class="nav-icon fas fa-print"></i>
         <p>Printer</p>
     </a>
