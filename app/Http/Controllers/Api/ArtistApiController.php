@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Artist;
 use App\Models\PlayerMediaCount;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 class ArtistApiController extends Controller
@@ -27,6 +28,11 @@ class ArtistApiController extends Controller
 
         $artistIds = $response->pluck('id')->filter()->values();
         $selectedCountsQuery = PlayerMediaCount::whereIn('player_id', $artistIds)
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('media')
+                    ->whereColumn('media.id', 'player_media_counts.media_id');
+            })
             ->where('created_at', '>=', now()->subDays(30));
 
         if ($request->has('is_kiosk_mode')) {

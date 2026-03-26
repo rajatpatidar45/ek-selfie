@@ -191,7 +191,12 @@ class AdminsController extends Controller
     {
         // return $request->all();
         $query = PlayerMediaCount::where('player_id', $player_id)
-            ->where('type', $type);
+            ->where('type', $type)
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('media')
+                    ->whereColumn('media.id', 'player_media_counts.media_id');
+            });
         if ($request->boolean('is_kiosk_mode')) {
             $query->where('is_kiosk_mode', true);
         } else {
