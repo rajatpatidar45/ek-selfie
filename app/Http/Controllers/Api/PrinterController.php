@@ -117,6 +117,7 @@ class PrinterController extends Controller
             ])->save();
 
             $this->sendPrinterMail(
+                $printer,
                 'Printer refill reset',
                 'email.printer_refill_reset_mail',
                 $printer->booth_name,
@@ -155,6 +156,7 @@ class PrinterController extends Controller
                 $subject = ($threshold === 0) ? 'Printer out of pages!' : 'Printer low pages alert';
 
                 $this->sendPrinterMail(
+                    $printer,
                     $subject,
                     'email.printer_alert_mail',
                     $printer->booth_name,
@@ -169,6 +171,7 @@ class PrinterController extends Controller
     }
 
     private function sendPrinterMail(
+        Printer $printer,
         string $subject,
         string $view,
         string $boothName,
@@ -176,7 +179,7 @@ class PrinterController extends Controller
         int $availablePages,
         string $remainingCapacity
     ): void {
-        $recipients = $this->resolvePrinterAlertRecipients();
+        $recipients = $this->resolvePrinterAlertRecipients($printer);
 
         if (empty($recipients)) {
             return;
@@ -199,15 +202,19 @@ class PrinterController extends Controller
         }
     }
 
-    private function resolvePrinterAlertRecipients(): array
+    private function resolvePrinterAlertRecipients(Printer $printer): array
     {
-        $fromEnv = (string) env('PRINTER_ALERT_EMAILS', '');
-        $emails = array_filter(array_map('trim', explode(',', $fromEnv)));
+        $emails = $this->extractEmails($printer->alert_emails);
 
         if (!empty($emails)) {
             return array_values(array_unique($emails));
         }
-        Log::info('No printer alert recipients configured in environment variable PRINTER_ALERT_EMAILS.');
+        
+        Log::info('No printer alert recipients configured for this printer.', [
+            'printer_id' => $printer->id,
+            'printer_name' => $printer->printer_name,
+            'booth_name' => $printer->booth_name,
+        ]);
         return [];
     }
 
@@ -218,6 +225,17 @@ class PrinterController extends Controller
         }
 
         return round(($remainingPages / $totalPages) * 100, 2) . '%';
+    }
+
+    private function extractEmails(?string $value): array
+    {
+        if ($value === null || trim($value) === '') {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $value)), function ($email) {
+            return filter_var($email, FILTER_VALIDATE_EMAIL);
+        }));
     }
 
     private function enforceZeroRemainingPolicies(Printer $printer): void

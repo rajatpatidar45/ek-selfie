@@ -21,6 +21,7 @@ class Printer extends Model
         'print_module_active',
         'automation_enabled',
         'reset_flag',
+        'alert_emails',
         'alert_4',
         'alert_3',
         'alert_2',

@@ -14,6 +14,9 @@
                             <li class="nav-item">
                                 <a href="{{ route('printer.users.index') }}" class="nav-link active">Printer Users</a>
                             </li>
+                            <li class="nav-item">
+                                <a href="{{ route('printer.alerts.index') }}" class="nav-link">Printer Email Recipients</a>
+                            </li>
                         </ul>
                     </div>
                     <div class="card-tools">

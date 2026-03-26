@@ -14,6 +14,9 @@
                             <li class="nav-item">
                                 <a href="{{ route('printer.users.index') }}" class="nav-link">Printer Users</a>
                             </li>
+                            <li class="nav-item">
+                                <a href="{{ route('printer.alerts.index') }}" class="nav-link">Printer Email Recipients</a>
+                            </li>
                         </ul>
                         <p id="printer-status-message" class="text-muted mb-0">Loading printer stats...</p>
                     </div>
