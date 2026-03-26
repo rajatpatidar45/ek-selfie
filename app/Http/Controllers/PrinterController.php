@@ -30,6 +30,7 @@ class PrinterController extends Controller
                 'print_module_active',
                 'automation_enabled',
                 'reset_flag',
+                'alert_emails',
                 'heartbeat_updated_at',
                 'updated_at',
             ])
@@ -41,6 +42,23 @@ class PrinterController extends Controller
             ->get(['id', 'name', 'email']);
 
         return view('printer.index', compact('printers', 'printerUsers'));
+    }
+
+    public function alerts()
+    {
+        $printers = Printer::query()
+            ->with('user:id,email')
+            ->orderBy('created_at', 'desc')
+            ->get([
+                'id',
+                'printer_name',
+                'booth_name',
+                'user_id',
+                'alert_emails',
+                'updated_at',
+            ]);
+
+        return view('printer.alerts', compact('printers'));
     }
 
     public function store(Request $request)
@@ -129,6 +147,7 @@ class PrinterController extends Controller
             'print_module_active' => false,
             'automation_enabled' => false,
             'reset_flag' => false,
+            'alert_emails' => null,
             'heartbeat_updated_at' => null,
         ]);
 
@@ -250,6 +269,34 @@ class PrinterController extends Controller
         }
     }
 
+    public function updateAlertRecipients(Request $request, Printer $printer)
+    {
+        $validator = Validator::make($request->all(), [
+            'alert_emails' => ['nullable', 'string'],
+        ]);
+
+        $validator->after(function ($validator) use ($request) {
+            $emails = $this->normalizeAlertEmails($request->input('alert_emails'));
+
+            foreach ($emails as $email) {
+                if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $validator->errors()->add('alert_emails', 'Each recipient email must be valid.');
+                    break;
+                }
+            }
+        });
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator, 'printerAlerts')->withInput();
+        }
+
+        $printer->fill([
+            'alert_emails' => $this->formatAlertEmailsForStorage($request->input('alert_emails')),
+        ])->save();
+
+        return redirect()->route('printer.alerts.index')->with('success', 'Alert recipients updated successfully.');
+    }
+
     private function enforceZeroRemainingPolicies(Printer $printer): void
     {
         if ((int) $printer->remaining_pages !== 0) {
@@ -285,6 +332,7 @@ class PrinterController extends Controller
             'print_module_active' => $printer->print_module_active,
             'automation_enabled' => $printer->automation_enabled,
             'reset_flag' => $printer->reset_flag,
+            'alert_emails' => $printer->alert_emails,
             'heartbeat_updated_at' => $printer->heartbeat_updated_at,
             'created_at' => $printer->created_at,
             'updated_at' => $printer->updated_at,
@@ -303,5 +351,25 @@ class PrinterController extends Controller
         return $heartbeatUpdatedAt->diffInSeconds(now()) >= $offlineAfterSeconds
             ? 'Offline'
             : 'Online';
+    }
+
+    private function normalizeAlertEmails(?string $alertEmails): array
+    {
+        if ($alertEmails === null) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $alertEmails))));
+    }
+
+    private function formatAlertEmailsForStorage(?string $alertEmails): ?string
+    {
+        $emails = array_values(array_unique($this->normalizeAlertEmails($alertEmails)));
+
+        if (empty($emails)) {
+            return null;
+        }
+
+        return implode(',', $emails);
     }
 }
