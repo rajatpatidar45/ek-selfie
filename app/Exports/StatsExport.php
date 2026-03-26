@@ -10,6 +10,7 @@ use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use App\Models\PlayerMediaCount;
 use App\Models\Media;
+use Illuminate\Support\Facades\DB;
 
 class StatsExport implements FromCollection, WithHeadings, WithStyles
 {
@@ -31,7 +32,12 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
         $this->isKioskMode = $isKioskMode;
         $this->dateRange = $dateRange;
         $this->mediaMap = Media::pluck('name', 'id'); // [id => name]
-        $countsQuery = PlayerMediaCount::where('is_kiosk_mode', $isKioskMode);
+        $countsQuery = PlayerMediaCount::where('is_kiosk_mode', $isKioskMode)
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('media')
+                    ->whereColumn('media.id', 'player_media_counts.media_id');
+            });
         if ($dateRange) {
             [$startRaw, $endRaw] = explode('to', $dateRange);
             $start = \Carbon\Carbon::parse(trim($startRaw))->startOfDay();
