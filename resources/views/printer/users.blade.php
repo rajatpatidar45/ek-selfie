@@ -45,7 +45,7 @@
 @push('page_scripts')
     <script type="text/javascript">
         $(function() {
-            $('.printer_user_datatable').DataTable({
+            const printerUsersTable = $('.printer_user_datatable').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: "{{ route('printer.users.index') }}",
@@ -75,10 +75,39 @@
                     emptyTable: "No records Found"
                 }
             });
-        });
 
-        function ConfirmForDeletePrinterUser() {
-            return confirm("Are you sure to delete this printer user ?");
-        }
+            window.ConfirmForDeletePrinterUser = function(url) {
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "You won't be able to revert this!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Yes, delete it!"
+                }).then((result) => {
+                    if (!result.isConfirmed) {
+                        return;
+                    }
+
+                    $.ajax({
+                        url: url,
+                        type: "POST",
+                        data: {
+                            _token: "{{ csrf_token() }}"
+                        },
+                        success: function() {
+                            printerUsersTable.ajax.reload(null, false);
+                        },
+                        error: function(xhr) {
+                            const message = xhr.responseJSON && xhr.responseJSON.message ?
+                                xhr.responseJSON.message :
+                                "Something went wrong!";
+                            Swal.fire(message, "", "error");
+                        }
+                    });
+                });
+            };
+        });
     </script>
 @endpush

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Printer;
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Utils\Constants;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -15,11 +17,13 @@ class PrinterController extends Controller
     public function index()
     {
         $printers = Printer::query()
+            ->with('user:id,email')
             ->orderBy('created_at', 'desc')
             ->get([
                 'id',
                 'printer_name',
                 'booth_name',
+                'user_id',
                 'total_pages',
                 'remaining_pages',
                 'status',
@@ -31,18 +35,123 @@ class PrinterController extends Controller
             ])
             ->map(fn(Printer $printer) => $this->transformPrinter($printer));
 
-        return view('printer.index', compact('printers'));
+        $printerUsers = User::query()
+            ->where('role', Constants::ROLE_PRINTER)
+            ->orderBy('name')
+            ->get(['id', 'name', 'email']);
+
+        return view('printer.index', compact('printers', 'printerUsers'));
+    }
+
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'booth_name' => 'required|string|max:255',
+            'printer_name' => 'required|string|max:255',
+            'user_id' => 'required|integer|exists:users,id',
+        ]);
+
+        if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Validation failed.',
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            return redirect()->back()->withErrors($validator, 'createPrinter')->withInput();
+        }
+
+        $validated = $validator->validated();
+        $printerUser = User::query()->findOrFail($validated['user_id']);
+
+        if ($printerUser->role !== Constants::ROLE_PRINTER) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Validation failed.',
+                    'errors' => [
+                        'user_id' => ['Selected user must be a printer user.'],
+                    ],
+                ], 422);
+            }
+
+            return redirect()->back()->withErrors([
+                'user_id' => 'Selected user must be a printer user.',
+            ], 'createPrinter')->withInput();
+        }
+
+        $existingPrinter = Printer::query()
+            ->where('booth_name', $validated['booth_name'])
+            ->where('printer_name', $validated['printer_name'])
+            ->first();
+
+        if ($existingPrinter) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Validation failed.',
+                    'errors' => [
+                        'printer_name' => ['This booth and printer name already exists.'],
+                    ],
+                ], 422);
+            }
+
+            return redirect()->back()->withErrors([
+                'printer_name' => 'This booth and printer name already exists.',
+            ], 'createPrinter')->withInput();
+        }
+
+        $existingPrinterForUser = Printer::query()
+            ->where('user_id', $validated['user_id'])
+            ->first();
+
+        if ($existingPrinterForUser) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Validation failed.',
+                    'errors' => [
+                        'user_id' => ['Selected user is already assigned to another printer.'],
+                    ],
+                ], 422);
+            }
+
+            return redirect()->back()->withErrors([
+                'user_id' => 'Selected user is already assigned to another printer.',
+            ], 'createPrinter')->withInput();
+        }
+
+        Printer::create([
+            'booth_name' => $validated['booth_name'],
+            'printer_name' => $validated['printer_name'],
+            'user_id' => $validated['user_id'],
+            'total_pages' => 0,
+            'remaining_pages' => 0,
+            'status' => '0',
+            'print_module_active' => false,
+            'automation_enabled' => false,
+            'reset_flag' => false,
+            'heartbeat_updated_at' => null,
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Printer created successfully!',
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Printer created successfully!');
     }
 
     public function stats()
     {
         try {
             $printers = Printer::query()
+                ->with('user:id,email')
                 ->orderBy('created_at', 'desc')
                 ->get([
                     'id',
                     'printer_name',
                     'booth_name',
+                    'user_id',
                     'total_pages',
                     'remaining_pages',
                     'status',
@@ -67,6 +176,19 @@ class PrinterController extends Controller
                 'error' => $e->getMessage(),
             ], 500);
         }
+    }
+
+    public function destroy(Request $request, Printer $printer)
+    {
+        $printer->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Printer deleted successfully!',
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Printer deleted successfully!');
     }
 
     public function updateToggle(Request $request)
@@ -154,6 +276,7 @@ class PrinterController extends Controller
         return [
             'id' => $printer->id,
             'printer_name' => $printer->printer_name,
+            'selected_user' => optional($printer->user)->email,
             'total_pages' => $printer->total_pages,
             'remaining_pages' => $printer->remaining_pages,
             'status' => $printer->status,
