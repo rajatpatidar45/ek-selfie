@@ -3,15 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Services\GuestcamClientService;
-use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Storage;
+use App\Jobs\StoreStatJob;
 use App\Services\CloudinaryService;
+use App\Services\GuestcamClientService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
+
 class GuestcamClientController extends Controller
 {
 
@@ -69,6 +67,7 @@ class GuestcamClientController extends Controller
         set_time_limit(120);
         try{
             $fullUrl = null;
+            $response = [];
             $event_id = Str::uuid(); //we do not have event id so we generate a random one.
             if ($request->hasFile('final_secure_url')) {
                 Log::info('inside file upload, cloudinary upload');
@@ -103,6 +102,28 @@ class GuestcamClientController extends Controller
 
             Log::info('Data to be sent to upload_media');
             $response = $this->guestcamClientService->upload_media(json_encode($data));
+
+            $statPayload = $request->only([
+                'camera_type',
+                'hand_type',
+                'team_id',
+                'team_name',
+                'media_id',
+                'background_id',
+                'ai_background',
+                'standard_background',
+                'filter_mode',
+                'filter_name',
+                'position',
+                'is_kiosk_mode',
+                'player_id',
+                'player_name',
+            ]);
+
+            if (count(array_filter($statPayload, static fn ($value) => $value !== null && $value !== '')) > 0) {
+                StoreStatJob::dispatch($statPayload);
+            }
+
             return response()->json($response);
         } catch (\Exception $e) {
             Log::error('Upload media object failed: ' . $e->getMessage());

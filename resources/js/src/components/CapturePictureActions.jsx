@@ -75,24 +75,24 @@ const CapturePictureActions = ({ capturedUrl = "", handleRefresh = () => {},  ha
             standard_background: localStorage.getItem('standard_background') ?? null,
             is_kiosk_mode: IS_KIOSK_MODE === true,
         };
-        StatsApi.sendStats(payload)
-            .then((res) => {
-                TagManager.dataLayer({
-                    dataLayer: {
-                        event: 'total_images_captured',
-                        label: 'Image Captured Success Event.',
-                    }
-                });
-                // console.log(res);
-            })
-            .catch((err) => {
-                console.error(err);
-            });
+        // StatsApi.sendStats(payload)
+        //     .then((res) => {
+        //         TagManager.dataLayer({
+        //             dataLayer: {
+        //                 event: 'total_images_captured',
+        //                 label: 'Image Captured Success Event.',
+        //             }
+        //         });
+        //         // console.log(res);
+        //     })
+        //     .catch((err) => {
+        //         console.error(err);
+        //     });
         // const data = await fetch(capturedUrl ?? '')
         // const blob = await data.blob()
         
         // navigate(PageRoutes.ThankYou, {replace : true, state: { blob }});
-        navigate(PageRoutes.ThankYou, {replace : true, state: { capturedUrl, imageName, sendImage }});
+        navigate(PageRoutes.ThankYou, {replace : true, state: { capturedUrl, imageName, sendImage, payload }});
 
         // setUploading(true);
 
