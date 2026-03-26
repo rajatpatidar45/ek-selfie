@@ -49,6 +49,7 @@
                                 $isPcOnline = ($printer['pc_status'] ?? 'Offline') === 'Online';
                                 $isPrinterOnline = ($printer['printer_status'] ?? 'Offline') === 'Online';
                                 $isOutOfPages = (int) ($printer['remaining_pages'] ?? 0) === 0;
+                                $isFullPages = (int) ($printer['remaining_pages'] ?? 0) === 400;
                             @endphp
                             <tr>
                                 <td>{{ $printer['booth_name'] ?? '-' }}</td>
@@ -91,8 +92,10 @@
                                 </td>
                                 <td>
                                     <button type="button" class="btn btn-sm printer-reset-btn theme-btn"
-                                        {{-- {{ $printer->reset_flag ? 'disabled' : '' }} data-printer-id="{{ $printer->id }}" --}}
-                                        {{ !empty($printer['reset_flag']) ? 'disabled' : '' }} data-printer-id="{{ $printer['id'] }}"
+                                        {{ (!empty($printer['reset_flag']) || !$isPcOnline || $isFullPages) ? 'disabled' : '' }}
+                                        data-pc-online="{{ $isPcOnline ? '1' : '0' }}"
+                                        data-remaining-pages="{{ (int) ($printer['remaining_pages'] ?? 0) }}"
+                                        data-printer-id="{{ $printer['id'] }}"
                                         data-field="reset_flag">
                                         Reset
                                     </button>
@@ -245,6 +248,7 @@
                     const remainingPages = printer && printer.remaining_pages !== undefined ? printer
                         .remaining_pages : '-';
                     const isOutOfPages = Number(remainingPages) === 0;
+                    const isFullPages = Number(remainingPages) === 400;
                     const printerId = printer && printer.id ? printer.id : '';
                     const printFlowActive = !!(printer && printer.print_module_active);
                     const automationEnabled = !!(printer && printer.automation_enabled);
@@ -282,7 +286,7 @@
                             </label>
                         </td>
                         <td>
-                            <button type="button" class="btn btn-sm printer-reset-btn theme-btn" data-printer-id="${printerId}" data-field="reset_flag" ${resetFlag ? 'disabled' : ''}>
+                            <button type="button" class="btn btn-sm printer-reset-btn theme-btn" data-printer-id="${printerId}" data-field="reset_flag" data-pc-online="${isPcOnline ? '1' : '0'}" data-remaining-pages="${Number.isFinite(Number(remainingPages)) ? Number(remainingPages) : ''}" ${(resetFlag || !isPcOnline || isFullPages) ? 'disabled' : ''}>
                                 Reset
                             </button>
                         </td>
@@ -372,7 +376,7 @@
             tableBody.addEventListener('click', async function(event) {
                 const target = event.target.closest('.printer-reset-btn');
 
-                if (!target || isToggleUpdating) {
+                if (!target || isToggleUpdating || target.disabled || target.getAttribute('data-pc-online') === '0' || Number(target.getAttribute('data-remaining-pages')) === 400) {
                     return;
                 }
 
@@ -380,6 +384,20 @@
                 const field = target.getAttribute('data-field');
 
                 if (!printerId || !field) {
+                    return;
+                }
+
+                const result = await Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'Do you want to reset this printer?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, reset it!'
+                });
+
+                if (!result.isConfirmed) {
                     return;
                 }
 
