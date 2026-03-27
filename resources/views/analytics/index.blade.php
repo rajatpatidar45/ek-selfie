@@ -12,7 +12,7 @@
                     @endphp
                     <div class="kiosk-toggle-group" role="group" aria-label="Analytics mode">
                         <a href="{{ route('analytics.index', $allQuery) }}" class="btn btn-left {{ $isKioskMode ? '' : 'active' }}">
-                            Default
+                            App
                         </a>
                         <a href="{{ route('analytics.index', $kioskQuery) }}" class="btn btn-right {{ $isKioskMode ? 'active' : '' }}">
                             Kiosk
@@ -90,6 +90,7 @@
                     </div>
                 </div>
                @endif
+               @if (!request()->boolean('is_kiosk_mode'))
                <div class="col-lg-6 col-md-12 col-sm-12 col-12 pb-3">
                 <div class="card filter-card">
                     <div class="card-header">Face Filter ({{ $finalStats['filter']['total_count'] ?? 0 }})</div>
@@ -121,6 +122,7 @@
                     </div>
                 </div>
                </div>
+                @endif
                <div class="col-lg-12 col-md-12 col-sm-12 col-12">
                 <div class="card portrait-card">
                     <div class="card-header">Portrait ({{ $finalStats['camera']['portrait']['total_count'] ?? 0 }})</div>
