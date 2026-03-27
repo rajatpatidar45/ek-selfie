@@ -637,13 +637,18 @@ const LiveViewVideoPage = () => {
 	}
 	const isKioskMode = IS_KIOSK_MODE;
 
+	// const webcamVideoConstraints = React.useMemo(() => ({
+	// 	aspectRatio: 1.5,
+	// 	facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
+	// 	// width: { ideal: 1920, min: 1280 },
+	// 	// height: { ideal: 1280, min: 720 },
+	// 	// frameRate: { ideal: 30, min: 24 }
+	// }), [isKioskMode, selectedCameraType])
+
 	const webcamVideoConstraints = React.useMemo(() => ({
 		aspectRatio: 1.5,
 		facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
-		width: { ideal: 1920, min: 1280 },
-		height: { ideal: 1280, min: 720 },
-		frameRate: { ideal: 30, min: 24 }
-	}), [isKioskMode, selectedCameraType])
+	}), [selectedCameraType, isKioskMode]);
 
 	const RenderWebcam = React.useMemo(() => {
 		return <Webcam
@@ -664,7 +669,7 @@ const LiveViewVideoPage = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-	}, [frameWidth, frameHeight, selectedCameraType, webcamVideoConstraints])
+	}, [frameWidth, frameHeight, selectedCameraType, isKioskMode, webcamVideoConstraints])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
