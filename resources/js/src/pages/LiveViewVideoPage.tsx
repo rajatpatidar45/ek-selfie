@@ -687,7 +687,7 @@ const LiveViewVideoPage = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-	}, [frameWidth, frameHeight, selectedCameraType, isKioskMode, webcamVideoConstraints])
+	}, [frameWidth, frameHeight, selectedCameraType, isKioskMode])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
