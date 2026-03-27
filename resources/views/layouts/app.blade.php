@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" />
     <link rel="stylesheet" href="{{asset('backend/assets/css/daterangepicker.css')}}">
     @vite(['resources/css/app.css'])
-    <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v=20260326.01') }}" />
+    <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v=20260327.01') }}" />
 
     <!-- Google tag (gtag.js) -->
     {{-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-ETWBVWQVNS"></script> --}}
