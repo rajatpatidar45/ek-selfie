@@ -645,23 +645,10 @@ const LiveViewVideoPage = () => {
 	// 	// frameRate: { ideal: 30, min: 24 }
 	// }), [isKioskMode, selectedCameraType])
 
-	const webcamVideoConstraints = React.useMemo(() => {
-		if (mode === "reel") {
-			console.log("Using reel video constraints");
-			return {
-				width: { ideal: 1920, min: 1280 },
-				height: { ideal: 1280, min: 720 },
-				frameRate: { ideal: 30, min: 24 },
-				aspectRatio: 1.5,
-				facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
-			};
-		}
-		console.log("Using default video constraints");
-		return {
-			aspectRatio: 1.5,
-			facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
-		};
-	}, [mode, selectedCameraType, isKioskMode]);
+	const webcamVideoConstraints = React.useMemo(() => ({
+		aspectRatio: 1.5,
+		facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
+	}), [selectedCameraType, isKioskMode]);
 
 	const RenderWebcam = React.useMemo(() => {
 		return <Webcam
@@ -669,10 +656,7 @@ const LiveViewVideoPage = () => {
 				audio={false}
 				ref={webcamRef}
 				style={{objectFit: 'cover'}}
-				videoConstraints={{
-					aspectRatio: 1.5,
-					facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
-				}}
+				videoConstraints={webcamVideoConstraints}
 				height={frameHeight}
 				width={frameWidth}
 				mirrored={selectedCameraType == CameraTypes.SELFIE ? true : false}
@@ -685,7 +669,7 @@ const LiveViewVideoPage = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-	}, [frameWidth, frameHeight, selectedCameraType])
+	}, [frameWidth, frameHeight, selectedCameraType, isKioskMode, webcamVideoConstraints])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
