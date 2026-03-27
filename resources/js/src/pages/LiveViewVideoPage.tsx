@@ -670,7 +670,7 @@ const LiveViewVideoPage = () => {
 				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
-				style={{objectFit: 'cover'}}
+				style={{objectFit: 'fill'}}
 				videoConstraints={webcamVideoConstraints}
 				height={frameHeight}
 				width={frameWidth}
@@ -853,6 +853,7 @@ const LiveViewVideoPage = () => {
 											webcam={RenderWebcam}
 											externalWebcamRef={webcamRef}
 											embedded={true}
+											cameraObjectFit="fill"
 											onCapture={startRecording}
 											setStartCountDown={setStartCountDown}
 											setOnCapture={setStartRecording}

@@ -113,6 +113,17 @@ function drawCover(
 	ctx.drawImage(source, sX, sY, sW, sH, dx, dy, dW, dH);
 }
 
+function drawFill(
+	ctx: CanvasRenderingContext2D,
+	source: CanvasImageSource,
+	dx: number,
+	dy: number,
+	dW: number,
+	dH: number
+) {
+	ctx.drawImage(source, dx, dy, dW, dH);
+}
+
 interface OverlayReelRecorderProps {
 	webcam: React.ReactNode;
 	externalWebcamRef?: React.RefObject<Webcam>;
@@ -124,9 +135,10 @@ interface OverlayReelRecorderProps {
 	setUserInteracted?: (val: boolean) => void;
 	onClose?: () => void;
 	onCapturePictureActions?: (data: { capturedUrl: string, sendImage: Blob | null, imageName?: string, contentType?: string, handleRefresh?: () => void }) => void;
+	cameraObjectFit?: "cover" | "fill";
 }
 
-const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setStartCountDown, setOnCapture, setUserInteracted, onClose, onCapturePictureActions }) => {
+const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, externalWebcamRef, embedded = false, onCapture, setStartCountDown, setOnCapture, setUserInteracted, onClose, onCapturePictureActions, cameraObjectFit = "cover" }) => {
 		// Start recording when onCapture becomes true
 	useEffect(() => {
 		if (onCapture) {
@@ -298,10 +310,18 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 					ctx.save();
 					ctx.translate(w, 0);
 					ctx.scale(-1, 1);
-					drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
+					if (cameraObjectFit === "fill") {
+						drawFill(ctx, camVideo, 0, 0, w, h);
+					} else {
+						drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
+					}
 					ctx.restore();
 				} else {
-					drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
+					if (cameraObjectFit === "fill") {
+						drawFill(ctx, camVideo, 0, 0, w, h);
+					} else {
+						drawCover(ctx, camVideo, camVideo.videoWidth, camVideo.videoHeight, 0, 0, w, h);
+					}
 				}
 			}
 
