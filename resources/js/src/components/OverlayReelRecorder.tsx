@@ -12,7 +12,6 @@ import RecordIcon from "../components/common/RecordIcon";
 import BackArrowLight from "../components/common/BackArrowLight";
 import { useSplashUi } from "../context/SplashUiContext";
 import { set } from "date-fns";
-import HighQualityCamera from "../pages/HighQualityCamera";
 import { AppSettingApi } from "../Apis/PROXClient";
 
 const { isIOS } = deviceOsType();
@@ -152,8 +151,6 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 	// Ref for webcam
 	const internalWebcamRef = useRef<any>(null);
 	const webcamRef = externalWebcamRef ?? internalWebcamRef;
-	const reelHqCameraRef = useRef<any>(null);
-
 	const isKioskMode = IS_KIOSK_MODE;
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -632,12 +629,8 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 					</>
 				)
 			)}
-			<HighQualityCamera
-				ref={reelHqCameraRef}
-				onPhotoCaptured={() => {}}
-			/>
-		</>
-	);
-}
+			</>
+		);
+	}
 export default OverlayReelRecorder;
 
