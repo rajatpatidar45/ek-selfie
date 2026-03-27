@@ -614,13 +614,35 @@ const LiveViewLandscape = () => {
 		height: frameHeight,
 	}
 
-	const webcamVideoConstraints = React.useMemo(() => ({
-		aspectRatio: 1.5,
-		facingMode: 'user',
-		width: { ideal: 1920, min: 1280 },
-		height: { ideal: 1280, min: 720 },
-		frameRate: { ideal: 30, min: 24 }
-	}), [])
+	// const webcamVideoConstraints = React.useMemo(() => ({
+	// 	aspectRatio: 1.5,
+	// 	facingMode: 'user',
+	// 	width: { ideal: 1920, min: 1280 },
+	// 	height: { ideal: 1280, min: 720 },
+	// 	frameRate: { ideal: 30, min: 24 }
+	// }), [])
+	// const webcamVideoConstraints = React.useMemo(() => {
+	// 	if (mode === "reel") {
+	// 		return {
+	// 			width: { ideal: 1920, min: 1280 },
+	// 			height: { ideal: 1280, min: 720 },
+	// 			frameRate: { ideal: 30, min: 24 },
+	// 			aspectRatio: 1.5,
+	// 			facingMode: 'user',
+	// 		};
+	// 	}
+	// 	return {
+	// 		aspectRatio: 1.5,
+	// 		facingMode: 'user',
+	// 	};
+	// }, [mode]);
+	// const webcamVideoConstraints = React.useMemo(() => {
+	// 	return {
+	// 		aspectRatio: 1.5,
+	// 		facingMode: 'user',
+	// 	};
+	// }, []);
+	// console.log("Webcam video constraints:", webcamVideoConstraints);
 
 	const RenderWebcam = React.useMemo(() => {
 		return <Webcam
@@ -628,7 +650,7 @@ const LiveViewLandscape = () => {
 				audio={false}
 				ref={webcamRef}
 				style={{objectFit: 'cover'}}
-				videoConstraints={webcamVideoConstraints}
+				videoConstraints={{ aspectRatio: 1.5, facingMode: 'user' }}
 				height={frameHeight}
 				width={frameWidth}
 				mirrored={true}
@@ -641,7 +663,7 @@ const LiveViewLandscape = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-	}, [frameWidth, frameHeight, webcamVideoConstraints])
+	}, [frameWidth, frameHeight])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
@@ -862,19 +884,21 @@ const LiveViewLandscape = () => {
 					}
 				</>
 				)}
-			<HighQualityCamera
-				ref={hqCameraRef}
-				onCameraErrorChange={setCameraError}
-				onPhotoCaptured={(blob) => {
-					if (blob) {
-						const reader = new FileReader();
-						reader.onloadend = () => {
-							setRawImage(reader.result as string);
-						};
-						reader.readAsDataURL(blob);
-					}
-				}}
-			/>
+			{mode !== 'reel' && (
+				<HighQualityCamera
+					ref={hqCameraRef}
+					onCameraErrorChange={setCameraError}
+					onPhotoCaptured={(blob) => {
+						if (blob) {
+							const reader = new FileReader();
+							reader.onloadend = () => {
+								setRawImage(reader.result as string);
+							};
+							reader.readAsDataURL(blob);
+						}
+					}}
+				/>
+			)}
 			{modeSelectionVisible && isStandardBackgroundVideoReel && orientation.includes('landscape') && (	
 				<ModeSelectionModal 
 					onImageModeSelect={() => {setModeSelectionVisible(false); setMode('image') }}
