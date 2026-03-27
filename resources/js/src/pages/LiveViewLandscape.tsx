@@ -617,9 +617,9 @@ const LiveViewLandscape = () => {
 	const webcamVideoConstraints = React.useMemo(() => ({
 		aspectRatio: 1.5,
 		facingMode: 'user',
-		width: { ideal: 1920, min: 1280 },
-		height: { ideal: 1280, min: 720 },
-		frameRate: { ideal: 30, min: 24 }
+		// width: { ideal: 1920, min: 1280 },
+		// height: { ideal: 1280, min: 720 },
+		// frameRate: { ideal: 30, min: 24 }
 	}), [])
 
 	const RenderWebcam = React.useMemo(() => {
