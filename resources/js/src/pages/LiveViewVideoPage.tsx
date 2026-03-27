@@ -669,7 +669,10 @@ const LiveViewVideoPage = () => {
 				audio={false}
 				ref={webcamRef}
 				style={{objectFit: 'cover'}}
-				videoConstraints={webcamVideoConstraints}
+				videoConstraints={{
+					aspectRatio: 1.5,
+					facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
+				}}
 				height={frameHeight}
 				width={frameWidth}
 				mirrored={selectedCameraType == CameraTypes.SELFIE ? true : false}
@@ -682,7 +685,7 @@ const LiveViewVideoPage = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-	}, [frameWidth, frameHeight, selectedCameraType, webcamVideoConstraints])
+	}, [frameWidth, frameHeight, selectedCameraType])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
