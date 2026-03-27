@@ -645,33 +645,36 @@ const LiveViewVideoPage = () => {
 	// 	// frameRate: { ideal: 30, min: 24 }
 	// }), [isKioskMode, selectedCameraType])
 
-	// const webcamVideoConstraints = React.useMemo(() => ({
-	// 	aspectRatio: 1.5,
-	// 	facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
-	// }), [selectedCameraType, isKioskMode]);
-	const webcamVideoConstraints = React.useMemo(() => {
-		if (mode === "reel") {
-			return {
-				width: { ideal: 1920, min: 1280 },
-				height: { ideal: 1280, min: 720 },
-				frameRate: { ideal: 30, min: 24 },
-				aspectRatio: 1.5,
-				facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
-			};
-		}
-		return {
-			aspectRatio: 1.5,
-			facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
-		};
-	}, [mode, selectedCameraType, isKioskMode]);
+	const webcamVideoConstraints = React.useMemo(() => ({
+		aspectRatio: 1.5,
+		facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
+	}), [selectedCameraType, isKioskMode]);
+	// const webcamVideoConstraints = React.useMemo(() => {
+	// 	if (mode === "reel") {
+	// 		return {
+	// 			width: { ideal: 1920, min: 1280 },
+	// 			height: { ideal: 1280, min: 720 },
+	// 			frameRate: { ideal: 30, min: 24 },
+	// 			aspectRatio: 1.5,
+	// 			facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
+	// 		};
+	// 	}
+	// 	return {
+	// 		aspectRatio: 1.5,
+	// 		facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
+	// 	};
+	// }, [mode, selectedCameraType, isKioskMode]);
 
 	const RenderWebcam = React.useMemo(() => {
 		return <Webcam
 				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
-				style={{objectFit: 'cover'}}
-				videoConstraints={webcamVideoConstraints}
+				style={{objectFit: 'fill'}}
+				videoConstraints={{
+					aspectRatio: 1.5,
+					facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
+				}}
 				height={frameHeight}
 				width={frameWidth}
 				mirrored={selectedCameraType == CameraTypes.SELFIE ? true : false}
@@ -684,7 +687,7 @@ const LiveViewVideoPage = () => {
 				screenshotQuality={1}
 				imageSmoothing={true}
 			/>
-	}, [frameWidth, frameHeight, selectedCameraType, isKioskMode, webcamVideoConstraints])
+	}, [frameWidth, frameHeight, selectedCameraType, isKioskMode])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
@@ -853,6 +856,7 @@ const LiveViewVideoPage = () => {
 											webcam={RenderWebcam}
 											externalWebcamRef={webcamRef}
 											embedded={true}
+											cameraObjectFit="fill"
 											onCapture={startRecording}
 											setStartCountDown={setStartCountDown}
 											setOnCapture={setStartRecording}
