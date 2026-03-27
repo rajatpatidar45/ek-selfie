@@ -159,7 +159,7 @@
                 </div>
                </div>
                 <div class="combination">
-                    <div class="position-table-wrapper" style="display:none;">
+                    <div class="position-table-wrapper card" style="display:none;">
                         <header class="table-header" id="position-table-header">
                             POSITION
                         </header>

@@ -1331,9 +1331,6 @@ i.fa.fa-close {
 .analytics-page .table-bordered tbody tr:last-child td {
     border-bottom: 1px solid #dee2e6 !important;
 }
-.analytics-page .table-responsive td a{
-    color: #000 !important;
-}
 
 .analytics-page .card-header {
     font-weight: bold;
@@ -1465,11 +1462,8 @@ i.fa.fa-close {
 
 .analytics-page .combination-table-wrapper,
 .analytics-page .position-table-wrapper {
-    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
     border: none;
     padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     margin-top: 20px;
 }
 
@@ -1495,7 +1489,7 @@ i.fa.fa-close {
     transform: translateX(-50%);
     width: 60px;
     height: 3px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #000;
     border-radius: 2px;
 }
 
@@ -1517,7 +1511,6 @@ i.fa.fa-close {
 
 .analytics-page .combination-table-wrapper th,
 .analytics-page .position-table-wrapper th {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: #ffffff;
     padding: 15px 12px;
     text-align: left;
