@@ -647,6 +647,7 @@ const LiveViewVideoPage = () => {
 
 	const webcamVideoConstraints = React.useMemo(() => {
 		if (mode === "reel") {
+			console.log("Using reel video constraints");
 			return {
 				width: { ideal: 1920, min: 1280 },
 				height: { ideal: 1280, min: 720 },
@@ -655,6 +656,7 @@ const LiveViewVideoPage = () => {
 				facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
 			};
 		}
+		console.log("Using default video constraints");
 		return {
 			aspectRatio: 1.5,
 			facingMode: selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment',
