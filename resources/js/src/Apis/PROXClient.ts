@@ -163,9 +163,9 @@ export class FilterApi {
   }
 }
 export class BackgroundApi {
-  static getBackgrounds(bg_type: string): Promise<ResponseWrapper<Array<Filter>>> {
+  static getBackgrounds(bg_type: string, is_kiosk_mode: boolean): Promise<ResponseWrapper<Array<Filter>>> {
     return PROXClient.client()
-      .get<ResponseWrapper<Array<Filter>>>('/backgrounds', { params: { bg_type } })
+      .get<ResponseWrapper<Array<Filter>>>('/backgrounds', { params: { bg_type, is_kiosk_mode } })
       .then((r) => Promise.resolve(r.data))
   }
 }
@@ -181,7 +181,7 @@ export interface CloudinarySignatureData {
 export class CloudinaryApi {
   static getSignature(event_id: string): Promise<CloudinarySignatureData> {
     return PROXClient.client()
-      .get<CloudinarySignatureData>('/cloudinary/signature', { params: { event_id } })
+      .post<CloudinarySignatureData>('/cloudinary/signature', { event_id })
       .then((r) => Promise.resolve(r.data));
   }
 }

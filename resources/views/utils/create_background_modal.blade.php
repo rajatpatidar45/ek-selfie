@@ -79,6 +79,24 @@
                                 </div>
                             </div>
                             <div class="col-12">
+                                <div class="form-group col-12">
+                                    <label>Render in</label>
+                                    <div class="d-flex gap-3 mt-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="render_in_app"
+                                                name="render_in_app" checked>
+                                            <label class="form-check-label" for="render_in_app">App</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="render_in_kiosk"
+                                                name="render_in_kiosk" checked>
+                                            <label class="form-check-label" for="render_in_kiosk">Kiosk</label>
+                                        </div>
+                                    </div>
+                                    <span class="error" id="createRenderTargetError"></span>
+                                </div>
+                            </div>
+                            <div class="col-12">
                                 @foreach ($bgLanguages as $langKey => $langLabel)
                                     @php
                                         $nameField = $langKey === 'en' ? 'name' : $langKey . '_name';

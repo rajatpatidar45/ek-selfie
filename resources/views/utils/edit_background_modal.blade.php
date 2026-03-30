@@ -67,6 +67,24 @@
                                 </div>
                             </div>
                             <div class="col-12">
+                                <div class="form-group col-12">
+                                    <label>Render in</label>
+                                    <div class="d-flex gap-3 mt-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="editRenderInApp"
+                                                name="editRenderInApp">
+                                            <label class="form-check-label" for="editRenderInApp">App</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="editRenderInKiosk"
+                                                name="editRenderInKiosk">
+                                            <label class="form-check-label" for="editRenderInKiosk">Kiosk</label>
+                                        </div>
+                                    </div>
+                                    <span class="error" id="editRenderTargetError"></span>
+                                </div>
+                            </div>
+                            <div class="col-12">
                                 @foreach ($bgLanguages as $langKey => $langLabel)
                                     @php
                                         $nameField = $editNameFields[$langKey];
