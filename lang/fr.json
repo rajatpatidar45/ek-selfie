@@ -47,7 +47,7 @@
   "choose_bg": {
     "loading" : "Chargement des arrière-plans...",
     "select_a_background": "Sélectionnez un arrière-plan",
-    "i_want_to_be": "Choisissez votre arrière-plan?",
+    "i_want_to_be": "Choisissez votre arrière-plan",
     "subtitle": "Choisissez votre cadre et créez votre selfie unique.",
     "scan_qr": "Scannez le code QR pour télécharger et partager votre photo",
     "prompt_heading": "Saisissez votre texte ici",
