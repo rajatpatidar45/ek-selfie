@@ -31,6 +31,11 @@ class BackgroundController extends Controller
 
     public function storeAction(Request $request)
     {
+        $request->merge([
+            'render_in_app' => $request->boolean('render_in_app'),
+            'render_in_kiosk' => $request->boolean('render_in_kiosk'),
+        ]);
+
         $request->validate(
             [
                 'status' => 'required|in:0,1',
@@ -72,6 +77,8 @@ class BackgroundController extends Controller
                 'fr_message' => 'nullable|string',
                 'nl_message' => 'nullable|string',
                 'de_message' => 'nullable|string',
+                'render_in_app' => 'required|boolean',
+                'render_in_kiosk' => 'required|boolean',
             ],
             [
                 'background_image.dimensions' => 'The background image must be between 100x100 and 10000x10000 pixels.',
@@ -122,6 +129,8 @@ class BackgroundController extends Controller
                 'background_image_url' => $background_image_url,
                 'camera_type' => $request->camera_type,
                 'background_image_public_id' => $background_image_public_id,
+                'render_in_app' => $request->boolean('render_in_app'),
+                'render_in_kiosk' => $request->boolean('render_in_kiosk'),
             ];
             Background::create($data);
             return response()->json(['status' => 'true', 'message' => 'Background created successfully']);
@@ -145,6 +154,12 @@ class BackgroundController extends Controller
 
     public function updateAction(Request $request)
     {
+        $request->merge([
+            'editStatus' => $request->boolean('editStatus'),
+            'editRenderInApp' => $request->boolean('editRenderInApp'),
+            'editRenderInKiosk' => $request->boolean('editRenderInKiosk'),
+        ]);
+
         $request->validate(
             [
                 'editName' => [
@@ -159,7 +174,7 @@ class BackgroundController extends Controller
                 'editCameraType' => 'required|in:portrait,selfie',
                 'editId' => 'required|integer',
                 'editLogo' => 'nullable|image',
-                'editStatus' => 'required|in:0,1',
+                'editStatus' => 'required|boolean',
                 'editMessage' => 'nullable|string',
                 'editFrName' => [
                     'nullable',
@@ -194,6 +209,8 @@ class BackgroundController extends Controller
                 'editFrMessage' => 'nullable|string',
                 'editNlMessage' => 'nullable|string',
                 'editDeMessage' => 'nullable|string',
+                'editRenderInApp' => 'required|boolean',
+                'editRenderInKiosk' => 'required|boolean',
             ],
             [
                 'editName.required' => 'The name field is required',
@@ -232,6 +249,8 @@ class BackgroundController extends Controller
                 'camera_type' => $request->editCameraType,
                 'background_image_url' => $response['secure_url'] ?? $background->background_image_url,
                 'background_image_public_id' => $response['public_id'] ?? $background->background_image_public_id,
+                'render_in_app' => $request->boolean('editRenderInApp'),
+                'render_in_kiosk' => $request->boolean('editRenderInKiosk'),
             ];
 
             $background->update($data);

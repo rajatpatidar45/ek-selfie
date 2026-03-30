@@ -18,6 +18,7 @@ import { useAppSelector } from '../redux/store';
 import ImageLoader from '../components/common/ImageLoader'
 import { useSplashUi } from '../context/SplashUiContext'
 import NotificationModel from '../components/NotificationModel'
+import { IS_KIOSK_MODE } from '../helpers/constants';
 
 const SINGLE_PLAYER_GRAMMAR_REPLACEMENTS: Array<{ pattern: RegExp; replacement: string }> = [
     { pattern: /\bare\b/g, replacement: 'is' },
@@ -476,7 +477,7 @@ const BackgroundPage = ({
     useEffect(() => {
         setLoading(true)
         const camera_type = localStorage.getItem("CameraType") || "";
-        BackgroundApi.getBackgrounds(camera_type)
+        BackgroundApi.getBackgrounds(camera_type, IS_KIOSK_MODE)
             .then((res) => {
                 setBackgrounds(res.data.data);
                 setLoading(false);

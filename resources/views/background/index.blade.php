@@ -17,6 +17,7 @@
                             <th>ID</th>
                             <th>Name</th>
                             <th>Background Type</th>
+                            <th>Render In</th>
                             <th>Background Image</th>
                             <th>Actions</th>
                         </tr>
@@ -27,6 +28,10 @@
                                 <td>{{ $key + 1 }}</td>
                                 <td>{{ $background->name }}</td>
                                 <td>{{ $background->camera_type }}</td>
+                                <td>
+                                    <span class="badge {{ $background->render_in_app ? 'bg-primary' : 'bg-secondary' }}">App</span>
+                                    <span class="badge {{ $background->render_in_kiosk ? 'bg-primary' : 'bg-secondary' }}">Kiosk</span>
+                                </td>
                                 <td>
                                     <a data-fancybox='gallery' href="{{ $background->background_image_url }}">
                                         <img width='50' src="{{ $background->background_image_url }}"
@@ -119,6 +124,8 @@
                 // let formData = form.serialize();
                 let formData = new FormData(form[0]); // ✅ handles files too
                 formData.set('status', $('#status').is(':checked') ? 1 : 0);
+                formData.set('render_in_app', $('#render_in_app').is(':checked') ? 1 : 0);
+                formData.set('render_in_kiosk', $('#render_in_kiosk').is(':checked') ? 1 : 0);
                 console.log(formData);
                 $.ajax({
                     url: "{{ route('background.store') }}",
@@ -208,6 +215,8 @@
                             $('#editNlMessage').val(response.data.nl_message ?? '');
                             $('#editDeMessage').val(response.data.de_message ?? '');
                             $('#editStatus').prop('checked', response.data.is_active == 1);
+                            $('#editRenderInApp').prop('checked', response.data.render_in_app == 1);
+                            $('#editRenderInKiosk').prop('checked', response.data.render_in_kiosk == 1);
                             $('#imagePreview2').attr('src', response.data.background_image_url);
                             $('select[name="editCameraType"]').val(response.data.camera_type);
                             $('#editBackgroundModal .edit-bg-lang-btn').removeClass('active').attr(
@@ -241,6 +250,8 @@
                 let form = $('#editBackgroundForm');
                 let formData = new FormData(form[0]); // ✅ handles files too
                 formData.set('editStatus', $('#editStatus').is(':checked') ? 1 : 0);
+                formData.set('editRenderInApp', $('#editRenderInApp').is(':checked') ? 1 : 0);
+                formData.set('editRenderInKiosk', $('#editRenderInKiosk').is(':checked') ? 1 : 0);
                 console.log('Data:', formData);
                 $.ajax({
                     url: "{{ route('background.update') }}",
