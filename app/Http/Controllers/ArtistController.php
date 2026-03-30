@@ -329,12 +329,12 @@ class ArtistController extends Controller
                 ], 422);
             }
 
-            if ($imageFile && !$videoFile) {
-                return response()->json([
-                    'status' => 'failed',
-                    'message' => "Video required for image position {$position}.",
-                ], 422);
-            }
+            // if ($imageFile && !$videoFile) {
+            //     return response()->json([
+            //         'status' => 'failed',
+            //         'message' => "Video required for image position {$position}.",
+            //     ], 422);
+            // }
 
             $context = [
                 'artist_id' => $artist->id,
