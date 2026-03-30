@@ -780,7 +780,7 @@ const LiveViewVideoPage = () => {
 	if (cameraPermission === CameraState.ACTIVE){
 		component = <>
 		{selectedCameraType === CameraTypes.PORTRAIT && MainViewPortrait }
-		{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('landscape')) && MainViewLanscape }
+		{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('landscape')) }
 		</>
 	} else if (cameraPermission === CameraState.CHECKING) {
 		component = <></>

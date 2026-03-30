@@ -444,9 +444,11 @@ const Page = ({
 	const formatArtistName = (name: string | null) => {
 		if (!name) return '';
 		return name
-			.split('_')
+			.replace(/_/g, ' ')
+			.split(/\s+/)
+			.filter(Boolean)
 			.map((part) =>
-				part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ''
+				part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()
 			)
 			.join(' ');
 	};

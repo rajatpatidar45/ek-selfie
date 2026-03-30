@@ -44,12 +44,12 @@
     "take_photo": "Take photo",
     "not_available" : "No players available",
     "no_combination": "Selected players combination video is not available.",
-    "choose_bg": "Choose Location"
+    "choose_bg": "Choose background"
   },
   "choose_bg": {
     "loading" : "Loading backgrounds...",
     "select_a_background": "Select a background",
-    "i_want_to_be": "Where do you want to take your photo?",
+    "i_want_to_be": "Choose your background?",
     "subtitle": "Choose your setting and create your unique selfie.",
     "scan_qr": "Scan the QR code to download and share your photo",
     "prompt_heading": "Enter your prompt here",
