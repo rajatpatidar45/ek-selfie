@@ -42,12 +42,12 @@
     "take_photo": "prendre une photo",
     "not_available" : "Aucun joueur disponible",
     "no_combination": "La vidéo de la combinaison des joueurs sélectionnés n'est pas disponible.",
-    "choose_bg": "Choisir Lieu"
+    "choose_bg": "Choisir le lieu"
   },
   "choose_bg": {
     "loading" : "Chargement des arrière-plans...",
     "select_a_background": "Sélectionnez un arrière-plan",
-    "i_want_to_be": "Où voulez-vous prendre votre photo?",
+    "i_want_to_be": "Choisissez votre arrière-plan?",
     "subtitle": "Choisissez votre cadre et créez votre selfie unique.",
     "scan_qr": "Scannez le code QR pour télécharger et partager votre photo",
     "prompt_heading": "Saisissez votre texte ici",

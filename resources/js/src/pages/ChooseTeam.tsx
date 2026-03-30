@@ -106,7 +106,8 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
                     }}
                     className="main-btn secondary-btn"
                 >
-                    {team.name === 'Red Devils' ? t('team.devils.name') : t('team.flames.name')}
+                    {/* {team.name === 'Red Devils' ? t('team.devils.name') : t('team.flames.name')} */}
+                    {team.name}
                 </button>
             </div>
         );
