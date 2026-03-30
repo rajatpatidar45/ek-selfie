@@ -44,7 +44,7 @@
     "take_photo": "Take photo",
     "not_available" : "No players available",
     "no_combination": "Selected players combination video is not available.",
-    "choose_bg": "Choose Background"
+    "choose_bg": "Choose background"
   },
   "choose_bg": {
     "loading" : "Loading backgrounds...",
