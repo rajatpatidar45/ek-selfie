@@ -181,7 +181,7 @@ export interface CloudinarySignatureData {
 export class CloudinaryApi {
   static getSignature(event_id: string): Promise<CloudinarySignatureData> {
     return PROXClient.client()
-      .post<CloudinarySignatureData>('/cloudinary/signature', { event_id })
+      .get<CloudinarySignatureData>('/cloudinary/signature', { event_id })
       .then((r) => Promise.resolve(r.data));
   }
 }
