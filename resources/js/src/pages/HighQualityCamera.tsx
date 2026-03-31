@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
+import React, { CSSProperties, useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { ENABLE_FLASH_EFFECT, IS_KIOSK_MODE } from "../helpers/constants";
 import { CameraTypes } from "../models/RootEnum";
 import { Locals } from "../helpers/Storage";
@@ -9,11 +9,25 @@ import { deviceOsType } from "../hooks/useDeviceType";
 type HighQualityCameraProps = {
     onPhotoCaptured?: (blob: Blob) => void;
     onCameraErrorChange?: (cameraError: string | null) => void;
+    showPreview?: boolean;
+    videoClassName?: string;
+    videoStyle?: CSSProperties;
+    facingMode?: "user" | "environment";
+    mirrored?: boolean;
 };
 
-const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({ onPhotoCaptured, onCameraErrorChange }, ref) => {
+const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
+    onPhotoCaptured,
+    onCameraErrorChange,
+    showPreview = false,
+    videoClassName = "",
+    videoStyle,
+    facingMode: facingModeProp,
+    mirrored
+
+}, ref) => {
     const videoRef = useRef(null);
-    const streamRef = useRef(null); 
+    const streamRef = useRef(null);     
     const trackListenersCleanupRef = useRef<null | (() => void)>(null);
     const [imageCapture, setImageCapture] = useState(null);
     const [error, setError] = useState(null);
@@ -25,6 +39,7 @@ const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({ onPhotoCapt
     const { originalHeight, originalWidth } = useWindowSize();
 	const handtype = localStorage.getItem(Locals.HAND_TYPE);  
 	const [cameraError, setCameraError] = useState<string | null>(null);
+    const shouldMirrorPreview = mirrored ?? (selectedCameraType === CameraTypes.SELFIE || isKioskMode);
 
     useEffect(() => {
         onCameraErrorChange?.(cameraError);
@@ -177,7 +192,7 @@ async function getBestStream({ facingMode }) {
                 setCameraError(null);
                 const { isIOS } = deviceOsType();
                 const isSelfie = selectedCameraType == CameraTypes.SELFIE || isKioskMode;
-                const facingMode = isSelfie ? "user" : "environment";
+                const facingMode = facingModeProp ?? (isSelfie ? "user" : "environment");
                 
                 // const stream = await navigator.mediaDevices.getUserMedia({
                 //     video: {
@@ -281,7 +296,7 @@ async function getBestStream({ facingMode }) {
             }
             streamRef.current = null;
         };
-    }, []);
+    }, [facingModeProp, isKioskMode, selectedCameraType]);
 
     function waitForVideoFrame(video) {
         return new Promise((resolve, reject) => {
@@ -599,7 +614,11 @@ async function getBestStream({ facingMode }) {
             autoPlay
             playsInline
             muted
-            style={{ display: "none" }}
+            className={videoClassName}
+            style={showPreview ? {
+                ...videoStyle,
+                transform: `${videoStyle?.transform ?? ""}${shouldMirrorPreview ? `${videoStyle?.transform ? " " : ""}scaleX(-1)` : ""}`.trim()
+            } : { display: "none" }}
         />
         <img src={finalImage} alt="High Quality Camera" style={{ display: "none" }} />
         {cameraError && (
