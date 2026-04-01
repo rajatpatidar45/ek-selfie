@@ -124,7 +124,8 @@ const LiveViewLandscape = () => {
 	const isStandardBackgroundVideoReel = standard_background === 'true' && ((appSettings?.is_video_reel_app === '1' && !IS_KIOSK_MODE_ON) || (appSettings?.is_video_reel_kiosk === '1' && IS_KIOSK_MODE_ON));
 	const isReelAppModeEnabled = standard_background === 'true' && !IS_KIOSK_MODE_ON && appSettings?.is_video_reel_app === '1';
 	const isReelKioskModeEnabled = standard_background === 'true' && IS_KIOSK_MODE_ON && appSettings?.is_video_reel_kiosk === '1';
-	const shouldShowModeSelection = isReelAppModeEnabled || isReelKioskModeEnabled;	const [startCountDown, setStartCountDown] = useState(false);
+	const shouldShowModeSelection = IS_KIOSK_MODE_ON ? isReelKioskModeEnabled : isReelAppModeEnabled;
+	const [startCountDown, setStartCountDown] = useState(false);
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
   	const [cameraError, setCameraError] = useState<string | null>(null);
 	const hasCameraError = cameraError !== null;
@@ -908,7 +909,7 @@ const LiveViewLandscape = () => {
 					}
 				</>
 				)}
-				{modeSelectionVisible && isStandardBackgroundVideoReel && orientation.includes('landscape') && (	
+				{modeSelectionVisible && shouldShowModeSelection && orientation.includes('landscape') && (	
 				<ModeSelectionModal 
 					onImageModeSelect={() => {setModeSelectionVisible(false); setMode('image') }}
 					onReelModeSelect={() => {setModeSelectionVisible(false); setMode('reel'); setTimeout(handleCaptureReel, 1000); }}
