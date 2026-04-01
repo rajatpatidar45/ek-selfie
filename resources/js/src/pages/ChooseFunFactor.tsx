@@ -28,6 +28,8 @@ const ChooseFunFactor = () => {
 
     const [maxListheight, setMaxListHeight] = useState('68vh')
     const [imageLoaded, setImageLoaded] = useState<{ [key: number]: boolean }>({});
+    const withPhotoImage = appSettings?.funfactor_with_photo_image || '/front/assets/img/with_photo.png';
+    const withFilterImage = appSettings?.funfactor_with_filter_image || '/front/assets/img/with_filter.png';
 
     const handleFunFactor = (factor: string) => {
         localStorage.setItem(Locals.FUN_FACTOR, factor);
@@ -78,7 +80,7 @@ const ChooseFunFactor = () => {
                                     </div>
                                 )}
                                 <LazyLoadImage
-                                    src={'/front/assets/img/with_photo.png'}
+                                    src={withPhotoImage}
                                     alt="With Photo"
                                     className="img-fluid category-img"
                                     effect="blur"
@@ -100,7 +102,7 @@ const ChooseFunFactor = () => {
                                     </div>
                                 )}
                                 <LazyLoadImage
-                                    src={'/front/assets/img/with_filter.png'}
+                                    src={withFilterImage}
                                     alt="With Filter"
                                     className="img-fluid category-img"
                                     effect="blur"

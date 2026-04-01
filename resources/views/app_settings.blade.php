@@ -33,9 +33,19 @@
                                                 Main logo
                                             </x-select-image-component>
                                         </div>
-                                        <div class="col-4 text-center">
+                                        {{-- <div class="col-3 text-center">
                                             <x-select-image-component name="second_logo" url="{{ $settings['second_logo'] ?? ''}}">
                                                 Second logo
+                                            </x-select-image-component>
+                                        </div> --}}
+                                        <div class="col-4 text-center">
+                                            <x-select-image-component name="funfactor_with_photo_image" url="{{ $settings['funfactor_with_photo_image'] ?? '/front/assets/img/with_photo.png' }}">
+                                                Fun factor photo logo
+                                            </x-select-image-component>
+                                        </div>
+                                        <div class="col-4 text-center">
+                                            <x-select-image-component name="funfactor_with_filter_image" url="{{ $settings['funfactor_with_filter_image'] ?? '/front/assets/img/with_filter.png' }}">
+                                                Fun factor filter logo
                                             </x-select-image-component>
                                         </div>
                                     </div>

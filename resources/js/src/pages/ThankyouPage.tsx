@@ -41,6 +41,8 @@ export const ThankYouPage = () => {
     const [retryFormData, setRetryFormData] = useState<FormData | null>(null);
     const [isPrintSubmitting, setIsPrintSubmitting] = useState(false);
     const isKioskMode = IS_KIOSK_MODE;
+    const withPhotoImage = appSettings?.funfactor_with_photo_image || '/front/assets/img/with_photo.png';
+    const withFilterImage = appSettings?.funfactor_with_filter_image || '/front/assets/img/with_filter.png';
     const standard_background = localStorage.getItem('standard_background');
     const video_reel = localStorage.getItem('video_reel');
     const captureUrl = state?.capturedUrl;
@@ -492,7 +494,7 @@ export const ThankYouPage = () => {
                     <div className="cate-div" onClick={() => handleFunFactor(FunFactors.FILTER)}>
                         <a className="cate-img">
                             <img
-                                src="/front/assets/img/with_filter.png"
+                                src={withFilterImage}
                                 alt=""
                                 className="img-fluid category-img"
                             />
@@ -505,7 +507,7 @@ export const ThankYouPage = () => {
                 <div className="cate-div" onClick={() => handleFunFactor(FunFactors.PHOTO)}>
                     <a className="cate-img">
                         <img
-                            src="/front/assets/img/with_photo.png"
+                            src={withPhotoImage}
                             alt=""
                             className="img-fluid category-img"
                         />

@@ -81,6 +81,8 @@ class AppSettingController extends Controller
         $validationRules = [
             Constants::APP_SETTINGS_APP_BACKGROUND_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE => ['mimes:jpeg,png,jpg'],
+            Constants::APP_SETTINGS_FUNFACTOR_WITH_PHOTO_IMAGE => ['mimes:jpeg,png,jpg'],
+            Constants::APP_SETTINGS_FUNFACTOR_WITH_FILTER_IMAGE => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_MAIN_LOGO => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_SECOND_LOGO => ['mimes:jpeg,png,jpg'],
             'device_restriction_logo' => ['mimes:jpeg,png,jpg'],
@@ -129,6 +131,8 @@ class AppSettingController extends Controller
 
         $requeseted_background_image = $request->file( Constants::APP_SETTINGS_APP_BACKGROUND_IMAGE);
         $requeseted_welcome_background_image = $request->file( Constants::APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE);
+        $requested_funfactor_with_photo_image = $request->file(Constants::APP_SETTINGS_FUNFACTOR_WITH_PHOTO_IMAGE);
+        $requested_funfactor_with_filter_image = $request->file(Constants::APP_SETTINGS_FUNFACTOR_WITH_FILTER_IMAGE);
         $requeseted_main_logo_image = $request->file( Constants::APP_SETTINGS_MAIN_LOGO);
         $requeseted_second_logo_image = $request->file( Constants::APP_SETTINGS_SECOND_LOGO); 
         $requeseted_device_restriction_logo = $request->file('device_restriction_logo');
@@ -163,6 +167,8 @@ class AppSettingController extends Controller
         $second_logo_image_path =$requeseted_second_logo_image  ? $requeseted_second_logo_image ->store('image', 'public'): null;
         $device_restriction_logo_path = $requeseted_device_restriction_logo ? $requeseted_device_restriction_logo->store('image', 'public') : null;
         $background_welcome_image_path =$requeseted_welcome_background_image  ? $requeseted_welcome_background_image ->store('image', 'public'): null;
+        $funfactor_with_photo_image_path = $requested_funfactor_with_photo_image ? $requested_funfactor_with_photo_image->store('image', 'public') : null;
+        $funfactor_with_filter_image_path = $requested_funfactor_with_filter_image ? $requested_funfactor_with_filter_image->store('image', 'public') : null;
         $no_background_image_path = $requeseted_no_background_image  ? $requeseted_no_background_image ->store('image', 'public'): null;
         $generate_background_image_path = $requeseted_generate_background_image  ? $requeseted_generate_background_image ->store('image', 'public'): null;
         $video_reel_image_path = $requeseted_video_reel_image ? $requeseted_video_reel_image->store('image', 'public') : null;
@@ -210,6 +216,24 @@ class AppSettingController extends Controller
                 AppSettings::updateOrCreate(['key' => $key], [
                     'key' => $key,
                     'value' =>  '/storage/'.$background_welcome_image_path 
+                ]);
+            }
+
+            if(!empty($funfactor_with_photo_image_path )){
+                $key = Constants::APP_SETTINGS_FUNFACTOR_WITH_PHOTO_IMAGE;
+                $this->deleteOldSettingFile($key);
+                AppSettings::updateOrCreate(['key' => $key], [
+                    'key' => $key,
+                    'value' =>  '/storage/'.$funfactor_with_photo_image_path
+                ]);
+            }
+
+            if(!empty($funfactor_with_filter_image_path )){
+                $key = Constants::APP_SETTINGS_FUNFACTOR_WITH_FILTER_IMAGE;
+                $this->deleteOldSettingFile($key);
+                AppSettings::updateOrCreate(['key' => $key], [
+                    'key' => $key,
+                    'value' =>  '/storage/'.$funfactor_with_filter_image_path
                 ]);
             }
 

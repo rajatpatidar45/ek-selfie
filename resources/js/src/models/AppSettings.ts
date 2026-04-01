@@ -39,6 +39,8 @@ export interface AppSettings {
     app_background_color?: string | undefined
 
     app_background_image?: string | undefined
+    funfactor_with_photo_image?: string | undefined
+    funfactor_with_filter_image?: string | undefined
 
     app_primary_color?: string | undefined
 
