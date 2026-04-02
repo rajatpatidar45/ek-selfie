@@ -81,6 +81,74 @@
 @push('page_scripts')
     <script>
         $(document).ready(function() {
+            let lastCreatePortraitRenderTargets = {
+                app: true,
+                kiosk: true,
+            };
+
+            let lastEditPortraitRenderTargets = {
+                app: true,
+                kiosk: true,
+            };
+
+            function syncCreateRenderTargets() {
+                const cameraType = $('#camera_type').val();
+                const isPortrait = cameraType === 'portrait';
+                const isSelfie = cameraType === 'selfie';
+
+                $('.create-render-target-group').toggleClass('d-none', !isPortrait);
+
+                if (isSelfie) {
+                    lastCreatePortraitRenderTargets = {
+                        app: $('#render_in_app').is(':checked'),
+                        kiosk: $('#render_in_kiosk').is(':checked'),
+                    };
+                    $('#render_in_app').prop('checked', true);
+                    $('#render_in_kiosk').prop('checked', false);
+                } else if (isPortrait) {
+                    $('#render_in_app').prop('checked', lastCreatePortraitRenderTargets.app);
+                    $('#render_in_kiosk').prop('checked', lastCreatePortraitRenderTargets.kiosk);
+                }
+            }
+
+            function syncEditRenderTargets() {
+                const cameraType = $('#editCameraType').val();
+                const isPortrait = cameraType === 'portrait';
+                const isSelfie = cameraType === 'selfie';
+
+                $('.edit-render-target-group').toggleClass('d-none', !isPortrait);
+
+                if (isSelfie) {
+                    lastEditPortraitRenderTargets = {
+                        app: $('#editRenderInApp').is(':checked'),
+                        kiosk: $('#editRenderInKiosk').is(':checked'),
+                    };
+                    $('#editRenderInApp').prop('checked', true);
+                    $('#editRenderInKiosk').prop('checked', false);
+                } else if (isPortrait) {
+                    $('#editRenderInApp').prop('checked', lastEditPortraitRenderTargets.app);
+                    $('#editRenderInKiosk').prop('checked', lastEditPortraitRenderTargets.kiosk);
+                }
+            }
+
+            $(document).on('change', '#render_in_app, #render_in_kiosk', function() {
+                if ($('#camera_type').val() === 'portrait') {
+                    lastCreatePortraitRenderTargets = {
+                        app: $('#render_in_app').is(':checked'),
+                        kiosk: $('#render_in_kiosk').is(':checked'),
+                    };
+                }
+            });
+
+            $(document).on('change', '#editRenderInApp, #editRenderInKiosk', function() {
+                if ($('#editCameraType').val() === 'portrait') {
+                    lastEditPortraitRenderTargets = {
+                        app: $('#editRenderInApp').is(':checked'),
+                        kiosk: $('#editRenderInKiosk').is(':checked'),
+                    };
+                }
+            });
+
             $(document).on('click', '.create-bg-lang-btn', function() {
                 const selectedLang = $(this).data('bg-lang');
                 $('#createBackgroundModal .create-bg-lang-btn').removeClass('active').attr('aria-selected',
@@ -102,13 +170,21 @@
             });
 
             $('#createBackgroundModal').on('shown.bs.modal', function() {
+                lastCreatePortraitRenderTargets = {
+                    app: $('#render_in_app').is(':checked'),
+                    kiosk: $('#render_in_kiosk').is(':checked'),
+                };
                 $('#createBackgroundModal .create-bg-lang-btn').removeClass('active').attr('aria-selected',
                     'false');
                 $('#createBackgroundModal .create-bg-lang-btn[data-bg-lang="en"]').addClass('active').attr(
                     'aria-selected', 'true');
                 $('#createBackgroundModal .create-bg-lang-fields').addClass('d-none');
                 $('#createBackgroundModal .create-bg-lang-fields[data-bg-lang="en"]').removeClass('d-none');
+                syncCreateRenderTargets();
             });
+
+            $(document).on('change', '#camera_type', syncCreateRenderTargets);
+            $(document).on('change', '#editCameraType', syncEditRenderTargets);
 
             //create background
             $(document).on('click', '.createBackgroundBtn', function(event) {
@@ -217,6 +293,10 @@
                             $('#editStatus').prop('checked', response.data.is_active == 1);
                             $('#editRenderInApp').prop('checked', response.data.render_in_app == 1);
                             $('#editRenderInKiosk').prop('checked', response.data.render_in_kiosk == 1);
+                            lastEditPortraitRenderTargets = {
+                                app: response.data.render_in_app == 1,
+                                kiosk: response.data.render_in_kiosk == 1,
+                            };
                             $('#imagePreview2').attr('src', response.data.background_image_url);
                             $('select[name="editCameraType"]').val(response.data.camera_type);
                             $('#editBackgroundModal .edit-bg-lang-btn').removeClass('active').attr(
@@ -226,6 +306,7 @@
                             $('#editBackgroundModal .edit-bg-lang-fields').addClass('d-none');
                             $('#editBackgroundModal .edit-bg-lang-fields[data-bg-lang="en"]')
                                 .removeClass('d-none');
+                            syncEditRenderTargets();
                             $('#editBackgroundModal').modal('show');
                         } else {
                             console.log('Error:', response.message);
