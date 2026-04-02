@@ -78,10 +78,10 @@
                                     <span class="error"></span>
                                 </div>
                             </div>
-                            <div class="col-12">
-                                <div class="form-group col-12">
-                                    <label>Render in</label>
-                                    <div class="d-flex gap-3 mt-2">
+                            <div class="col-12 create-render-target-group d-none">
+                                <div class="form-group col-12 pl-2">
+                                    <label class="mb-1">Render in</label>
+                                    <div class="d-flex gap-3 pl-1">
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox" id="render_in_app"
                                                 name="render_in_app" checked>

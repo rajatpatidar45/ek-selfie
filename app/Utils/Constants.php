@@ -13,6 +13,8 @@ class Constants
     const APP_SETTINGS_APP_BACKGROUND_COLOR = "app_background_color";
     const APP_SETTINGS_APP_BACKGROUND_IMAGE = "app_background_image";
     const APP_SETTINGS_APP_WELCOME_BACKGROUND_IMAGE = "app_welcome_background_image";
+    const APP_SETTINGS_FUNFACTOR_WITH_PHOTO_IMAGE = "funfactor_with_photo_image";
+    const APP_SETTINGS_FUNFACTOR_WITH_FILTER_IMAGE = "funfactor_with_filter_image";
     const APP_SETTINGS_PRIMARY_COLOR = "app_primary_color";
     const APP_SETTINGS_SECONDARY_COLOR = "app_secondary_color";
     const APP_SETTINGS_REGISTRATION_REQUIRED = "app_registration_required";

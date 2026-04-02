@@ -31,9 +31,11 @@ class BackgroundController extends Controller
 
     public function storeAction(Request $request)
     {
+        $isSelfie = $request->input('camera_type') === 'selfie';
+
         $request->merge([
-            'render_in_app' => $request->boolean('render_in_app'),
-            'render_in_kiosk' => $request->boolean('render_in_kiosk'),
+            'render_in_app' => $isSelfie ? true : $request->boolean('render_in_app'),
+            'render_in_kiosk' => $isSelfie ? false : $request->boolean('render_in_kiosk'),
         ]);
 
         $request->validate(
@@ -154,10 +156,12 @@ class BackgroundController extends Controller
 
     public function updateAction(Request $request)
     {
+        $isSelfie = $request->input('editCameraType') === 'selfie';
+
         $request->merge([
             'editStatus' => $request->boolean('editStatus'),
-            'editRenderInApp' => $request->boolean('editRenderInApp'),
-            'editRenderInKiosk' => $request->boolean('editRenderInKiosk'),
+            'editRenderInApp' => $isSelfie ? true : $request->boolean('editRenderInApp'),
+            'editRenderInKiosk' => $isSelfie ? false : $request->boolean('editRenderInKiosk'),
         ]);
 
         $request->validate(

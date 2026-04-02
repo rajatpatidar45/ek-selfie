@@ -124,7 +124,8 @@ const LiveViewLandscape = () => {
 	const isStandardBackgroundVideoReel = standard_background === 'true' && ((appSettings?.is_video_reel_app === '1' && !IS_KIOSK_MODE_ON) || (appSettings?.is_video_reel_kiosk === '1' && IS_KIOSK_MODE_ON));
 	const isReelAppModeEnabled = standard_background === 'true' && !IS_KIOSK_MODE_ON && appSettings?.is_video_reel_app === '1';
 	const isReelKioskModeEnabled = standard_background === 'true' && IS_KIOSK_MODE_ON && appSettings?.is_video_reel_kiosk === '1';
-	const shouldShowModeSelection = isReelAppModeEnabled || isReelKioskModeEnabled;	const [startCountDown, setStartCountDown] = useState(false);
+	const shouldShowModeSelection = IS_KIOSK_MODE_ON ? isReelKioskModeEnabled : isReelAppModeEnabled;
+	const [startCountDown, setStartCountDown] = useState(false);
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
   	const [cameraError, setCameraError] = useState<string | null>(null);
 	const hasCameraError = cameraError !== null;
@@ -644,8 +645,8 @@ const LiveViewLandscape = () => {
 	// }, []);
 	// console.log("Webcam video constraints:", webcamVideoConstraints);
 
-	const RenderWebcam = React.useMemo(() => {
-		return <Webcam
+		const RenderWebcam = React.useMemo(() => {
+			return <Webcam
 				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
@@ -662,8 +663,32 @@ const LiveViewLandscape = () => {
 				onLoad={() => {}}
 				screenshotQuality={1}
 				imageSmoothing={true}
-			/>
-	}, [frameWidth, frameHeight])
+				/>
+		}, [frameWidth, frameHeight])
+
+		const RenderHighQualityPreview = React.useMemo(() => {
+			if (mode === 'reel') return null;
+
+			return (
+				<HighQualityCamera
+					ref={hqCameraRef}
+					showPreview={true}
+					facingMode='user'
+					mirrored={true}
+					videoStyle={{ position: 'absolute', inset: 0, width: frameWidth, height: frameHeight, objectFit: 'cover' }}
+					onCameraErrorChange={setCameraError}
+					onPhotoCaptured={(blob) => {
+						if (blob) {
+							const reader = new FileReader();
+							reader.onloadend = () => {
+								setRawImage(reader.result as string);
+							};
+							reader.readAsDataURL(blob);
+						}
+					}}
+				/>
+			);
+		}, [frameWidth, frameHeight, mode])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
@@ -797,31 +822,31 @@ const LiveViewLandscape = () => {
 			<LogoHeader showBackIcon />
 			{ !isStandardBackgroundVideoReel || mode === "image" ? (
 			<>
-				{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
-					<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-							{RenderWebcam}
-							{component}
-							{ rotateComponent }
-					</div>
-				</div>}
+					{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
+						<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
+								{RenderHighQualityPreview}
+								{component}
+								{ rotateComponent }
+						</div>
+					</div>}
 
 				{orientation.includes('landscape') && <div className={`photo-video-section mx-auto ${selectedHandType}`}>
 					<div className="back-arrow-wrapper">
 						<BackArrowLight onClick={() => navigate(-1)} />
 					</div>
-					<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-						{!hasCameraError && <>
-							{isVideoPlaying && gifImageData && !rawImage && <img 
+						<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
+							{!hasCameraError && <>
+								{isVideoPlaying && gifImageData && !rawImage && <img 
 								key={`${gifKey}-${gifImageData}`}
 								src={`${gifImageData}?v=${gifKey}-${Date.now()}`}  
 								className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}
-								style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
-								alt='gif_image'
-							/>}
-							{RenderWebcam}
-							{component}
-						</>}
-					</div>
+									style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
+									alt='gif_image'
+								/>}
+								{RenderHighQualityPreview}
+								{component}
+							</>}
+						</div>
 					<div className="bottom-actions" style={{width: 220}}>
 						<LogoHeader />
 						<CapturePictureActions sendImage={sendImage as any} imageName={imageName} capturedUrl={uploadResponse ? uploadResponse?.content_url : capturedUrl} handleRefresh={handleRefresh} />
@@ -884,22 +909,7 @@ const LiveViewLandscape = () => {
 					}
 				</>
 				)}
-			{mode !== 'reel' && (
-				<HighQualityCamera
-					ref={hqCameraRef}
-					onCameraErrorChange={setCameraError}
-					onPhotoCaptured={(blob) => {
-						if (blob) {
-							const reader = new FileReader();
-							reader.onloadend = () => {
-								setRawImage(reader.result as string);
-							};
-							reader.readAsDataURL(blob);
-						}
-					}}
-				/>
-			)}
-			{modeSelectionVisible && isStandardBackgroundVideoReel && orientation.includes('landscape') && (	
+				{modeSelectionVisible && shouldShowModeSelection && orientation.includes('landscape') && (	
 				<ModeSelectionModal 
 					onImageModeSelect={() => {setModeSelectionVisible(false); setMode('image') }}
 					onReelModeSelect={() => {setModeSelectionVisible(false); setMode('reel'); setTimeout(handleCaptureReel, 1000); }}

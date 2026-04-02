@@ -119,7 +119,7 @@ const LiveViewVideoPage = () => {
 	const isStandardBackgroundVideoReel = standard_background === 'true' && ((appSettings?.is_video_reel_app === '1' && !IS_KIOSK_MODE_ON) || (appSettings?.is_video_reel_kiosk === '1' && IS_KIOSK_MODE_ON));
 	const isReelAppModeEnabled = standard_background === 'true' && !IS_KIOSK_MODE_ON && appSettings?.is_video_reel_app === '1';
 	const isReelKioskModeEnabled = standard_background === 'true' && IS_KIOSK_MODE_ON && appSettings?.is_video_reel_kiosk === '1';
-	const shouldShowModeSelection = isReelAppModeEnabled || isReelKioskModeEnabled;
+	const shouldShowModeSelection = IS_KIOSK_MODE_ON ? isReelKioskModeEnabled : isReelAppModeEnabled;
 	const [startCountDown, setStartCountDown] = useState(false);
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
 	const [cameraError, setCameraError] = useState<string | null>(null);
@@ -665,8 +665,8 @@ const LiveViewVideoPage = () => {
 	// 	};
 	// }, [mode, selectedCameraType, isKioskMode]);
 
-	const RenderWebcam = React.useMemo(() => {
-		return <Webcam
+		const RenderWebcam = React.useMemo(() => {
+			return <Webcam
 				screenshotFormat='image/jpeg'
 				audio={false}
 				ref={webcamRef}
@@ -686,8 +686,32 @@ const LiveViewVideoPage = () => {
 				onLoad={() => {}}
 				screenshotQuality={1}
 				imageSmoothing={true}
-			/>
-	}, [frameWidth, frameHeight, selectedCameraType, isKioskMode])
+				/>
+		}, [frameWidth, frameHeight, selectedCameraType, isKioskMode])
+
+		const RenderHighQualityPreview = React.useMemo(() => {
+			if (mode === 'reel') return null;
+
+				return (
+					<HighQualityCamera
+						ref={hqCameraRef}
+						showPreview={true}
+						facingMode={selectedCameraType == CameraTypes.SELFIE || isKioskMode ? 'user' : 'environment'}
+						mirrored={selectedCameraType == CameraTypes.SELFIE ? true : false}
+						videoStyle={{  inset: 0, width: frameWidth, height: frameHeight, ...(isIOS ? { objectFit: 'cover' } : { objectFit: 'fill' }) }}
+						onCameraErrorChange={setCameraError}
+						onPhotoCaptured={(blob) => {
+						if (blob) {
+							const reader = new FileReader();
+							reader.onloadend = () => {
+								setRawImage(reader.result as string);
+							};
+							reader.readAsDataURL(blob);
+						}
+					}}
+				/>
+			);
+			}, [frameWidth, frameHeight, mode, selectedCameraType, isKioskMode])
 
 	const NoPermissionView = (
 		<div className='no-camera-preview justify-content-center' style={divHeight}>
@@ -831,7 +855,7 @@ const LiveViewVideoPage = () => {
 								style={{ zIndex: isVideoPlaying ? 2 : 1 }} 
 								alt='gif_image'
 							/>}
-							{RenderWebcam}
+							{RenderHighQualityPreview}
 							{component}
 							{(selectedCameraType === CameraTypes.SELFIE && orientation.includes('portrait')) && rotateComponent }
 						</>}
@@ -880,20 +904,7 @@ const LiveViewVideoPage = () => {
 						</div>
 					</>
 				)}
-			<HighQualityCamera
-				ref={hqCameraRef}
-				onCameraErrorChange={setCameraError}
-				onPhotoCaptured={(blob) => {
-					if (blob) {
-						const reader = new FileReader();
-						reader.onloadend = () => {
-							setRawImage(reader.result as string);
-						};
-						reader.readAsDataURL(blob);
-					}
-				}}
-			/>
-				{modeSelectionVisible && shouldShowModeSelection && (	
+					{modeSelectionVisible && shouldShowModeSelection && (	
 					<ModeSelectionModal 
 						onImageModeSelect={() => {setModeSelectionVisible(false); setMode('image') }}
 						onReelModeSelect={() => {setModeSelectionVisible(false); setMode('reel'); setTimeout(handleCaptureReel, 1000); }}
