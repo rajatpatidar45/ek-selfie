@@ -392,12 +392,14 @@ class PrinterController extends Controller
             return null;
         }
 
-        $remainingPercent = (int) round(($remainingPages / $totalPages) * 100);
+        $remainingPercent = (int) floor(($remainingPages / $totalPages) * 100);
 
         foreach (self::LOW_PAGE_ALERT_RULES as $rule) {
             $threshold = $rule['threshold'];
 
-            if ($remainingPercent == $threshold) {
+            if (
+                floor($totalPages * $threshold  / 100) == $remainingPages
+            ) {
                 $subject = ($threshold === 0) ? 'Printer out of pages!' : 'Printer low pages alert';
 
                 $this->sendPrinterMail(
