@@ -9,6 +9,7 @@ import { deviceOsType } from "../hooks/useDeviceType";
 type HighQualityCameraProps = {
     onPhotoCaptured?: (blob: Blob) => void;
     onCameraErrorChange?: (cameraError: string | null) => void;
+    onCameraReadyChange?: (isReady: boolean) => void;
     showPreview?: boolean;
     videoClassName?: string;
     videoStyle?: CSSProperties;
@@ -19,6 +20,7 @@ type HighQualityCameraProps = {
 const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
     onPhotoCaptured,
     onCameraErrorChange,
+    onCameraReadyChange,
     showPreview = false,
     videoClassName = "",
     videoStyle,
@@ -29,6 +31,8 @@ const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
     const videoRef = useRef(null);
     const streamRef = useRef(null);     
     const trackListenersCleanupRef = useRef<null | (() => void)>(null);
+    const initWatchdogTimeoutRef = useRef<number | null>(null);
+    const hasReportedCameraFailureRef = useRef(false);
     const [imageCapture, setImageCapture] = useState(null);
     const [error, setError] = useState(null);
     const [finalImage, setFinalImage] = useState(null);
@@ -44,6 +48,10 @@ const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
     useEffect(() => {
         onCameraErrorChange?.(cameraError);
     }, [cameraError, onCameraErrorChange]);
+
+    useEffect(() => {
+        onCameraReadyChange?.(false);
+    }, [onCameraReadyChange]);
 
 	function getCameraErrorMessage(err?: any) {
 		const errorName = err?.name;
@@ -76,6 +84,23 @@ const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
 		trackListenersCleanupRef.current = null;
 	}
 
+	function clearInitWatchdog() {
+		if (initWatchdogTimeoutRef.current !== null) {
+			window.clearTimeout(initWatchdogTimeoutRef.current);
+			initWatchdogTimeoutRef.current = null;
+		}
+	}
+
+	function reportCameraUnavailable(message: string, context?: unknown) {
+		if (hasReportedCameraFailureRef.current) return;
+		hasReportedCameraFailureRef.current = true;
+		// console.error("Camera not available", { message, context });
+		// window.alert(`Camera not available: ${message}`);
+		onCameraReadyChange?.(false);
+		setCameraError(message);
+		setError(message);
+	}
+
 	function attachTrackStateListeners(stream: MediaStream) {
 		clearTrackListeners();
 
@@ -83,12 +108,12 @@ const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
 		if (!track) return;
 
 		const handleCameraUnavailable = () => {
-			console.warn("Camera track became unavailable", {
+			const unavailableMessage = "Camera is busy or became unavailable. Close other apps or tabs using the camera and try again.";
+			reportCameraUnavailable(unavailableMessage, {
+				type: "track-unavailable",
 				readyState: track.readyState,
 				muted: track.muted
 			});
-			setCameraError("Camera is busy or became unavailable. Close other apps or tabs using the camera and try again.");
-			setError("Camera is busy or became unavailable. Close other apps or tabs using the camera and try again.");
 		};
 
 		const handleTrackEnded = () => {
@@ -188,6 +213,9 @@ async function getBestStream({ facingMode }) {
             // console.info(" Initializing high-quality camera...");
             try {
                 clearTrackListeners();
+                clearInitWatchdog();
+                hasReportedCameraFailureRef.current = false;
+                onCameraReadyChange?.(false);
                 setError(null);
                 setCameraError(null);
                 const { isIOS } = deviceOsType();
@@ -218,15 +246,34 @@ async function getBestStream({ facingMode }) {
                     videoRef.current.srcObject = stream;
                 }
 
+				initWatchdogTimeoutRef.current = window.setTimeout(() => {
+					const video = videoRef.current;
+					if (!video || video.videoWidth > 0 || video.readyState >= 2) return;
+					reportCameraUnavailable(
+						"Camera preview did not start. Please close other apps using the camera and try again.",
+						{ type: "preview-timeout", readyState: video?.readyState }
+					);
+				}, 5000);
+
                 await new Promise<void>(resolve => {
                     if (videoRef.current) {
-                        videoRef.current.onloadedmetadata = () => resolve();
+                        videoRef.current.onloadedmetadata = () => {
+							clearInitWatchdog();
+							resolve();
+						};
                     } else {
                         resolve();
                     }
                 });
 
-                await videoRef.current.play().catch(() => {});
+                await videoRef.current.play().catch((playError) => {
+					reportCameraUnavailable(getCameraErrorMessage(playError), {
+						type: "play-error",
+						playError
+					});
+				});
+
+				onCameraReadyChange?.(true);
                 
                 const track = stream.getVideoTracks()[0];
                 const caps = track.getCapabilities();
@@ -273,17 +320,17 @@ async function getBestStream({ facingMode }) {
                     setImageCapture(null);
                     // console.log("ImageCapture API not supported");
                 }
-            } catch (err) {
-                console.error(err);
-                const message = getCameraErrorMessage(err);
-	            setCameraError(message);
-                setError("Unable to access camera");
-            }
+	            } catch (err) {
+	                const message = getCameraErrorMessage(err);
+					reportCameraUnavailable(message, { type: "initialization-error", err });
+	            }
         }
 
         initCamera();
         return () => {
             clearTrackListeners();
+            clearInitWatchdog();
+            onCameraReadyChange?.(false);
             let stream = streamRef.current;
             if (!stream && videoRef.current && videoRef.current.srcObject) {
                 stream = videoRef.current.srcObject;
@@ -296,7 +343,7 @@ async function getBestStream({ facingMode }) {
             }
             streamRef.current = null;
         };
-    }, [facingModeProp, isKioskMode, selectedCameraType]);
+    }, [facingModeProp, isKioskMode, onCameraReadyChange, selectedCameraType]);
 
     function waitForVideoFrame(video) {
         return new Promise((resolve, reject) => {

@@ -444,7 +444,7 @@ body:has(.live-view-page) {
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    position: absolute;
+    /* position: absolute; */
     top: 0;
     left: 0;
     color: var(--color-white)
@@ -1004,6 +1004,9 @@ body:has(.live-view-page) {
 .flag-red {
     flex: 1;
     background-color: #FA0000;
+}
+.selfie-page .main-header{
+    width: 100%;
 }
 
 /* Responsive Design */
