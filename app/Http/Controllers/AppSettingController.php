@@ -507,7 +507,7 @@ class AppSettingController extends Controller
                 $passcode = $request->input($passcodeField);
                 $appSetting = AppSettings::where('key', $passcodeField)->value('value');
 
-                Log::info("Passcode: $passcode, App Setting: $appSetting");
+                // Log::info("Passcode: $passcode, App Setting: $appSetting");
 
                 // Validate passcode
                 if ($passcode == $appSetting) {
