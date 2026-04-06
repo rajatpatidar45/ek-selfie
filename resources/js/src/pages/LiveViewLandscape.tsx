@@ -128,7 +128,9 @@ const LiveViewLandscape = () => {
 	const [startCountDown, setStartCountDown] = useState(false);
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
   	const [cameraError, setCameraError] = useState<string | null>(null);
+	const [isHighQualityCameraReady, setIsHighQualityCameraReady] = useState(false);
 	const hasCameraError = cameraError !== null;
+	const hasAnyCameraError = hasCameraError || !!error;
 
 	useEffect(() => {
 		setModeSelectionVisible(shouldShowModeSelection);
@@ -646,6 +648,7 @@ const LiveViewLandscape = () => {
 	// console.log("Webcam video constraints:", webcamVideoConstraints);
 
 		const RenderWebcam = React.useMemo(() => {
+			if (mode === 'photo')  return null;
 			return <Webcam
 				screenshotFormat='image/jpeg'
 				audio={false}
@@ -677,6 +680,7 @@ const LiveViewLandscape = () => {
 					mirrored={true}
 					videoStyle={{ position: 'absolute', inset: 0, width: frameWidth, height: frameHeight, objectFit: 'cover' }}
 					onCameraErrorChange={setCameraError}
+					onCameraReadyChange={setIsHighQualityCameraReady}
 					onPhotoCaptured={(blob) => {
 						if (blob) {
 							const reader = new FileReader();
@@ -700,7 +704,7 @@ const LiveViewLandscape = () => {
 			</p>
 			<button style={{ zIndex: 1 }}
 				onClick={() => { window.location.reload() }}
-				className='btn btn_submit'
+				className='btn main-btn mt-3'
 			>
 				{t('loading.refresh')}
 			</button>
@@ -779,9 +783,9 @@ const LiveViewLandscape = () => {
 	</div>
 
 	let component = (!hasCameraError) ? NoPermissionView : null;
-	if (cameraPermission === CameraState.ACTIVE){
-		component = <>{(orientation.includes('landscape')) && MainViewLandscape }
-		</>
+	if (cameraPermission === CameraState.ACTIVE && !hasAnyCameraError){
+		component = isHighQualityCameraReady ? <>{(orientation.includes('landscape')) && MainViewLandscape }
+		</> : <></>
 	} else if (cameraPermission === CameraState.CHECKING) {
 		component = <></>
 	}
@@ -789,6 +793,7 @@ const LiveViewLandscape = () => {
 	const handleRefresh = useCallback(() => {
 		localStorage.setItem('filter_mode', 'false');
 		setCameraError(null);
+		setIsHighQualityCameraReady(false);
 		setRawImage(null);
 		setShowLoader(false);
 		setCapturedUrl("");
@@ -810,7 +815,7 @@ const LiveViewLandscape = () => {
 	}, [hqCameraRef, clearReelCountdown])
 
 	const handleCaptureReel = () => {
-		if (hasCameraError) return;
+		if (hasAnyCameraError) return;
 		setUserInteracted(true);
 		setShowSliderButton(false);
 		// startReelCountdown();
@@ -835,8 +840,7 @@ const LiveViewLandscape = () => {
 						<BackArrowLight onClick={() => navigate(-1)} />
 					</div>
 						<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-							{!hasCameraError && <>
-								{isVideoPlaying && gifImageData && !rawImage && <img 
+								{!hasAnyCameraError && isVideoPlaying && gifImageData && !rawImage && <img 
 								key={`${gifKey}-${gifImageData}`}
 								src={`${gifImageData}?v=${gifKey}-${Date.now()}`}  
 								className={selectedCameraType === CameraTypes.SELFIE ? (hand_type === 'left' ? 'image-left' : 'image-right') : ''}
@@ -845,7 +849,6 @@ const LiveViewLandscape = () => {
 								/>}
 								{RenderHighQualityPreview}
 								{component}
-							</>}
 						</div>
 					<div className="bottom-actions" style={{width: 220}}>
 						<LogoHeader />
@@ -859,9 +862,8 @@ const LiveViewLandscape = () => {
 				<>
 					{orientation.includes('portrait') && <div className={`photo-video-section ${selectedHandType}`}>
 						<div className="ph-vd-div position-relative portrait-video" style={orientation.includes('portrait') === true ? {height: frameHeight } : {}}>
-							{RenderWebcam}
-							{component}
-							{ rotateComponent }
+							{hasAnyCameraError ? component : RenderWebcam}
+							{hasAnyCameraError ? null : rotateComponent}
 						</div>
 					</div>}
 
@@ -871,8 +873,8 @@ const LiveViewLandscape = () => {
 									<BackArrowLight onClick={() => navigate(-1)} />
 								</div>
 								<div className="ph-vd-div position-relative " style={{width: frameWidth, height: frameHeight, top: layerStyle.top}}>
-									{RenderWebcam}
-									{mode === "reel" && (
+									{hasAnyCameraError ? component : RenderWebcam}
+									{!hasAnyCameraError && mode === "reel" && (
 										<OverlayReelRecorder
 											webcam={RenderWebcam}
 											externalWebcamRef={webcamRef}
@@ -912,7 +914,7 @@ const LiveViewLandscape = () => {
 				{modeSelectionVisible && shouldShowModeSelection && orientation.includes('landscape') && (	
 				<ModeSelectionModal 
 					onImageModeSelect={() => {setModeSelectionVisible(false); setMode('image') }}
-					onReelModeSelect={() => {setModeSelectionVisible(false); setMode('reel'); setTimeout(handleCaptureReel, 1000); }}
+					onReelModeSelect={() => {setModeSelectionVisible(false); setMode('reel'); if (!hasAnyCameraError) setTimeout(handleCaptureReel, 1000); }}
 				/>	
 			)}
 			</section>
