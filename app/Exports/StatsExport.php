@@ -185,7 +185,8 @@ class StatsExport implements FromCollection, WithHeadings, WithStyles
         $records = $this->playerMediaCounts->get($player_id, collect())
             ->where('type', 'portrait');
 
-        $counts = $records->groupBy('position')->map->sum('count');
+        // $counts = $records->groupBy('position')->map->sum('count');
+        $counts = $records->groupBy('position')->map->count();
 
         $lines = [];
         foreach ([1, 2, 3, 4] as $position) {

@@ -282,8 +282,10 @@ class AdminsController extends Controller
             }
         }
 
-        $records = $query->get(['position', 'count']);
-        $positions = $records->groupBy('position')->map->sum('count');
+        // $records = $query->get(['position', 'count']);
+        // $positions = $records->groupBy('position')->map->sum('count');
+        $records = $query->get(['position']);
+        $positions = $records->groupBy('position')->map->count();
 
         $data = [];
         foreach ([1, 2, 3, 4] as $pos) {
