@@ -229,8 +229,9 @@
         $('.selfie-card .table-left').addClass('d-none');
     });
     // const analyticsUrl = "{{ route('analytics.data', ['player_id' => ':id','type' => ':type']) }}";
-    const analyticsUrl = "{{ route('analytics.data', array_merge(['player_id' => ':id', 'type' => ':type'], request()->query())) }}";
-    const positionUrl = "{{ route('analytics.position', array_merge(['player_id' => ':id', 'type' => ':type'], request()->query())) }}";
+    const analyticsBaseUrl = "{{ route('analytics.data', ['player_id' => ':id', 'type' => ':type']) }}";
+    const positionBaseUrl = "{{ route('analytics.position', ['player_id' => ':id', 'type' => ':type']) }}";
+    const analyticsQuery = @json(request()->query());
 //    $('.show-media-details').on('click', function(e) {
 //         e.preventDefault();
 //         const playerId = $(this).attr('data_id');
@@ -273,12 +274,19 @@ $('.show-media-details').on('click', function(e) {
     const type = $(this).attr('data_type');
     const playerName = $(this).closest('tr').find('td').first().text().trim().toUpperCase();
 
-    let finalUrl = analyticsUrl
+    let finalUrl = analyticsBaseUrl
         .replace(':id', playerId)
         .replace(':type', type);
 
+    const mediaUrl = new URL(finalUrl, window.location.origin);
+    Object.entries(analyticsQuery).forEach(([key, value]) => {
+        if (value !== null && value !== '') {
+            mediaUrl.searchParams.set(key, value);
+        }
+    });
+
     $.ajax({
-        url: finalUrl,
+        url: mediaUrl.toString(),
         method: 'GET',
         success: function(data) {
 
@@ -323,9 +331,16 @@ $('.show-position-details').on('click', function(e) {
     const type = $(this).attr('data_type');
     const playerName = $(this).text().trim().toUpperCase();
 
-    let finalUrl = positionUrl
+    let finalUrl = positionBaseUrl
         .replace(':id', playerId)
         .replace(':type', type);
+
+    const detailsUrl = new URL(finalUrl, window.location.origin);
+    Object.entries(analyticsQuery).forEach(([key, value]) => {
+        if (value !== null && value !== '') {
+            detailsUrl.searchParams.set(key, value);
+        }
+    });
 
     const positionLabels = {
         1: 'Portrait-Left-Standing',
@@ -335,7 +350,7 @@ $('.show-position-details').on('click', function(e) {
     };
 
     $.ajax({
-        url: finalUrl,
+        url: detailsUrl.toString(),
         method: 'GET',
         success: function(data) {
             let rows = '';
