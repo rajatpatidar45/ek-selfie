@@ -485,18 +485,34 @@ class AppSettingController extends Controller
         $passcodeField = $isKiosk ? 'kiosk_passcode' : 'staging_passcode';
         $passcodeLabel = $isKiosk ? 'kiosk toegangscode' : 'staging toegangscode';
 
-        // Validate dynamically
-        $request->validate(
-            [
-                $passcodeField => 'required|string|digits:4',
-            ],
-            [
-                "$passcodeField.required" => "Het veld voor de $passcodeLabel is verplicht",
-                "$passcodeField.digits"   => "De $passcodeLabel moet exact 4 cijfers bevatten",
-            ]
-        );
         try {
-                Log::info(($isKiosk ? "Verifying kiosk passcode" : "Verifying staging passcode"));
+                Log::info('Passcode verify request received', [
+                    'mode' => $isKiosk ? 'kiosk' : 'app',
+                    'path' => $request->path(),
+                    'method' => $request->method(),
+                    'expects_json' => $request->expectsJson(),
+                    'is_ajax' => $request->ajax(),
+                    'session_id' => optional($request->session())->getId(),
+                    'session_cookie_present' => $request->hasCookie(config('session.cookie')),
+                    'session_cookie_name' => config('session.cookie'),
+                    'validation_cookie_name' => $cookieName,
+                    'validation_cookie_present' => $request->hasCookie($cookieName),
+                    'csrf_token_present' => $request->has('_token'),
+                    'user_agent' => $request->userAgent(),
+                    'ip' => $request->ip(),
+                    'referer' => $request->headers->get('referer'),
+                ]);
+
+                // Validate dynamically
+                $request->validate(
+                    [
+                        $passcodeField => 'required|string|digits:4',
+                    ],
+                    [
+                        "$passcodeField.required" => "Het veld voor de $passcodeLabel is verplicht",
+                        "$passcodeField.digits"   => "De $passcodeLabel moet exact 4 cijfers bevatten",
+                    ]
+                );
 
                 // Get input and stored passcode
                 $passcode = $request->input($passcodeField);
@@ -518,15 +534,18 @@ class AppSettingController extends Controller
                         'lax'
                     );
 
-                    Log::info(($isKiosk ? "Kiosk" : "Staging") . " passcode verified");
-
                     if ($request->expectsJson() || $request->ajax()) {
                         return response()->json(['status' => 'ok'])->cookie($cookie);
                     }
 
                     return redirect()->back()->withCookie($cookie);
                 } else {
-                    Log::info("Invalid Passcode Attempt: $passcode");
+                    Log::warning('Invalid passcode attempt', [
+                        'mode' => $isKiosk ? 'kiosk' : 'app',
+                        'passcode_length' => strlen((string) $passcode),
+                        'validation_cookie_name' => $cookieName,
+                        'session_id' => optional($request->session())->getId(),
+                    ]);
                     $message = 'Ongeldige toegangscode';
 
                     if ($request->expectsJson() || $request->ajax()) {
@@ -541,7 +560,12 @@ class AppSettingController extends Controller
                         ->withInput();
                 }
             } catch (Exception $e) {
-                Log::error($e);
+                Log::error('Passcode verification failed unexpectedly', [
+                    'mode' => $isKiosk ? 'kiosk' : 'app',
+                    'validation_cookie_name' => $cookieName,
+                    'session_id' => optional($request->session())->getId(),
+                    'error' => $e->getMessage(),
+                ]);
                 $message = 'Er is een fout opgetreden. Probeer het opnieuw.';
 
                 if ($request->expectsJson() || $request->ajax()) {
