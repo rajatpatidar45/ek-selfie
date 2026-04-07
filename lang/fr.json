@@ -26,7 +26,7 @@
     },
 
     "flames": {
-      "name" : "Flammes Rouges"
+      "name" : "Red Flames"
     }
   },
   "launch": {
@@ -54,6 +54,12 @@
     "prompt_warning": "Veuillez éviter d'utiliser des virgules, des barres obliques ou des caractères spéciaux. Gardez votre texte simple et naturel.",
     "prompt_placeholder": "Décrivez le fond souhaité...",
     "and": "et"
+  },
+  "photo_reel_selector_menu": {
+    "title" : "Prêt(e) pour une photo ou vidéo avec votre joueur préféré ?",
+    "subtitle" : "Faites votre choix",
+    "snap_photo": "Prenez votre photo",
+    "snap_reel": "Prenez votre vidéo"
   },
   "choose_filter": {
     "title": "Sélectionnez votre filtre",
