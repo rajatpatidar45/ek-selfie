@@ -486,23 +486,6 @@ class AppSettingController extends Controller
         $passcodeLabel = $isKiosk ? 'kiosk toegangscode' : 'staging toegangscode';
 
         try {
-                Log::info('Passcode verify request received', [
-                    'mode' => $isKiosk ? 'kiosk' : 'app',
-                    'path' => $request->path(),
-                    'method' => $request->method(),
-                    'expects_json' => $request->expectsJson(),
-                    'is_ajax' => $request->ajax(),
-                    'session_id' => optional($request->session())->getId(),
-                    'session_cookie_present' => $request->hasCookie(config('session.cookie')),
-                    'session_cookie_name' => config('session.cookie'),
-                    'validation_cookie_name' => $cookieName,
-                    'validation_cookie_present' => $request->hasCookie($cookieName),
-                    'csrf_token_present' => $request->has('_token'),
-                    'user_agent' => $request->userAgent(),
-                    'ip' => $request->ip(),
-                    'referer' => $request->headers->get('referer'),
-                ]);
-
                 // Validate dynamically
                 $request->validate(
                     [
@@ -540,12 +523,6 @@ class AppSettingController extends Controller
 
                     return redirect()->back()->withCookie($cookie);
                 } else {
-                    Log::warning('Invalid passcode attempt', [
-                        'mode' => $isKiosk ? 'kiosk' : 'app',
-                        'passcode_length' => strlen((string) $passcode),
-                        'validation_cookie_name' => $cookieName,
-                        'session_id' => optional($request->session())->getId(),
-                    ]);
                     $message = 'Ongeldige toegangscode';
 
                     if ($request->expectsJson() || $request->ajax()) {
@@ -560,12 +537,7 @@ class AppSettingController extends Controller
                         ->withInput();
                 }
             } catch (Exception $e) {
-                Log::error('Passcode verification failed unexpectedly', [
-                    'mode' => $isKiosk ? 'kiosk' : 'app',
-                    'validation_cookie_name' => $cookieName,
-                    'session_id' => optional($request->session())->getId(),
-                    'error' => $e->getMessage(),
-                ]);
+                Log::error($e);
                 $message = 'Er is een fout opgetreden. Probeer het opnieuw.';
 
                 if ($request->expectsJson() || $request->ajax()) {

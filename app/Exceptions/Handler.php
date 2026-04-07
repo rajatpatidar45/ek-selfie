@@ -7,8 +7,6 @@ use App\Utils\ApiResponseHandler\NotFoundHandler;
 use App\Utils\ApiResponseHandler\ValidationHandler;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
-use Illuminate\Session\TokenMismatchException;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -62,23 +60,6 @@ class Handler extends ExceptionHandler
     }
     public function render($request, Throwable $exception)
     {
-        if ($exception instanceof TokenMismatchException) {
-            Log::warning('CSRF token mismatch', [
-                'path' => $request->path(),
-                'method' => $request->method(),
-                'session_id' => optional($request->session())->getId(),
-                'session_cookie_name' => config('session.cookie'),
-                'session_cookie_present' => $request->hasCookie(config('session.cookie')),
-                'session_cookie_value_prefix' => substr((string) $request->cookie(config('session.cookie')), 0, 20),
-                'csrf_token_present' => $request->has('_token'),
-                'is_ajax' => $request->ajax(),
-                'expects_json' => $request->expectsJson(),
-                'referer' => $request->headers->get('referer'),
-                'user_agent' => $request->userAgent(),
-                'ip' => $request->ip(),
-            ]);
-        }
-
         if ($exception instanceof ModelNotFoundException && ($request->wantsJson() || $request->ajax()))  {
             return  (new ApiResponseBuilder())
                 ->setData($exception->getMessage())
