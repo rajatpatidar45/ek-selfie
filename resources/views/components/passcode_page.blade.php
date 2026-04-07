@@ -15,7 +15,8 @@
             <div class="input-group">
                 @csrf
                 <input type="text" class="passcode-text" name="{{ $is_kiosk_enabled ? 'kiosk_passcode' : 'staging_passcode' }}" id="staging_passcode" placeholder="Enter Passcode"
-                     autocomplete="off" autofocus value="{{ old($is_kiosk_enabled ? 'kiosk_passcode' : 'staging_passcode') }}"/>
+                     autocomplete="off" autofocus inputmode="numeric" maxlength="4" required value="{{ old($is_kiosk_enabled ? 'kiosk_passcode' : 'staging_passcode') }}"/>
+                <span class="text-danger d-block mt-2" id="passcodeError" style="display:none;"></span>
                 @error($is_kiosk_enabled ? 'kiosk_passcode' : 'staging_passcode')
                     <span class="text-danger"> <b>{{ $message }}</b> </span>
                 @enderror
