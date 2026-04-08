@@ -155,7 +155,17 @@
             var btnText = submitBtn.find('.btn-text');
             var passcodeInput = $('#staging_passcode');
             var passcodeError = $('#passcodeError');
+            var isNavigatingAway = false;
+            var submitFormNormally = function() {
+                isNavigatingAway = true;
+                passcodeForm.removeData('isSubmitting');
+                passcodeForm[0].submit();
+            };
             var resetSubmitState = function() {
+                if (isNavigatingAway) {
+                    return;
+                }
+
                 btnText.text('Submit');
                 submitBtn.removeClass('loading');
                 submitBtn.prop('disabled', false);
@@ -207,6 +217,11 @@
                 }).done(function() {
                     window.location.reload();
                 }).fail(function(xhr) {
+                    if (xhr.status === 419) {
+                        submitFormNormally();
+                        return;
+                    }
+
                     var message = 'Unable to verify passcode. Please try again.';
 
                     if (xhr.responseJSON) {
@@ -222,17 +237,24 @@
                     }
 
                     showError(message);
+                    resetSubmitState();
                 }).always(function() {
+                    if (passcodeForm.data('isSubmitting')) {
+                        return;
+                    }
+
                     resetSubmitState();
                 });
             });
 
             passcodeInput.on('input', function() {
+                isNavigatingAway = false;
                 clearError();
                 resetSubmitState();
             });
 
             $(window).on('pageshow', function() {
+                isNavigatingAway = false;
                 clearError();
                 resetSubmitState();
             });
