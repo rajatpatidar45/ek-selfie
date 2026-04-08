@@ -17,10 +17,10 @@ const ModeSelectionModal = ({ onImageModeSelect, onReelModeSelect }) => {
         </h4>
         <p className="modal-sub">{t('photo_reel_selector_menu.subtitle')}</p>
         <div className="text-center">
-          <button className=" main-btn mb-3" onClick={onImageModeSelect} style={{ cursor: 'pointer'}} >
+          <button className=" main-btn mb-3 photo-button" onClick={onImageModeSelect} style={{ cursor: 'pointer'}} >
             {t('photo_reel_selector_menu.snap_photo')}
           </button>
-          <button className=" main-btn" onClick={onReelModeSelect} style={{ cursor: 'pointer'}}>
+          <button className=" main-btn video-button" onClick={onReelModeSelect} style={{ cursor: 'pointer'}}>
             {t('photo_reel_selector_menu.snap_reel')}
           </button>
         </div>
