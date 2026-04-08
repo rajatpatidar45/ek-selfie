@@ -151,18 +151,112 @@
     $(document).ready(function() {
         var passcodeForm = $('#passcodeForm');
         if (passcodeForm.length) {
-            passcodeForm.on('submit', function() {
-                // console.log('Custom submit handler triggered'); // Debug log
-                // e.preventDefault();
-                var submitBtn = $('#submitBtn');
-                var btnText = submitBtn.find('.btn-text');
+            var submitBtn = $('#submitBtn');
+            var btnText = submitBtn.find('.btn-text');
+            var passcodeInput = $('#staging_passcode');
+            var passcodeError = $('#passcodeError');
+            var isNavigatingAway = false;
+            var submitFormNormally = function() {
+                isNavigatingAway = true;
+                passcodeForm.removeData('isSubmitting');
+                passcodeForm[0].submit();
+            };
+            var resetSubmitState = function() {
+                if (isNavigatingAway) {
+                    return;
+                }
+
+                btnText.text('Submit');
+                submitBtn.removeClass('loading');
+                submitBtn.prop('disabled', false);
+                passcodeForm.removeData('isSubmitting');
+            };
+            var showError = function(message) {
+                if (!passcodeError.length) {
+                    return;
+                }
+
+                passcodeError.text(message).show();
+            };
+            var clearError = function() {
+                if (!passcodeError.length) {
+                    return;
+                }
+
+                passcodeError.text('').hide();
+            };
+
+            passcodeForm.on('submit', function(event) {
+                event.preventDefault();
+
+                if (this.checkValidity && !this.checkValidity()) {
+                    this.reportValidity();
+                    resetSubmitState();
+                    return;
+                }
+
+                if (passcodeForm.data('isSubmitting')) {
+                    return;
+                }
+
+                passcodeForm.data('isSubmitting', true);
+                clearError();
+
                 btnText.text('Submitting...');
                 submitBtn.addClass('loading');
                 submitBtn.prop('disabled', true);
-                // setTimeout(function() {
-                //     console.log('Submitting form after 5 seconds'); // Debug log
-                //     passcodeForm[0].submit();
-                // }, 5000);
+
+                $.ajax({
+                    url: passcodeForm.attr('action'),
+                    method: 'POST',
+                    data: passcodeForm.serialize(),
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                }).done(function() {
+                    window.location.reload();
+                }).fail(function(xhr) {
+                    if (xhr.status === 419) {
+                        submitFormNormally();
+                        return;
+                    }
+
+                    var message = 'Unable to verify passcode. Please try again.';
+
+                    if (xhr.responseJSON) {
+                        if (xhr.responseJSON.errors) {
+                            var firstErrorKey = Object.keys(xhr.responseJSON.errors)[0];
+                            var firstError = xhr.responseJSON.errors[firstErrorKey];
+                            if (Array.isArray(firstError) && firstError.length) {
+                                message = firstError[0];
+                            }
+                        } else if (xhr.responseJSON.message) {
+                            message = xhr.responseJSON.message;
+                        }
+                    }
+
+                    showError(message);
+                    resetSubmitState();
+                }).always(function() {
+                    if (passcodeForm.data('isSubmitting')) {
+                        return;
+                    }
+
+                    resetSubmitState();
+                });
+            });
+
+            passcodeInput.on('input', function() {
+                isNavigatingAway = false;
+                clearError();
+                resetSubmitState();
+            });
+
+            $(window).on('pageshow', function() {
+                isNavigatingAway = false;
+                clearError();
+                resetSubmitState();
             });
         } else {
             // console.log('passcodeForm not found'); // Debug log

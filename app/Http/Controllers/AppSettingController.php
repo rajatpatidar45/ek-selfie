@@ -11,8 +11,6 @@ use Exception;
 use Illuminate\Support\Facades\Log;
 use Image;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class AppSettingController extends Controller
@@ -481,27 +479,23 @@ class AppSettingController extends Controller
 
     public function verifyPasscode(Request $request) {
         $isKiosk = (bool) $request->is_kiosk_type;
+        $cookieName = $isKiosk ? 'kiosk_passcode_validated' : 'app_passcode_validated';
 
         // Determine which passcode field and validation message to use
         $passcodeField = $isKiosk ? 'kiosk_passcode' : 'staging_passcode';
         $passcodeLabel = $isKiosk ? 'kiosk toegangscode' : 'staging toegangscode';
 
-        // Validate dynamically
-        $request->validate(
-            [
-                $passcodeField => 'required|string|digits:4',
-            ],
-            [
-                "$passcodeField.required" => "Het veld voor de $passcodeLabel is verplicht",
-                "$passcodeField.digits"   => "De $passcodeLabel moet exact 4 cijfers bevatten",
-            ]
-        );
         try {
-                $cacheKey = $isKiosk 
-                    ? "has_passed_kiosk_test_gate_" . Session::getId() 
-                    : "has_passed_test_gate_" . Session::getId();
-
-                Log::info(($isKiosk ? "Verifying kiosk passcode" : "Verifying staging passcode"));
+                // Validate dynamically
+                $request->validate(
+                    [
+                        $passcodeField => 'required|string|digits:4',
+                    ],
+                    [
+                        "$passcodeField.required" => "Het veld voor de $passcodeLabel is verplicht",
+                        "$passcodeField.digits"   => "De $passcodeLabel moet exact 4 cijfers bevatten",
+                    ]
+                );
 
                 // Get input and stored passcode
                 $passcode = $request->input($passcodeField);
@@ -511,19 +505,46 @@ class AppSettingController extends Controller
 
                 // Validate passcode
                 if ($passcode == $appSetting) {
-                    Cache::put($cacheKey, true, now()->addDay());
-                    Log::info("Cache Set: " . Cache::get($cacheKey, false));
+                    $cookie = cookie(
+                        $cookieName,
+                        '1',
+                        60 * 24,
+                        '/',
+                        null,
+                        $request->isSecure(),
+                        true,
+                        false,
+                        'lax'
+                    );
 
-                    return redirect()->back()->with('status', 'ok');
+                    if ($request->expectsJson() || $request->ajax()) {
+                        return response()->json(['status' => 'ok'])->cookie($cookie);
+                    }
+
+                    return redirect()->back()->withCookie($cookie);
                 } else {
-                    Log::info("Invalid Passcode Attempt: $passcode");
+                    $message = 'Ongeldige toegangscode';
+
+                    if ($request->expectsJson() || $request->ajax()) {
+                        return response()->json([
+                            'message' => $message,
+                            'errors' => [$passcodeField => [$message]],
+                        ], 422);
+                    }
+
                     return redirect()->back()
-                        ->withErrors([$passcodeField => 'Ongeldige toegangscode'])
+                        ->withErrors([$passcodeField => $message])
                         ->withInput();
                 }
             } catch (Exception $e) {
                 Log::error($e);
-                return redirect()->back()->with('error', 'Er is een fout opgetreden. Probeer het opnieuw.');
+                $message = 'Er is een fout opgetreden. Probeer het opnieuw.';
+
+                if ($request->expectsJson() || $request->ajax()) {
+                    return response()->json(['message' => $message], 500);
+                }
+
+                return redirect()->back()->with('error', $message);
             }
     }
 }
