@@ -2996,13 +2996,13 @@ button.loading .loader {
         letter-spacing: 2px;
     }
     .mode-select-model .photo-button {
-        background-color: #4B1D8F; 
+        background-color: #5b2d92; 
         color: #fff;
         border: none;
     }
     .mode-select-model .video-button {
-        background-color: #A78BFA; 
-        color: #fff;
+        background-color: #ccc0da; 
+        color: #4B1D8F;
         border: none;
     }
 
