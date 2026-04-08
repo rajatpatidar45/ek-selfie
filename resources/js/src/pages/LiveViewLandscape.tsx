@@ -144,6 +144,31 @@ const LiveViewLandscape = () => {
 		setReelCountdown(null);
 	}, []);
 
+	const restartIntroVideo = useCallback(() => {
+		const video = selectedRef.current;
+		if (!video) return;
+
+		const playVideo = () => {
+			video.play().catch(() => {});
+		};
+
+		video.pause();
+		video.currentTime = 0;
+		video.load();
+
+		if (video.readyState >= 2) {
+			requestAnimationFrame(playVideo);
+			return;
+		}
+
+		const handleCanPlay = () => {
+			video.removeEventListener('canplay', handleCanPlay);
+			playVideo();
+		};
+
+		video.addEventListener('canplay', handleCanPlay);
+	}, []);
+
 	const startReelCountdown = useCallback(() => {
 		clearReelCountdown();
 		let current = REEL_COUNTDOWN_SECONDS;
@@ -737,6 +762,7 @@ const LiveViewLandscape = () => {
 					}
 				}}
 				onPlay={() => {
+					setHasStarted(true);
 					if (isStandardBackgroundVideoReel && mode === "reel") return;
 					setIsVideoPlaying(true);
 					setIsImageProcessed(true);
@@ -792,27 +818,30 @@ const LiveViewLandscape = () => {
 
 	const handleRefresh = useCallback(() => {
 		localStorage.setItem('filter_mode', 'false');
-		setCameraError(null);
-		setIsHighQualityCameraReady(false);
 		setRawImage(null);
 		setShowLoader(false);
 		setCapturedUrl("");
 		setSendImage(null);
 		setUploadResponse(null);
+		setImageName("");
+		setMainImageUrl("");
+		setIsUploadFailed(false);
 		setHasCaptured(false);
 		setHasStarted(false);
 		setIsVideoPlaying(false);
+		setIsImageProcessed(false);
 		setStartRecording(false);
+		setStartCountDown(false);
 		setMediaType('photo');
-		if (selectedRef.current) {
-			selectedRef.current.currentTime = 0;
-			selectedRef.current?.load();
+		if (!(isStandardBackgroundVideoReel && mode === "reel")) {
+			restartIntroVideo();
 		}
 		setGifKey(prev => prev + 1);
 		setVideoActions(null);
 		setUserInteracted(false);
+		setShowSliderButton(true);
 		clearReelCountdown();
-	}, [hqCameraRef, clearReelCountdown])
+	}, [clearReelCountdown, isStandardBackgroundVideoReel, mode, restartIntroVideo])
 
 	const handleCaptureReel = () => {
 		if (hasAnyCameraError) return;
