@@ -56,6 +56,7 @@ Route::group(['middleware' => 'XssSanitizer'], function () {
             Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat']); //node
             Route::post('printer-agents/refill-reset', [PrinterController::class, 'refillReset']); //node
             Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 'register']); //node to server
+            Route::post('printer-agents/printer-mail', [PrinterController::class, 'sendMail']); //node to server
         });
     });
 });

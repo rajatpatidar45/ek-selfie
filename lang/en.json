@@ -57,6 +57,12 @@
     "prompt_placeholder": "Describe your desired background...",
     "and": "and"
   },
+  "photo_reel_selector_menu": {
+    "title" : "Ready to capture something with the player?",
+    "subtitle" : "Choose your capture mode with the player",
+    "snap_photo": "Snap a photo",
+    "snap_reel": "Snap a reel"
+  },
   "choose_filter": {
     "title": "Select your filter",
     "take_photo": "Take photo",

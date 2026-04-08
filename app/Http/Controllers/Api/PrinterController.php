@@ -209,7 +209,7 @@ class PrinterController extends Controller
         if (!empty($emails)) {
             return array_values(array_unique($emails));
         }
-        
+
         Log::info('No printer alert recipients configured for this printer.', [
             'printer_id' => $printer->id,
             'printer_name' => $printer->printer_name,
@@ -323,5 +323,102 @@ class PrinterController extends Controller
             'updated_at' => $printer->updated_at,
             'booth_name' => $printer->booth_name,
         ];
+    }
+
+    public function sendMail(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'printer_name' => 'required|string|max:255',
+            'booth_name' => 'required|string|max:255',
+            'total_pages' => 'required|integer|min:0',
+            'remaining_pages' => 'required|integer|min:0|lte:total_pages',
+        ]);
+
+        if ($validator->fails()) {
+            Log::warning('Validation failed for printer mail request.', [
+                'errors' => $validator->errors(),
+            ]);
+            return response()->json([
+                'message' => 'Validation failed.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $validated = $validator->validated();
+            $printer = Printer::query()
+                ->where('printer_name', $validated['printer_name'])
+                ->where('booth_name', $validated['booth_name'])
+                ->first();
+
+            if (!$printer) {
+                return response()->json([
+                    'message' => 'Printer not found.',
+                ], 404);
+            }
+
+            $alert = $this->sendLowPageAlertFromPayload(
+                $printer,
+                (int) $validated['total_pages'],
+                (int) $validated['remaining_pages']
+            );
+
+            return response()->json([
+                'message' => $alert ? 'Printer mail sent successfully.' : 'No printer mail sent.',
+                'data' => [
+                    'printer_name' => $printer->printer_name,
+                    'booth_name' => $printer->booth_name,
+                    'threshold' => $alert['threshold'] ?? null,
+                    'remaining_capacity' => $alert['remaining_capacity'] ?? $this->formatRemainingCapacity(
+                        (int) $validated['remaining_pages'],
+                        (int) $validated['total_pages']
+                    ),
+                ],
+            ]);
+        } catch (Throwable $e) {
+            Log::error('Failed to send printer mail.', [
+                'error' => $e->getMessage(),
+            ]);
+            return response()->json([
+                'message' => 'Failed to send printer mail.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    private function sendLowPageAlertFromPayload(Printer $printer, int $totalPages, int $remainingPages): ?array
+    {
+        if ($totalPages <= 0) {
+            return null;
+        }
+
+        $remainingPercent = (int) floor(($remainingPages / $totalPages) * 100);
+
+        foreach (self::LOW_PAGE_ALERT_RULES as $rule) {
+            $threshold = $rule['threshold'];
+
+            if (
+                floor($totalPages * $threshold  / 100) == $remainingPages
+            ) {
+                $subject = ($threshold === 0) ? 'Printer out of pages!' : 'Printer low pages alert';
+
+                $this->sendPrinterMail(
+                    $printer,
+                    $subject,
+                    'email.printer_alert_mail',
+                    $printer->booth_name,
+                    $printer->printer_name,
+                    $remainingPages,
+                    $remainingPercent . '%'
+                );
+
+                return [
+                    'threshold' => $threshold,
+                    'remaining_capacity' => $remainingPercent . '%',
+                ];
+            }
+        }
+
+        return null;
     }
 }

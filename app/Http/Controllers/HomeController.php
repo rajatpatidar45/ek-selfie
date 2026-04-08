@@ -7,8 +7,6 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Session;
 
 class HomeController extends Controller
 {
@@ -37,14 +35,11 @@ class HomeController extends Controller
         $is_staging_enabled = $is_staging_enabled ? true : false;
         $is_kiosk_protection_enabled = AppSettings::where('key', 'is_kiosk_protected')->where('value', 1)->exists();
         $is_kiosk_protection_enabled = $is_kiosk_protection_enabled ? true : false;
-        $userKey =  Session::getId();
-        
         $host = $request->getHost();
         $is_kiosk_enabled = config('services.app_env') != 'local' ? preg_match('/(^|-)kiosk(-|\.|$)/', $request->getHost()) === 1 : config('services.is_kiosk_mode_on') ;
         $is_passcode_validated = true;
-        $staging_cache_key = "has_passed_test_gate_{$userKey}";
-        $kiosk_cache_key = "has_passed_kiosk_test_gate_{$userKey}";
-        $is_passcode_validated = $is_kiosk_enabled ? Cache::has($kiosk_cache_key): Cache::has($staging_cache_key);
+        $cookieName = $is_kiosk_enabled ? 'kiosk_passcode_validated' : 'app_passcode_validated';
+        $is_passcode_validated = $request->cookie($cookieName) === '1';
         return view('home', $response, compact(['is_staging_enabled', 'is_kiosk_enabled', 'is_passcode_validated','is_kiosk_protection_enabled']));
     }
 }

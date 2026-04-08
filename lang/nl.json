@@ -27,7 +27,7 @@
     },
 
     "flames": {
-      "name" : "Rode Vlammen"
+      "name" : "Red Flames"
     }
   },
   "launch": {
@@ -43,7 +43,7 @@
     "take_photo": "Foto nemen",
     "not_available" : "Geen spelers beschikbaar",
     "no_combination": "De video met de geselecteerde spelerscombinatie is niet beschikbaar.",
-    "choose_bg": "Locatie Kiezen"
+    "choose_bg": "Locatie kiezen"
   },
   "choose_bg": {
     "loading" : "Achtergronden laden...",
@@ -55,6 +55,12 @@
     "prompt_warning": "Vermijd het gebruik van komma's, schuine strepen of speciale tekens. Houd je prompt eenvoudig en natuurlijk.",
     "prompt_placeholder": "Beschrijf je gewenste achtergrond...",
     "and": "en"
+  },
+  "photo_reel_selector_menu": {
+    "title" : "Klaar voor een foto of een filmpje met je favoriete speler?",
+    "subtitle" : "Maak je keuze",
+    "snap_photo": "Neem een foto",
+    "snap_reel": "Maak je video"
   },
   "choose_filter": {
     "title": "Selecteer je filter",
