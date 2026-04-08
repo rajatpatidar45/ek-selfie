@@ -2897,8 +2897,8 @@ button.loading .loader {
     .mode-select-model{
     position: fixed;
     inset: 0;
-    background: radial-gradient(ellipse at 40% 40%, rgb(19 20 43 / 76%) 0%, rgba(6, 6, 18, 0.97) 65%);
-    backdrop-filter: blur(6px);
+    background: #fff;
+    /* backdrop-filter: blur(6px); */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2994,6 +2994,16 @@ button.loading .loader {
         font-weight: 400;
         text-transform: uppercase;
         letter-spacing: 2px;
+    }
+    .mode-select-model .photo-button {
+        background-color: #4B1D8F; 
+        color: #fff;
+        border: none;
+    }
+    .mode-select-model .video-button {
+        background-color: #A78BFA; 
+        color: #fff;
+        border: none;
     }
 
         /* Landscape Mode Optimization */
