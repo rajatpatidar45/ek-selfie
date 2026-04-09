@@ -4,6 +4,7 @@ import { useNavigate, useLocation, useNavigationType } from 'react-router-dom';
 import { PageRoutes } from '../../models/RootEnum';
 import BackArrowLight from './BackArrowLight';
 import { IS_KIOSK_MODE } from '../../helpers/constants';
+import { useAppSettings } from '../../hooks/useAppSettings';
 
 
 const LogoHeader = ({showBackIcon = false}) => {
@@ -11,6 +12,8 @@ const LogoHeader = ({showBackIcon = false}) => {
     const navigate = useNavigate();
     const location = useLocation();
     const isKioskMode = IS_KIOSK_MODE;
+    const appSettings = useAppSettings().appSettings;
+
     const handleGoBack = () => {
         if (location.pathname === PageRoutes.FILTERS_CAMERA) {
             navigate(-1); 
@@ -45,7 +48,7 @@ const LogoHeader = ({showBackIcon = false}) => {
                   </div>
               }
               <div className="logo-div">
-                  <img src={`/front/assets/img/logo.svg`} alt="" className="logo" />
+                  <img src={appSettings?.main_logo || `/front/assets/img/logo.svg`} alt="" className="logo" />
               </div>
           </div>
         </>
