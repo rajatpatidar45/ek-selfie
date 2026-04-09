@@ -17,7 +17,6 @@ export enum PageRoutes {
   Language = '/language',
   Root = '/',
   Background = '/background',
-  VideoPage = '/video-pages',
   WebcamRecorder = '/shoot-reel',
 }
 
