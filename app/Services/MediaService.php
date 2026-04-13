@@ -221,7 +221,7 @@ class MediaService
             $jobId,
             $media->id,
             $screenshotSecond
-        );
+        )->onQueue('video-processing');
 
         Log::info('Media processing started', [
             'media_id' => $media->id,
