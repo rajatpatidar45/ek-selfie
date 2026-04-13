@@ -111,7 +111,8 @@ class ProcessVideosJob implements ShouldQueue
 
         $filterComplex = implode(';', $filters);
 
-        $ffmpegBinary = config('ffmpeg.ffmpeg.binaries') ?? 'ffmpeg';
+        // $ffmpegBinary = config('ffmpeg.ffmpeg.binaries') ?? 'ffmpeg';
+        $ffmpegBinary = config('laravel-ffmpeg.ffmpeg.binaries') ?? 'ffmpeg';
 
         $command = array_merge(
             [$ffmpegBinary, '-y'],
