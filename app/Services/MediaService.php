@@ -221,7 +221,7 @@ class MediaService
             $jobId,
             $media->id,
             $screenshotSecond
-        );
+        )->onQueue('video-processing');
 
         Log::info('Media processing started', [
             'media_id' => $media->id,
@@ -373,8 +373,17 @@ class MediaService
         $overlayId = (string) Str::uuid();
         $outputPath = storage_path("app/public/media/overlay_image/{$overlayId}.png");
 
+        // $cmd = sprintf(
+        //     'ffmpeg -y -i "%s" -ss %d -frames:v 1 -c:v png "%s"',
+        //     $inputPath,
+        //     $second,
+        //     $outputPath
+        // );
+
+        $ffmpegBinary = config('laravel-ffmpeg.ffmpeg.binaries') ?? 'ffmpeg';
         $cmd = sprintf(
-            'ffmpeg -y -i "%s" -ss %d -frames:v 1 -c:v png "%s"',
+            '"%s" -y -i "%s" -ss %d -frames:v 1 -c:v png "%s"',
+            $ffmpegBinary,
             $inputPath,
             $second,
             $outputPath
