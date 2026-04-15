@@ -52,7 +52,7 @@ Route::group(['middleware' => 'XssSanitizer'], function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/update-mp4', [VideoController::class, 'mp4Callback']); //for mp4 video
         Route::get('/check-webm', [VideoController::class, 'checkWebmSupport']); //for mp4 video
-        Route::group(['middleware' => ['validate.printer.IP', 'assigned.printer.user']], function() {
+        Route::group(['middleware' => ['assigned.printer.user']], function() {
             Route::post('printer-agents/heartbeat', [PrinterController::class, 'heartbeat']); //node
             Route::post('printer-agents/refill-reset', [PrinterController::class, 'refillReset']); //node
             Route::post('printer-agents/register', [PrinterAgentDiscoveryController::class, 'register']); //node to server
