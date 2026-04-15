@@ -86,7 +86,7 @@ class AppSettingsController extends Controller
                         $host = 'dev-kiosk-' . substr($host, 4); // remove "dev-"
                     } else {
                         // xxxx -> kiosk-xxxx
-                        $host = 'kiosk-' . $host;
+                        $host = 'kiosk.' . $host;
                     }
                   $storage_url = $scheme . '://' . $host;
             }
