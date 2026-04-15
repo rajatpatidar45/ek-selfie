@@ -82,10 +82,19 @@ class AppSettingsController extends Controller
                 $scheme = $parsed['scheme'] ?? 'https';
                 $host   = $parsed['host'] ?? '';
                     
+                    // if (str_starts_with($host, 'dev-')) {
+                    //     $host = 'dev-kiosk-' . substr($host, 4); // remove "dev-"
+                    // } else {
+                    //     // xxxx -> kiosk-xxxx
+                    //     $host = 'kiosk.' . $host;
+                    // }
+
                     if (str_starts_with($host, 'dev-')) {
                         $host = 'dev-kiosk-' . substr($host, 4); // remove "dev-"
+                    } elseif (str_ends_with($host, 'onmymobile.be')) {
+                        $host = 'kiosk-' . $host;
                     } else {
-                        // xxxx -> kiosk-xxxx
+                        // xxxx -> kiosk.xxxx
                         $host = 'kiosk.' . $host;
                     }
                   $storage_url = $scheme . '://' . $host;
