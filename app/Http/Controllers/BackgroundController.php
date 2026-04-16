@@ -34,7 +34,7 @@ class BackgroundController extends Controller
         $isSelfie = $request->input('camera_type') === 'selfie';
 
         $request->merge([
-            'render_in_app' => $isSelfie ? true : $request->boolean('render_in_app'),
+            'render_in_app' => $request->boolean('render_in_app'),
             'render_in_kiosk' => $isSelfie ? false : $request->boolean('render_in_kiosk'),
         ]);
 
@@ -160,7 +160,7 @@ class BackgroundController extends Controller
 
         $request->merge([
             'editStatus' => $request->boolean('editStatus'),
-            'editRenderInApp' => $isSelfie ? true : $request->boolean('editRenderInApp'),
+            'editRenderInApp' => $request->boolean('editRenderInApp'),
             'editRenderInKiosk' => $isSelfie ? false : $request->boolean('editRenderInKiosk'),
         ]);
 

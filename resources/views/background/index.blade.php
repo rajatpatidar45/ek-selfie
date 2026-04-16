@@ -95,40 +95,44 @@
                 const cameraType = $('#camera_type').val();
                 const isPortrait = cameraType === 'portrait';
                 const isSelfie = cameraType === 'selfie';
+                const hasType = isPortrait || isSelfie;
 
-                $('.create-render-target-group').toggleClass('d-none', !isPortrait);
+                $('.create-render-target-group').toggleClass('d-none', !hasType);
 
                 if (isSelfie) {
                     lastCreatePortraitRenderTargets = {
                         app: $('#render_in_app').is(':checked'),
                         kiosk: $('#render_in_kiosk').is(':checked'),
                     };
-                    $('#render_in_app').prop('checked', true);
                     $('#render_in_kiosk').prop('checked', false);
                 } else if (isPortrait) {
                     $('#render_in_app').prop('checked', lastCreatePortraitRenderTargets.app);
                     $('#render_in_kiosk').prop('checked', lastCreatePortraitRenderTargets.kiosk);
                 }
+
+                $('#render_in_kiosk').prop('disabled', isSelfie);
             }
 
             function syncEditRenderTargets() {
                 const cameraType = $('#editCameraType').val();
                 const isPortrait = cameraType === 'portrait';
                 const isSelfie = cameraType === 'selfie';
+                const hasType = isPortrait || isSelfie;
 
-                $('.edit-render-target-group').toggleClass('d-none', !isPortrait);
+                $('.edit-render-target-group').toggleClass('d-none', !hasType);
 
                 if (isSelfie) {
                     lastEditPortraitRenderTargets = {
                         app: $('#editRenderInApp').is(':checked'),
                         kiosk: $('#editRenderInKiosk').is(':checked'),
                     };
-                    $('#editRenderInApp').prop('checked', true);
                     $('#editRenderInKiosk').prop('checked', false);
                 } else if (isPortrait) {
                     $('#editRenderInApp').prop('checked', lastEditPortraitRenderTargets.app);
                     $('#editRenderInKiosk').prop('checked', lastEditPortraitRenderTargets.kiosk);
                 }
+
+                $('#editRenderInKiosk').prop('disabled', isSelfie);
             }
 
             $(document).on('change', '#render_in_app, #render_in_kiosk', function() {
