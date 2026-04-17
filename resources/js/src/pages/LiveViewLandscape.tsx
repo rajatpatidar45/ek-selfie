@@ -18,7 +18,7 @@ import { useNavigate } from 'react-router-dom'
 import { deviceOsType } from '../hooks/useDeviceType'
 import BackArrowLight from '../components/common/BackArrowLight'
 import { useCloudinary } from '../context/CloudinaryContext';
-import { CLOUDINARY_NAME, APP_BASE_URL, IS_KIOSK_MODE, IS_KIOSK_MODE_ON } from "../helpers/constants";
+import { CLOUDINARY_NAME, APP_BASE_URL, IS_KIOSK_MODE } from "../helpers/constants";
 import ImageAnimationLoader from '../components/common/ImageAnimationLoader'
 import HighQualityCamera from './HighQualityCamera'
 import { AppSettingApi, GifImageApi } from '../Apis/PROXClient'
@@ -121,10 +121,10 @@ const LiveViewLandscape = () => {
 	const [selectedMediaType, setMediaType] = useState<string>('photo');
 	const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const appSettings = useAppSettings().appSettings;
-	const isStandardBackgroundVideoReel = standard_background === 'true' && ((appSettings?.is_video_reel_app === '1' && !IS_KIOSK_MODE_ON) || (appSettings?.is_video_reel_kiosk === '1' && IS_KIOSK_MODE_ON));
-	const isReelAppModeEnabled = standard_background === 'true' && !IS_KIOSK_MODE_ON && appSettings?.is_video_reel_app === '1';
-	const isReelKioskModeEnabled = standard_background === 'true' && IS_KIOSK_MODE_ON && appSettings?.is_video_reel_kiosk === '1';
-	const shouldShowModeSelection = IS_KIOSK_MODE_ON ? isReelKioskModeEnabled : isReelAppModeEnabled;
+	const isStandardBackgroundVideoReel = standard_background === 'true' && ((appSettings?.is_video_reel_app === '1' && !IS_KIOSK_MODE) || (appSettings?.is_video_reel_kiosk === '1' && IS_KIOSK_MODE));
+	const isReelAppModeEnabled = standard_background === 'true' && !IS_KIOSK_MODE && appSettings?.is_video_reel_app === '1';
+	const isReelKioskModeEnabled = standard_background === 'true' && IS_KIOSK_MODE && appSettings?.is_video_reel_kiosk === '1';
+	const shouldShowModeSelection = IS_KIOSK_MODE ? isReelKioskModeEnabled : isReelAppModeEnabled;
 	const [startCountDown, setStartCountDown] = useState(false);
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
   	const [cameraError, setCameraError] = useState<string | null>(null);
