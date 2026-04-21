@@ -2927,7 +2927,8 @@ button.loading .loader {
     .mode-select-model .close-btn {
         position: absolute;
         top: 18px; right: 18px;
-        background: rgb(89 46 148 / 20%);
+        /* background: rgb(89 46 148 / 20%); */
+        background: color-mix(in srgb, var(--color-primary) 25%, transparent);
         border: 1px solid rgba(255,255,255,0.1);
         color: var(--color-primary);
         width: 34px; height: 34px;
@@ -2952,7 +2953,7 @@ button.loading .loader {
         animation: titleGlow 3s ease-in-out infinite;
     }
     .mode-select-model .modal-sub {
-        color: var(--color-black);
+        color: #0000;
         font-size: 13px;
         font-weight: 300;
         margin: 0 0 32px;
@@ -2977,13 +2978,14 @@ button.loading .loader {
         letter-spacing: 2px;
     }
     .mode-select-model .photo-button {
-        background-color: #5b2d92; 
+        background-color: var(--color-primary); 
         color: #fff;
         border: none;
     }
     .mode-select-model .video-button {
-        background-color: #ccc0da; 
-        color: #4B1D8F;
+        /* background-color: #ccc0da;  */
+        background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+        color: var(--color-primary);
         border: none;
     }
 
