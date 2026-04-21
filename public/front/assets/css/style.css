@@ -2833,6 +2833,14 @@ button.loading .loader {
 .camera-error-msg .retry-btn:hover{
     text-decoration:underline;
 }
+.background-not-avl{
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    transform: translateY(-50%); 
+    text-align: center; 
+}
 
 @media (max-width:480px){
     .camera-error-msg{
