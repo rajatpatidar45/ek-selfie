@@ -475,7 +475,7 @@ a:hover {
     /* Photo Section */
     .proximus-photo-section {
         height: 100dvh;
-        background-color: var(--color-black) !important;
+        background-color: #000000 !important;
     }
 
     .white-arrow path {
@@ -497,7 +497,7 @@ a:hover {
         display: flex;
         flex-direction: column;
         justify-content:space-evenly;
-        background-color: var(--color-black);
+        /* background-color: var(--color-black); */
         z-index: 0;
     }
     .video-page-height .photo-tool-section{
