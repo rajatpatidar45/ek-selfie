@@ -379,6 +379,12 @@ const Page = ({
 			}
 			payload[`player${idx + 1}`] = player.id;
 			payload[`position${idx + 1}`] = isSelfie ? selfiePosition : idx + 1;
+			TagManager.dataLayer({
+				dataLayer: {
+					event: 'player_selected',
+					player_name: player.name,
+				},
+			});
 		});
 
 		if (!isSelfie) {

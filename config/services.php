@@ -28,6 +28,10 @@ return [
     'app_env' => env('APP_ENV'),
     'is_kiosk_mode_on' => env('IS_KIOSK_MODE_ON'),
 
+    'gtm' => [
+        'key' => env('GTM_KEY'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

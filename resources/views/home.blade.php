@@ -1,7 +1,9 @@
 <!DOCTYPE html>
+@php($gtmKey = config('services.gtm.key'))
 <html lang="en">
 
     <head>
+        @if($gtmKey)
         <script nonce="{{ $nonce }}">
             (function(w, d, s, l, i) {
                 w[l] = w[l] || [];
@@ -19,17 +21,18 @@
                 if (n) j.setAttribute('nonce', n.nonce || n.getAttribute('nonce'));
 
                 f.parentNode.insertBefore(j, f);
-            })(window, document, 'script', 'dataLayer', '{{ env('GTM_KEY') }}');
+            })(window, document, 'script', 'dataLayer', '{{ $gtmKey }}');
         </script>
         <script nonce="{{ $nonce }}">
             window.dataLayer = window.dataLayer || [];
             function gtag(){ dataLayer.push(arguments); }
             gtag('js', new Date());
 
-            gtag('config', '{{ env('GTM_KEY') }}', {
+            gtag('config', '{{ $gtmKey }}', {
                 page_path: window.location.pathname + window.location.search
             });
         </script>
+        @endif
 
         <meta charset="utf-8" />
         <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
@@ -82,13 +85,15 @@
     </head>
 
     <body class="welcome-screen layout-screen ">
+        @if($gtmKey)
         <!-- Google Tag Manager (noscript) -->
         <noscript>
-            <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MVZCFLB5"
+            <iframe src="https://www.googletagmanager.com/ns.html?id={{ $gtmKey }}"
                     height="0" width="0" style="display:none;visibility:hidden">
             </iframe>
         </noscript>
         <!-- End Google Tag Manager (noscript) -->
+        @endif
         <noscript>You need to enable JavaScript to run this app.</noscript>
        
         @if(($is_staging_enabled &&  !$is_passcode_validated && !$is_kiosk_enabled) || ($is_kiosk_enabled && $is_kiosk_protection_enabled && !$is_passcode_validated) )
