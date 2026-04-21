@@ -444,7 +444,7 @@ export const ThankYouPage = () => {
                                         <button
                                         type='button'
                                         onClick={handlePrint}
-                                        className="main-btn"
+                                        className="main-btn secondary-btn"
                                         disabled={isPrintSubmitting}
                                         style={{
                                             cursor: isPrintSubmitting ? 'not-allowed' : 'pointer',
