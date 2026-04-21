@@ -120,19 +120,19 @@
 
             if (appSettings?.app_primary_color) {
                 document.documentElement.style.setProperty('--light-color', appSettings?.app_primary_color)
-                document.documentElement.style.setProperty('--color-primary', appSettings?.app_primary_color)
+                document.documentElement.style.setProperty('--color-white', appSettings?.app_primary_color)
             }
 
             if (appSettings?.app_secondary_color) {
-                document.documentElement.style.setProperty('--light-color', appSettings?.app_secondary_color)
+                document.documentElement.style.setProperty('--color-black', appSettings?.app_secondary_color)
             }
 
             if (appSettings?.button_text_color) {
-                document.documentElement.style.setProperty('--btn-text-color', appSettings?.button_text_color)
+                document.documentElement.style.setProperty('--color-primary', appSettings?.button_text_color)
             }
 
             if (appSettings?.button_background_color) {
-                document.documentElement.style.setProperty('--btn-background-color', appSettings?.button_background_color)
+                document.documentElement.style.setProperty('--color-gray', appSettings?.button_background_color)
             }
 
             if (appSettings?.app_background_image) {

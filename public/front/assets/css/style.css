@@ -124,7 +124,7 @@ a:hover {
      /* Buttons */
     .main-btn {
         font-size: 20px;
-        color: var(--color-white);
+        color: var(--color-gray);
         background-color: var(--color-primary);
         border-radius: 2px 2px 23px 2px;
         padding: 6px 15px;
