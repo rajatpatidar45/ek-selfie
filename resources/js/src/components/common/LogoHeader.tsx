@@ -5,6 +5,7 @@ import { PageRoutes } from '../../models/RootEnum';
 import BackArrowLight from './BackArrowLight';
 import { IS_KIOSK_MODE } from '../../helpers/constants';
 import { useAppSettings } from '../../hooks/useAppSettings';
+import { Locals } from '../../helpers/Storage';
 
 
 const LogoHeader = ({showBackIcon = false}) => {
@@ -13,17 +14,28 @@ const LogoHeader = ({showBackIcon = false}) => {
     const location = useLocation();
     const isKioskMode = IS_KIOSK_MODE;
     const appSettings = useAppSettings().appSettings;
+    const isBackgroundNotAvailable = localStorage.getItem(Locals.IS_BACKGROUND_NOT_AVAILABLE) === 'true' ? true : false;
 
     const handleGoBack = () => {
         if (location.pathname === PageRoutes.FILTERS_CAMERA) {
             navigate(-1); 
             return;
         } else if (location.pathname === PageRoutes.Liveview) {
-            navigate(PageRoutes.Background);
-            return;
+            if (isBackgroundNotAvailable) {
+                navigate(PageRoutes.Artists);
+                return;
+            } else {
+                navigate(PageRoutes.Background);
+                return;
+            }
         } else if (location.pathname === PageRoutes.WebcamRecorder) {
-            navigate(PageRoutes.Background);
-            return;
+            if (isBackgroundNotAvailable) {
+                navigate(PageRoutes.Artists);
+                return;
+            } else {
+                navigate(PageRoutes.Background);
+                return;
+            }
         } else if (location.pathname === PageRoutes.FILTERS) {
             navigate(PageRoutes.FILTERS);
             return;

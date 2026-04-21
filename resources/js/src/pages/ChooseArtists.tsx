@@ -10,7 +10,7 @@ import BackArrow from '../components/common/BackArrow'
 import CheckPlayer from '../components/common/CheckPlayer'
 import { Artist } from '../models/Artist'
 import { Locals } from '../helpers/Storage'
-import { MediaApi } from '../Apis/PROXClient'
+import { BackgroundApi, MediaApi } from '../Apis/PROXClient'
 import { Media } from '../models/Media'
 import { useWindowSize } from '../hooks/useWidnowSize'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
@@ -18,6 +18,7 @@ import TagManager from 'react-gtm-module';
 import ImageLoader from '../components/common/ImageLoader'
 import { IS_KIOSK_MODE } from '../helpers/constants'
 import { Spinner } from '../components/common/Spinner'
+import { useAppSelector } from '../redux/store'
 
 const Page = ({
 	artistState,
@@ -33,6 +34,7 @@ const Page = ({
 	const [selectedArtists, setSelectedArtists] = useState<Artist[]>([])
 	const [canBeSelect, setCanBeSelect] = useState<number[]>([])
 	const [selectedPlayersInfo, setSelectedPlayersInfo] = useState<{id: number, name: string}[]>([])
+	const { appSettings } = useAppSelector((state) => state.appSettingsReducer);
 
 	// const [medias, setMedias] = useState<Media[]>([])
 	// const [selectedMedia, setSelectedMedia] = useState<Media | null>()
@@ -54,6 +56,17 @@ const Page = ({
 	const prevSelectedIdsRef = useRef<number[]>([]);
 	const listWrapperRef = useRef<HTMLDivElement | null>(null);
 	const [isSubmitting, setSubmitting] = useState(false);
+	const [backgrounds, setBackgrounds] = useState<{id: number, url: string}[]>([]);
+	const [error, setError] = useState<string | null>(null);
+	const backgroundOptionCount =
+		(appSettings?.is_no_background === '1' ? 1 : 0) +
+		(appSettings?.is_generate_background === '1' ? 1 : 0) +
+		backgrounds.length;
+	const isBackgroundNotAvailable = backgroundOptionCount === 1;
+	const shouldPromptForGeneratedBackground = appSettings?.is_generate_background === '1' && backgroundOptionCount === 1;
+	const [showPrompt, setShowPrompt] = useState(false);
+	const [promptValue, setPromptValue] = useState('');
+	localStorage.setItem(Locals.IS_BACKGROUND_NOT_AVAILABLE, isBackgroundNotAvailable ? 'true' : 'false');
 
 	const hasVideoForPosition = (artist: Artist, position: number) => {
 		const videos = artist.videos ?? [];
@@ -232,23 +245,77 @@ const Page = ({
 	// 	setSelectedArtists(tmpSelectedArtists);
 	// }
 
-	 const fetchPlayerVideo = async (payload: Record<string, unknown>) => {
-        const response = await fetch('/api/get-videos', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        });
-        const data = await response.json();
-        const status = data?.data?.status;
-        if (status === 'processing_running' || status === 'processing_started') {
-            return { status: 'processing', data };
-        }
-        if (status === false) {
-            return { status: 'error', data };
-        }
-        return { status: 'ready', data };
-    };
-	
+	const fetchPlayerVideo = async (payload: Record<string, unknown>) => {
+		const response = await fetch('/api/get-videos', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(payload),
+		});
+		const data = await response.json();
+		const status = data?.data?.status;
+		if (status === 'processing_running' || status === 'processing_started') {
+			return { status: 'processing', data };
+		}
+		if (status === false) {
+			return { status: 'error', data };
+		}
+		return { status: 'ready', data };
+	};
+
+	const storeBackgroundSelection = () => {
+		localStorage.removeItem('backgroundImage');
+		localStorage.setItem('video_reel', 'false');
+
+		if (appSettings?.is_no_background === '1') {
+			localStorage.setItem('standard_background', 'true');
+			localStorage.setItem('ai_background', 'false');
+			return;
+		}
+
+		if (backgrounds.length > 0) {
+			localStorage.setItem('backgroundImage', JSON.stringify(backgrounds[0]));
+			localStorage.setItem('standard_background', 'false');
+			localStorage.setItem('ai_background', 'false');
+			return;
+		}
+
+		if (appSettings?.is_generate_background === '1') {
+			localStorage.setItem('standard_background', 'false');
+			localStorage.setItem('ai_background', 'true');
+			return;
+		}
+
+		localStorage.setItem('standard_background', 'false');
+		localStorage.setItem('ai_background', 'false');
+	};
+
+	const takePhotoWithStoredPayload = async () => {
+		const rawPayload = localStorage.getItem(Locals.PLAYER_PAYLOAD);
+		if (!rawPayload) {
+			alert({ show: true, message: 'Please select your artists again.' });
+			return;
+		}
+
+		setSubmitting(true);
+		try {
+			const payload = JSON.parse(rawPayload);
+			const result = await fetchPlayerVideo(payload);
+			localStorage.setItem('player_video', JSON.stringify(result.data));
+			storeBackgroundSelection();
+			if (shouldPromptForGeneratedBackground) {
+				localStorage.setItem('prompt', JSON.stringify(promptValue));
+			}
+			if (selectedCameraType === CameraTypes.SELFIE) {
+				navigate(PageRoutes.SelfieCamera);
+			} else {
+				navigate(PageRoutes.Liveview);
+			}
+		} catch (error) {
+			alert({ show: true, message: 'Unable to process your request at this time.' });
+		} finally {
+			setSubmitting(false);
+		}
+	};
 
 	// const handleChooseArtist = (artist: Artist) => {
 	// 	setSelectedArtists(prev => {
@@ -330,6 +397,21 @@ const Page = ({
 		});
 	}, [selectedArtists]);
 
+	useEffect(() => {
+		setLoading(true)
+		const camera_type = localStorage.getItem("CameraType") || "";
+		BackgroundApi.getBackgrounds(camera_type, IS_KIOSK_MODE)
+			.then((res) => {
+				setBackgrounds(res.data.data);
+				setLoading(false);
+			})
+			.catch((err) => {
+				console.error(err);
+				setError('Failed to fetch backgrounds');
+				setLoading(false);
+			});
+	}, []);
+
 	// const handleTakePhoto2 = () => {
 	// 	selectedArtists.forEach(player => {
 	// 		TagManager.dataLayer({
@@ -397,18 +479,17 @@ const Page = ({
 		payload['camera_type'] = localStorage.getItem(Locals.CAMERA_TYPE) ?? 'portrait';
 		payload['hand_type'] = localStorage.getItem(Locals.HAND_TYPE) ?? 'left';
 		localStorage.setItem(Locals.PLAYER_PAYLOAD, JSON.stringify(payload));
-		setSubmitting(true);
-		try {
-            const result = await fetchPlayerVideo(payload);
-            if (result.status === 'error') {
-				console.error(result.data);
-                return;
-            }
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setSubmitting(false);
-        }
+
+		if (isBackgroundNotAvailable && shouldPromptForGeneratedBackground) {
+			setShowPrompt(true);
+			return;
+		}
+
+		if (isBackgroundNotAvailable) {
+			await takePhotoWithStoredPayload();
+			return;
+		}
+
 		navigate(PageRoutes.Background);
 	}
 
@@ -553,7 +634,7 @@ const Page = ({
 				{(visibleArtists.length > 0) && selectedArtists.length > 0 && (
 					<div className="player-btn text-center">
 						<button type="button" onClick={() => handleChooseLocation()} className="main-btn">
-							{t('choose_artist.choose_bg')}
+							{isBackgroundNotAvailable ?  t('choose_artist.confirm') : t('choose_artist.choose_bg')}
 						</button>
 					</div>
 				)}
@@ -570,16 +651,59 @@ const Page = ({
 				}
 			</div>
 
-			{isSubmitting && (
-				<div className="modal-overlay-artist-page">
-					<div className="">
-						<Spinner animating={true} color="white" height="2rem" />
+				{isSubmitting && (
+					<div className="modal-overlay-artist-page">
+						<div className="">
+							<Spinner animating={true} color="white" height="2rem" />
+						</div>
 					</div>
-				</div>
-			)}
-</section>
-	)
-}
+				)}
+				{showPrompt && (
+					<div className="prompt-overlay">
+						<div className="prompt-modal">
+							<button
+								className="close-btn"
+								onClick={() => setShowPrompt(false)}
+							>
+								x
+							</button>
+
+							<h4 className="prompt-title">
+								{t('choose_bg.prompt_heading')}
+							</h4>
+
+							<input
+								type="text"
+								className="prompt-input mb-1"
+								value={promptValue}
+								onChange={e => setPromptValue(e.target.value)}
+								placeholder={t('choose_bg.prompt_placeholder')}
+								onKeyDown={e => {
+									if (e.key === ',') {
+										e.preventDefault();
+									}
+								}}
+								autoFocus
+							/>
+							<p className='mb-4 text-note text-muted'>{t('choose_bg.prompt_warning')}</p>
+
+							<div className="prompt-btn-wrapper mt-2">
+								<button
+									className="main-btn confirm-btn"
+									onClick={async () => {
+										setShowPrompt(false);
+										await takePhotoWithStoredPayload();
+									}}
+								>
+									Confirm
+								</button>
+							</div>
+						</div>
+					</div>
+				)}
+	</section>
+		)
+	}
 
 export default withArtists(Page)
 

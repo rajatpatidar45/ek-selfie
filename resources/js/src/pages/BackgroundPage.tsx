@@ -518,7 +518,11 @@ const BackgroundPage = ({
                     <div className="players-section-wrapper bg-pb-170" style={{ maxHeight: maxListheight }}  >
                         <div className="players-section">
                             {backgrounds.length === 0 && appSettings?.is_no_background === '0' && appSettings?.is_generate_background === '0' ? (
-                                <div className="text-center">data is not available</div>
+                                <div className="w-100">
+                                    <span className='background-not-avl'>
+                                        {t('choose_bg.no_background_available')}
+                                    </span>
+                                </div>
                             ) : (
                                 <>
                                     {appSettings?.is_no_background === '1' && (

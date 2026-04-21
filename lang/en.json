@@ -55,7 +55,8 @@
     "prompt_heading": "Enter your prompt here",
     "prompt_warning": "Please avoid using commas, slashes, or special characters. Keep your prompt simple and natural.",
     "prompt_placeholder": "Describe your desired background...",
-    "and": "and"
+    "and": "and",
+    "no_background_available": "No background available"
   },
   "photo_reel_selector_menu": {
     "title" : "Ready to capture something with the player?",

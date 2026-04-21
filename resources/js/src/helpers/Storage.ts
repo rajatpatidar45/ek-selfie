@@ -11,6 +11,7 @@ export enum Locals {
   SELECTED_MEDIA = 'SelectedMedia',
   PLAYER_PAYLOAD = 'PlayerPayload',
   MAIL_RECIPIENT_ID = 'MailRecipientId',
+  IS_BACKGROUND_NOT_AVAILABLE = 'IsBackgroundNotAvailable',
 }
 
 export interface IStorage {
