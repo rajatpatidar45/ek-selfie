@@ -127,13 +127,14 @@ const Layout = ({
 	const [detectedVersion, setDetectedVersion] = useState<string>('Unknown')
 	const cameraType = localStorage.getItem(Locals.CAMERA_TYPE)
 	const [deviceTypeDetected, setDeviceTypeDetected] = useState<string>('Unknown')
+	const [splashProgress, setSplashProgress] = useState<number>(0)
 
 	const { isMobile } = deviceType()
 	const location = useLocation();
 	const { t } = useTranslation();
 	const settings = appSettings;
 	const isKioskMode = IS_KIOSK_MODE;
-	const { processing, modalOpen } = useSplashUi();
+	const { processing, modalOpen, splashVisible } = useSplashUi();
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
 	const { socket, connected, printerStatus, remainingCapacity, boothName, printerName, isPrinting } = useSocket();
 	const normalizedPrinterStatus = String(printerStatus || '').toUpperCase()
@@ -393,7 +394,20 @@ const Layout = ({
 			connected : {connected ? 'true' : 'false'};
 			printerStatus: {normalizedPrinterStatus};
 		</div> */}
-			<SplashScreen reDirectTime={reDirectTime} processing={processing} modalOpen={modalOpen} />
+			{isKioskMode && !splashVisible && splashProgress > 0 && (
+				<div className="splash-progress-bar" aria-hidden="true">
+					<div
+						className="splash-progress-bar-fill"
+						style={{ width: `${splashProgress}%` }}
+					/>
+				</div>
+			)}
+			<SplashScreen
+				reDirectTime={reDirectTime}
+				processing={processing}
+				modalOpen={modalOpen}
+				onProgressChange={setSplashProgress}
+			/>
 			{isPrinterUnavailable &&
 				NoPrinterComponent
 			}
