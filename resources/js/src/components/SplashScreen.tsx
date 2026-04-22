@@ -10,10 +10,12 @@ export const SplashScreen = ({
   reDirectTime,
   processing = false,
   modalOpen = false,
+  onProgressChange,
 }: {
   reDirectTime: number;
   processing?: boolean;
   modalOpen?: boolean;
+  onProgressChange?: (progress: number) => void;
 }) => {
   const navigate = useNavigate();
   const isKioskMode = IS_KIOSK_MODE;
@@ -24,6 +26,7 @@ export const SplashScreen = ({
 
   const timeoutRef = useRef<number | null>(null);
   const navTimeoutRef = useRef<number | null>(null);
+  const progressIntervalRef = useRef<number | null>(null);
 
   const processingRef = useRef(processing);
   const modalOpenRef = useRef(modalOpen);
@@ -38,6 +41,35 @@ export const SplashScreen = ({
   const isBlocked = useCallback(() => {
     return !kioskRef.current || processingRef.current || modalOpenRef.current;
   }, []);
+
+  const setProgress = useCallback((progress: number) => {
+    onProgressChange?.(Math.max(0, Math.min(100, progress)));
+  }, [onProgressChange]);
+
+  const clearProgressTimer = useCallback(() => {
+    if (progressIntervalRef.current) {
+      clearInterval(progressIntervalRef.current);
+      progressIntervalRef.current = null;
+    }
+  }, []);
+
+  const startProgressTimer = useCallback(() => {
+    clearProgressTimer();
+
+    const duration = Math.max(redirectRef.current, 1);
+    const startedAt = Date.now();
+    setProgress(0);
+
+    progressIntervalRef.current = window.setInterval(() => {
+      const elapsed = Date.now() - startedAt;
+      const nextProgress = (elapsed / duration) * 100;
+      setProgress(nextProgress);
+
+      if (nextProgress >= 100) {
+        clearProgressTimer();
+      }
+    }, 100);
+  }, [clearProgressTimer, setProgress]);
 
   const clearIdleTimer = useCallback(() => {
     if (timeoutRef.current) {
@@ -59,12 +91,14 @@ export const SplashScreen = ({
 
     clearIdleTimer();
     clearNavTimer();
+    startProgressTimer();
 
     timeoutRef.current = window.setTimeout(() => {
       // don’t show splash if blocked at the moment timer fires
+      setProgress(0);
       if (!isBlocked()) setIsIdle(true);
     }, redirectRef.current);
-  }, [clearIdleTimer, clearNavTimer, isBlocked, isIdle]);
+  }, [clearIdleTimer, clearNavTimer, isBlocked, isIdle, setProgress, startProgressTimer]);
 
   // global activity listeners (only when NOT idle)
   useEffect(() => {
@@ -72,8 +106,10 @@ export const SplashScreen = ({
 
     if (isBlocked()) {
       setIsIdle(false);
+      setProgress(0);
       clearIdleTimer();
       clearNavTimer();
+      clearProgressTimer();
       events.forEach(e => window.removeEventListener(e, resetIdleTimer));
       return;
     }
@@ -88,14 +124,18 @@ export const SplashScreen = ({
       events.forEach(e => window.removeEventListener(e, resetIdleTimer));
       clearIdleTimer();
       clearNavTimer();
+      clearProgressTimer();
+      setProgress(0);
     };
-  }, [resetIdleTimer, clearIdleTimer, clearNavTimer, isBlocked, isIdle]);
+  }, [resetIdleTimer, clearIdleTimer, clearNavTimer, clearProgressTimer, isBlocked, isIdle, setProgress]);
 
   // optional auto-redirect after splash shows (if you want)
   useEffect(() => {
     setSplashVisible(isIdle);
     if (!isIdle) return;
 
+    clearProgressTimer();
+    setProgress(0);
     clearNavTimer();
     navTimeoutRef.current = window.setTimeout(() => {
       if (isBlocked()) {
@@ -111,7 +151,7 @@ export const SplashScreen = ({
     }, 1000);
 
     return () => clearNavTimer();
-  }, [isIdle, navigate, clearNavTimer, isBlocked, setSplashVisible]);
+  }, [isIdle, navigate, clearNavTimer, clearProgressTimer, isBlocked, setProgress, setSplashVisible]);
 
   useEffect(() => {
     (async () => {
@@ -135,6 +175,7 @@ export const SplashScreen = ({
     e.stopPropagation();
     // navigate(PageRoutes.Language, { replace: true });
     setIsIdle(false); // hide splash after click
+    setProgress(0);
     setSplashVisible(false);
   };
 
