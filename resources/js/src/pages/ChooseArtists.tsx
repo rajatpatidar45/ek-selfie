@@ -489,7 +489,19 @@ const Page = ({
 			await takePhotoWithStoredPayload();
 			return;
 		}
-
+	
+		setSubmitting(true);
+		try {
+			const result = await fetchPlayerVideo(payload);
+			if (result.status === 'error') {
+				console.error(result.data);
+				return;
+			}
+		} catch (error) {
+			console.error(error);
+		} finally {
+			setSubmitting(false);
+		}
 		navigate(PageRoutes.Background);
 	}
 
