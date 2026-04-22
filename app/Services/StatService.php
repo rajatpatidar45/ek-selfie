@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\Media;
 use App\Models\PlayerMediaCount;
 use App\Models\PlayerStat;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class StatService
 {
@@ -29,12 +31,17 @@ class StatService
         ]);
 
         if ($validator->fails()) {
-            return [
-                'status' => false,
-                'message' => 'Validation error',
+            Log::warning('Stat validation failed.', [
                 'errors' => $validator->errors(),
-                'code' => 422,
-            ];
+                'payload' => $payload,
+            ]);
+            throw new ValidationException($validator);
+            // return [
+            //     'status' => false,
+            //     'message' => 'Validation error',
+            //     'errors' => $validator->errors(),
+            //     'code' => 422,
+            // ];
         }
 
         $validated = $validator->validated();

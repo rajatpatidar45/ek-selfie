@@ -13,8 +13,8 @@ class EnsureAssignedPrinterUser
     public function handle(Request $request, Closure $next): Response
     {
         $authenticatedUser = $request->user();
-        Log::info('user', ['user' => $authenticatedUser]);
-        Log::info("Authenticated user ID: " . ($authenticatedUser ? $authenticatedUser->getAuthIdentifier() : 'None'));
+        // Log::info('user', ['user' => $authenticatedUser]);
+        // Log::info("Authenticated user ID: " . ($authenticatedUser ? $authenticatedUser->getAuthIdentifier() : 'None'));
 
         if (!$authenticatedUser) {
             return response()->json([
