@@ -133,26 +133,27 @@
                                             <div class="row gap-3" >
                                                 <div class="col-lg-12 col-md-12">
                                                     <div class="row">
+                                                          <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6 text-center">
+                                                            <x-color-component name="settings[button_text_color]" value="{{ $settings['button_text_color'] ?? null }}">
+                                                            </x-color-component>
+                                                            <span class="text-size">Primary Color</span>
+                                                        </div>
+                                                         <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6 text-center">
+                                                            <x-color-component name="settings[button_background_color]" value="{{ $settings['button_background_color'] ?? null }}">
+                                                            </x-color-component>                                                    
+                                                            <span class="text-size">Primary Button Text</span>
+                                                        </div>
                                                         <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6 text-center">
                                                             <x-color-component name="settings[app_primary_color]" value="{{ $settings['app_primary_color'] ?? null }}">
                                                             </x-color-component>
-                                                            <span class="text-size">Text color</span>
+                                                            <span class="text-size">Secondary Color</span>
                                                         </div>
                                                         <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6 text-center">
                                                             <x-color-component name="settings[app_secondary_color]" value="{{ $settings['app_secondary_color'] ?? null }}">
                                                             </x-color-component>
-                                                            <span class="text-size">Secondary color</span>
+                                                            <span class="text-size">Secondary Button Text</span>
                                                         </div>
-                                                        <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6 text-center">
-                                                            <x-color-component name="settings[button_text_color]" value="{{ $settings['button_text_color'] ?? null }}">
-                                                            </x-color-component>
-                                                            <span class="text-size">Button text color</span>
-                                                        </div>
-                                                        <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-6 text-center">
-                                                            <x-color-component name="settings[button_background_color]" value="{{ $settings['button_background_color'] ?? null }}">
-                                                            </x-color-component>                                                    
-                                                            <span class="text-size">Button background</span>
-                                                        </div>
+                                                      
                                                     </div>
                                                     <hr>
                                                     <input type="hidden" id="hidden-background-color" name="settings[background_gradient_color]"/>
