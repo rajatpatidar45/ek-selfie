@@ -2979,7 +2979,7 @@ button.loading .loader {
         animation: titleGlow 3s ease-in-out infinite;
     }
     .mode-select-model .modal-sub {
-        color: #0000;
+        color: var(--color-primary);
         font-size: 13px;
         font-weight: 300;
         margin: 0 0 32px;
