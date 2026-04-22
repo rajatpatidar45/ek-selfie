@@ -418,7 +418,7 @@ export const ThankYouPage = () => {
                                 {/* <p className="cate-img text-danger">{uploadingIssue}</p> */}
                                 <button 
                                     onClick={handleRetry}
-                                    className="main-btn"
+                                    className="main-btn secondary-btn"
                                     style={{
                                         cursor: 'pointer',
                                         marginTop: '10px'
