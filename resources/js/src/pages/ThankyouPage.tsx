@@ -190,7 +190,8 @@ export const ThankYouPage = () => {
                 formdata.append('filter_name', stats?.filter_name || '');
                 formdata.append('ai_background', stats?.ai_background || '');
                 formdata.append('standard_background', stats?.standard_background || '');
-                formdata.append('is_kiosk_mode', stats?.is_kiosk_mode || '');
+                // formdata.append('is_kiosk_mode', stats?.is_kiosk_mode || '');
+                formdata.append('is_kiosk_mode', stats?.is_kiosk_mode ? '1' : '0');
                 // console.log('we are sending formdata to backend(mediaObject)', formdata);
                 // for (let [key, value] of formdata.entries()) {
                 //     console.log(`${key}:`, value);
