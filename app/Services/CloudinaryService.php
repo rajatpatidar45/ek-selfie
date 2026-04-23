@@ -12,11 +12,13 @@ class CloudinaryService
         $extension = strtolower($file->getClientOriginalExtension());
         $resourceType = in_array($extension, ['mp4', 'webm', 'ogg']) ? 'video' : 'image';
         $time = Carbon::now()->format('Ymd-His');
+        Log::info('hitting the main cloudinary upload url');
         $upload = cloudinary()->upload($file->getRealPath(), [
             'folder' => $folder,
             'resource_type' => $resourceType,
             'public_id' => $publicId,
         ]);
+        Log::info('response has came from the main cloudinary upload url');
         $response = $upload->getResponse(); // ✅ correct way to access data
         return [
             'secure_url' => $response['secure_url'],
