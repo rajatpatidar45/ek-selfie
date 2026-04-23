@@ -122,10 +122,12 @@ const LiveViewVideoPage = () => {
 	const shouldShowModeSelection = IS_KIOSK_MODE ? isReelKioskModeEnabled : isReelAppModeEnabled;
 	const [startCountDown, setStartCountDown] = useState(false);
 	const [modeSelectionVisible, setModeSelectionVisible] = useState(false);
-	const [cameraError, setCameraError] = useState<string | null>(null);
-	const [isHighQualityCameraReady, setIsHighQualityCameraReady] = useState(false);
-	const hasCameraError = cameraError !== null;
-	const hasAnyCameraError = hasCameraError || !!error;
+		const [cameraError, setCameraError] = useState<string | null>(null);
+		const [isHighQualityCameraReady, setIsHighQualityCameraReady] = useState(false);
+		const reelTrackCleanupRef = useRef<null | (() => void)>(null);
+		const reelTrackMuteTimeoutRef = useRef<number | null>(null);
+		const hasCameraError = cameraError !== null;
+		const hasAnyCameraError = hasCameraError || !!error;
 
 	const closeModeSelection = useCallback(() => {
 		setModeSelectionVisible(false);
@@ -473,7 +475,90 @@ const LiveViewVideoPage = () => {
 		setFrame({ width, height, originalWidth, originalHeight, frameWidth, frameHeight })
 	}, [height, width, originalWidth, originalHeight, frameWidth, frameHeight])
 
-	const webcamRef = React.useRef<Webcam>(null)
+		const webcamRef = React.useRef<Webcam>(null)
+
+		const clearReelTrackMuteTimeout = useCallback(() => {
+			if (reelTrackMuteTimeoutRef.current !== null) {
+				window.clearTimeout(reelTrackMuteTimeoutRef.current);
+				reelTrackMuteTimeoutRef.current = null;
+			}
+		}, []);
+
+		const clearReelTrackListeners = useCallback(() => {
+			reelTrackCleanupRef.current?.();
+			reelTrackCleanupRef.current = null;
+			clearReelTrackMuteTimeout();
+		}, [clearReelTrackMuteTimeout]);
+
+		const reportReelCameraUnavailable = useCallback(() => {
+			clearReelTrackMuteTimeout();
+			setError(new Error("Camera is busy or became unavailable. Close other apps or tabs using the camera and try again."));
+		}, [clearReelTrackMuteTimeout]);
+
+		const attachReelTrackListeners = useCallback((stream: MediaStream) => {
+			clearReelTrackListeners();
+			setError(undefined);
+
+			const track = stream.getVideoTracks()[0];
+			if (!track) return;
+
+			const handleTrackEnded = () => {
+				reportReelCameraUnavailable();
+			};
+
+			const handleTrackMute = () => {
+				if (track.readyState === "ended") {
+					reportReelCameraUnavailable();
+					return;
+				}
+
+				if (!track.muted) {
+					clearReelTrackMuteTimeout();
+					return;
+				}
+
+				clearReelTrackMuteTimeout();
+				reelTrackMuteTimeoutRef.current = window.setTimeout(() => {
+					if (track.readyState === "ended" || track.muted) {
+						reportReelCameraUnavailable();
+					}
+				}, isIOS ? 1500 : 300);
+			};
+
+			const handleTrackUnmute = () => {
+				clearReelTrackMuteTimeout();
+			};
+
+			track.addEventListener("ended", handleTrackEnded);
+			track.addEventListener("mute", handleTrackMute);
+			track.addEventListener("unmute", handleTrackUnmute);
+
+			track.onended = handleTrackEnded;
+			track.onmute = handleTrackMute;
+			track.onunmute = handleTrackUnmute;
+
+			reelTrackCleanupRef.current = () => {
+				track.removeEventListener("ended", handleTrackEnded);
+				track.removeEventListener("mute", handleTrackMute);
+				track.removeEventListener("unmute", handleTrackUnmute);
+				if (track.onended === handleTrackEnded) track.onended = null;
+				if (track.onmute === handleTrackMute) track.onmute = null;
+				if (track.onunmute === handleTrackUnmute) track.onunmute = null;
+				clearReelTrackMuteTimeout();
+			};
+		}, [clearReelTrackListeners, clearReelTrackMuteTimeout, isIOS, reportReelCameraUnavailable]);
+
+		useEffect(() => {
+			if (mode !== 'reel') {
+				clearReelTrackListeners();
+			}
+		}, [mode, clearReelTrackListeners]);
+
+		useEffect(() => {
+			return () => {
+				clearReelTrackListeners();
+			};
+		}, [clearReelTrackListeners]);
 
 	const capture = React.useCallback(async () => {
 		if(hasCameraError) return;
@@ -706,16 +791,16 @@ const LiveViewVideoPage = () => {
 				height={frameHeight}
 				width={frameWidth}
 				mirrored={selectedCameraType == CameraTypes.SELFIE ? true : false}
-				onUserMediaError={(err) => {
-					console.error("[onUserMediaError]", err)
-					setError(err)
-				}}
-				// onUserMedia={(stream) => console.info("[onUserMedia]", stream)}
-				onLoad={() => {}}
-				screenshotQuality={1}
-				imageSmoothing={true}
-				/>
-		}, [frameWidth, frameHeight, selectedCameraType, isKioskMode])
+					onUserMediaError={(err) => {
+						console.error("[onUserMediaError]", err)
+						setError(err)
+					}}
+					onUserMedia={attachReelTrackListeners}
+					onLoad={() => {}}
+					screenshotQuality={1}
+					imageSmoothing={true}
+					/>
+			}, [attachReelTrackListeners, frameWidth, frameHeight, selectedCameraType, isKioskMode, mode])
 
 		const RenderHighQualityPreview = React.useMemo(() => {
 			if (mode === 'reel') return null;

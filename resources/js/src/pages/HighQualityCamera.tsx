@@ -32,6 +32,7 @@ const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
     const streamRef = useRef(null);     
     const trackListenersCleanupRef = useRef<null | (() => void)>(null);
     const initWatchdogTimeoutRef = useRef<number | null>(null);
+    const trackMuteTimeoutRef = useRef<number | null>(null);
     const hasReportedCameraFailureRef = useRef(false);
     const [imageCapture, setImageCapture] = useState(null);
     const [error, setError] = useState(null);
@@ -82,6 +83,7 @@ const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
 	function clearTrackListeners() {
 		trackListenersCleanupRef.current?.();
 		trackListenersCleanupRef.current = null;
+        clearTrackMuteTimeout();
 	}
 
 	function clearInitWatchdog() {
@@ -90,6 +92,13 @@ const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
 			initWatchdogTimeoutRef.current = null;
 		}
 	}
+
+    function clearTrackMuteTimeout() {
+        if (trackMuteTimeoutRef.current !== null) {
+            window.clearTimeout(trackMuteTimeoutRef.current);
+            trackMuteTimeoutRef.current = null;
+        }
+    }
 
 	function reportCameraUnavailable(message: string, context?: unknown) {
 		if (hasReportedCameraFailureRef.current) return;
@@ -101,13 +110,15 @@ const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
 		setError(message);
 	}
 
-	function attachTrackStateListeners(stream: MediaStream) {
+	function attachTrackStateListeners(stream: MediaStream, options?: { tolerateStartupMute?: boolean }) {
 		clearTrackListeners();
 
 		const track = stream.getVideoTracks()[0];
 		if (!track) return;
+        const tolerateStartupMute = options?.tolerateStartupMute === true;
 
 		const handleCameraUnavailable = () => {
+            clearTrackMuteTimeout();
 			const unavailableMessage = "Camera is busy or became unavailable. Close other apps or tabs using the camera and try again.";
 			reportCameraUnavailable(unavailableMessage, {
 				type: "track-unavailable",
@@ -121,22 +132,49 @@ const HighQualityCamera = forwardRef<any, HighQualityCameraProps>(({
 		};
 
 		const handleTrackMute = () => {
-			if (track.readyState === "ended" || track.muted) {
+			if (track.readyState === "ended") {
 				handleCameraUnavailable();
+                return;
 			}
+
+            if (!track.muted) {
+                clearTrackMuteTimeout();
+                return;
+            }
+
+            if (!tolerateStartupMute) {
+                handleCameraUnavailable();
+                return;
+            }
+
+            clearTrackMuteTimeout();
+            trackMuteTimeoutRef.current = window.setTimeout(() => {
+                if (track.readyState === "ended" || track.muted) {
+                    handleCameraUnavailable();
+                }
+            }, 1500);
 		};
+
+        const handleTrackUnmute = () => {
+            clearTrackMuteTimeout();
+        };
 
 		track.addEventListener("ended", handleTrackEnded);
 		track.addEventListener("mute", handleTrackMute);
+		track.addEventListener("unmute", handleTrackUnmute);
 
 		track.onended = handleTrackEnded;
 		track.onmute = handleTrackMute;
+		track.onunmute = handleTrackUnmute;
 
 		trackListenersCleanupRef.current = () => {
 			track.removeEventListener("ended", handleTrackEnded);
 			track.removeEventListener("mute", handleTrackMute);
+			track.removeEventListener("unmute", handleTrackUnmute);
 			if (track.onended === handleTrackEnded) track.onended = null;
 			if (track.onmute === handleTrackMute) track.onmute = null;
+			if (track.onunmute === handleTrackUnmute) track.onunmute = null;
+            clearTrackMuteTimeout();
 		};
 	}
 
@@ -204,8 +242,44 @@ async function getBestStream({ facingMode }) {
   return stream;
 }
 
+    async function getIOSQualityStream({ facingMode }) {
+        const qualityRequests = [
+            {
+            video: {
+                facingMode,
+                width: { ideal: 1920 },
+                height: { ideal: 1080 },
+                frameRate: { ideal: 30 }
+            },
+            audio: false
+            },
+            {
+            video: {
+                facingMode,
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+                frameRate: { ideal: 30 }
+            },
+            audio: false
+            },
+            {
+            video: { facingMode },
+            audio: false
+            }
+        ];
 
+        let lastError;
 
+        for (const constraints of qualityRequests) {
+            try {
+            return await navigator.mediaDevices.getUserMedia(constraints);
+            } catch (err) {
+            lastError = err;
+            }
+        }
+
+        throw lastError;
+    }
 
     useEffect(() => {
         async function initCamera() {
@@ -230,7 +304,7 @@ async function getBestStream({ facingMode }) {
                 //     }
                 // });
                 const stream = isIOS
-                    ? await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false })
+                    ? await getIOSQualityStream({ facingMode })
                     : await getBestStream({ facingMode });
 
                 // videoRef.current.srcObject = stream;
@@ -241,7 +315,7 @@ async function getBestStream({ facingMode }) {
                 // });
 
                 streamRef.current = stream;
-                attachTrackStateListeners(stream);
+                attachTrackStateListeners(stream, { tolerateStartupMute: isIOS });
                 if (videoRef.current) {
                     videoRef.current.srcObject = stream;
                 }
@@ -276,9 +350,10 @@ async function getBestStream({ facingMode }) {
 				onCameraReadyChange?.(true);
                 
                 const track = stream.getVideoTracks()[0];
-                const caps = track.getCapabilities();
-                // console.log({caps});
-                const settings = track.getSettings();
+                if (!isIOS) {
+                    const caps = track.getCapabilities?.() || {};
+                    // console.log({caps});
+                    const settings = track.getSettings?.() || {};
 
                 const maxWidth =
                     // settings.width;
@@ -304,6 +379,7 @@ async function getBestStream({ facingMode }) {
                     });
                 } catch (e) {
                     console.warn("Max constraints rejected, falling back:", e);
+                }
                 }
                 
                 // console.log(
