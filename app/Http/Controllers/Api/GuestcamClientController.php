@@ -71,7 +71,14 @@ class GuestcamClientController extends Controller
             $response = [];
             $event_id = Str::uuid(); //we do not have event id so we generate a random one.
             if ($request->hasFile('final_secure_url')) {
-                Log::info('calling cloudinary upload');
+                Log::info('calling cloudinary upload', [
+                    'original_name' => $request->file('final_secure_url')?->getClientOriginalName(),
+                    'mime_type' => $request->file('final_secure_url')?->getClientMimeType(),
+                    'size_bytes' => $request->file('final_secure_url')?->getSize(),
+                    'size_mb' => $request->file('final_secure_url')?->getSize() !== null
+                        ? round($request->file('final_secure_url')?->getSize() / (1024 * 1024), 2)
+                        : null,
+                ]);
                 $public_id = date('Ymd-His') . '_' . $event_id . '_' . rand(0, 1000);
                 $folder = config('guestcamclient.client_name') . "/" . config('guestcamclient.event_name') . "/assets/merged_images/" . date('Y-m-d');
                 $response = $this->cloudinaryService->uploadImage($request->file('final_secure_url'), $folder, $public_id);
