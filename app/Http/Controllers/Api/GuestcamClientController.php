@@ -66,15 +66,17 @@ class GuestcamClientController extends Controller
     {
         set_time_limit(120);
         try{
+            Log::info('inside GuestcamClientController@mediaObjects');
             $fullUrl = null;
             $response = [];
             $event_id = Str::uuid(); //we do not have event id so we generate a random one.
             if ($request->hasFile('final_secure_url')) {
-                Log::info('inside file upload, cloudinary upload');
+                Log::info('calling cloudinary upload');
                 $public_id = date('Ymd-His') . '_' . $event_id . '_' . rand(0, 1000);
                 $folder = config('guestcamclient.client_name') . "/" . config('guestcamclient.event_name') . "/assets/merged_images/" . date('Y-m-d');
                 $response = $this->cloudinaryService->uploadImage($request->file('final_secure_url'), $folder, $public_id);
                 $fullUrl = $response['secure_url'];
+                Log::info('response has came from cloudinary.');
             } else {
                 Log::info('No file found in the request for final_secure_url');
             }
@@ -84,7 +86,6 @@ class GuestcamClientController extends Controller
                 $mediaSecureUrl = preg_replace('/\.webm(?=($|[?#]))/i', '.mp4', $mediaSecureUrl);
             }
 
-            Log::info('Cloudinary upload response: ', $response);
             $data = [];
             $data['final_secure_url'] = $mediaSecureUrl;
             $data['mail_recipient_id'] = $request->mail_recipient_id;
@@ -100,8 +101,9 @@ class GuestcamClientController extends Controller
             $publicId = $request->public_id ?? $response['public_id'];
             $data['name'] = basename($publicId);
 
-            Log::info('Data to be sent to upload_media');
+            Log::info('calling guestcamClientService@upload_media');
             $response = $this->guestcamClientService->upload_media(json_encode($data));
+            Log::info('response has came from guestcamClientService@upload_media.');
 
             $statPayload = $request->only([
                 'camera_type',
@@ -124,6 +126,7 @@ class GuestcamClientController extends Controller
                 StoreStatJob::dispatch($statPayload);
             }
 
+            Log::info('client-media api completed');
             return response()->json($response);
         } catch (\Exception $e) {
             Log::error('Upload media object failed: ' . $e->getMessage());

@@ -202,6 +202,7 @@ export const ThankYouPage = () => {
 
                 // Function to handle the upload
                 const handleImageUpload = (formdata: FormData) => {
+                  console.info('client-media api called from Thankyou page');
                   dispatch(getSendImageDataMethod(formdata))
                     .then((_response) => {
                       setUploading(false);
@@ -256,6 +257,7 @@ export const ThankYouPage = () => {
         if (retryFormData) {
             setUploading(true);
             setUploadingIssue('');
+            console.info('client-media api called from Thankyou page (retry)');
             dispatch(getSendImageDataMethod(retryFormData))
                 .then((_response) => {
                     setUploading(false);

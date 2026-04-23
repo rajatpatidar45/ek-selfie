@@ -99,7 +99,7 @@ class GuestcamClientService {
 
     public function upload_media($data)
     {
-        Log::info('inside upload_media in guestcam client service');
+        Log::info('inside GuestcamClientService@upload_media');
         $data = json_decode($data, true);
         // $mail_recipient_id = !empty($data['mail_recipient_id']) ? $data['mail_recipient_id'] : (config('services.app_env') == 'production' ? 51583 : 50014);
         $mail_recipient_id = !empty($data['mail_recipient_id']) ? $data['mail_recipient_id'] : null;
@@ -114,18 +114,20 @@ class GuestcamClientService {
             'mail_recipient_id' => $mail_recipient_id,
         ];
 
-         Log::info($payload);
+        Log::info('request payload for portal');
 
         try {
+            Log::info('calling portal (/media-objects/data).');
             $response = $this->client->post("{$this->baseUrl}/media-objects/data", [
                 'form_params' => $payload,
             ]);
-            Log::info('Media uploaded successfully', ['response' => $response]);
+            Log::info('response has came from portal (/media-objects/data).');
             $data = json_decode($response->getBody(), true);
             return response()->json($data);
         } catch (\GuzzleHttp\Exception\ClientException $e) {
             $responseBody = $e->getResponse()->getBody()->getContents();
             $errors = json_decode($responseBody, true);
+            Log::error('portal request failed', $errors ?? []);
             return response()->json([
                 'error' => 'API call failed',
                 'message' => $errors
