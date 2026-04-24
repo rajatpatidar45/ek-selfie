@@ -127,7 +127,19 @@ export const SplashScreen = ({
       clearProgressTimer();
       setProgress(0);
     };
-  }, [resetIdleTimer, clearIdleTimer, clearNavTimer, clearProgressTimer, isBlocked, isIdle, setProgress]);
+  }, [
+    resetIdleTimer,
+    clearIdleTimer,
+    clearNavTimer,
+    clearProgressTimer,
+    isBlocked,
+    isIdle,
+    setProgress,
+    processing,
+    modalOpen,
+    isKioskMode,
+    reDirectTime,
+  ]);
 
   // optional auto-redirect after splash shows (if you want)
   useEffect(() => {

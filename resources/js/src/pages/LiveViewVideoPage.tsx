@@ -104,7 +104,7 @@ const LiveViewVideoPage = () => {
 	const [gifKey, setGifKey] = React.useState(0);
 	const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
 	const { setProcessing, setModalOpen } = useSplashUi();
-	const [isImageProcessed, setIsImageProcessed] = useState<boolean>(false);
+	const [isImageProcessed, setIsImageProcessed] = useState<boolean>(true);
 	const [isUploadFailed, setIsUploadFailed] = useState(false);
 	const [hasStarted, setHasStarted] = useState(false);
 	const [userInteracted, setUserInteracted] = useState(false);
@@ -242,8 +242,8 @@ const LiveViewVideoPage = () => {
 	}, [])
 
 	useEffect(() => {
-        setModalOpen(isImageProcessed);
-    }, [isImageProcessed, setModalOpen]);
+        setModalOpen(isImageProcessed && !modeSelectionVisible);
+    }, [isImageProcessed, modeSelectionVisible, setModalOpen]);
 
     useEffect(() => {
         return () => {
@@ -709,7 +709,6 @@ const LiveViewVideoPage = () => {
 						const overlayResizedUrl = window.URL.createObjectURL(resizedOverlayBlob);
 						const finalOverlayImage = await mergeImages([processedImage, overlayResizedUrl], { crossOrigin: 'anonymous' })
 						const blob = Utils.convertBase64ToBlob(finalOverlayImage);
-						setIsImageProcessed(false);
 						setCapturedUrl(finalOverlayImage);
 
 						setSendImage(blob);
@@ -816,6 +815,7 @@ const LiveViewVideoPage = () => {
 						onCameraReadyChange={setIsHighQualityCameraReady}
 						onPhotoCaptured={(blob) => {
 						if (blob) {
+							setIsImageProcessed(false);
 							const reader = new FileReader();
 							reader.onloadend = () => {
 								setRawImage(reader.result as string);
@@ -877,7 +877,6 @@ const LiveViewVideoPage = () => {
 					setHasStarted(true);
 					if (isStandardBackgroundVideoReel && mode === 'reel') return;
 					setIsVideoPlaying(true);
-					setIsImageProcessed(true);
 					setGifKey(prev => prev + 1);
 				}}
                 preload="auto"
@@ -937,7 +936,7 @@ const LiveViewVideoPage = () => {
 		setHasCaptured(false);
 		setHasStarted(false);
 		setIsVideoPlaying(false);
-		setIsImageProcessed(false);
+		setIsImageProcessed(true);
 		setStartRecording(false);
 		setStartCountDown(false);
 		if (!(isStandardBackgroundVideoReel && mode === 'reel')) {

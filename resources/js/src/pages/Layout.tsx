@@ -394,7 +394,7 @@ const Layout = ({
 			connected : {connected ? 'true' : 'false'};
 			printerStatus: {normalizedPrinterStatus};
 		</div> */}
-			{isKioskMode && !splashVisible && splashProgress > 0 && (
+			{isKioskMode && !splashVisible && splashProgress > 0 && location.pathname === '/live-view' && (
 				<div className="splash-progress-bar" aria-hidden="true">
 					<div
 						className="splash-progress-bar-fill"
