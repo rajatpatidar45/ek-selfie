@@ -308,8 +308,8 @@
                                                         <b>No background</b>
                                                     </p>
                                                     <div class="custom-control custom-switch p-0 m-0 ml-2 pr-8">
-                                                        <input type="hidden" name="settings[is_no_background]" id="is_no_background_hidden" value="0">
-                                                        <input name="settings[is_no_background]" value="1" type="checkbox" id="is_no_background_checkbox" class="custom-control-input m-1" {{ isset($settings['is_no_background']) && $settings['is_no_background'] == '1' ? 'checked' : '' }}>
+                                                        <input disabled type="hidden" name="settings[is_no_background]" id="is_no_background_hidden" value="0">
+                                                        <input disabled name="settings[is_no_background]" value="1" type="checkbox" id="is_no_background_checkbox" class="custom-control-input m-1" {{ isset($settings['is_no_background']) && $settings['is_no_background'] == '1' ? 'checked' : '' }}>
                                                         <label class="custom-control-label" for="is_no_background_checkbox"></label>
                                                     </div>
                                                 </span>
