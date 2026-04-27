@@ -81,7 +81,7 @@ const ChooseFilter = ({
 					<div className="players-section">
 						{ filterState?.filters?.map((a, i) => (
 							<div key={`filter_${a.id}`}
-								className={`text-center players-div player-img mx-auto ${selectedFilter?.id == a?.id ? 'selected' : ''}`}
+								className={`text-center players-div  mx-auto ${selectedFilter?.id == a?.id ? 'selected player-img' : ''}`}
 								onClick={() => {
 									if(selectedFilter?.id == a?.id){
 										setSelectedFilter(null)
