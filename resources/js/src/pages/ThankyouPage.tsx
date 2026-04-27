@@ -18,6 +18,7 @@ import { PrinterSettingApi, QrApi } from '../Apis/PROXClient';
 import { IS_KIOSK_MODE } from '../helpers/constants';
 import { useSocket } from '../context/Socketcontext';
 import { use } from 'i18next';
+import TagManager from 'react-gtm-module';
 
 export const ThankYouPage = () => {
     const navigate = useNavigate();
@@ -211,6 +212,12 @@ export const ThankYouPage = () => {
                       //console.log("client media pass");
                       setMediaObject(mediaObjectRes);
                       setShowQrCode(true);
+                        TagManager.dataLayer({
+                            dataLayer: {
+                                event: 'total_images_captured',
+                                label: 'Image Captured Success Event.',
+                            }
+                        });
                     })
                     .catch((error) => {
                       console.error('Error occurred during dispatch:', error);
@@ -264,6 +271,12 @@ export const ThankYouPage = () => {
                     const mediaObjectRes = _response?.data;
                     setMediaObject(mediaObjectRes);
                     setShowQrCode(true);
+                    TagManager.dataLayer({
+                        dataLayer: {
+                            event: 'total_images_captured',
+                            label: 'Image Captured Success Event.',
+                        }
+                    });
                 })
                 .catch((error) => {
                     setUploading(false);
