@@ -735,6 +735,12 @@ a:hover {
         gap: 20px !important;
     }
     
+    .filters-page .image-loader{
+        width: 160px;
+        height: 160px;
+        bottom: 19%;
+    }
+
     /* Artist Screen Specific */
     .artist-screen .players-div.selected .check-player {
         bottom: 0% !important;
