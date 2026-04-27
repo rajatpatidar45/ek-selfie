@@ -319,13 +319,13 @@ a:hover {
         border-color: #E4E6E5;
         border-radius: 5px;
         font-family: var(--primary-bold);
-        color: var(--color-gray);
+        /* color: var(--color-gray); */
         height: 45px;
     }
 
     .input-box:focus,
     .input-box:focus-visible {
-        color: var(--color-gray);
+        /* color: var(--color-gray); */
         border-color: var(--color-primary);
         box-shadow: none;
         outline: 0;
