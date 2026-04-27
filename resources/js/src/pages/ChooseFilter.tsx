@@ -77,7 +77,7 @@ const ChooseFilter = ({
 					<h3 className="question">{t('choose_filter.title')}</h3>
 				</div>
 				{isLoading ? Loading :
-				<div className='players-section-wrapper'>
+				<div className='players-section-wrapper' style={{ maxHeight: maxListheight }}>
 					<div className="players-section">
 						{ filterState?.filters?.map((a, i) => (
 							<div key={`filter_${a.id}`}
