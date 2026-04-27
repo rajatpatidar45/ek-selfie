@@ -77,11 +77,11 @@ const ChooseFilter = ({
 					<h3 className="question">{t('choose_filter.title')}</h3>
 				</div>
 				{isLoading ? Loading :
-				<div className='players-section-wrapper' style={{ maxHeight: maxListheight }}>
+				<div className='players-section-wrapper selfie pb-15' style={{ maxHeight: maxListheight }}>
 					<div className="players-section">
 						{ filterState?.filters?.map((a, i) => (
 							<div key={`filter_${a.id}`}
-								className={`text-center players-div player-img mx-auto ${selectedFilter?.id == a?.id ? 'selected' : ''}`}
+								className={`text-center players-div ${selectedFilter?.id == a?.id ? 'selected' : ''}`}
 								onClick={() => {
 									if(selectedFilter?.id == a?.id){
 										setSelectedFilter(null)
