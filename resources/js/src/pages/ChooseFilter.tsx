@@ -77,43 +77,43 @@ const ChooseFilter = ({
 					<h3 className="question">{t('choose_filter.title')}</h3>
 				</div>
 				{isLoading ? Loading :
+				<div className='players-section-wrapper'>
 					<div className="players-section">
-						<div className='d-flex flex-wrap justify-content-center'>
-							{ filterState?.filters?.map((a, i) => (
-								<div key={`filter_${a.id}`}
-									className={`players-div player-img ${selectedFilter?.id == a?.id ? 'selected' : ''}`}
-									onClick={() => {
-										if(selectedFilter?.id == a?.id){
-											setSelectedFilter(null)
-										}else{
-											setSelectedFilter(a)
-										}
-									}}
-								>
-									<LazyLoadImage
-										src={Utils.getImagePath(selectedFilter?.id == a?.id ? (a.background_thumbnail ?? a.thumbnail) : a.thumbnail)}
-										// placeholderSrc={'/images/user_placeholder.png'}
-										className="player-img"
-										effect="blur"
-										alt=""
-										afterLoad={() => setImageLoaded(prev => ({ ...prev, [a.id]: true }))}								
-									/>
-									{!imageLoaded[a.id] && (
-										<div className="image-loader-wrapper">
-											<ImageLoader />
-										</div>
-									)}
-									{imageLoaded[a.id] && (
-										<CheckPlayer /> 
-									)}
-									{/* <CheckPlayer /> */}
-									<div className="head-div">
-										<p className="player-head">{ a.name }</p>
+						{ filterState?.filters?.map((a, i) => (
+							<div key={`filter_${a.id}`}
+								className={`text-center players-div player-img mx-auto ${selectedFilter?.id == a?.id ? 'selected' : ''}`}
+								onClick={() => {
+									if(selectedFilter?.id == a?.id){
+										setSelectedFilter(null)
+									}else{
+										setSelectedFilter(a)
+									}
+								}}
+							>
+								<LazyLoadImage
+									src={Utils.getImagePath(selectedFilter?.id == a?.id ? (a.background_thumbnail ?? a.thumbnail) : a.thumbnail)}
+									// placeholderSrc={'/images/user_placeholder.png'}
+									className="player-img"
+									effect="blur"
+									alt=""
+									afterLoad={() => setImageLoaded(prev => ({ ...prev, [a.id]: true }))}								
+								/>
+								{!imageLoaded[a.id] && (
+									<div className="image-loader-wrapper">
+										<ImageLoader />
 									</div>
+								)}
+								{imageLoaded[a.id] && (
+									<CheckPlayer /> 
+								)}
+								{/* <CheckPlayer /> */}
+								<div className="head-div">
+									<p className="player-head">{ a.name }</p>
 								</div>
-							))}
 							</div>
+						))}
 					</div>
+				</div>
 				}				
 			</div>
 			<div className="fixed-bottom-container">
