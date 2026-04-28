@@ -1076,6 +1076,10 @@ body:has(.live-view-page) {
         height: 293px;
         width: 100%;
     }
+     .filters-page  .players-section {
+        gap: 0px !important;
+        padding: 0px !important;
+    }
 }
 @media (max-width: 600px) {
    .video-reel:has(.captured-img-wrapper) {
