@@ -3026,6 +3026,12 @@ button.loading .loader {
         color: var(--color-primary);
         border: none;
     }
+    .printer-unavailable-page{
+        position: absolute;
+        z-index: 2;
+        right: 5px;
+        top: 5px;
+    }
 
         /* Landscape Mode Optimization */
 @media screen and (orientation: landscape) {

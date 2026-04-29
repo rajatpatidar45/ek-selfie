@@ -317,18 +317,46 @@ const Layout = ({
 		}
 	}, [location]);
 
+	// const NoPrinterComponent = (
+	// 	<div className='print-page'>
+	// 		<div className="text-center not-available">
+	// 			<div className='d-block'>
+	// 				<h5 >Printer is not available...</h5>
+	// 			</div>
+	// 			<div className='prompt-btn-wrapper mt-2'>
+	// 				<button onClick={() => handleRetrySocketConnection()} className='main-btn'> 
+	// 					<span className='me-2'>Retry</span> 
+	// 					{loading ? <Spinner animating={true} color={'white'} /> : ''}
+	// 				</button>
+	// 			</div>
+	// 		</div>
+	// 	</div>
+	// )
+
 	const NoPrinterComponent = (
-		<div className='print-page'>
-			<div className="text-center not-available">
-				<div className='d-block'>
-					<h5 >Printer is not available...</h5>
-				</div>
-				<div className='prompt-btn-wrapper mt-2'>
-					<button onClick={() => handleRetrySocketConnection()} className='main-btn'> 
-						<span className='me-2'>Retry</span> 
-						{loading ? <Spinner animating={true} color={'white'} /> : ''}
-					</button>
-				</div>
+		<div className='printer-unavailable-page'>
+			<div style={{ position: "relative", display: "inline-block" }}>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 64 64"
+					width="40"
+					height="40"
+					fillRule="evenodd"
+					style={{ cursor: "pointer" }}
+				>
+					<title>Printer unavailable</title>
+
+					<g>
+					<path
+						d="M34.979 42H24.977a2 2 0 0 0 0 4h10.002c1.104 0 2.001-.896 2.001-2s-.897-2-2.001-2zM38.986 49H24.985a2 2 0 0 0 0 4h14.001a2.001 2.001 0 0 0 0-4z"
+						fill="#ff0000"
+					/>
+					<path
+						d="M15 19h-5a6 6 0 0 0-6 6v18a6 6 0 0 0 6 6h5v6.5a4.5 4.5 0 0 0 4.5 4.5h25a4.5 4.5 0 0 0 4.5-4.5V49h5a6 6 0 0 0 6-6V25a6 6 0 0 0-6-6h-5V8.5A4.5 4.5 0 0 0 44.5 4h-25A4.5 4.5 0 0 0 15 8.5zm29.5 37h-25a.504.504 0 0 1-.354-.146A.504.504 0 0 1 19 55.5v-16c0-.133.053-.26.146-.354A.504.504 0 0 1 19.5 39h25c.133 0 .26.053.354.146A.504.504 0 0 1 45 39.5v16c0 .133-.053.26-.146.354A.504.504 0 0 1 44.5 56zM51 26a2 2 0 1 1-.001 4.001A2 2 0 0 1 51 26zm-6-7V8.5a.504.504 0 0 0-.146-.354A.504.504 0 0 0 44.5 8h-25a.504.504 0 0 0-.354.146A.504.504 0 0 0 19 8.5V19z"
+						fill="#ff0000"
+					/>
+					</g>
+				</svg>
 			</div>
 		</div>
 	)
