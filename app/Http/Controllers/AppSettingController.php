@@ -96,6 +96,8 @@ class AppSettingController extends Controller
             Constants::APP_SETTINGS_SELFIE_LEFT_GIF => ['mimes:gif'],
             Constants::APP_SETTINGS_SELFIE_RIGHT_GIF => ['mimes:gif'],
             'video_reel_image' => ['mimes:jpeg,png,jpg'],
+            'no_background_image' => ['mimes:jpeg,png,jpg'],
+            'generate_background_image' => ['mimes:jpeg,png,jpg'],
             Constants::APP_SETTINGS_STAGING_PASSCODE => ['nullable','required_if:settings.is_protected,1','digits:4'],
             Constants::APP_SETTINGS_KIOSK_PASSCODE => ['nullable','required_if:settings.is_kiosk_protected,1','digits:4'],
             'settings.ios_version' => ['nullable', 'integer'],

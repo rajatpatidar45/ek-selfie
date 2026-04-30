@@ -66,6 +66,21 @@ class GuestcamClientController extends Controller
     {
         set_time_limit(120);
         try{
+            $request->validate([
+                // allow either an upload or an existing URL, but never arbitrary file types
+                'final_secure_url' => $request->hasFile('final_secure_url')
+                    ? ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,mp4,mov,webm', 'max:512000']
+                    : ['required', 'url', 'max:2048'],
+                // 'secure_url' => ['nullable', 'url', 'max:2048'],
+                'resource_type' => ['nullable', 'in:image,video'],
+                'mail_recipient_id' => ['nullable', 'integer'],
+                'event_id' => ['nullable', 'string', 'max:255'],
+                'public_id' => ['nullable', 'string', 'max:255'],
+                'height' => ['nullable', 'integer', 'min:1'],
+                'width' => ['nullable', 'integer', 'min:1'],
+                'bytes' => ['nullable', 'integer', 'min:1'],
+            ]);
+            
             Log::info('inside GuestcamClientController@mediaObjects');
             $fullUrl = null;
             $response = [];
