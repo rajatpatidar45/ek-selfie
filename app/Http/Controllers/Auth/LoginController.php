@@ -43,4 +43,9 @@ class LoginController extends Controller
     {
         $user->sendLoginOtp(); // Send a 2FA code for login
     }
+
+    protected function loggedOut(Request $request)
+    {
+        return redirect('/login');
+    }
 }
