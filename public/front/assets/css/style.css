@@ -3032,6 +3032,24 @@ button.loading .loader {
         right: 5px;
         top: 5px;
     }
+    .printer-tooltip{
+        position: absolute;
+        right: 0;
+        background: rgba(0, 0, 0, 0.9);
+        color: #fff;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: normal;
+        width: 180px;
+        text-align: center;
+        word-break: break-word;
+        line-height: 1.4;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        z-index: 1000;
+        pointer-events: none;
+    }
 
         /* Landscape Mode Optimization */
 @media screen and (orientation: landscape) {
