@@ -1,3 +1,8 @@
+@php
+    $isGuestUser = Auth::user() && Auth::user()->role === \App\Utils\Constants::ROLE_GUEST;
+@endphp
+
+@if (!$isGuestUser)
 <!-- need to remove -->
 {{-- <li class="nav-item">
     <a href="{{ route('users.index') }}"
@@ -63,14 +68,14 @@
         <p>Backgrounds</p>
     </a>
 </li>
-
+@endif
 <li class="nav-item">
     <a href="{{ route('printer.index') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['printer.index', 'printer.users.index', 'printer.alerts.index']) ? 'active' : '' }}">
         <i class="nav-icon fas fa-print"></i>
         <p>Printer</p>
     </a>
 </li>
-
+@if (!$isGuestUser)
 <li class="nav-item">
     <a href="{{ route('analytics.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'analytics') !== false ? 'active' : '' }}">
         <i class="nav-icon fas fa-chart-bar"></i>
@@ -99,4 +104,5 @@
         <p>Data</p>
     </a>
 </li>
+@endif
 @endif
