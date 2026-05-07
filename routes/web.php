@@ -37,7 +37,7 @@ Auth::routes(['register' => false]);
 // Route::post('/validate_2fa', [OtpController::class, 'verifyAction'])->name('2fa.verify');
 // Route::post('/validate_2fa/resend', [OtpController::class, 'resendAction'])->name('2fa.resend');
 
-Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer']], function() {
+Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer', 'guest.printer.only']], function() {
     // Route::get('/', function(){
     //     return redirect()->route('artists.index');
     // })->name('admin');
