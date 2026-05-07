@@ -8,6 +8,7 @@ use App\Mail\SendOtpMail;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -29,6 +30,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'guest_printer_id',
         'opt_in',
         'otp',
         'otp_expires_time',
@@ -67,5 +69,10 @@ class User extends Authenticatable
         }catch(Exception $e){
             Log::error($e);
         }
+    }
+
+    public function guestPrinters(): BelongsToMany
+    {
+        return $this->belongsToMany(Printer::class, 'guest_user_printers', 'user_id', 'printer_id');
     }
 }

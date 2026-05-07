@@ -9,7 +9,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form action="{{ route('admin.store') }}" method="post">
+                <form action="{{ route('admin.store') }}" method="post" id="createAdminForm">
                     @csrf
                     <div class="form-group">
                         <div class="input-group input-group-lg input_search">
@@ -23,15 +23,26 @@
                                 value="" name="{{ \App\Utils\Constants::USER_EMAIL }}">
                         </div>
                     </div>
-                    {{-- <div class="form-group">
+                    <div class="form-group">
                         <div class="input-group input-group-lg input_search">
-                            <select class="form-select form-select-sm" name="role">
+                            <select class="form-select form-select-sm" name="role" id="create_admin_role">
                                 <option value="" disabled selected>Select Role</option>
-                                <option value="{{ \App\Utils\Constants::ROLE_USER }}" >User</option>
+                                <option value="{{ \App\Utils\Constants::ROLE_GUEST }}" >Guest</option>
                                 <option value="{{ \App\Utils\Constants::ROLE_ADMIN }}">Admin</option>
                             </select>
                         </div>
-                    </div> --}}
+                    </div>
+                    <div class="form-group d-none" id="guest_printer_group">
+                        <div class="input-group input-group-lg input_search">
+                            <select class="form-select form-select-sm" name="guest_printer_ids[]" id="guest_printer_id" multiple>
+                                @foreach (($printers ?? []) as $printer)
+                                    <option value="{{ $printer->id }}">
+                                        {{ ($printer->booth_name ?? '-') . ' || ' . ($printer->printer_name ?? '-') }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
 
                     <div class="form-group">
                         <div class="input-group input-group-lg input_search">
@@ -59,3 +70,30 @@
         </div>
     </div>
 </div>
+
+@push('page_scripts')
+    <script type="text/javascript">
+        $(function() {
+            const roleSelect = $('#create_admin_role');
+            const guestPrinterGroup = $('#guest_printer_group');
+            const guestPrinterSelect = $('#guest_printer_id');
+            guestPrinterSelect.select2({
+                dropdownParent: $('#createAdmin'),
+                width: '100%',
+                placeholder: 'Select Printer(s)'
+            });
+
+            function toggleGuestPrinter() {
+                const isGuest = roleSelect.val() === "{{ \App\Utils\Constants::ROLE_GUEST }}";
+                guestPrinterGroup.toggleClass('d-none', !isGuest);
+                guestPrinterSelect.prop('required', isGuest);
+                if (!isGuest) {
+                    guestPrinterSelect.val(null).trigger('change');
+                }
+            }
+
+            roleSelect.on('change', toggleGuestPrinter);
+            toggleGuestPrinter();
+        });
+    </script>
+@endpush
