@@ -27,6 +27,7 @@ import { WaitForImageReady } from '../components/liveviewpage/WaitForImageReady'
 import OverlayReelRecorder from '../components/OverlayReelRecorder'
 import 'swiper/css';
 import ModeSelectionModal from '../components/ModeSelectionModal'
+import SEOTitle from '../components/SEOTitle'
 
 const REEL_COUNTDOWN_SECONDS = 15;
 
@@ -960,6 +961,7 @@ const LiveViewVideoPage = () => {
 
 	return (
 		<section className={`proximus-photo-section live-view-page webcam-recorder video-page-height ${mode === "reel" ? 'video-reel' : ''} ${!showSliderButton ? 'click-btn-update-class' : ''}`}>
+			<SEOTitle title="Live View Portrait" />
 			<LogoHeader showBackIcon />
 			{ !isStandardBackgroundVideoReel || mode === 'image' ? (
 				<>

@@ -19,6 +19,7 @@ import ImageLoader from '../components/common/ImageLoader'
 import { useSplashUi } from '../context/SplashUiContext'
 import NotificationModel from '../components/NotificationModel'
 import { IS_KIOSK_MODE } from '../helpers/constants';
+import SEOTitle from '../components/SEOTitle'
 
 const SINGLE_PLAYER_GRAMMAR_REPLACEMENTS: Array<{ pattern: RegExp; replacement: string }> = [
     { pattern: /\bare\b/g, replacement: 'is' },
@@ -506,6 +507,7 @@ const BackgroundPage = ({
 
     return (
         <div>
+            <SEOTitle title="Background " />
             <section className="proximus-form-section artist-screen">
                 <div className="arrow">
                     <BackArrow onClick={() => navigate(PageRoutes.Artists)} />

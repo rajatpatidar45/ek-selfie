@@ -13,6 +13,7 @@ import BackArrowLight from "../components/common/BackArrowLight";
 import { useSplashUi } from "../context/SplashUiContext";
 import { set } from "date-fns";
 import { AppSettingApi } from "../Apis/PROXClient";
+import SEOTitle from "./SEOTitle";
 
 const { isIOS } = deviceOsType();
 
@@ -541,6 +542,7 @@ const OverlayReelRecorder: React.FC<OverlayReelRecorderProps> = ({ webcam, exter
 
 	return (
 		<>
+		<SEOTitle title="Reel Recorder" />
 			{error && (
 				<div style={{ color: "crimson", marginBottom: 10, maxWidth: 600 }}>
 					{error}

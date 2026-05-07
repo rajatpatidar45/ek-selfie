@@ -11,6 +11,7 @@ import SelfieIcon from '../components/icons/SelfieIcon'
 import TagManager from 'react-gtm-module';
 import { IS_KIOSK_MODE } from '../helpers/constants'
 import { use } from 'i18next'
+import SEOTitle from '../components/SEOTitle'
 
 const ChooseCameraType = () => {
 
@@ -66,6 +67,7 @@ const ChooseCameraType = () => {
 
     return (
         <section className="proximus-form-section choose-section camera-page">
+            <SEOTitle title="Camera Type" />
             <div className="arrow">
                 <BackArrow onClick={() => navigate(PageRoutes.TEAM)} />
             </div>

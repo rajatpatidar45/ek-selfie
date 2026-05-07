@@ -11,6 +11,7 @@ import { withFields } from '../HOC/withFields'
 import { Loader } from '../components/common/Loader'
 import { IS_KIOSK_MODE } from '../helpers/constants'
 import BackArrow from '../components/common/BackArrow'
+import SEOTitle from '../components/SEOTitle'
 
 const Registration = ({
     fieldState,
@@ -81,6 +82,7 @@ const Registration = ({
 
     return (
         <section className="proximus-form-section">
+            <SEOTitle title="Registration" />
             {isKioskMode && (
                 <div className="arrow">
                     <BackArrow onClick={() => navigate(PageRoutes.TEAM)} />

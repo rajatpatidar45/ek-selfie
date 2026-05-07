@@ -28,6 +28,7 @@ import { WaitForImageReady } from '../components/liveviewpage/WaitForImageReady'
 import { useAppSettings } from '../hooks/useAppSettings'
 import OverlayReelRecorder from '../components/OverlayReelRecorder'
 import ModeSelectionModal from '../components/ModeSelectionModal';
+import SEOTitle from '../components/SEOTitle';
 
 const REEL_COUNTDOWN_SECONDS = 15;
 
@@ -938,6 +939,7 @@ const LiveViewLandscape = () => {
 
 	return (
 		<section className={`proximus-photo-section live-view-page h-100vh selfie-page ${selectedHandType}`}>
+			<SEOTitle title="Live View Selfie" />
 			<LogoHeader showBackIcon />
 			{ !isStandardBackgroundVideoReel || mode === "image" ? (
 			<>

@@ -9,6 +9,7 @@ import { useAppSelector } from '../redux/store';
 import { useWindowSize } from '../hooks/useWidnowSize';
 import { IS_KIOSK_MODE } from '../helpers/constants';
 import { useSplashUi } from '../context/SplashUiContext';
+import SEOTitle from '../components/SEOTitle';
 
 const ChooseLanguage = () => {
     
@@ -54,6 +55,7 @@ const ChooseLanguage = () => {
 
     return (
         <section className="proximus-section language-page">
+            <SEOTitle title="Language" />
             <div className="container">
                 <LogoHeader />
                 <div className="content-div text-center" style={{ maxHeight: (windowSizes.height - 110)+'px' }}>
