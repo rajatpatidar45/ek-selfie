@@ -13,6 +13,7 @@ import { withTeams } from '../HOC/withTeams';
 import { useWindowSize } from '../hooks/useWidnowSize';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import ImageLoader from '../components/common/ImageLoader';
+import SEOTitle from '../components/SEOTitle';
 
 const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
     const navigate = useNavigate()
@@ -115,6 +116,7 @@ const ChooseTeam = ({ teamState }: {teamState : TeamState}) => {
 
     return (
         <section className="proximus-section bg-overlay team-page">
+            <SEOTitle title="Team" />
             <LogoHeader showBackIcon />
             <div className="container">
                 <div className="heading-div">

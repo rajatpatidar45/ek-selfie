@@ -16,6 +16,7 @@ import { useWindowSize } from '../hooks/useWidnowSize';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import ImageLoader from '../components/common/ImageLoader';
 import { IS_KIOSK_MODE } from '../helpers/constants';
+import SEOTitle from '../components/SEOTitle';
 
 const ChooseFunFactor = () => {
     
@@ -64,6 +65,7 @@ const ChooseFunFactor = () => {
 
     return (
         <section className="proximus-section bg-overlay">
+            <SEOTitle title="Fun Factor" />
             <div className="container">
                 <LogoHeader />
                 <div className="heading-div">

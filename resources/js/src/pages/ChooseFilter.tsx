@@ -16,6 +16,7 @@ import { Utils } from '../utils/Utils';
 import { useWindowSize } from '../hooks/useWidnowSize';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import ImageLoader from '../components/common/ImageLoader';
+import SEOTitle from '../components/SEOTitle';
 
 const ChooseFilter = ({
 	filterState,
@@ -69,6 +70,7 @@ const ChooseFilter = ({
 
 	return (
 		<section className="proximus-form-section filters-page">
+			<SEOTitle title="Filter" />
 			<div className="arrow">
 				<BackArrow onClick={() => navigate(PageRoutes.FunFactor)} />
 			</div>
