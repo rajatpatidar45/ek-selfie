@@ -59,7 +59,7 @@
                     </div>
 
                     <div class="form-group text-center">
-                        <button class="btn main-btn" type="submit">
+                        <button class="btn main-btn" type="submit" id="create_admin_submit_btn">
                             Save Admin
                         </button>
 
@@ -77,6 +77,7 @@
             const roleSelect = $('#create_admin_role');
             const guestPrinterGroup = $('#guest_printer_group');
             const guestPrinterSelect = $('#guest_printer_id');
+            const submitButton = $('#create_admin_submit_btn');
             guestPrinterSelect.select2({
                 dropdownParent: $('#createAdmin'),
                 width: '100%',
@@ -87,6 +88,7 @@
                 const isGuest = roleSelect.val() === "{{ \App\Utils\Constants::ROLE_GUEST }}";
                 guestPrinterGroup.toggleClass('d-none', !isGuest);
                 guestPrinterSelect.prop('required', isGuest);
+                submitButton.text(isGuest ? 'Save Guest' : 'Save Admin');
                 if (!isGuest) {
                     guestPrinterSelect.val(null).trigger('change');
                 }
