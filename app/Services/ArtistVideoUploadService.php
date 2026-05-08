@@ -6,6 +6,7 @@ use App\Models\Artist;
 use App\Models\Video;
 use Illuminate\Http\File;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
@@ -368,6 +369,29 @@ class ArtistVideoUploadService
             'url' => $finalPath,
             'image_url' => $imageStoredPath ? $imagePath : $video->image_url,
         ]);
+
+        $oldUrl = $video->url;
+        $oldImageUrl = $video->image_url;
+        $newImageUrl = $imageStoredPath ? $imagePath : $video->image_url;
+        $activity = activity()
+            ->performedOn($video)
+            ->event('updated')
+            ->withProperties([
+                'old' => [
+                    'url' => $oldUrl ?? 'old_video_replaced',
+                    'image_url' => $oldImageUrl ?? '-',
+                    'position' => $video->position,
+                ],
+                'attributes' => [
+                    'url' => $finalPath ?? 'new_video_uploaded',
+                    'image_url' => $newImageUrl ?? '-',
+                    'position' => $video->position,
+                ],
+            ]);
+        if (Auth::check()) {
+            $activity->causedBy(Auth::user());
+        }
+        $activity->log('video_replaced');
 
         Log::info('Artist video replace finished', $context + [
             'position' => $video->position,

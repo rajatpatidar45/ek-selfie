@@ -82,6 +82,12 @@
         <p>Analytics</p>
     </a>
 </li>
+<li class="nav-item">
+    <a href="{{ route('activity-logs.index') }}" class="nav-link {{ strpos(Route::currentRouteName(), 'activity-logs') !== false ? 'active' : '' }}">
+        <i class="nav-icon fas fa-history"></i>
+        <p>Activity Logs</p>
+    </a>
+</li>
 
 {{-- <li class="nav-item">
     <a href="{{ route('gallery') }}"

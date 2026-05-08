@@ -21,6 +21,7 @@
         "pbmedia/laravel-ffmpeg": "^8.3",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "snayvik-tech-labs/two-factor-auth": "*",
+        "spatie/laravel-activitylog": "^4.12",
         "yajra/laravel-datatables-oracle": "^10.4"
     },
     "require-dev": {
