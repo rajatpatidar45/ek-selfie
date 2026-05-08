@@ -3035,8 +3035,8 @@ button.loading .loader {
     .printer-tooltip{
         position: absolute;
         right: 0;
-        background: rgba(0, 0, 0, 0.9);
-        color: #fff;
+        background: var(--color-white);
+        color: #000;
         padding: 6px 10px;
         border-radius: 6px;
         font-size: 12px;
