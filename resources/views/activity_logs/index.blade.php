@@ -89,9 +89,8 @@
                             @php
                                 $changes = data_get($log->properties, 'attributes', []);
                                 $old = data_get($log->properties, 'old', []);
-                                $target = '' . ($log->subject_id ?? '-');
+                                $target = 'Record deleted';
                                 if ($log->subject_type === \App\Models\Printer::class && $log->subject) {
-                                    // $target = '' . $log->subject_id . ' || ' . ($log->subject->printer_name ?? '-') . ' || ' . ($log->subject->booth_name ?? '-');
                                     $target = 'Printer Name: ' . ($log->subject->printer_name ?? '-') . ' , Booth Name: ' . ($log->subject->booth_name ?? '-');
                                 }
                                 if ($log->subject_type === \App\Models\User::class && $log->subject) {
@@ -174,8 +173,8 @@
                         <thead>
                             <tr>
                                 <th>Field</th>
-                                <th>Old Value</th>
-                                <th>New Value</th>
+                                <th id="changesOldHeader">Old Value</th>
+                                <th id="changesNewHeader">New Value</th>
                             </tr>
                         </thead>
                         <tbody id="changesTableBody"></tbody>
@@ -197,6 +196,12 @@
         if (value === null || value === undefined || value === '') {
             return '-';
         }
+        if (value === 1 || value === '1' || value === true) {
+            return 'true';
+        }
+        if (value === 0 || value === '0' || value === false) {
+            return 'false';
+        }
         if (typeof value === 'object') {
             return JSON.stringify(value);
         }
@@ -213,16 +218,28 @@
         $('#changesEventLabel').text(eventName);
         $('#changesSubjectIdLabel').text(subjectId);
 
+        const normalizedEvent = String(eventName).toLowerCase();
+        const isCreate = normalizedEvent.includes('create');
+        const isDelete = normalizedEvent.includes('delete');
+        const showOld = !isCreate;
+        const showNew = !isDelete;
+
+        $('#changesOldHeader').toggle(showOld);
+        $('#changesNewHeader').toggle(showNew);
+
         let rows = '';
         if (allKeys.length === 0) {
-            rows = '<tr><td colspan="3" class="text-center">No changes found.</td></tr>';
+            const colCount = 1 + (showOld ? 1 : 0) + (showNew ? 1 : 0);
+            rows = `<tr><td colspan="${colCount}" class="text-center">No changes found.</td></tr>`;
         } else {
             allKeys.forEach((key) => {
+                const oldCell = showOld ? `<td>${stringifyValue(oldValues[key])}</td>` : '';
+                const newCell = showNew ? `<td>${stringifyValue(attributes[key])}</td>` : '';
                 rows += `
                     <tr>
                         <td>${key}</td>
-                        <td>${stringifyValue(oldValues[key])}</td>
-                        <td>${stringifyValue(attributes[key])}</td>
+                        ${oldCell}
+                        ${newCell}
                     </tr>
                 `;
             });
