@@ -139,6 +139,13 @@ const Layout = ({
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
 	const { socket, connected, printerStatus, remainingCapacity, boothName, printerName, isPrinting } = useSocket();
 	const normalizedPrinterStatus = String(printerStatus || '').toUpperCase()
+	const printerTooltipMessage = !connected
+		? 'Printer server unavailable or on a different network'
+		: normalizedPrinterStatus === 'OFFLINE'
+			? 'Printer offline'
+			: remainingCapacity === 0
+				? 'Printer out of paper'
+				: ''
 	const [printerDetails, setPrinterDetails] = useState({})
 
 	const loadPrinterSettings = async () => {
@@ -395,9 +402,7 @@ const Layout = ({
 						className="printer-tooltip"
 					>
 						<span>
-							{!connected ? 'Printer server unavailable or on a different network' : ''}
-							{normalizedPrinterStatus === 'OFFLINE' ? 'Printer offline' : ''}
-							{connected && remainingCapacity === 0 ? 'Printer out of paper' : ''}
+							{printerTooltipMessage}
 						</span>
 					</div>
 				)}
