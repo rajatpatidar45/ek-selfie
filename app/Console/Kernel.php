@@ -15,17 +15,23 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        $schedule->command('videos:sync-player-folder')
-            ->everyMinute()
-            ->withoutOverlapping();
+        // Intentionally disabled all scheduled tasks.
+        // Enable only when automatic scheduling is required.
+        // $schedule->command('activitylog:clean')
+        //     ->daily()
+        //     ->withoutOverlapping();
 
-        $schedule->command('videos:sync-webm-folder')
-            ->everyMinute()
-            ->withoutOverlapping();
+        // $schedule->command('videos:sync-player-folder')
+        //     ->everyMinute()
+        //     ->withoutOverlapping();
 
-        $schedule->command('videos:sync-png-images')
-            ->everyMinute()
-            ->withoutOverlapping();
+        // $schedule->command('videos:sync-webm-folder')
+        //     ->everyMinute()
+        //     ->withoutOverlapping();
+
+        // $schedule->command('videos:sync-png-images')
+        //     ->everyMinute()
+        //     ->withoutOverlapping();
     }
 
     /**

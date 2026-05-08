@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Media;
 use App\Models\PlayerMediaCount;
+use App\Models\Printer;
 use App\Models\User;
 use App\Utils\Constants;
 use Exception;
@@ -27,8 +28,9 @@ class AdminsController extends Controller
     {
         $current_user = Auth::user();
         if ($request->ajax()) {
-            $data = User::select('id','name','email')
-                ->where('role', Constants::ROLE_ADMIN);
+            $data = User::select('id','name','email', 'role')
+                ->orderByDesc('id')
+                ->where('role', Constants::ROLE_ADMIN)->orWhere('role', Constants::ROLE_GUEST);
             return DataTables::eloquent($data)->addIndexColumn()
                 ->addColumn('action', function($row) use ($current_user){
                     if($current_user->id !== $row['id']){
@@ -41,28 +43,43 @@ class AdminsController extends Controller
                 ->make(true);
         }
 
-        return view('user.admins');
+        $printers = Printer::query()
+            ->select('id', 'booth_name', 'printer_name')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('user.admins', compact('printers'));
     }
     
     public function store(Request $request){
        $request->validate([
             'name' => 'required|string|max:255',
             'email'=>'required|email|unique:users',
-            'password' => 'required|confirmed|min:8'
+            'password' => 'required|confirmed|min:8',
+            'role' => 'required|in:' . Constants::ROLE_ADMIN . ',' . Constants::ROLE_GUEST,
+            'guest_printer_ids' => 'nullable|required_if:role,' . Constants::ROLE_GUEST . '|array|min:1',
+            'guest_printer_ids.*' => 'integer|exists:printers,id'
         ]);
         
         $admin_name = $request->input(Constants::USER_NAME);
         $admin_email = $request->input(Constants::USER_EMAIL);
         $admin_password = $request->input(Constants::USER_PASSWORD); 
+        $admin_role = $request->input('role');
+        $guest_printer_ids = $request->input('guest_printer_ids', []);
 
         // Create either an admin or a system/user account from the admin panel.
         try{
-            User::create([
+            $user = User::create([
                 'name'=>$admin_name,
                 'email'=> $admin_email,
                 'password'=>bcrypt($admin_password),
-                'role'=> Constants::ROLE_ADMIN
+                'role'=> $admin_role,
+                'guest_printer_id' => $admin_role === Constants::ROLE_GUEST && !empty($guest_printer_ids) ? (int) $guest_printer_ids[0] : null
             ]);
+
+            if ($admin_role === Constants::ROLE_GUEST) {
+                $user->guestPrinters()->sync(array_values(array_unique(array_map('intval', $guest_printer_ids))));
+            }
 
         }catch(Exception $e){
             return redirect()->back()->with('error',$e->getMessage());

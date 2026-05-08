@@ -4,11 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Background extends Model
 {
-    use HasFactory;
-    
+    use HasFactory, LogsActivity;
+
     public $fillable = [
         'name',
         'message',
@@ -26,4 +28,14 @@ class Background extends Model
         'render_in_app',
         'render_in_kiosk',
     ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('background')
+            ->logOnly($this->fillable)
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs()
+            ->setDescriptionForEvent(fn (string $eventName) => $eventName);
+    }
 }

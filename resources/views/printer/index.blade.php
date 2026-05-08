@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
+    @php
+        $isGuestUser = Auth::user() && Auth::user()->role === \App\Utils\Constants::ROLE_GUEST;
+    @endphp
     <div class="col-12">
         <div class="card printer-page">
             <div class="card-header">
@@ -11,20 +14,24 @@
                             <li class="nav-item">
                                 <a href="{{ route('printer.index') }}" class="nav-link active">Printer Stats</a>
                             </li>
+                            @if (!$isGuestUser)
                             <li class="nav-item">
                                 <a href="{{ route('printer.users.index') }}" class="nav-link">Printer Users</a>
                             </li>
                             <li class="nav-item">
                                 <a href="{{ route('printer.alerts.index') }}" class="nav-link">Printer Email Recipients</a>
                             </li>
+                            @endif
                         </ul>
                         <p id="printer-status-message" class="text-muted mb-0">Loading printer stats...</p>
                     </div>
+                    @if (!$isGuestUser)
                     <div class="card-tools">
                         <button class="btn theme-color" data-bs-toggle="modal" data-bs-target="#createPrinter">
                             Create Printer
                         </button>
                     </div>
+                    @endif
                 </div>
             </div>
 
@@ -42,7 +49,9 @@
                             <th>Printer Flow</th>
                             <th>Print Automation</th>
                             <th>Reset Printer</th>
-                            <th>Action</th>
+                            @if (!$isGuestUser)
+                                <th>Action</th>
+                            @endif
                             {{-- <th>Last Updated</th> --}}
                         </tr>
                     </thead>
@@ -103,17 +112,19 @@
                                         Reset
                                     </button>
                                 </td>
+                                @if (!$isGuestUser)
                                 <td>
                                     <button type="button" class="btn btn-danger btn-sm delete-data printer-action-btn"
                                         onclick="ConfirmForDeletePrinter('{{ route('printer.destroy', ['printer' => $printer['id']]) }}')">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </td>
+                                @endif
                                 {{-- <td>{{ optional($printer->updated_at)->format('Y-m-d H:i:s') }}</td> --}}
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="11" class="text-center text-muted">No printer heartbeat received yet.</td>
+                                <td colspan="{{ $isGuestUser ? 10 : 11 }}" class="text-center text-muted">No printer heartbeat received yet.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -127,7 +138,9 @@
         </div>
     </div>
 
-    @include('utils.printer_modal')
+    @if (!$isGuestUser)
+        @include('utils.printer_modal')
+    @endif
 @endsection
 
 @push('page_scripts')
@@ -236,7 +249,7 @@
             function renderRows(printers) {
                 if (!Array.isArray(printers) || printers.length === 0) {
                     tableBody.innerHTML =
-                        '<tr><td colspan="11" class="text-center text-muted">No printer heartbeat received yet.</td></tr>';
+                        '<tr><td colspan="{{ $isGuestUser ? 10 : 11 }}" class="text-center text-muted">No printer heartbeat received yet.</td></tr>';
                     setStatusMessage('No active printer data found.');
                     return;
                 }
@@ -293,11 +306,13 @@
                                 Reset
                             </button>
                         </td>
+                        @if (!$isGuestUser)
                         <td>
                             <button type="button" class="btn btn-danger btn-sm delete-data printer-action-btn" onclick="ConfirmForDeletePrinter('${deleteUrl}')">
                                 <i class="fa fa-trash"></i>
                             </button>
                         </td>
+                    @endif
                         {{-- <td>${formatDate(printer ? printer.updated_at : null)}</td> --}}
                     </tr>
                 `;

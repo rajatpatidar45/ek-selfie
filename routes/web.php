@@ -13,6 +13,7 @@ use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PrinterController;
 use App\Http\Controllers\PrinterUserController;
+use App\Http\Controllers\ActivityLogController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BackgroundController;
@@ -37,7 +38,7 @@ Auth::routes(['register' => false]);
 // Route::post('/validate_2fa', [OtpController::class, 'verifyAction'])->name('2fa.verify');
 // Route::post('/validate_2fa/resend', [OtpController::class, 'resendAction'])->name('2fa.resend');
 
-Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer']], function() {
+Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer', 'guest.printer.only']], function() {
     // Route::get('/', function(){
     //     return redirect()->route('artists.index');
     // })->name('admin');
@@ -116,6 +117,10 @@ Route::group(['prefix' => 'admin','middleware' => ['auth', '2fa', 'XssSanitizer'
         Route::get('/combination-data/{player_id}/{type}', [AdminsController::class, 'combinationData'])->name('analytics.data');
         Route::get('/position-data/{player_id}/{type}', [AdminsController::class, 'positionData'])->name('analytics.position');
         Route::get('/export-stats', [AdminsController::class, 'export'])->name('analytics.export');
+    });
+
+    Route::group(['prefix' => 'activity-logs'], function() {
+        Route::get('/', [ActivityLogController::class, 'index'])->name('activity-logs.index');
     });
     // Route::get('/video', [VideoController::class, 'indexAction'])->name('video.index');
     Route::get('/printer', [PrinterController::class, 'index'])->name('printer.index');

@@ -18,6 +18,7 @@
                             <th width="30px">ID</th>
                             <th>Name</th>
                             <th>Email</th>
+                            <th>Role</th>
                             <th width="100px">Action</th>
                         </tr>
                     </thead>
@@ -50,6 +51,10 @@
                     {
                         data: 'email',
                         name: 'email'
+                    },
+                    {
+                        data: 'role',
+                        name: 'role'
                     },
                     {
                         data: 'action',

@@ -832,6 +832,9 @@ i.fa.fa-close {
             padding: 8px 12px;
             height: 40px;
         }
+        .activity-logs-page .form-control {
+            font-size: 0.95rem !important;
+        }
 
 /******************** Printer Page *********************/
 .printer-tabs .nav-link,

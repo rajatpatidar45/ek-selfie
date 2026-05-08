@@ -16,6 +16,7 @@ class PrinterUserController extends Controller
         if ($request->ajax()) {
             $printerUsers = User::select('id', 'name', 'email')
                 ->where('role', Constants::ROLE_PRINTER)
+                ->orderByDesc('id')
                 ->get();
 
             return DataTables::of($printerUsers)

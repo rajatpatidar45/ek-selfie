@@ -63,9 +63,10 @@ class Constants
     const SEARCH_USER_ID = "user_name";
 
     const ROLE_USER = "user";
+    const ROLE_GUEST = "guest";
     const ROLE_ADMIN = "admin";
     const ROLE_PRINTER = "printer";
-    const ROLES = [Constants::ROLE_USER, Constants::ROLE_ADMIN, Constants::ROLE_PRINTER];
+    const ROLES = [Constants::ROLE_USER, Constants::ROLE_GUEST, Constants::ROLE_ADMIN, Constants::ROLE_PRINTER];
     const LANGUAGES = [
         'fr'=> ['name' => 'Français', 'locale' => 'fr'],
         'nl'=> ['name' => 'Nederlands', 'locale' => 'nl'],

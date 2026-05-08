@@ -72,5 +72,6 @@ class Kernel extends HttpKernel
         'XssSanitizer' => \App\Http\Middleware\XssSanitization::class,
         'validate.printer.IP' => \App\Http\Middleware\ValidatePrinterIP::class,
         'assigned.printer.user' => \App\Http\Middleware\EnsureAssignedPrinterUser::class,
+        'guest.printer.only' => \App\Http\Middleware\EnsureGuestCanOnlyAccessPrinter::class,
     ];
 }

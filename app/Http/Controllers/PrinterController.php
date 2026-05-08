@@ -11,12 +11,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
+use Illuminate\Support\Facades\Auth;
 
 class PrinterController extends Controller
 {
     public function index()
     {
-        $printers = Printer::query()
+        $printers = $this->printerQueryForCurrentUser()
             ->with('user:id,email')
             ->orderBy('created_at', 'desc')
             ->get([
@@ -46,7 +47,7 @@ class PrinterController extends Controller
 
     public function alerts()
     {
-        $printers = Printer::query()
+        $printers = $this->printerQueryForCurrentUser()
             ->with('user:id,email')
             ->orderBy('created_at', 'desc')
             ->get([
@@ -163,7 +164,7 @@ class PrinterController extends Controller
     public function stats()
     {
         try {
-            $printers = Printer::query()
+            $printers = $this->printerQueryForCurrentUser()
                 ->with('user:id,email')
                 ->orderBy('created_at', 'desc')
                 ->get([
@@ -229,6 +230,15 @@ class PrinterController extends Controller
 
         try {
             $printer = Printer::query()->findOrFail($validated['id']);
+            $user = Auth::user();
+            if ($user && $user->role === Constants::ROLE_GUEST) {
+                $guestPrinterIds = $this->getGuestPrinterIds($user);
+                if (!in_array((int) $printer->id, $guestPrinterIds, true)) {
+                    return response()->json([
+                        'message' => 'Unauthorized printer access.',
+                    ], 403);
+                }
+            }
             $field = $validated['field'];
             $requestedValue = (bool) $validated['value'];
 
@@ -371,5 +381,33 @@ class PrinterController extends Controller
         }
 
         return implode(',', $emails);
+    }
+
+    private function printerQueryForCurrentUser()
+    {
+        $query = Printer::query();
+        $user = Auth::user();
+
+        if ($user && $user->role === Constants::ROLE_GUEST) {
+            $guestPrinterIds = $this->getGuestPrinterIds($user);
+            if (!empty($guestPrinterIds)) {
+                $query->whereIn('id', $guestPrinterIds);
+            } else {
+                $query->whereRaw('1=0');
+            }
+        }
+
+        return $query;
+    }
+
+    private function getGuestPrinterIds(User $user): array
+    {
+        $ids = $user->guestPrinters()->pluck('printers.id')->map(fn($id) => (int) $id)->toArray();
+
+        if (empty($ids) && !empty($user->guest_printer_id)) {
+            $ids[] = (int) $user->guest_printer_id;
+        }
+
+        return array_values(array_unique($ids));
     }
 }
