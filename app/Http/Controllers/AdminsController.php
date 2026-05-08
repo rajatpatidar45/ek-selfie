@@ -29,6 +29,7 @@ class AdminsController extends Controller
         $current_user = Auth::user();
         if ($request->ajax()) {
             $data = User::select('id','name','email', 'role')
+                ->orderByDesc('id')
                 ->where('role', Constants::ROLE_ADMIN)->orWhere('role', Constants::ROLE_GUEST);
             return DataTables::eloquent($data)->addIndexColumn()
                 ->addColumn('action', function($row) use ($current_user){
