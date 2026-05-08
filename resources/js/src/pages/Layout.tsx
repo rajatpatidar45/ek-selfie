@@ -128,6 +128,7 @@ const Layout = ({
 	const cameraType = localStorage.getItem(Locals.CAMERA_TYPE)
 	const [deviceTypeDetected, setDeviceTypeDetected] = useState<string>('Unknown')
 	const [splashProgress, setSplashProgress] = useState<number>(0)
+	const [showPrinterTooltip, setShowPrinterTooltip] = useState<boolean>(false)
 
 	const { isMobile } = deviceType()
 	const location = useLocation();
@@ -156,12 +157,31 @@ const Layout = ({
 		loadPrinterSettings();
 	}, [isKioskMode, boothName, printerName]);
 
-	const isPrinterUnavailable = 
-		isKioskMode && 
-		// location.pathname !== '/thankyou' &&
-		(printerDetails.print_module_active === true) &&
-		!isPrinting &&
-		(!connected || normalizedPrinterStatus === '' || normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR');
+	// const isPrinterUnavailable = () =>{
+	// 	if (isKioskMode && !connected) {
+	// 		return true;
+	// 	} else { 
+	// 	isKioskMode && 
+	// 	(printerDetails.print_module_active === true) &&
+	// 	!isPrinting &&
+	// 	(!connected || normalizedPrinterStatus === '' || normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR')
+	// 	}
+	// }
+	const isPrinterUnavailable = (): boolean => {
+		if (isKioskMode && !connected) return true;
+		return (
+			isKioskMode &&
+			printerDetails.print_module_active === true &&
+			!isPrinting &&
+			(
+				!connected ||
+				normalizedPrinterStatus === "" ||
+				normalizedPrinterStatus === "OFFLINE" ||
+				normalizedPrinterStatus === "ERROR"
+			)
+		);
+	};
+	const showPrinterUnavailable = isPrinterUnavailable();
 
 	const handleRetrySocketConnection = () => {
 		if (!isKioskMode) return;
@@ -333,6 +353,20 @@ const Layout = ({
 	// 	</div>
 	// )
 
+	useEffect(() => {
+		if (showPrinterTooltip) {
+			const timer = setTimeout(() => {
+				setShowPrinterTooltip(false);
+			}, 5000); 
+
+			return () => clearTimeout(timer); 
+		}
+	}, [showPrinterTooltip]);
+
+	const handlePrinterClick = () => {
+		setShowPrinterTooltip(true);
+	};
+
 	const NoPrinterComponent = (
 		<div className='printer-unavailable-page'>
 			<div style={{ position: "relative", display: "inline-block" }}>
@@ -343,20 +377,30 @@ const Layout = ({
 					height="40"
 					fillRule="evenodd"
 					style={{ cursor: "pointer" }}
+					onClick={handlePrinterClick}
 				>
-					<title>Printer unavailable</title>
-
 					<g>
-					<path
-						d="M34.979 42H24.977a2 2 0 0 0 0 4h10.002c1.104 0 2.001-.896 2.001-2s-.897-2-2.001-2zM38.986 49H24.985a2 2 0 0 0 0 4h14.001a2.001 2.001 0 0 0 0-4z"
-						fill="#ff0000"
-					/>
-					<path
-						d="M15 19h-5a6 6 0 0 0-6 6v18a6 6 0 0 0 6 6h5v6.5a4.5 4.5 0 0 0 4.5 4.5h25a4.5 4.5 0 0 0 4.5-4.5V49h5a6 6 0 0 0 6-6V25a6 6 0 0 0-6-6h-5V8.5A4.5 4.5 0 0 0 44.5 4h-25A4.5 4.5 0 0 0 15 8.5zm29.5 37h-25a.504.504 0 0 1-.354-.146A.504.504 0 0 1 19 55.5v-16c0-.133.053-.26.146-.354A.504.504 0 0 1 19.5 39h25c.133 0 .26.053.354.146A.504.504 0 0 1 45 39.5v16c0 .133-.053.26-.146.354A.504.504 0 0 1 44.5 56zM51 26a2 2 0 1 1-.001 4.001A2 2 0 0 1 51 26zm-6-7V8.5a.504.504 0 0 0-.146-.354A.504.504 0 0 0 44.5 8h-25a.504.504 0 0 0-.354.146A.504.504 0 0 0 19 8.5V19z"
-						fill="#ff0000"
-					/>
+						<path
+							d="M34.979 42H24.977a2 2 0 0 0 0 4h10.002c1.104 0 2.001-.896 2.001-2s-.897-2-2.001-2zM38.986 49H24.985a2 2 0 0 0 0 4h14.001a2.001 2.001 0 0 0 0-4z"
+							fill="#ff0000"
+						/>
+						<path
+							d="M15 19h-5a6 6 0 0 0-6 6v18a6 6 0 0 0 6 6h5v6.5a4.5 4.5 0 0 0 4.5 4.5h25a4.5 4.5 0 0 0 4.5-4.5V49h5a6 6 0 0 0 6-6V25a6 6 0 0 0-6-6h-5V8.5A4.5 4.5 0 0 0 44.5 4h-25A4.5 4.5 0 0 0 15 8.5zm29.5 37h-25a.504.504 0 0 1-.354-.146A.504.504 0 0 1 19 55.5v-16c0-.133.053-.26.146-.354A.504.504 0 0 1 19.5 39h25c.133 0 .26.053.354.146A.504.504 0 0 1 45 39.5v16c0 .133-.053.26-.146.354A.504.504 0 0 1 44.5 56zM51 26a2 2 0 1 1-.001 4.001A2 2 0 0 1 51 26zm-6-7V8.5a.504.504 0 0 0-.146-.354A.504.504 0 0 0 44.5 8h-25a.504.504 0 0 0-.354.146A.504.504 0 0 0 19 8.5V19z"
+							fill="#ff0000"
+						/>
 					</g>
 				</svg>
+				{showPrinterTooltip && (
+					<div
+						className="printer-tooltip"
+					>
+						<span>
+							{!connected ? 'Printer server unavailable or on a different network' : ''}
+							{normalizedPrinterStatus === 'OFFLINE' ? 'Printer offline' : ''}
+							{connected && remainingCapacity === 0 ? 'Printer out of paper' : ''}
+						</span>
+					</div>
+				)}
 			</div>
 		</div>
 	)
@@ -436,7 +480,7 @@ const Layout = ({
 				modalOpen={modalOpen}
 				onProgressChange={setSplashProgress}
 			/>
-			{isPrinterUnavailable &&
+			{showPrinterUnavailable &&
 				NoPrinterComponent
 			}
 			<>
