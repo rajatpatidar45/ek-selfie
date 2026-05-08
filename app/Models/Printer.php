@@ -57,7 +57,6 @@ class Printer extends Model
                 'total_pages',
                 'remaining_pages',
                 'status',
-                'heartbeat_updated_at',
                 'print_module_active',
                 'automation_enabled',
                 'reset_flag',
