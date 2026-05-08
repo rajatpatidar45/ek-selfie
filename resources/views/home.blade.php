@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-@php($gtmKey = config('services.gtm.key'))
+@php($gtmKey = $is_kiosk_enabled
+    ? config('services.gtm_kiosk.key')
+    : config('services.gtm_app.key'))
 <html lang="en">
 
     <head>
