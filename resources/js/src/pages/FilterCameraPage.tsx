@@ -28,6 +28,7 @@ import { Locals } from '../helpers/Storage'
 import { Spinner } from '../components/common/Spinner';
 import RecordIcon from "../components/common/RecordIcon";
 import { IS_KIOSK_MODE } from '../helpers/constants';
+import SEOTitle from '../components/SEOTitle';
 
 export const resizeImage = async (file: any, frame: FrameSize) => {
 	const canvas = document.createElement('canvas')
@@ -252,6 +253,7 @@ const FilterCameraPage = ({}: ArtistModel & { artistState?: ArtistState }) => {
   }
   return (
     <section className="proximus-photo-section live-view-page filter-page">
+      <SEOTitle title="Filter-Camera" />
 			<LogoHeader showBackIcon />
 			<div className="photo-video-section">
 				<div className="ph-vd-div position-relative filter-video-h" style={{height: frameHeight}}>

@@ -19,6 +19,7 @@ import ImageLoader from '../components/common/ImageLoader'
 import { IS_KIOSK_MODE } from '../helpers/constants'
 import { Spinner } from '../components/common/Spinner'
 import { useAppSelector } from '../redux/store'
+import SEOTitle from '../components/SEOTitle'
 
 const Page = ({
 	artistState,
@@ -554,6 +555,7 @@ const Page = ({
 	
 	return (
 		<section className="proximus-form-section artist-screen">
+			<SEOTitle title="Artists" />
 			<div className="arrow">
 				<BackArrow onClick={handleBack} />
 			</div>

@@ -19,6 +19,7 @@ import { IS_KIOSK_MODE } from '../helpers/constants';
 import { useSocket } from '../context/Socketcontext';
 import { use } from 'i18next';
 import TagManager from 'react-gtm-module';
+import SEOTitle from '../components/SEOTitle';
 
 export const ThankYouPage = () => {
     const navigate = useNavigate();
@@ -411,6 +412,7 @@ export const ThankYouPage = () => {
     
     return (
         <section className="proximus-section bg-overlay">
+                <SEOTitle title="Thank you" />
             <div className="container">
                 <LogoHeader />
                 <div className="upload-section">

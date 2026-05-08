@@ -28,8 +28,12 @@ return [
     'app_env' => env('APP_ENV'),
     'is_kiosk_mode_on' => env('IS_KIOSK_MODE_ON'),
 
-    'gtm' => [
-        'key' => env('GTM_KEY'),
+    'gtm_app' => [
+        'key' => env('GTM_KEY_APP'),
+    ],
+
+    'gtm_kiosk' => [
+        'key' => env('GTM_KEY_KIOSK'),
     ],
 
     'ses' => [

@@ -8,6 +8,7 @@ import { Locals } from '../helpers/Storage'
 import { useWindowSize } from '../hooks/useWidnowSize'
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import TagManager from 'react-gtm-module';
+import SEOTitle from '../components/SEOTitle'
 
 const ChooseHandType = () => {
 
@@ -38,6 +39,7 @@ const ChooseHandType = () => {
 
     return (
         <section className="proximus-form-section choose-section">
+            <SEOTitle title="Hand Type" />
             <div className="arrow">
                 <BackArrow onClick={() => navigate(PageRoutes.CameraType)} />
             </div>
