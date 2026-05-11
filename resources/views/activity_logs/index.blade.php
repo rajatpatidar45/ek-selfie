@@ -17,6 +17,24 @@
     #changesModal .table thead th {
         border-top: 0 !important;
     }
+    .activity-logs-page #daterange-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow: hidden;
+    }
+
+    .activity-logs-page #daterange-btn span {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .activity-logs-page #daterange-btn .fa-caret-down {
+        margin-left: auto;
+    }
 </style>
 @endpush
 
@@ -28,7 +46,7 @@
             <form id="mainForm" action="{{ route('activity-logs.index') }}" method="GET" class="ml-auto">
                 <div class="d-flex justify-content-between align-items-start flex-wrap">
                     <div class="d-flex flex-wrap align-items-center mb-2">
-                        <div id="dateRange" class="mr-2 mb-2" style="width: 220px;">
+                        <div id="dateRange" class="mr-2 mb-2" style="width: 150px;">
                             <div class="input-group">
                                 <button type="button" class="form-control text-left" id="daterange-btn">
                                     <i class="far fa-calendar-alt"></i>
@@ -39,19 +57,26 @@
                             <input type="hidden" id="reportrange" name="dateRange" value="{{ request()->query('dateRange') }}"/>
                         </div>
 
-                        <select name="model" class="form-select mr-2 mb-2" style="width: 190px;" onchange="document.getElementById('mainForm').submit()">
+                        <select name="model" class="form-select mr-2 mb-2" style="width: 150px;" onchange="document.getElementById('mainForm').submit()">
                             <option value="">All Models</option>
                             @foreach ($modelOptions as $value => $label)
                                 <option value="{{ $value }}" {{ request('model') === $value ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
                         </select>
 
-                        <select name="event" class="form-select mb-2" style="width: 190px;" onchange="document.getElementById('mainForm').submit()">
-                        <option value="">All Actions</option>
-                        <option value="created" {{ request('event') === 'created' ? 'selected' : '' }}>Created</option>
-                        <option value="updated" {{ request('event') === 'updated' ? 'selected' : '' }}>Updated</option>
-                        <option value="deleted" {{ request('event') === 'deleted' ? 'selected' : '' }}>Deleted</option>
-                    </select>
+                        <select name="event" class="form-select mb-2" style="width: 150px;" onchange="document.getElementById('mainForm').submit()">
+                            <option value="">All Actions</option>
+                            <option value="created" {{ request('event') === 'created' ? 'selected' : '' }}>Created</option>
+                            <option value="updated" {{ request('event') === 'updated' ? 'selected' : '' }}>Updated</option>
+                            <option value="deleted" {{ request('event') === 'deleted' ? 'selected' : '' }}>Deleted</option>
+                        </select>
+
+                        <select name="admin_email" class="form-select ml-2 mb-2" style="width: 150px;" onchange="document.getElementById('mainForm').submit()">
+                            <option value="">All Admins</option>
+                            @foreach (($adminEmails ?? []) as $email)
+                                <option value="{{ $email }}" {{ request('admin_email') === $email ? 'selected' : '' }}>{{ $email }}</option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div class="d-flex flex-wrap align-items-center">
@@ -59,7 +84,7 @@
                             type="text"
                             name="search"
                             class="form-control mr-2 mb-2"
-                            style="width: 360px; max-width: 100%;"
+                            style="width: 260px; max-width: 100%;"
                             placeholder="Search anything"
                             value="{{ request('search') }}"
                         />

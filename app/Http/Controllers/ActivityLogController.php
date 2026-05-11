@@ -12,6 +12,7 @@ use App\Models\Printer;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Video;
+use App\Utils\Constants;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Spatie\Activitylog\Models\Activity;
@@ -61,6 +62,13 @@ class ActivityLogController extends Controller
             } else {
                 $query->where('event', $event);
             }
+        }
+
+        if ($request->filled('admin_email')) {
+            $adminEmail = $request->string('admin_email')->toString();
+            $query->whereHas('causer', function ($builder) use ($adminEmail) {
+                $builder->where('email', $adminEmail);
+            });
         }
 
         if ($request->filled('search')) {
@@ -147,6 +155,12 @@ class ActivityLogController extends Controller
             Video::class => 'Artist Video',
         ];
 
-        return view('activity_logs.index', compact('logs', 'modelOptions'));
+        $adminEmails = User::query()
+            ->where('role', Constants::ROLE_ADMIN)
+            ->whereNotNull('email')
+            ->orderBy('email')
+            ->pluck('email');
+
+        return view('activity_logs.index', compact('logs', 'modelOptions', 'adminEmails'));
     }
 }
