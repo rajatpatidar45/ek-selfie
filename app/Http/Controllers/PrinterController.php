@@ -164,7 +164,7 @@ class PrinterController extends Controller
     public function stats()
     {
         try {
-            $printers = $this->printerQueryForCurrentUser()
+            $printerModels = $this->printerQueryForCurrentUser()
                 ->with('user:id,email')
                 ->orderBy('created_at', 'desc')
                 ->get([
@@ -180,7 +180,18 @@ class PrinterController extends Controller
                     'reset_flag',
                     'heartbeat_updated_at',
                     'updated_at',
+                    'pc_status',
                 ])
+                ;
+            foreach ($printerModels as $printer) {
+                $derivedPcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at);
+                if ($printer->pc_status !== $derivedPcStatus) {
+                    $printer->pc_status = $derivedPcStatus;
+                    $printer->save();
+                }
+            }
+
+            $printers = $printerModels
                 ->map(fn(Printer $printer) => $this->transformPrinter($printer))
                 ->values();
 
@@ -325,6 +336,7 @@ class PrinterController extends Controller
 
     private function transformPrinter(Printer $printer): array
     {
+        // $pcStatus = $printer->pc_status ?? 'Offline';
         $pcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at);
         $printerStatus = $pcStatus === 'Online' && (string) $printer->status === '1'
             ? 'Online'

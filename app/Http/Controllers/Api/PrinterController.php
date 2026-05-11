@@ -49,36 +49,36 @@ class PrinterController extends Controller
                 ], 404);
             }
 
-            $now = now();
-            $previousPcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at, $now);
+            // $now = now();
+            // $previousPcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at, $now);
 
             $printer->fill([
                 'total_pages' => $validated['total_pages'],
                 'remaining_pages' => $validated['remaining_pages'],
                 'status' => $validated['status'],
-                'heartbeat_updated_at' => $now,
+                'heartbeat_updated_at' => now(),
             ])->save();
 
-            $currentPcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at, $now);
-            if ($previousPcStatus !== $currentPcStatus) {
-                $activity = activity()
-                    ->performedOn($printer)
-                    ->event('updated')
-                    ->withProperties([
-                        'old' => [
-                            'pc_status' => $previousPcStatus,
-                        ],
-                        'attributes' => [
-                            'pc_status' => $currentPcStatus,
-                        ],
-                    ]);
+            // $currentPcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at, $now);
+            // if ($previousPcStatus !== $currentPcStatus) {
+            //     $activity = activity()
+            //         ->performedOn($printer)
+            //         ->event('updated')
+            //         ->withProperties([
+            //             'old' => [
+            //                 'pc_status' => $previousPcStatus,
+            //             ],
+            //             'attributes' => [
+            //                 'pc_status' => $currentPcStatus,
+            //             ],
+            //         ]);
 
-                if (Auth::check()) {
-                    $activity->causedBy(Auth::user());
-                }
+            //     if (Auth::check()) {
+            //         $activity->causedBy(Auth::user());
+            //     }
 
-                $activity->log('pc_status_changed');
-            }
+            //     $activity->log('pc_status_changed');
+            // }
 
             $this->enforceZeroRemainingPolicies($printer);
             $this->logLowPageAlert($printer);
