@@ -214,13 +214,13 @@
                                                 <div class="col-lg-12 col-md-12 d-flex justify-content-between">
                                                     <div class="row w-100 gap-3">
                                                         <div class="col-6">
-                                                            <label for="staging_passcode" class="form-label">Enter Staging Passcode</label>
+                                                            <label for="staging_passcode" class="form-label">Enter App Passcode</label>
                                                             <input type="text" name="settings[staging_passcode]" id="staging_passcode" class="form-control"
                                                                 value="{{ $settings['staging_passcode'] ?? '' }}" placeholder="Enter passcode">
                                                         </div>
                                                         <div class="col-5 ">
                                                             <span>
-                                                                <p class="mb-1"><b>Staging Passcode Protected</b></p>
+                                                                <p class="mb-1"><b>App Passcode Protected</b></p>
                                                                 <div class="custom-control custom-switch mt-3">
                                                                     <input type="hidden" class="custom-control-input" name="settings[is_protected]" id="is_protected_hidden" value="0">
                                                                     <input name="settings[is_protected]" value="1" type="checkbox" id="is_protected_checkbox" class="custom-control-input m-1" {{ isset($settings['is_protected']) && $settings['is_protected'] == '1' ? 'checked' : '' }}>

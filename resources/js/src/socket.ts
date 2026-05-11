@@ -41,8 +41,19 @@ class WsSocketClient {
   }
 
   connect() {
-    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
-      return;
+    if (this.ws?.readyState === WebSocket.OPEN) return;
+    if (this.ws?.readyState === WebSocket.CONNECTING) {
+      // Safari/iPad can leave sockets stuck in CONNECTING after network changes.
+      // Force-reset so periodic retry can establish a fresh connection.
+      try {
+        this.ws.close();
+      } catch {
+        // ignore
+      }
+      this.ws = null;
+    }
+    if (this.ws?.readyState === WebSocket.CLOSED) {
+      this.ws = null;
     }
 
     this.manualDisconnect = false;
@@ -213,8 +224,8 @@ class WsSocketClient {
     };
 
     this.ws.onerror = (_e) => {
-      // console.log("WS error", e);
-      // Error handling is done in onclose to avoid duplicate events.
+      // Surface connection loss immediately; onclose will still run for fallback/retry.
+      this.dispatch("disconnect");
     };
 
     this.ws.onmessage = (event) => {
