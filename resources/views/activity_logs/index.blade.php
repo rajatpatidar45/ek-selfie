@@ -51,6 +51,7 @@
                             <option value="created" {{ request('event') === 'created' ? 'selected' : '' }}>Created</option>
                             <option value="updated" {{ request('event') === 'updated' ? 'selected' : '' }}>Updated</option>
                             <option value="deleted" {{ request('event') === 'deleted' ? 'selected' : '' }}>Deleted</option>
+                            <option value="restored" {{ request('event') === 'restored' ? 'selected' : '' }}>Restored</option>
                         </select>
                     </div>
 
@@ -112,7 +113,18 @@
                                     $target = 'Video Name: ' . ($log->subject->name ?? '-');
                                 }
                                 if ($log->subject_type === \App\Models\AppSettings::class && $log->subject) {
-                                    $target =  ($log->subject->key ?? '-');
+                                    $target = ($log->subject->key ?? '-') === 'is_protected'
+                                        ? 'is_app_protected'
+                                        : ($log->subject->key ?? '-');
+                                }
+                                $eventName = strtolower((string) ($log->event ?? $log->description));
+                                $actionBadgeClass = 'secondary-color';
+                                if (str_contains($eventName, 'create')) {
+                                    $actionBadgeClass = 'bg-success';
+                                } elseif (str_contains($eventName, 'delete')) {
+                                    $actionBadgeClass = 'bg-danger';
+                                } elseif (str_contains($eventName, 'restore')) {
+                                    $actionBadgeClass = 'bg-warning';
                                 }
                             @endphp
                             <tr>
@@ -120,7 +132,7 @@
                                 <td>{{ optional($log->causer)->email ?? 'System' }}</td>
                                 <td>{{ $log->subject_type === \App\Models\Video::class ? 'Artist Video' : class_basename($log->subject_type) }}</td>
                                 <td>{{ $target }}</td>
-                                <td><span class="badge secondary-color text-uppercase">{{ $log->event ?? $log->description }}</span></td>
+                                <td><span class="badge {{ $actionBadgeClass }} text-uppercase">{{ $log->event ?? $log->description }}</span></td>
                                 <td>
                                     @if (!empty($changes) || !empty($old))
                                         <button
@@ -208,6 +220,18 @@
         return String(value);
     }
 
+    function displayFieldName(key) {
+        const keyMap = {
+            is_protected: 'is_app_protected',
+            button_text_color: 'primary_color',
+            button_background_color: 'primary_button_text',
+            app_primary_color: 'secondary_color',
+            app_secondary_color: 'secondary_button_text',
+        };
+
+        return keyMap[key] || key;
+    }
+
     $(document).on('click', '.view-change-btn', function () {
         const eventName = $(this).attr('data-event') || '-';
         const subjectId = $(this).attr('data-subject-id') || '-';
@@ -237,7 +261,7 @@
                 const newCell = showNew ? `<td>${stringifyValue(attributes[key])}</td>` : '';
                 rows += `
                     <tr>
-                        <td>${key}</td>
+                        <td>${displayFieldName(key)}</td>
                         ${oldCell}
                         ${newCell}
                     </tr>
