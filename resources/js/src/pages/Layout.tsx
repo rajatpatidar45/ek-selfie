@@ -139,13 +139,6 @@ const Layout = ({
 	const reDirectTime = (settings?.splash_default_time ?? 60) * 1000; // default to 60 seconds
 	const { socket, connected, printerStatus, remainingCapacity, boothName, printerName, isPrinting } = useSocket();
 	const normalizedPrinterStatus = String(printerStatus || '').toUpperCase()
-	const printerTooltipMessage = !connected
-		? 'Printer server unavailable or on a different network'
-		: normalizedPrinterStatus === 'OFFLINE'
-			? 'Printer offline'
-			: remainingCapacity === 0
-				? 'Printer out of paper'
-				: ''
 	const [printerDetails, setPrinterDetails] = useState({})
 
 	const loadPrinterSettings = async () => {
@@ -159,6 +152,14 @@ const Layout = ({
 			console.error("failed to load printer settings", err);
 		}
 	}
+	
+	const printerTooltipMessage = !connected
+		? 'Printer server unavailable or on a different network'
+		: normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR' || normalizedPrinterStatus === ''
+			? 'Printer offline'
+			: remainingCapacity === 0
+				? 'Printer out of paper'
+				: ''
 
 	useEffect(() => {
 		loadPrinterSettings();

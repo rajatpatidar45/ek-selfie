@@ -32,6 +32,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       console.log("Socket disconnected");
       setConnected(false);
       setIsPrinting(false);
+      setPrinterStatus("");
+      setRemainingCapacity(0);
     });
 
     const updateIdentity = (payload?: any) => {
@@ -55,17 +57,16 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     socket.on("agent_identity", updateIdentity);
 
     socket.on("printer_state", (state) => {
+      const nextStatus = String(state?.status ?? "").toUpperCase();
       const nextCapacity = Number(
         state?.remaining_capacity ?? state?.remaining_prints ?? 0
       );
+      setPrinterStatus(nextStatus);
       setRemainingCapacity(Number.isFinite(nextCapacity) ? nextCapacity : 0);
       updateIdentity(state);
       // console.log("Remaining capacity:", Number.isFinite(nextCapacity) ? nextCapacity : 0);
 
-      if (state?.status) {
-        setPrinterStatus(state.status);
-        setIsPrinting(String(state.status).toUpperCase() === "PRINTING");
-      }
+      setIsPrinting(nextStatus === "PRINTING");
       // console.log("Printer state updated:", state);
     });
 
