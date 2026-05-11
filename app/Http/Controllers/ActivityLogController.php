@@ -55,7 +55,12 @@ class ActivityLogController extends Controller
         }
 
         if ($request->filled('event')) {
-            $query->where('event', $request->string('event')->toString());
+            $event = $request->string('event')->toString();
+            if ($event === 'created') {
+                $query->whereIn('event', ['created', 'restored']);
+            } else {
+                $query->where('event', $event);
+            }
         }
 
         if ($request->filled('search')) {

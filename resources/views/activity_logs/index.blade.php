@@ -47,12 +47,11 @@
                         </select>
 
                         <select name="event" class="form-select mb-2" style="width: 190px;" onchange="document.getElementById('mainForm').submit()">
-                            <option value="">All Actions</option>
-                            <option value="created" {{ request('event') === 'created' ? 'selected' : '' }}>Created</option>
-                            <option value="updated" {{ request('event') === 'updated' ? 'selected' : '' }}>Updated</option>
-                            <option value="deleted" {{ request('event') === 'deleted' ? 'selected' : '' }}>Deleted</option>
-                            <option value="restored" {{ request('event') === 'restored' ? 'selected' : '' }}>Restored</option>
-                        </select>
+                        <option value="">All Actions</option>
+                        <option value="created" {{ request('event') === 'created' ? 'selected' : '' }}>Created</option>
+                        <option value="updated" {{ request('event') === 'updated' ? 'selected' : '' }}>Updated</option>
+                        <option value="deleted" {{ request('event') === 'deleted' ? 'selected' : '' }}>Deleted</option>
+                    </select>
                     </div>
 
                     <div class="d-flex flex-wrap align-items-center">
@@ -113,18 +112,22 @@
                                     $target = 'Video Name: ' . ($log->subject->name ?? '-');
                                 }
                                 if ($log->subject_type === \App\Models\AppSettings::class && $log->subject) {
-                                    $target = ($log->subject->key ?? '-') === 'is_protected'
-                                        ? 'is_app_protected'
-                                        : ($log->subject->key ?? '-');
+                                    $keyMap = [
+                                        'is_protected' => 'is_app_protected',
+                                        'button_text_color' => 'primary_color',
+                                        'button_background_color' => 'primary_button_text',
+                                        'app_primary_color' => 'secondary_color',
+                                        'app_secondary_color' => 'secondary_button_text',
+                                    ];
+                                    $originalKey = $log->subject->key ?? '-';
+                                    $target = $keyMap[$originalKey] ?? $originalKey;
                                 }
                                 $eventName = strtolower((string) ($log->event ?? $log->description));
                                 $actionBadgeClass = 'secondary-color';
-                                if (str_contains($eventName, 'create')) {
+                                if (str_contains($eventName, 'create') || str_contains($eventName, 'restore')) {
                                     $actionBadgeClass = 'bg-success';
                                 } elseif (str_contains($eventName, 'delete')) {
                                     $actionBadgeClass = 'bg-danger';
-                                } elseif (str_contains($eventName, 'restore')) {
-                                    $actionBadgeClass = 'bg-warning';
                                 }
                             @endphp
                             <tr>
@@ -141,6 +144,8 @@
                                             data-bs-toggle="modal"
                                             data-bs-target="#changesModal"
                                             data-event="{{ $log->event ?? $log->description }}"
+                                            data-model-label="{{ $log->subject_type === \App\Models\Video::class ? 'Artist Video' : class_basename($log->subject_type) }}"
+                                            data-target-label="{{ $target }}"
                                             data-subject-id="{{ $log->subject_id ?? '-' }}"
                                             data-attributes='@json($changes)'
                                             data-old='@json($old)'
@@ -176,10 +181,12 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="mb-2 d-flex justify-content-between align-items-center">
+                <div class="d-flex justify-content-between align-items-center">
                     <div><strong>Action:</strong> <span id="changesEventLabel">-</span></div>
                     <div><strong>ID:</strong> <span id="changesSubjectIdLabel">-</span></div>
                 </div>
+                <div class=""><strong>Model:</strong> <span id="changesModelLabel">-</span></div>
+                <div class="mb-2"><strong>Target:</strong> <span id="changesTargetLabel">-</span></div>
                 <div class="table-responsive">
                     <table class="table table-bordered table-sm mb-0">
                         <thead>
@@ -234,16 +241,20 @@
 
     $(document).on('click', '.view-change-btn', function () {
         const eventName = $(this).attr('data-event') || '-';
+        const modelLabel = $(this).attr('data-model-label') || '-';
+        const targetLabel = $(this).attr('data-target-label') || '-';
         const subjectId = $(this).attr('data-subject-id') || '-';
         const attributes = JSON.parse($(this).attr('data-attributes') || '{}');
         const oldValues = JSON.parse($(this).attr('data-old') || '{}');
         const allKeys = Array.from(new Set([...Object.keys(attributes), ...Object.keys(oldValues)]));
 
         $('#changesEventLabel').text(eventName);
+        $('#changesModelLabel').text(modelLabel);
+        $('#changesTargetLabel').text(targetLabel);
         $('#changesSubjectIdLabel').text(subjectId);
 
         const normalizedEvent = String(eventName).toLowerCase();
-        const isCreate = normalizedEvent.includes('create');
+        const isCreate = normalizedEvent.includes('create') || normalizedEvent.includes('restore');
         const isDelete = normalizedEvent.includes('delete');
         const showOld = !isCreate;
         const showNew = !isDelete;
