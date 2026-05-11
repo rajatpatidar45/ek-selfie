@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StatsExport;
@@ -54,7 +55,11 @@ class AdminsController extends Controller
     public function store(Request $request){
        $request->validate([
             'name' => 'required|string|max:255',
-            'email'=>'required|email|unique:users',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->whereNull('deleted_at'),
+            ],
             'password' => 'required|confirmed|min:8',
             'role' => 'required|in:' . Constants::ROLE_ADMIN . ',' . Constants::ROLE_GUEST,
             'guest_printer_ids' => 'nullable|required_if:role,' . Constants::ROLE_GUEST . '|array|min:1',
@@ -69,16 +74,34 @@ class AdminsController extends Controller
 
         // Create either an admin or a system/user account from the admin panel.
         try{
-            $user = User::create([
-                'name'=>$admin_name,
-                'email'=> $admin_email,
-                'password'=>bcrypt($admin_password),
-                'role'=> $admin_role,
-                'guest_printer_id' => $admin_role === Constants::ROLE_GUEST && !empty($guest_printer_ids) ? (int) $guest_printer_ids[0] : null
-            ]);
+            $deletedUser = User::withTrashed()
+                ->where('email', $admin_email)
+                ->whereNotNull('deleted_at')
+                ->first();
+
+            if ($deletedUser) {
+                $deletedUser->restore();
+                $deletedUser->update([
+                    'name' => $admin_name,
+                    'password' => bcrypt($admin_password),
+                    'role' => $admin_role,
+                    'guest_printer_id' => null,
+                ]);
+                $user = $deletedUser;
+            } else {
+                $user = User::create([
+                    'name'=>$admin_name,
+                    'email'=> $admin_email,
+                    'password'=>bcrypt($admin_password),
+                    'role'=> $admin_role,
+                    'guest_printer_id' => null,
+                ]);
+            }
 
             if ($admin_role === Constants::ROLE_GUEST) {
                 $user->guestPrinters()->sync(array_values(array_unique(array_map('intval', $guest_printer_ids))));
+            } else {
+                $user->guestPrinters()->sync([]);
             }
 
         }catch(Exception $e){
