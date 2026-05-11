@@ -246,7 +246,26 @@
                 });
             }
 
-            function renderRows(printers) {
+            function formatAppTimezoneTime(serverTime, appTimezone) {
+                if (!serverTime || !appTimezone) {
+                    return null;
+                }
+
+                const date = new Date(serverTime);
+                if (Number.isNaN(date.getTime())) {
+                    return null;
+                }
+
+                return new Intl.DateTimeFormat(undefined, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false,
+                    timeZone: appTimezone,
+                }).format(date);
+            }
+
+            function renderRows(printers, serverTime, appTimezone) {
                 if (!Array.isArray(printers) || printers.length === 0) {
                     tableBody.innerHTML =
                         '<tr><td colspan="{{ $isGuestUser ? 10 : 11 }}" class="text-center text-muted">No printer heartbeat received yet.</td></tr>';
@@ -319,7 +338,8 @@
                 }).join('');
 
                 tableBody.innerHTML = rows;
-                setStatusMessage('Last refresh: ' + new Date().toLocaleTimeString());
+                const refreshTime = formatAppTimezoneTime(serverTime, appTimezone);
+                setStatusMessage('Last refresh: ' + (refreshTime || 'Unavailable'));
             }
 
             async function updateToggle(printerId, field, value) {
@@ -502,8 +522,10 @@
                     const printers = Array.isArray(payload.data) ?
                         payload.data :
                         (payload.data && Array.isArray(payload.data.data) ? payload.data.data : []);
+                    const serverTime = payload.server_time || null;
+                    const appTimezone = payload.app_timezone || null;
 
-                    renderRows(printers);
+                    renderRows(printers, serverTime, appTimezone);
                 } catch (error) {
                     setStatusMessage('Failed to load printer stats. Retrying...');
                 } finally {

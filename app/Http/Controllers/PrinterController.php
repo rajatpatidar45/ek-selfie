@@ -197,6 +197,8 @@ class PrinterController extends Controller
 
             return response()->json([
                 'data' => $printers,
+                'server_time' => now()->toIso8601String(),
+                'app_timezone' => config('app.timezone'),
             ]);
         } catch (Throwable $e) {
             Log::error('Failed to retrieve printer stats.', [
