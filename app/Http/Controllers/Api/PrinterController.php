@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Printer;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -47,12 +49,36 @@ class PrinterController extends Controller
                 ], 404);
             }
 
+            $now = now();
+            $previousPcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at, $now);
+
             $printer->fill([
                 'total_pages' => $validated['total_pages'],
                 'remaining_pages' => $validated['remaining_pages'],
                 'status' => $validated['status'],
-                'heartbeat_updated_at' => now(),
+                'heartbeat_updated_at' => $now,
             ])->save();
+
+            $currentPcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at, $now);
+            if ($previousPcStatus !== $currentPcStatus) {
+                $activity = activity()
+                    ->performedOn($printer)
+                    ->event('updated')
+                    ->withProperties([
+                        'old' => [
+                            'pc_status' => $previousPcStatus,
+                        ],
+                        'attributes' => [
+                            'pc_status' => $currentPcStatus,
+                        ],
+                    ]);
+
+                if (Auth::check()) {
+                    $activity->causedBy(Auth::user());
+                }
+
+                $activity->log('pc_status_changed');
+            }
 
             $this->enforceZeroRemainingPolicies($printer);
             $this->logLowPageAlert($printer);
@@ -420,5 +446,19 @@ class PrinterController extends Controller
         }
 
         return null;
+    }
+
+    private function resolvePcStatus(?CarbonInterface $heartbeatUpdatedAt, ?CarbonInterface $now = null): string
+    {
+        if (!$heartbeatUpdatedAt) {
+            return 'Offline';
+        }
+
+        $offlineAfterSeconds = max((int) config('printer.heartbeat_offline_after_seconds', 60), 1);
+        $reference = $now ?? now();
+
+        return $heartbeatUpdatedAt->diffInSeconds($reference) >= $offlineAfterSeconds
+            ? 'Offline'
+            : 'Online';
     }
 }
