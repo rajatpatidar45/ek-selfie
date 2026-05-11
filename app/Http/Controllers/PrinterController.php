@@ -336,8 +336,8 @@ class PrinterController extends Controller
 
     private function transformPrinter(Printer $printer): array
     {
-        // $pcStatus = $printer->pc_status ?? 'Offline';
-        $pcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at);
+        $pcStatus = $printer->pc_status ?? 'Offline';
+        // $pcStatus = $this->resolvePcStatus($printer->heartbeat_updated_at);
         $printerStatus = $pcStatus === 'Online' && (string) $printer->status === '1'
             ? 'Online'
             : 'Offline';
