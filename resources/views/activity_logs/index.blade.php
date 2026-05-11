@@ -123,6 +123,7 @@
                                     $target = $keyMap[$originalKey] ?? $originalKey;
                                 }
                                 $eventName = strtolower((string) ($log->event ?? $log->description));
+                                $eventLabel = str_contains($eventName, 'restore') ? 'created' : ($log->event ?? $log->description);
                                 $actionBadgeClass = 'secondary-color';
                                 if (str_contains($eventName, 'create') || str_contains($eventName, 'restore')) {
                                     $actionBadgeClass = 'bg-success';
@@ -135,7 +136,7 @@
                                 <td>{{ optional($log->causer)->email ?? 'System' }}</td>
                                 <td>{{ $log->subject_type === \App\Models\Video::class ? 'Artist Video' : class_basename($log->subject_type) }}</td>
                                 <td>{{ $target }}</td>
-                                <td><span class="badge {{ $actionBadgeClass }} text-uppercase">{{ $log->event ?? $log->description }}</span></td>
+                                <td><span class="badge {{ $actionBadgeClass }} text-uppercase">{{ $eventLabel }}</span></td>
                                 <td>
                                     @if (!empty($changes) || !empty($old))
                                         <button
@@ -143,7 +144,7 @@
                                             class="btn btn-sm btn-outline-primary view-change-btn"
                                             data-bs-toggle="modal"
                                             data-bs-target="#changesModal"
-                                            data-event="{{ $log->event ?? $log->description }}"
+                                            data-event="{{ $eventLabel }}"
                                             data-model-label="{{ $log->subject_type === \App\Models\Video::class ? 'Artist Video' : class_basename($log->subject_type) }}"
                                             data-target-label="{{ $target }}"
                                             data-subject-id="{{ $log->subject_id ?? '-' }}"
