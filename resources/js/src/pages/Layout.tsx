@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -129,6 +129,7 @@ const Layout = ({
 	const [deviceTypeDetected, setDeviceTypeDetected] = useState<string>('Unknown')
 	const [splashProgress, setSplashProgress] = useState<number>(0)
 	const [showPrinterTooltip, setShowPrinterTooltip] = useState<boolean>(false)
+	const reconnectInFlightRef = useRef<boolean>(false)
 
 	const { isMobile } = deviceType()
 	const location = useLocation();
@@ -157,8 +158,8 @@ const Layout = ({
 		? 'Printer server unavailable or on a different network'
 		: normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR' || normalizedPrinterStatus === ''
 			? 'Printer offline'
-			: remainingCapacity === 0
-				? 'Printer out of paper'
+			: remainingCapacity <= 10
+				? 'Printer paper quality low'
 				: ''
 
 	useEffect(() => {
@@ -176,34 +177,37 @@ const Layout = ({
 	// 	}
 	// }
 	const isPrinterUnavailable = (): boolean => {
-		if (isKioskMode && !connected) return true;
+		if (!isKioskMode) return false;
+		if (!connected) return true;
 		return (
-			isKioskMode &&
 			printerDetails.print_module_active === true &&
-			!isPrinting &&
 			(
-				!connected ||
 				normalizedPrinterStatus === "" ||
 				normalizedPrinterStatus === "OFFLINE" ||
 				normalizedPrinterStatus === "ERROR"
 			)
 		);
 	};
+	// const isPrinterUnavailable = 
+	// 	isKioskMode && 
+	// 	// location.pathname !== '/thankyou' &&
+	// 	(printerDetails.print_module_active === true) &&
+	// 	!isPrinting &&
+	// 	(!connected || normalizedPrinterStatus === '' || normalizedPrinterStatus === 'OFFLINE' || normalizedPrinterStatus === 'ERROR');
+
 	const showPrinterUnavailable = isPrinterUnavailable();
 
 	const handleRetrySocketConnection = () => {
 		if (!isKioskMode) return;
-		if (printerDetails.print_module_active === true && !connected) {
-			setLoading(true)
-			socket.discover().then(() => {
-				socket.connect();
-			}).catch((error) => {
-				setLoading(false)
-				console.error('Error during socket rediscovery:', error);
-			}).finally(() => {
-				setLoading(false);
-			});
-		}
+		if (connected || reconnectInFlightRef.current) return;
+		reconnectInFlightRef.current = true;
+		socket.discover().then(() => {
+			socket.connect();
+		}).catch((error) => {
+			console.error('Error during socket rediscovery:', error);
+		}).finally(() => {
+			reconnectInFlightRef.current = false;
+		});
 	}
 
 	useEffect(() => {
